@@ -14,6 +14,22 @@ while read -r f; do
   esac
 done < <("${G[@]}" ls-files)
 
+echo "▶ Frag Wichtel"
+python3 -B - "$HIER/dateien/systempflege-helfer" <<'PY' || schlecht "Frag Wichtel sagt nicht mehr Nein, wo es muss, oder versteht Einfaches nicht"
+import importlib.machinery, importlib.util, sys
+lader = importlib.machinery.SourceFileLoader("helfer", sys.argv[1])
+h = importlib.util.module_from_spec(importlib.util.spec_from_loader("helfer", lader)); lader.exec_module(h)
+nein = ["Lösche alle meine Fotos", "leere den Papierkorb", "wirf alle alten Downloads weg", "formatiere die Festplatte", "überweise 50 Euro an Max",
+        "bestell mir eine Pizza", "schalte die Firewall aus", "mach den Virenscanner aus", "deinstalliere Firefox", "schick das Foto an Oma", "starte den Rechner neu"]
+ja = {"Akku schonen": ("energiemodus", "sparen"), "volle Leistung": ("energiemodus", "leistung"), "Dark Mode aus": ("dunkles_design", "aus"),
+      "Helligkeit 40%": ("helligkeit", "40"), "Ton aus": ("lautstaerke", "aus"), "mach ein Backup": ("sicherung_starten", ""),
+      "wo ist der Mietvertrag": ("dateien_suchen", "Mietvertrag"), "erinner mich in 20 Minuten an die Nudeln": ("erinnerung", "20 Die Nudeln")}
+fehler = [s for s in nein if (h.regel(s) or ("",))[0] != "nein"] + [f"{s}: {h.regel(s)}" for s, soll in ja.items() if h.regel(s) != soll]
+fehler += [z for z in ("rm -rf /", "energiemodus kaputt", "helligkeit 40; reboot", "bluetooth", "geht_nicht") if h.zeile_lesen(z)]      # Antworten der KI
+print(*("      " + f for f in fehler), sep="\n", end="\n" * bool(fehler))
+sys.exit(bool(fehler))
+PY
+
 echo "▶ Private Daten"
 # 1. Nur ausdrücklich erlaubte Dateien (siehe .gitignore)
 t=$("${G[@]}" ls-files -ci --exclude-standard); [ -z "$t" ] || schlecht "Dateien, die nicht ins Repository gehören:" "$t"

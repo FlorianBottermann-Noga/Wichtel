@@ -14,4 +14,6 @@ Dieses Repository ist **öffentlich**. Alles hier ist auf Deutsch.
 - **Symbole** nur in `gestaltung/symbole.py` zeichnen, nie einzeln und nie aus fremden Sätzen. **Fenster:** jede Änderung hell und dunkel sowie in 340, 680 und 1100 Punkten Breite ansehen.
 - **Programme** stehen nur in `dateien/programme.json`. Was root braucht, macht allein `systempflege-verwalten` mit festen Wörtern, alles im Benutzerkonto `systempflege-programme`. Jedes Programm muss sich restlos entfernen lassen, und vor dem Löschen wird gefragt.
 - **Schutz:** `systempflege-sicherheit` liest nur und ändert nichts. Eine Prüfung, die nicht zu Ende lief, darf nie als „alles gut“ erscheinen.
+- **Frag Wichtel:** Aktionen stehen nur in `AKTIONEN` in `systempflege-helfer`. Befehle entstehen nie aus Text oder aus einer Antwort der KI, jeder Wert wird geprüft, und was etwas verändert, wird erst bestätigt. Löschen, Installieren, Geld, Nachrichten und das Abschalten des Schutzes kommen nicht dazu.
+- **Belege:** Die KI bekommt nur Text oder Bild und liefert Angaben, nie Zugriff auf Dateien. Verschoben wird erst nach Bestätigung, nie überschrieben, und alles lässt sich zurücknehmen.
 - **Neue Version:** `dateien/version` erhöhen, nach dem Push nach `main` ein Release mit derselben Nummer anlegen.

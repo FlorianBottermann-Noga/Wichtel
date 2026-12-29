@@ -120,6 +120,10 @@ gemma_installieren() {
     snap list | awk 'NR>1{print $1}' | grep -vxF "${vorher:--}" > "$PAKETE/gemma"
     ki bedarf
   fi
+  # Vorrang für alles andere: Die KI rechnet nur mit dem, was gerade niemand braucht
+  install -Dm644 /dev/stdin /etc/systemd/system/snap.gemma4.server.service.d/90-systempflege.conf <<<$'[Service]\nNice=10\nCPUWeight=20\nIOWeight=20'
+  systemctl daemon-reload
+  installiere gemma-pdf poppler-utils || warn "Ohne poppler-utils kann die lokale KI keine PDF-Dateien lesen."
   ok "Lokale KI: Gemma 4, $(snap list gemma4 | awk 'NR==2{print $2}'), Updates über Snap."
 }
 gemma_entfernen() {
@@ -128,7 +132,9 @@ gemma_entfernen() {
   # Grundlagen, die nur dafür dazukamen. Was ein anderes Snap noch braucht, gibt Snap von selbst nicht her.
   for s in $(grep -vx gemma4 "$PAKETE/gemma" 2>/dev/null); do snap remove --purge "$s" >/dev/null 2>&1; done
   find /var/lib/snapd/cache -type f -links 1 -delete 2>/dev/null       # heruntergeladene Modelle, die niemand mehr benutzt
-  rm -f "$PAKETE/gemma"; ok "Lokale KI entfernt, samt Sprachmodell."
+  rm -rf /etc/systemd/system/snap.gemma4.server.service.d; systemctl daemon-reload
+  [ ! -s "$PAKETE/gemma-pdf" ] || entferne $(cat "$PAKETE/gemma-pdf")
+  rm -f "$PAKETE/gemma" "$PAKETE/gemma-pdf"; ok "Lokale KI entfernt, samt Sprachmodell."
 }
 ki() {
   gemma_da || { warn "Die lokale KI ist nicht installiert."; return 1; }

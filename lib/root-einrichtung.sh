@@ -106,7 +106,7 @@ sed -i '/^WEB_APPS=/d; /^# ja = Google Chrome sowie/d' /etc/systempflege.conf   
 # Hat sich seit der letzten Prüfung etwas eingenistet? Erst melden, denn danach gilt der neue Bestand als bekannt
 [ -x /usr/local/bin/systempflege-sicherheit ] && [ -f /var/lib/systempflege/waechter.json ] && /usr/local/bin/systempflege-sicherheit --pruefen
 for s in systempflege-update systempflege-virenscan systempflege-energie systempflege-verwalten; do install -Dm755 "$HIER/dateien/$s" "/usr/local/sbin/$s"; done
-for s in systempflege-status systempflege-programme systempflege-benutzer systempflege-desktop systempflege-autostart systempflege-sicherung systempflege-sicherheit systempflege-app; do install -Dm755 "$HIER/dateien/$s" "/usr/local/bin/$s"; done
+for s in systempflege-status systempflege-programme systempflege-benutzer systempflege-desktop systempflege-autostart systempflege-sicherung systempflege-sicherheit systempflege-helfer systempflege-belege systempflege-app; do install -Dm755 "$HIER/dateien/$s" "/usr/local/bin/$s"; done
 mkdir -p /var/lib/systempflege
 
 # Vorlagen, aus denen einzelne Programme eingerichtet werden
@@ -244,6 +244,28 @@ OnBootSec=5min
 OnCalendar=*-*-* 09,21:00:00
 RandomizedDelaySec=20min
 Persistent=true
+
+[Install]
+WantedBy=timers.target
+EOF
+cat > /etc/systemd/user/systempflege-belege.service <<'EOF'
+[Unit]
+Description=Wichtel: neue Belege mit der lokalen KI lesen und Vorschläge machen
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/systempflege-belege --nachts
+Nice=19
+IOSchedulingClass=idle
+TimeoutStartSec=4h
+EOF
+# Wird nur eingeschaltet, wenn das im Fenster unter „Belege“ gewählt ist
+cat > /etc/systemd/user/systempflege-belege.timer <<'EOF'
+[Unit]
+Description=Wichtel: nachts um drei neue Belege lesen
+
+[Timer]
+OnCalendar=*-*-* 03:00:00
 
 [Install]
 WantedBy=timers.target

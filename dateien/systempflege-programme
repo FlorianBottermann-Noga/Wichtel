@@ -15,7 +15,6 @@ Die Programme stehen in programme.json. Web-Apps laufen in Google Chrome, jede m
 Root-Rechte braucht nur systempflege-verwalten, das hier über pkexec (Passwortabfrage) gestartet wird.
 """
 import fcntl
-import http.client
 import json
 import os
 import re
@@ -24,8 +23,6 @@ import signal
 import subprocess
 import sys
 import time
-import urllib.error
-import urllib.request
 from pathlib import Path
 
 HIER = Path(os.path.realpath(__file__)).parent
@@ -186,38 +183,58 @@ def melden(titel, text):
         subprocess.run(["notify-send", "-a", "Wichtel", "-i", "de.systempflege.Zeichen-symbolic", titel, text], check=False)
 
 
-def ki_fenster():
-    """Dienst starten, Fenster öffnen und den Dienst danach wieder anhalten. Dauerhaft läuft er nur, wenn das eingeschaltet ist."""
-    p = PROGRAMME["gemma"]
-    sperre = open(Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp") / "wichtel-ki.sperre", "w")
-    try:
-        fcntl.flock(sperre, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        erstes = True
-    except BlockingIOError:                 # Fenster ist schon offen, Chrome holt es nach vorn
-        erstes = False
-    for s in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):        # auch beim Abmelden den Dienst anhalten
-        signal.signal(s, lambda *_: sys.exit(0))
-    try:
-        if erstes and not ki_dienst("an"):
-            melden("Die lokale KI startet nicht", "Bitte die Einrichtung erneut ausführen.")
-            return 1
-        beginn, gemeldet = time.time(), False
-        while erstes and not ki_bereit():
-            if time.time() > beginn + 180:
-                melden("Die lokale KI antwortet nicht", "Mehr dazu im Terminal: snap logs gemma4")
-                return 1
-            if not gemeldet and time.time() > beginn + 2:
-                melden("Die lokale KI startet", "Das Sprachmodell wird geladen, dann öffnet sich das Fenster.")
-                gemeldet = True
+class KiBenutzen:
+    """Hält den Dienst der lokalen KI, solange ihn jemand braucht: das Chat-Fenster, die Eingabezeile oder die Belege.
+    Jeder Benutzer teilt sich eine Sperre. Wer als Letzter geht, hält den Dienst an, außer er soll dauerhaft laufen."""
+
+    def __enter__(self):
+        self.sperre = open(Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp") / "wichtel-ki.sperre", "w")
+        fcntl.flock(self.sperre, fcntl.LOCK_SH)
+        for s in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):        # auch beim Abmelden den Dienst anhalten
+            signal.signal(s, lambda *_: sys.exit(0))
+        return self
+
+    def starten(self, warten=180, nebenbei=lambda sekunden: None):
+        """Ergibt „“, wenn das Sprachmodell geladen ist, sonst den Grund. nebenbei wird beim Warten laufend aufgerufen."""
+        if not ki_bereit() and not ki_dienst("an"):
+            return "Die lokale KI startet nicht. Bitte die Einrichtung erneut ausführen."
+        beginn = time.time()
+        while not ki_bereit():
+            if time.time() > beginn + warten:
+                return "Die lokale KI antwortet nicht. Mehr dazu im Terminal: snap logs gemma4"
+            nebenbei(time.time() - beginn)
             time.sleep(0.5)
-        return subprocess.run(["sh", "-c", "exec " + web_befehl(p, direkt=True)], check=False).returncode
-    finally:
-        if erstes and not startet("gemma"):
+        return ""
+
+    def __exit__(self, *_):
+        try:
+            fcntl.flock(self.sperre, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:         # jemand anderes braucht sie noch
+            return
+        if not startet("gemma"):
             ki_dienst("aus")
+
+
+def ki_fenster():
+    """Dienst starten, Chat-Fenster öffnen und den Dienst danach wieder anhalten."""
+    gemeldet = []
+
+    def nebenbei(sekunden):
+        if sekunden > 2 and not gemeldet:
+            gemeldet.append(melden("Die lokale KI startet", "Das Sprachmodell wird geladen, dann öffnet sich das Fenster."))
+    with KiBenutzen() as ki:
+        if grund := ki.starten(nebenbei=nebenbei):
+            melden("Lokale KI", grund)
+            return 1
+        return subprocess.run(["sh", "-c", "exec " + web_befehl(PROGRAMME["gemma"], direkt=True)], check=False).returncode
 
 
 def ki_bereit():
     """Erst wenn das Sprachmodell geladen ist: Öffnet sich die Chat-Seite vorher, zeigt sie nur eine Fehlermeldung."""
+    import http.client          # erst hier, damit das Symbol in der Leiste schlank bleibt
+    import urllib.error
+    import urllib.request
+
     def frage(port, pfad):
         try:
             with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(f"http://127.0.0.1:{port}{pfad}", timeout=2) as antwort:
@@ -309,6 +326,8 @@ def lokal_loeschen(nr, mit_claude_code=False):
         for b in BILDER.glob(nr + ".*"):
             b.unlink()
         eintrag(p).unlink(missing_ok=True)
+        if nr == "gemma":
+            subprocess.run([str(HIER / "systempflege-belege"), "--vergessen"], check=False)
         for ordner in (WEB, BILDER, WEB.parent):
             if ordner.is_dir() and not any(ordner.iterdir()):
                 ordner.rmdir()

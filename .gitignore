@@ -16,6 +16,7 @@
 !/gestaltung/symbole.py
 !/bilder/
 !/bilder/wichtel.png
+!/bilder/belege.png
 !/dateien/
 !/dateien/programmname
 !/dateien/systempflege-app
@@ -26,6 +27,8 @@
 !/dateien/systempflege-programme
 !/dateien/systempflege-sicherung
 !/dateien/systempflege-sicherheit
+!/dateien/systempflege-helfer
+!/dateien/systempflege-belege
 !/dateien/systempflege-status
 !/dateien/systempflege-update
 !/dateien/systempflege-verwalten

@@ -3,6 +3,7 @@
 
   systempflege-app                    Fenster öffnen (und das Symbol in der Leiste, falls es fehlt)
   systempflege-app --seite programme  Fenster gleich mit dieser Seite öffnen (allgemein, programme, schutz, sicherung)
+  systempflege-app --frag             Fenster öffnen und gleich lostippen (Tastenkürzel Super + W)
   systempflege-app --symbol           nur das Symbol in der Leiste (startet mit der Anmeldung)
 
 Symbol und Fenster sind zwei getrennte Programme: Das Symbol läuft dauernd und braucht kaum Speicher, das
@@ -130,6 +131,7 @@ def symbol():
     from gi.repository import Gio, GLib
     V = GLib.Variant
     schleife = GLib.MainLoop()
+    Gio.Subprocess.new([str(HIER / "systempflege-helfer"), "--erinnerungen"], Gio.SubprocessFlags.NONE)      # nach einem Neustart wieder stellen
     bus = Gio.bus_get_sync(Gio.BusType.SESSION)
 
     def oeffnen():
@@ -274,17 +276,23 @@ button.kachel:checked image {{ color: {akzent}; }}
 .schmal button.kachel {{ padding: 14px 16px; }}
 .warnung, row image.zeichen.warnung {{ color: {warnung}; }}
 row image.zeichen.gut {{ color: {akzent}; }}
+entry.frage {{ min-height: 46px; border-radius: 14px; padding: 0 16px; font-size: 1.05em; background: {flaeche}; border: 1px solid {rand};
+               outline-offset: -2px; box-shadow: none; }}
+entry.frage image {{ color: {leise}; }}
 .stand {{ font-size: 1.35em; font-weight: 600; }}
 progressbar.duenn trough, progressbar.duenn progress {{ min-height: 4px; border-radius: 2px; }}
 """
 
 
-def fenster(startseite, maske_datei="", log_datei="", lauf_pid=""):
+def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False):
     """Mit maske_datei: die Auswahl vor dem ersten Lauf, aufgerufen von einrichten.sh."""
     import gi
     gi.require_version("Gtk", "4.0")
     gi.require_version("Adw", "1")
     from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk
+    if not maske_datei:         # erst hier, damit das Symbol in der Leiste schlank bleibt
+        B = laden("belege")
+        H = B.H
 
     TAKTE = [(1, "Täglich"), (7, "Wöchentlich")]
     HOCH, QUER, MITTE = Gtk.Orientation.VERTICAL, Gtk.Orientation.HORIZONTAL, Gtk.Align.CENTER
@@ -786,6 +794,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid=""):
             self.stand.set_text(titel)
             self.stand.set_css_classes(["stand"] if gut else ["stand", "warnung"])
             self.stand_text.set_text(dazu)
+            self.belege_zeile()
             self.schutz_zeigen()
             self.r_ordner.set_sensitive(S.ziel_da(self.k))
 
@@ -799,10 +808,161 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid=""):
         # ---- Seite „Allgemein“
         def seite_allgemein(self):
             self.stand, self.stand_text = beschriftung("stand"), beschriftung("leise")
-            kopf = kasten(HOCH, 4, logo(88, 10), self.stand, self.stand_text, margin_bottom=8)
+            kopf = kasten(HOCH, 4, logo(88, 10), self.stand, self.stand_text)
             fassung = text_aus("/usr/local/share/systempflege/version")
-            return self.seite(kasten(HOCH, 28, kopf, self.energie_gruppe(), self.pflege_gruppe(),
+            return self.seite(kasten(HOCH, 28, kopf, self.frage_gruppe(), self.energie_gruppe(), self.pflege_gruppe(),
                                      beschriftung("leise", "caption", label=f"{S.NAME} {fassung}")), 620)[1]
+
+        # ---- „Frag Wichtel“: eine Zeile, eine Antwort. Was etwas verändert, wird erst gezeigt und dann bestätigt.
+        def frage_gruppe(self):
+            self.frage = Gtk.Entry(placeholder_text="Was soll ich tun?", css_classes=["frage"], max_length=300,
+                                   primary_icon_name=ZEICHEN_NAME, primary_icon_activatable=False,
+                                   secondary_icon_name="wichtel-los-symbolic", secondary_icon_tooltip_text="Los")
+            self.frage.update_property([Gtk.AccessibleProperty.LABEL], ["Was soll ich tun?"])
+            self.frage.connect("activate", self.gefragt)
+            self.frage.connect("icon-release", lambda _f, wo: wo == Gtk.EntryIconPosition.SECONDARY and self.gefragt())
+            self.antwort = kasten(HOCH, 0, visible=False)
+            self.z_belege = oeffner(mit_zeichen(Adw.ActionRow(title="Belege"), "dokument"), self.belege_oeffnen)
+            self.z_belege.add_suffix(Gtk.Image(icon_name="wichtel-los-symbolic", pixel_size=16, css_classes=["zeichen"]))
+            self.g_belege = gruppe(self.z_belege)
+            self.denkt = ""             # die Frage, über der die KI gerade sitzt
+            self.nummer = 0             # zählt mit, damit eine späte Antwort keine neuere überschreibt
+            return kasten(HOCH, 12, self.frage, self.antwort, self.g_belege)
+
+        def fragen(self):               # vom Tastenkürzel aufgerufen
+            self.seiten.set_visible_child_name("allgemein")
+            self.frage.grab_focus()
+
+        def antworten(self, *zeilen):
+            while kind := self.antwort.get_first_child():
+                self.antwort.remove(kind)
+            if zeilen:
+                self.antwort.append(gruppe(*zeilen))
+            self.antwort.set_visible(bool(zeilen))
+
+        def antwortzeile(self, titel, zeichen, dazu="", farbe=""):
+            z = Adw.ActionRow(title=GLib.markup_escape_text(titel), subtitle=GLib.markup_escape_text(dazu), title_lines=0)
+            z.add_prefix(Gtk.Image(icon_name=f"wichtel-{zeichen}-symbolic", pixel_size=20, css_classes=["zeichen", farbe] if farbe else ["zeichen"]))
+            return z
+
+        def gefragt(self, *_):
+            satz_neu = self.frage.get_text().strip()
+            if satz_neu and satz_neu == self.denkt:      # schon unterwegs
+                return
+            self.nummer += 1
+            self.denkt = ""
+            if not satz_neu:
+                self.antworten()
+                return
+            w, nummer = H.verstehen(satz_neu, mit_ki=False), self.nummer
+            if not w.get("unklar") or not P.installiert("gemma"):
+                self.verstanden(w, nummer)
+                return
+            dreher = Gtk.Spinner(valign=MITTE)
+            dreher.start()
+            z = self.antwortzeile("Ich denke nach …", "prozessor", "" if P.ki_bereit() else "Die lokale KI wacht erst auf. Das kann eine Minute dauern, danach geht es schneller.")
+            z.add_suffix(dreher)
+            self.antworten(z)
+            self.denkt = satz_neu
+            threading.Thread(target=lambda: GLib.idle_add(self.verstanden, H.verstehen(satz_neu), nummer), daemon=True).start()
+
+        def verstanden(self, w, nummer):
+            if nummer != self.nummer:
+                return
+            self.denkt = ""
+            if "nein" in w:
+                zeilen = [self.antwortzeile(w["nein"], "hinweis")]
+                if w.get("unklar") and not P.installiert("gemma"):
+                    z = oeffner(self.antwortzeile("Freier sprechen", "prozessor", "Die lokale KI versteht auch umständliche Sätze. Du findest sie unter „Programme“."),
+                                lambda: self.seiten.set_visible_child_name("programme"))
+                    z.add_suffix(Gtk.Image(icon_name="wichtel-los-symbolic", pixel_size=16, css_classes=["zeichen"]))
+                    zeilen.append(z)
+                self.antworten(*zeilen)
+                self.frage.select_region(0, -1)
+                return
+            if not w["fragt"]:
+                self.ausfuehren(w, nummer)
+                return
+            z = self.antwortzeile(w["satz"], w["zeichen"], "So hat es die lokale KI verstanden." if w["ki"] else "")
+            nein, ja = knopf("Nein", lambda *_: (self.antworten(), self.frage.grab_focus())), knopf("Ja", lambda *_: self.ausfuehren(w, nummer))
+            nein.add_css_class("flat")
+            ja.add_css_class("suggested-action")
+            z.add_suffix(kasten(QUER, 6, nein, ja, valign=MITTE))
+            self.antworten(z)
+            ja.grab_focus()             # noch einmal Enter genügt
+
+        def ausfuehren(self, w, nummer):
+            if w["aktion"] == "belege_zeigen":
+                self.antworten()
+                self.frage.set_text("")
+                if P.installiert("gemma"):
+                    self.belege_oeffnen()
+                else:
+                    self.antworten(self.antwortzeile("Belege liest die lokale KI. Du schaltest sie unter „Programme“ ein.", "hinweis"))
+                return
+            if w["aktion"] == "zustand_zeigen":
+                titel, dazu, gut = zustand()
+                self.antworten(self.antwortzeile(titel, "haken" if gut else "achtung", dazu + self.schutz_satz(), "gut" if gut else "warnung"))
+                self.frage.select_region(0, -1)
+                return
+            if w["aktion"] == "programm_oeffnen":       # Fenster öffnen muss der Haupt-Ablauf
+                self.erledigt(H.tun(w["aktion"], w["wert"]), nummer)
+                return
+            dreher = Gtk.Spinner(valign=MITTE)
+            dreher.start()
+            z = self.antwortzeile(w["satz"], w["zeichen"])
+            z.add_suffix(dreher)
+            self.antworten(z)
+            threading.Thread(target=lambda: GLib.idle_add(self.erledigt, H.tun(w["aktion"], w["wert"]), nummer), daemon=True).start()
+
+        def schutz_satz(self):
+            punkte = [p for p in W.ergebnis().get("punkte", []) if p["stand"] == W.HINWEIS]
+            google, ordner = self.dd.get_string("last-backup") if self.dd and self.k["google"] else "", S.lesen(S.STAND).get("ordner_zuletzt") if self.k["ordner_an"] else ""
+            sicher = max(google or "", ordner or "")
+            return (f"\nSchutz: {'ein Hinweis' if len(punkte) == 1 else f'{len(punkte)} Hinweise'} auf der Seite „Schutz“." if punkte else "\nSchutz: alles in Ordnung.") + (
+                f"\nLetzte Sicherung: {S.zeit_text(sicher)}." if self.k["google"] or self.k["ordner_an"] else "\nSicherung: nicht eingerichtet.")
+
+        def erledigt(self, e, nummer):
+            self.auffrischen()
+            if nummer != self.nummer:
+                return
+            gut = "fehler" not in e
+            zeilen = [self.antwortzeile(e["text"] if gut else e["fehler"], "haken" if gut else "hinweis", farbe="gut" if gut else "")]
+            for name, pfad, dazu in e.get("dateien", []):
+                z = oeffner(mit_zeichen(Adw.ActionRow(title=GLib.markup_escape_text(name), subtitle=GLib.markup_escape_text(dazu), title_lines=1),
+                                        "mappe" if os.path.isdir(pfad) else "dokument"), lambda p=pfad: self.datei_oeffnen(p))
+                zeigen = Gtk.Button(icon_name="wichtel-mappe-symbolic", tooltip_text="Im Ordner zeigen", css_classes=["flat"], valign=MITTE)
+                zeigen.connect("clicked", lambda _b, p=pfad: self.im_ordner(p))
+                if not os.path.isdir(pfad):
+                    z.add_suffix(zeigen)
+                zeilen.append(z)
+            self.antworten(*zeilen)
+            self.frage.grab_focus()         # markiert den Text, das nächste Wort ersetzt ihn
+
+        def datei_oeffnen(self, pfad):
+            try:
+                Gio.AppInfo.launch_default_for_uri(Gio.File.new_for_path(pfad).get_uri())
+            except GLib.Error:
+                self.im_ordner(pfad)
+
+        def im_ordner(self, pfad):
+            self.get_application().get_dbus_connection().call(
+                "org.freedesktop.FileManager1", "/org/freedesktop/FileManager1", "org.freedesktop.FileManager1", "ShowItems",
+                GLib.Variant("(ass)", ([Gio.File.new_for_path(pfad).get_uri()], "")), None, Gio.DBusCallFlags.NONE, -1, None, None)
+
+        # ---- Belege
+        def belege_zeile(self):
+            self.g_belege.set_visible(P.installiert("gemma"))
+            if P.installiert("gemma"):
+                s = B.stand()
+                offen, neu = len(s["vorschlaege"]), len(B.neue(s))
+                self.z_belege.set_subtitle(f"{offen} {'wartet' if offen == 1 else 'warten'} auf dich" if offen
+                                           else f"{neu} neue {'Datei' if neu == 1 else 'Dateien'} noch nicht gelesen" if neu else "Nichts Neues")
+
+        def belege_oeffnen(self):
+            d = Belege(self)
+            d.connect("closed", lambda *_: self.auffrischen())
+            d.present(self)
 
         def modus_waehlen(self, name):
             if name == modus_lesen():
@@ -990,6 +1150,159 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid=""):
         def ziel_oeffnen(self):
             Gio.AppInfo.launch_default_for_uri(Gio.File.new_for_path(self.k["ziel"]).get_uri())
 
+    class Belege(Adw.Dialog):
+        """Vorschläge der lokalen KI ansehen, ändern, ablegen und zurücknehmen."""
+
+        def __init__(self, fenster):
+            super().__init__(title="Belege", content_width=660, content_height=640)
+            self.fenster, self.zeilen, self.k, self.offen, self.gesamt = fenster, {}, B.konfiguration(), True, 0
+            self.connect("closed", lambda *_: setattr(self, "offen", False))
+            self.b_lesen, self.d_lesen = knopf("Jetzt lesen", self.lesen), Gtk.Spinner(valign=MITTE, visible=False)
+            self.g_neu = Adw.PreferencesGroup(header_suffix=kasten(QUER, 10, self.d_lesen, self.b_lesen))
+            self.g_alt = Adw.PreferencesGroup(title="Zuletzt abgelegt")
+            self.alte = []
+            nachts = Adw.SwitchRow(title="Jede Nacht neue Dateien lesen", subtitle="Um 3 Uhr, nur am Netzteil und mit niedriger Priorität", active=self.k["nachts"])
+            nachts.connect("notify::active", lambda z, _: self.merken("nachts", z.get_active()))
+            self.z_ordner = {}
+            for was, titel, zeichen in (("eingang", "Eingang", "mappe"), ("ablage", "Ablage", "archiv")):
+                z = mit_zeichen(Adw.ActionRow(title=titel, subtitle=GLib.markup_escape_text(H.kurz(self.k[was]))), zeichen)
+                z.add_suffix(knopf("Ändern", lambda _b, was=was: self.ordner_waehlen(was)))
+                self.z_ordner[was] = z
+            inhalt = kasten(HOCH, 28, self.g_neu, self.g_alt, gruppe(mit_zeichen(nachts, "mond"), *self.z_ordner.values(), titel="Einstellungen"))
+            self.b_ablegen = Gtk.Button(css_classes=["pill", "suggested-action"], halign=MITTE, margin_top=12, margin_bottom=16)
+            self.b_ablegen.connect("clicked", self.ablegen)
+            self.unten = Gtk.Revealer(child=self.b_ablegen)
+            self.toasts = Adw.ToastOverlay(child=Grund.seite(inhalt, 600)[1])
+            ansicht = Adw.ToolbarView(content=self.toasts, bottom_bar_style=Adw.ToolbarStyle.RAISED_BORDER)
+            ansicht.add_top_bar(Adw.HeaderBar())
+            ansicht.add_bottom_bar(self.unten)
+            self.set_child(ansicht)
+            self.zeigen()
+            if B.liest_gerade():            # nachts oder von einem früheren Fenster angestoßen
+                self.mitlesen()
+
+        def zeigen(self):
+            """Auch während des Lesens: Neues kommt dazu, schon geänderte Zeilen bleiben, wie sie sind."""
+            s, liest = B.stand(), B.liest_gerade()
+            da = {v["id"] for v in s["vorschlaege"]}
+            for nr in [nr for nr in self.zeilen if nr not in da]:
+                self.g_neu.remove(self.zeilen.pop(nr)[0])
+            for v in s["vorschlaege"]:
+                if v["id"] not in self.zeilen:
+                    self.vorschlag_zeile(v)
+            for z in self.alte:
+                self.g_alt.remove(z)
+            offen, neu = len(da), len(B.neue(s))
+            self.gesamt = max(self.gesamt, neu) if liest else 0
+            self.g_neu.set_title(f"{offen} {'Vorschlag' if offen == 1 else 'Vorschläge'}" if offen else "Noch keine Vorschläge" if liest else "Nichts abzulegen")
+            self.g_neu.set_description(
+                f"Liest Datei {min(self.gesamt - neu + 1, self.gesamt)} von {self.gesamt} …" if liest else
+                f"{neu} neue {'Datei' if neu == 1 else 'Dateien'} im Eingang" if neu else
+                "Haken prüfen, bei Bedarf aufklappen und ändern." if offen else "Neue PDF-Dateien und Fotos im Eingang liest die lokale KI.")
+            self.b_lesen.set_visible(bool(neu) and not liest)
+            self.d_lesen.set_visible(liest)
+            (self.d_lesen.start if liest else self.d_lesen.stop)()
+            self.alte = []
+            for a in reversed(s["abgelegt"][-5:]):
+                nach = Path(a["nach"])
+                z = Adw.ActionRow(title=GLib.markup_escape_text(nach.name), subtitle=GLib.markup_escape_text(H.kurz(nach.parent)), title_lines=3)
+                oeffner(z, lambda p=str(nach): self.fenster.im_ordner(p))
+                z.add_suffix(knopf("Zurücklegen", lambda _b, p=a["nach"]: self.zurueck([p])))
+                self.g_alt.add(z)
+                self.alte.append(z)
+            self.g_alt.set_visible(bool(self.alte))
+            self.zaehlen()
+
+        def vorschlag_zeile(self, v):
+            von = Path(v["datei"])
+            haken = Gtk.CheckButton(active=not v["zweifel"], valign=MITTE, css_classes=["selection-mode"])
+            haken.update_property([Gtk.AccessibleProperty.LABEL], [f"{v['name']} ablegen"])
+            z = Adw.ExpanderRow(title=GLib.markup_escape_text(v["name"]), title_lines=3)
+            z.add_prefix(haken)
+            pfeil_ersetzen(z)
+            name = Adw.EntryRow(title="Name", text=v["name"].removesuffix(von.suffix.lower()))
+            arten = list(B.ARTEN)
+            art = Adw.ComboRow(title="Ordner", model=Gtk.StringList.new([B.ARTEN[a][1] for a in arten]), selected=arten.index(v["art"]))
+
+            def beschriften(*_):
+                z.set_title(GLib.markup_escape_text((name.get_text().strip() or "Beleg") + von.suffix.lower()))
+                z.set_subtitle(GLib.markup_escape_text(f"{B.ARTEN[arten[art.get_selected()]][1]}, {B.jahr_aus(name.get_text(), v['jahr'])}  ·  bisher {von.name}"
+                                                       + (f"\nBitte prüfen: {v['zweifel']}" if v["zweifel"] else "")))
+            name.connect("changed", beschriften)
+            art.connect("notify::selected", beschriften)
+            haken.connect("toggled", lambda *_: self.zaehlen())
+            beschriften()
+            ansehen = oeffner(Adw.ActionRow(title="Datei ansehen"), lambda: self.fenster.datei_oeffnen(v["datei"]))
+            ansehen.add_suffix(Gtk.Image(icon_name="wichtel-extern-symbolic", pixel_size=16, css_classes=["zeichen"]))
+            lassen = oeffner(Adw.ActionRow(title="Liegen lassen", subtitle="Der Vorschlag verschwindet, die Datei bleibt, wo sie ist"), lambda: self.verwerfen(v["id"]))
+            for kind in (name, art, ansehen, lassen):
+                z.add_row(kind)
+            self.g_neu.add(z)
+            self.zeilen[v["id"]] = (z, haken, name, lambda: arten[art.get_selected()])
+
+        def zaehlen(self):
+            n = sum(h.get_active() for _, h, *_ in self.zeilen.values())
+            self.b_ablegen.set_label(f"{n} {'Beleg' if n == 1 else 'Belege'} ablegen")
+            self.unten.set_reveal_child(n > 0)
+
+        def toast(self, text, zurueck=None):
+            t = Adw.Toast(title=GLib.markup_escape_text(text), timeout=8)
+            if zurueck:
+                t.set_button_label("Rückgängig")
+                t.connect("button-clicked", lambda *_: self.zurueck(zurueck))
+            self.toasts.add_toast(t)
+
+        def ablegen(self, *_):
+            vorher = {a["nach"] for a in B.stand()["abgelegt"]}
+            gut, fehler = B.ablegen({nr: {"name": name.get_text(), "art": art()} for nr, (_, h, name, art) in self.zeilen.items() if h.get_active()})
+            self.zeigen()
+            self.toast(" ".join([f"{gut} {'Beleg' if gut == 1 else 'Belege'} abgelegt."] * bool(gut) + fehler[:1]),
+                       [a["nach"] for a in B.stand()["abgelegt"] if a["nach"] not in vorher])
+
+        def zurueck(self, ziele):
+            n = B.zuruecklegen(ziele)
+            self.zeigen()
+            self.toast("Wieder da, wo es war." if n == len(ziele) else "Die Datei liegt nicht mehr dort.")
+
+        def verwerfen(self, nr):
+            B.verwerfen([nr])
+            self.zeigen()
+
+        def merken(self, was, wert):
+            self.k[was] = wert
+            B.speichern(self.k)
+
+        def ordner_waehlen(self, was):
+            def gewaehlt(dialog, ergebnis):
+                try:
+                    pfad = dialog.select_folder_finish(ergebnis).get_path()
+                except GLib.Error:
+                    return
+                self.merken(was, pfad)
+                self.z_ordner[was].set_subtitle(GLib.markup_escape_text(H.kurz(pfad)))
+                self.zeigen()
+            start = self.k[was] if os.path.isdir(self.k[was]) else str(S.HEIM)
+            Gtk.FileDialog(title="Welchen Ordner soll die KI lesen?" if was == "eingang" else "Wohin mit den Belegen?", accept_label="Auswählen",
+                           initial_folder=Gio.File.new_for_path(start)).select_folder(self.fenster, None, gewaehlt)
+
+        def lesen(self, *_):
+            self.b_lesen.set_visible(False)
+            self.toast("Etwa eine halbe Minute pro Datei, auch bei geschlossenem Fenster.")
+
+            def fertig(rc, text):
+                self.zeigen()
+                if rc or not text:
+                    self.toast(text.splitlines()[-1] if text else "Das hat nicht geklappt.")
+            self.fenster.im_hintergrund([str(HIER / "systempflege-belege"), "--lesen"], fertig)
+            self.mitlesen()
+
+        def mitlesen(self):
+            def nachsehen():
+                if self.offen:
+                    self.zeigen()
+                return self.offen and B.liest_gerade()
+            GLib.timeout_add_seconds(2, nachsehen)
+
     class Einrichtung(Grund):
         """Vor dem ersten Lauf: auswählen, speichern, zusehen. Vor dem Speichern wird nichts verändert."""
         maske = True
@@ -1162,7 +1475,10 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid=""):
             return
         subprocess.Popen([str(HIER / "systempflege-app"), "--symbol"], start_new_session=True,
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        (a.get_active_window() or Fenster(a)).present()
+        f = a.get_active_window() or Fenster(a)
+        f.present()
+        if fragen:
+            f.fragen()
 
     app = Adw.Application(application_id=EINRICHTUNG_ID if maske_datei else APP_ID)
     GLib.set_application_name(S.NAME)
@@ -1170,6 +1486,9 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid=""):
     ende.connect("activate", lambda *_: app.quit())
     app.add_action(ende)
     app.set_accels_for_action("window.close", ["<Control>w"])
+    frag = Gio.SimpleAction.new("frag", None)
+    frag.connect("activate", lambda *_: (aktivieren(app), app.get_active_window().fragen()))
+    app.add_action(frag)
 
     def gestalten(_app):
         anzeige, farben, stil = Gdk.Display.get_default(), Adw.StyleManager.get_default(), Gtk.CssProvider()
@@ -1185,6 +1504,9 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid=""):
     if maske_datei:         # den Eintrag legt einrichten.sh an, damit im Dock gleich das richtige Zeichen steht
         app.connect("shutdown", lambda *_: (P.EINTRAEGE / f"{EINRICHTUNG_ID}.desktop").unlink(missing_ok=True))
     app.connect("activate", aktivieren)
+    if fragen and app.register(None) and app.get_is_remote():       # das Fenster ist schon offen: dort weitermachen
+        app.activate_action("frag", None)
+        return 0
     return app.run([sys.argv[0]])
 
 
@@ -1192,6 +1514,8 @@ if __name__ == "__main__":
     art = sys.argv[1:]
     if art == ["--symbol"]:
         sys.exit(symbol())
+    if art == ["--frag"]:
+        sys.exit(fenster("allgemein", fragen=True))
     if len(art) == 4 and art[0] == "--einrichtung":
         sys.exit(fenster("", *art[1:]))
     if art and not (len(art) == 2 and art[0] == "--seite" and art[1] in ("allgemein", "programme", "schutz", "sicherung")):

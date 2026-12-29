@@ -78,6 +78,19 @@ if [[ "${XDG_CURRENT_DESKTOP:-}" == *GNOME* ]] && [ ! -f "$BERICHTE/leiste-einge
   esac && touch "$BERICHTE/leiste-eingerichtet" \
     && echo "  ✓ Leiste mit Uhr und Symbolen steht nach dem nächsten Anmelden unten."
 fi
+# Tastenkürzel Super + W einmalig anlegen, wenn es noch frei ist. Wer es löscht oder ändert, behält das
+if [[ "${XDG_CURRENT_DESKTOP:-}" == *GNOME* ]] && [ ! -f "$BERICHTE/kuerzel-eingerichtet" ] && command -v gsettings >/dev/null; then
+  s=org.gnome.settings-daemon.plugins.media-keys; pfad=/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/wichtel/
+  liste=$(gsettings get $s custom-keybindings 2>/dev/null | sed 's/^@as //')
+  if [ -n "$liste" ] && ! gsettings list-recursively | grep -iF "'<Super>w'" >/dev/null; then
+    gsettings set "$s.custom-keybinding:$pfad" name "$NAME fragen"
+    gsettings set "$s.custom-keybinding:$pfad" command "systempflege-app --frag"
+    gsettings set "$s.custom-keybinding:$pfad" binding "<Super>w"
+    case "$liste" in *"$pfad"*) ;; '[]') gsettings set $s custom-keybindings "['$pfad']" ;; *) gsettings set $s custom-keybindings "${liste%]}, '$pfad']" ;; esac
+    echo "  ✓ Super + W öffnet die Eingabezeile."
+  fi
+  touch "$BERICHTE/kuerzel-eingerichtet"
+fi
 echo "  ✓ X schließt nur das Fenster. Beenden: Rechtsklick auf das Symbol."
 
 printf '\n▶ Datensicherung\n'
