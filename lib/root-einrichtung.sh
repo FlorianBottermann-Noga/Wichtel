@@ -124,11 +124,11 @@ rm -f /usr/local/share/applications/de.systempflege.Datensicherung.desktop /usr/
 for f in extension.js metadata.json; do
   install -Dm644 "$HIER/dateien/leiste-unten/$f" "/usr/share/gnome-shell/extensions/leiste-unten@systempflege/$f"
 done
-# Energiemodus umschalten darf jeder Verwalter dieses Rechners ohne Passwort – aber nur genau diese drei Aufrufe
+# Energiemodus und Dienst der lokalen KI umschalten darf jeder Verwalter dieses Rechners ohne Passwort – aber nur genau diese Aufrufe
 regel=$(mktemp)
-printf '%%sudo ALL=(root) NOPASSWD: /usr/local/sbin/systempflege-energie leistung, /usr/local/sbin/systempflege-energie ausgewogen, /usr/local/sbin/systempflege-energie sparen\n' > "$regel"
+printf '%%sudo ALL=(root) NOPASSWD: /usr/local/sbin/systempflege-energie leistung, /usr/local/sbin/systempflege-energie ausgewogen, /usr/local/sbin/systempflege-energie sparen, /usr/local/sbin/systempflege-verwalten ki an, /usr/local/sbin/systempflege-verwalten ki aus, /usr/local/sbin/systempflege-verwalten ki immer, /usr/local/sbin/systempflege-verwalten ki bedarf\n' > "$regel"
 if visudo -cqf "$regel"; then install -m440 "$regel" /etc/sudoers.d/systempflege-energie; ok "„$NAME“ installiert: Fenster und Symbol in der Leiste."
-else warn "Regel für den Energiemodus fehlerhaft – nicht übernommen."; fi
+else warn "Regel zum Umschalten ohne Passwort fehlerhaft – nicht übernommen."; fi
 rm -f "$regel"
 # Programme installieren und entfernen geht im Fenster nur nach Passwortabfrage
 sed "s/@NAME@/$NAME/" "$HIER/dateien/de.systempflege.policy" > /usr/share/polkit-1/actions/de.systempflege.policy
@@ -250,7 +250,7 @@ if [ -n "$WEG" ]; then
   /usr/local/sbin/systempflege-verwalten entfernen $WEG
 fi
 for b in $BAUSTEINE; do
-  case "$b" in claude) schritt "Claude" ;; chrome) schritt "Google Chrome für die Web-Apps" ;; pdf) schritt "Dokument als PDF" ;; virenschutz) schritt "Virenscanner" ;; *) continue ;; esac
+  case "$b" in claude) schritt "Claude" ;; chrome) schritt "Google Chrome für die Web-Apps" ;; gemma) schritt "Lokale KI, lädt rund 7 GB" ;; pdf) schritt "Dokument als PDF" ;; virenschutz) schritt "Virenscanner" ;; *) continue ;; esac
   /usr/local/sbin/systempflege-verwalten installieren "$b"
 done
 

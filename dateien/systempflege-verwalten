@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # systempflege-verwalten – der Teil, der root braucht, um einzelne Programme zu installieren und zu entfernen.
 #
-#   systempflege-verwalten installieren <claude|chrome|pdf|virenschutz> …
-#   systempflege-verwalten entfernen    <claude|chrome|pdf|virenschutz> …
+#   systempflege-verwalten installieren <claude|chrome|gemma|pdf|virenschutz> …
+#   systempflege-verwalten entfernen    <claude|chrome|gemma|pdf|virenschutz> …
+#   systempflege-verwalten ki           an | aus | immer | bedarf      (ohne Passwort erlaubt, schaltet nur den Dienst der lokalen KI)
 #   systempflege-verwalten updates      an | aus
 #   systempflege-verwalten neustart     nachts | nein
 #
@@ -105,6 +106,37 @@ chrome_entfernen() {
   ok "Google Chrome entfernt."
 }
 
+# ---------------------------------------------------------------- Lokale KI: Gemma 4 als fertiges Paket von Ubuntu (Snap)
+# Das Paket sucht sich die passende Variante für Prozessor oder Grafikkarte selbst aus. Dienst und Chat-Seite hören nur auf 127.0.0.1.
+gemma_da() { snap list gemma4 >/dev/null 2>&1; }
+gemma_installieren() {
+  if ! gemma_da; then
+    command -v snap >/dev/null || installiere gemma-snapd snapd || { warn "Snap fehlt, die lokale KI wird ausgelassen."; return 1; }
+    local vorher; vorher=$(snap list 2>/dev/null | awk 'NR>1{print $1}')
+    snap install gemma4 || { warn "Die lokale KI ließ sich nicht installieren."; return 1; }
+    snap list | awk 'NR>1{print $1}' | grep -vxF "${vorher:--}" > "$PAKETE/gemma"
+    ki bedarf
+  fi
+  ok "Lokale KI: Gemma 4, $(snap list gemma4 | awk 'NR==2{print $2}'), Updates über Snap."
+}
+gemma_entfernen() {
+  local s; gemma_da || return 0
+  snap remove --purge gemma4 || { warn "Die lokale KI ließ sich nicht entfernen."; return 1; }
+  # Grundlagen, die nur dafür dazukamen. Was ein anderes Snap noch braucht, gibt Snap von selbst nicht her.
+  for s in $(grep -vx gemma4 "$PAKETE/gemma" 2>/dev/null); do snap remove --purge "$s" >/dev/null 2>&1; done
+  find /var/lib/snapd/cache -type f -links 1 -delete 2>/dev/null       # heruntergeladene Modelle, die niemand mehr benutzt
+  rm -f "$PAKETE/gemma"; ok "Lokale KI entfernt, samt Sprachmodell."
+}
+ki() {
+  gemma_da || { warn "Die lokale KI ist nicht installiert."; return 1; }
+  case "$1" in
+    an)     snap start gemma4 ;;
+    aus)    snap stop gemma4 ;;
+    immer)  snap start --enable gemma4 ;;
+    bedarf) snap stop --disable gemma4 ;;
+  esac >/dev/null
+}
+
 # ---------------------------------------------------------------- Dokument als PDF
 pdf_installieren() {
   local l leser="" fehlt=() p
@@ -193,11 +225,12 @@ rc=0
 case "$tat" in
   installieren|entfernen)
     [ $# -gt 0 ] || { echo "Welches Programm?"; exit 2; }
-    for p in "$@"; do case "$p" in claude|chrome|pdf|virenschutz) ;; *) echo "Unbekannt: $p"; exit 2 ;; esac; done
+    for p in "$@"; do case "$p" in claude|chrome|gemma|pdf|virenschutz) ;; *) echo "Unbekannt: $p"; exit 2 ;; esac; done
     for p in "$@"; do "${p}_$tat" || rc=1; done ;;
+  ki)       case "${1:-}" in an|aus|immer|bedarf) ki "$1" || rc=1 ;; *) echo "ki an | aus | immer | bedarf"; exit 2 ;; esac ;;
   updates)  case "${1:-}" in an) updates_an ;; aus) updates_aus ;; *) echo "updates an | aus"; exit 2 ;; esac ;;
   neustart) case "${1:-}" in nachts|nein) setze AUTO_NEUSTART "$1"; [ "$1" = nein ] && systemctl stop systempflege-neustart.timer 2>/dev/null; ok "Neustart nach Updates: $1" ;;
                              *) echo "neustart nachts | nein"; exit 2 ;; esac ;;
-  *) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
 exit "$rc"

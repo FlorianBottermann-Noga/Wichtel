@@ -412,7 +412,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid=""):
                 dreher = Gtk.Spinner(valign=MITTE, visible=False)
                 if p["startbar"]:
                     z = Adw.ExpanderRow(title=p["name"], subtitle=p["text"])
-                    s = Adw.SwitchRow(title="Mit dem System starten", active=P.startet(nr))
+                    s = Adw.SwitchRow(title=p.get("start_titel", "Mit dem System starten"), subtitle=p.get("start_text", ""), active=P.startet(nr))
                     s.connect("notify::active", lambda s, _, n: not self.fuellt and self.start_waehlen(n, s.get_active()), nr)
                     haken.bind_property("active", z, "enable-expansion", GObject.BindingFlags.SYNC_CREATE)
                     z.add_row(darunter(s))
@@ -432,7 +432,11 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid=""):
             if self.fuellt:
                 return
             if haken.get_active():
-                self.programm_an(nr)
+                if grund := P.hindernis(nr):
+                    self.haken_setzen(nr, False)
+                    self.hinweis("Dafür reicht der Rechner nicht", grund)
+                else:
+                    self.programm_an(nr)
             elif P.installiert(nr):
                 self.fragen_ob_weg(nr)
             else:
@@ -830,6 +834,8 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid=""):
             self.g_programme.set_sensitive(False)
             self.dreher_p[nr].set_visible(True)
             self.dreher_p[nr].start()
+            if an and P.PROGRAMME[nr].get("braucht_platz_gb"):
+                self.toast(f"{name} lädt mehrere GB. Das Fenster darfst du schließen.")
 
             def fertig(rc, text):
                 self.g_programme.set_sensitive(True)
@@ -935,7 +941,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid=""):
             maske.with_suffix(".neu").replace(maske)        # darauf wartet einrichten.sh
             self.unten.set_reveal_child(False)
             self.stapel.set_visible_child_name("lauf")
-            self.gesamt, self.anteil = 16 + len({P.baustein(nr) for nr in programme}), 0.0
+            self.gesamt, self.anteil = 16 + len({b for nr in programme for b in P.bausteine(nr)}), 0.0
             GLib.timeout_add(400, self.nachsehen)
 
         # ---- Fortschritt: liest das Protokoll mit

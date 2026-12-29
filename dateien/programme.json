@@ -12,6 +12,12 @@
    "symbole": ["https://www.google.com/s2/favicons?domain=gemini.google.com&sz=256"],
    "loescht": "Das Programm, die Anmeldung und alle lokalen Dateien werden gelöscht. Was in deinem Google-Konto liegt, bleibt."},
 
+  {"id": "gemma", "name": "Lokale KI", "text": "Gemma 4, bleibt ganz auf diesem Rechner, lädt rund 7 GB", "zeichen": "prozessor", "art": "web", "startbar": true,
+   "vorgabe": false, "dazu": ["gemma"], "braucht_ram_gb": 8, "braucht_platz_gb": 15,
+   "start_titel": "Dauerhaft bereithalten", "start_text": "Belegt rund 5 GB Arbeitsspeicher. Sonst läuft sie nur, solange ihr Fenster offen ist.",
+   "adresse": "http://127.0.0.1:8337/", "fenster": "chrome-127.0.0.1__-Default", "fenster_x11": "127.0.0.1", "symbol": "wichtel-prozessor-symbolic",
+   "loescht": "Das Programm, das Sprachmodell und alle Gespräche mit der lokalen KI werden gelöscht. Sie liegen nur auf diesem Rechner und sind danach weg."},
+
   {"id": "drive", "name": "Google Drive", "text": "Deine Dateien bei Google", "zeichen": "wolke", "art": "web", "startbar": true,
    "adresse": "https://drive.google.com/drive/my-drive", "fenster": "chrome-drive.google.com__drive_my-drive-Default", "fenster_x11": "drive.google.com__drive_my-drive",
    "symbole": ["https://www.gstatic.com/images/branding/productlogos/drive_2026/v1/web-512dp/logo_drive_2026_color_1x_web_512dp.png",

@@ -63,6 +63,7 @@ Auf der Seite „Programme“ stehen alle Programme mit einem Haken. Die Zeile a
 |---|---|
 | **Claude** | Claude Desktop aus Anthropics offizieller Paketquelle |
 | **Meta Muse, Google Gemini, Google Drive, WhatsApp Web** | Web-Apps mit eigenem Fenster, siehe unten |
+| **Lokale KI** | Gemma 4 von Google als fertiges Paket von Ubuntu, anfangs abgeschaltet, siehe unten |
 | **Dokument als PDF** | öffnet Word-Dateien als PDF und wandelt sie um |
 | **Virenscanner** | ClamAV mit wöchentlichem Scan |
 
@@ -72,6 +73,21 @@ Auf der Seite „Programme“ stehen alle Programme mit einem Haken. Die Zeile a
 - **Google Chrome** geht mit der letzten Web-App, aber nur, wenn Wichtel es mitgebracht hat und du es nicht als Browser benutzt.
 - **Passwort:** Wo Pakete installiert oder entfernt werden, fragt das System nach deinem Passwort.
 - **Im Terminal:** `systempflege-programme --status`, `systempflege-programme hinzufuegen muse`, `systempflege-programme entfernen muse` (ohne Rückfrage).
+
+## Lokale KI
+
+Ein KI-Assistent, der auf dem Rechner selbst läuft: Modell, Dienst und Gespräche bleiben hier, deine Fragen gehen nicht ins Internet. Er beginnt abgeschaltet, ein Haken unter „Programme“ holt ihn dazu.
+
+- **Paket:** das Snap `gemma4`, herausgegeben von Ubuntu. Es sucht sich selbst aus, was am besten passt: Prozessor, NVIDIA-, AMD- oder Intel-Grafik.
+- **Voraussetzung:** 8 GB Arbeitsspeicher (mit 16 GB bleibt genug für andere Programme) und 15 GB freier Speicherplatz. Reicht es nicht, sagt Wichtel das, statt etwas zu laden.
+- **Download:** rund 7 GB, das dauert je nach Leitung einige Minuten bis eine Stunde. Das Fenster darf dabei zu sein.
+- **Nur bei Bedarf:** Der Dienst startet mit dem Fenster und endet mit ihm. So belegt er den Arbeitsspeicher (rund 5 GB) nur, solange du ihn brauchst. „Dauerhaft bereithalten“ lässt ihn immer laufen.
+- **Start:** Das Fenster öffnet sich, sobald das Sprachmodell geladen ist. Im Test dauerte das rund 15 Sekunden.
+- **Tempo:** Ohne Grafikkarte schreibt sie langsam. Schneller geht es, wenn du im Chat „Thinking on“ ausschaltest, dann überspringt sie das lange Vorüberlegen.
+- **Sprache:** Die Chat-Seite kommt von Ubuntu und ist englisch beschriftet. Die KI antwortet auf Deutsch.
+- **Für andere Programme:** Bei laufendem Dienst gibt es auf Port 8336 eine Schnittstelle im OpenAI-Format, nur von diesem Rechner aus. Die genaue Adresse zeigt `gemma4 status`.
+- **Aktuell:** kommt mit den Snap-Updates.
+- **Entfernen:** löscht Modell, Dienst und alle Gespräche.
 
 ## Fenster und Symbol in der Leiste
 
@@ -144,7 +160,7 @@ Für keinen dieser Dienste gibt es eine offizielle Linux-App. Wichtel richtet si
 
 - **Firewall (ufw):** eingehend gesperrt, schon genutzte Ports bleiben offen.
 - **Kernel und SSH:** maßvolle Kernel-Härtung, kein root-Login per SSH.
-- **Energiemodus ohne Passwort:** Eine eng gefasste `sudo`-Regel erlaubt genau die drei Umschaltbefehle, sonst nichts.
+- **Energiemodus ohne Passwort:** Eine eng gefasste `sudo`-Regel erlaubt genau die drei Umschaltbefehle und das Ein- und Ausschalten der lokalen KI, sonst nichts.
 - **Programme und Updates nur mit Passwort:** Das Fenster darf einen einzigen Verwaltungsbefehl starten (`systempflege-verwalten`), und der nimmt nur feste Wörter an.
 - **Telemetrie und Werbung:** keine Absturzberichte und Nutzungsstatistik an Ubuntu, keine Werbung in apt und im Terminal.
 
