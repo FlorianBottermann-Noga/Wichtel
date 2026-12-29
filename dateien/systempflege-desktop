@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# systempflege-desktop – Dauerbetrieb für die Sitzung des Benutzers:
+#   • nie Standby/Ruhezustand (Netzteil, Akku, Akku schwach, Deckel zu)
+#   • nie Energiespar-Profil, nie Abdunkeln
+#   • nie automatische Bildschirmsperre (manuell sperren bleibt möglich)
+#   • Bildschirm geht nur aus (ohne Sperre) nach BILDSCHIRM_AUS Minuten, 0 = nie
+# Läuft als normaler Benutzer; wird von einrichten.sh und systempflege-benutzer aufgerufen.
+set -u
+KONF=/etc/systempflege.conf; [ -r "$KONF" ] && . "$KONF"
+BILDSCHIRM_AUS="${BILDSCHIRM_AUS:-10}"
+sek=$(( BILDSCHIRM_AUS * 60 ))
+
+desktop="${XDG_CURRENT_DESKTOP:-}"
+if [ -z "$desktop" ]; then
+  pgrep -u "$USER" -x plasmashell >/dev/null && desktop=KDE
+  pgrep -u "$USER" -x gnome-shell  >/dev/null && desktop=GNOME
+  pgrep -u "$USER" -x cinnamon     >/dev/null && desktop=Cinnamon
+  pgrep -u "$USER" -x xfce4-session >/dev/null && desktop=XFCE
+fi
+
+case "$desktop" in
+  *KDE*)
+    kw=$(command -v kwriteconfig6 || command -v kwriteconfig5) || exit 0
+    cfg="${XDG_CONFIG_HOME:-$HOME/.config}"
+    vorher=$(cat "$cfg/powerdevilrc" "$cfg/kscreenlockerrc" 2>/dev/null | md5sum)
+    for p in AC Battery LowBattery; do
+      "$kw" --file powerdevilrc --group "$p" --group SuspendAndShutdown --key AutoSuspendAction 0
+      "$kw" --file powerdevilrc --group "$p" --group SuspendAndShutdown --key LidAction 0
+      "$kw" --file powerdevilrc --group "$p" --group Performance --key PowerProfile balanced
+      "$kw" --file powerdevilrc --group "$p" --group Display --key DimDisplayWhenIdle false
+      "$kw" --file powerdevilrc --group "$p" --group Display --key LockBeforeTurnOffDisplay false
+      if [ "$sek" -gt 0 ]; then
+        "$kw" --file powerdevilrc --group "$p" --group Display --key TurnOffDisplayWhenIdle true
+        "$kw" --file powerdevilrc --group "$p" --group Display --key TurnOffDisplayIdleTimeoutSec "$sek"
+      else
+        "$kw" --file powerdevilrc --group "$p" --group Display --key TurnOffDisplayWhenIdle false
+      fi
+    done
+    # Fast leerer Akku: sauber herunterfahren statt Ruhezustand (schützt vor Datenverlust)
+    "$kw" --file powerdevilrc --group BatteryManagement --key BatteryCriticalAction 8
+    "$kw" --file kscreenlockerrc --group Daemon --key Autolock false
+    "$kw" --file kscreenlockerrc --group Daemon --key LockOnResume false
+    if [ "$vorher" != "$(cat "$cfg/powerdevilrc" "$cfg/kscreenlockerrc" 2>/dev/null | md5sum)" ]; then
+      q=$(command -v qdbus6 || command -v qdbus)
+      [ -n "$q" ] && "$q" org.kde.screensaver /ScreenSaver configure >/dev/null 2>&1
+      systemctl --user restart plasma-powerdevil.service 2>/dev/null
+    fi
+    ;;
+  *GNOME*)
+    s=org.gnome.settings-daemon.plugins.power
+    gsettings set $s sleep-inactive-ac-type 'nothing'
+    gsettings set $s sleep-inactive-battery-type 'nothing'
+    gsettings set $s idle-dim false
+    gsettings set $s power-saver-profile-on-low-battery false 2>/dev/null
+    gsettings set org.gnome.desktop.screensaver lock-enabled false
+    gsettings set org.gnome.desktop.screensaver ubuntu-lock-on-suspend false 2>/dev/null
+    gsettings set org.gnome.desktop.session idle-delay "uint32 $sek"
+    ;;
+  *Cinnamon*)
+    s=org.cinnamon.settings-daemon.plugins.power
+    gsettings set $s sleep-inactive-ac-timeout 0
+    gsettings set $s sleep-inactive-battery-timeout 0
+    gsettings set $s lid-close-ac-action 'nothing'
+    gsettings set $s lid-close-battery-action 'nothing'
+    gsettings set $s idle-dim-battery false 2>/dev/null
+    gsettings set org.cinnamon.desktop.screensaver lock-enabled false
+    gsettings set org.cinnamon.desktop.session idle-delay "uint32 $sek"
+    ;;
+  *XFCE*)
+    x() { xfconf-query -c "$1" -p "$2" -n -t "$3" -s "$4" 2>/dev/null; }
+    x xfce4-power-manager /xfce4-power-manager/logind-handle-lid-switch bool true
+    x xfce4-power-manager /xfce4-power-manager/lock-screen-suspend-hibernate bool false
+    x xfce4-power-manager /xfce4-power-manager/inactivity-sleep-mode-on-ac uint 0
+    x xfce4-power-manager /xfce4-power-manager/inactivity-sleep-mode-on-battery uint 0
+    x xfce4-power-manager /xfce4-power-manager/brightness-on-battery uint 9
+    x xfce4-screensaver /lock/enabled bool false
+    x xfce4-screensaver /saver/enabled bool false
+    x xfce4-session /shutdown/LockScreen bool false
+    ;;
+esac
+
+# Energieprofil sofort auf „ausgewogen“ (nie Energiesparen)
+command -v powerprofilesctl >/dev/null && powerprofilesctl set balanced 2>/dev/null
+exit 0

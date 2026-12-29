@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# systempflege-virenscan – wöchentlicher, sanfter ClamAV-Scan des Benutzerordners
+set -u
+KONF=/etc/systempflege.conf; [ -r "$KONF" ] && . "$KONF"
+BENUTZER="${BENUTZER:-}"; STAND=/var/lib/systempflege; mkdir -p "$STAND"
+HEIM=$(getent passwd "$BENUTZER" | cut -d: -f6); HEIM="${HEIM:-/home}"
+FUNDE="$STAND/virenfunde.txt"
+
+strom_ok() { # Netzteil dran oder Akkus im Schnitt mindestens $1 %
+  systemd-ac-power && return 0
+  local s=0 n=0 c
+  for c in /sys/class/power_supply/BAT*/capacity; do [ -r "$c" ] || continue; s=$((s+$(cat "$c"))); n=$((n+1)); done
+  [ "$n" -eq 0 ] || [ $((s/n)) -ge "$1" ]
+}
+melde() {
+  [ -n "$BENUTZER" ] || return 0
+  local uid; uid=$(id -u "$BENUTZER") || return 0
+  [ -S "/run/user/$uid/bus" ] || return 0
+  sudo -u "$BENUTZER" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
+    notify-send -a Systempflege -u critical -i security-low "$1" "$2" 2>/dev/null || true
+}
+
+strom_ok 60 || { echo "Akku unter 60 % – Scan verschoben."; exit 0; }
+ziele=("$HEIM" /tmp /var/tmp)
+clamscan -r -i --no-summary --max-filesize=200M --max-scansize=400M \
+  --exclude-dir='^/home/[^/]+/\.cache' \
+  --exclude-dir='/\.local/share/Steam' \
+  --exclude-dir='/\.ollama' \
+  --exclude-dir='/node_modules' \
+  --exclude-dir='/\.git$' \
+  --exclude-dir='/\.var/app/[^/]+/cache' \
+  --exclude-dir='/\.snapshots' \
+  "${ziele[@]}" > "$FUNDE.neu" 2>/dev/null
+rc=$?
+case $rc in
+  0) echo "$(date '+%F %T')  keine Funde" > "$FUNDE"; rm -f "$FUNDE.neu"; echo "Keine Funde." ;;
+  1) { echo "$(date '+%F %T')  FUNDE:"; grep 'FOUND$' "$FUNDE.neu"; } > "$FUNDE"; rm -f "$FUNDE.neu"
+     cat "$FUNDE"
+     melde "Virenscan: Fund!" "$(grep -c 'FOUND$' "$FUNDE") verdächtige Datei(en). Liste: $FUNDE" ;;
+  *) echo "Scan mit Fehlercode $rc beendet."; rm -f "$FUNDE.neu" ;;
+esac
+exit 0

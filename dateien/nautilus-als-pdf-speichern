@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Dateien (Nautilus): Rechtsklick → Skripte → Als PDF speichern
+# Wandelt die markierten Office-Dokumente in PDFs um und legt sie neben die Originale.
+mapfile -t dateien < <(printf '%s' "${NAUTILUS_SCRIPT_SELECTED_FILE_PATHS:-}" | sed '/^$/d')
+[ ${#dateien[@]} -gt 0 ] || dateien=("$@")
+exec /usr/local/bin/dokument-als-pdf --speichern "${dateien[@]}"

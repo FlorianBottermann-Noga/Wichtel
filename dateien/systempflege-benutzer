@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# systempflege-benutzer – Teil, der als normaler Benutzer läuft:
+# Sitzungseinstellungen (nie Standby/Sperre) erneut setzen, Benutzer-Flatpaks aktualisieren.
+set -u
+[ -x /usr/local/bin/systempflege-desktop ] && /usr/local/bin/systempflege-desktop
+if command -v flatpak >/dev/null; then
+  flatpak update --user -y --noninteractive >/dev/null 2>&1 || true
+  flatpak uninstall --user --unused -y --noninteractive >/dev/null 2>&1 || true
+fi
+exit 0

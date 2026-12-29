@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# systempflege-autostart – Sitzungs-Autostarts abschalten, die für Desktop und Dauerbetrieb
+# nicht zwingend nötig sind (Ubuntu/GNOME, Kubuntu/KDE). Läuft als normaler Benutzer.
+# Abgeschaltet wird nur, was auf dem Rechner tatsächlich vorhanden ist. Erneuter Lauf schadet nicht.
+# Rückgängig: Datei in ~/.config/autostart bzw. ~/.config/systemd/user/<dienst>.d/90-systempflege-aus.conf löschen.
+set -u
+cfg="${XDG_CONFIG_HOME:-$HOME/.config}"
+mkdir -p "$cfg/autostart"
+
+aus() { # aus <datei.desktop> <beschreibung> – XDG-Autostart per Override ausblenden
+  local d="$1" ziel="$cfg/autostart/$1"
+  [ -f "/etc/xdg/autostart/$d" ] || [ -f "$ziel" ] || return 0
+  grep -qx 'Hidden=true' "$ziel" 2>/dev/null && return 0
+  if [ -f "$ziel" ]; then sed -i '/^\[Desktop Entry\]/a Hidden=true' "$ziel"
+  else printf '[Desktop Entry]\nType=Application\nName=%s\nHidden=true\n' "$2" > "$ziel"; fi
+  echo "  ✓ aus: $2"
+}
+dienst_aus() { # dienst_aus <unit> <beschreibung> – Benutzerdienst per Bedingung überspringen (Sitzung bleibt intakt)
+  systemctl --user cat "$1" &>/dev/null || return 0
+  local dd="$cfg/systemd/user/$1.d"
+  [ -f "$dd/90-systempflege-aus.conf" ] && return 0
+  mkdir -p "$dd"
+  printf '[Unit]\n# Von Systempflege abgeschaltet – Datei löschen, um wieder einzuschalten\nConditionPathExists=/systempflege-nie-vorhanden\n' > "$dd/90-systempflege-aus.conf"
+  echo "  ✓ aus: $2"
+}
+
+# --- Ubuntu / GNOME
+aus update-notifier.desktop                 "Update-Hinweisfenster (Updates laufen automatisch)"
+aus org.gnome.Evolution-alarm-notify.desktop "Kalender-Erinnerungsdienst von Evolution"
+aus gnome-software-service.desktop          "GNOME Software im Hintergrund"
+aus geoclue-demo-agent.desktop              "Standortdienst-Agent"
+aus print-applet.desktop                    "Drucker-Symbol in der Leiste"
+aus xdg-user-dirs.desktop                   "Ordner-Abgleich bei jeder Anmeldung"
+aus ubuntu-advantage-notification.desktop   "Ubuntu-Pro-Hinweise"
+dienst_aus tracker-miner-fs-3.service       "Dateiindizierung (Tracker)"
+dienst_aus localsearch-3.service            "Dateiindizierung (LocalSearch)"
+if command -v gsettings >/dev/null && gsettings list-schemas 2>/dev/null | grep -qx org.freedesktop.Tracker3.Miner.Files; then
+  gsettings set org.freedesktop.Tracker3.Miner.Files index-recursive-directories "[]"
+  gsettings set org.freedesktop.Tracker3.Miner.Files index-single-directories "[]"
+fi
+
+# --- Kubuntu / KDE
+aus org.kde.kdeconnect.daemon.desktop       "KDE Connect"
+aus baloo_file.desktop                      "Dateiindizierung (Baloo)"
+aus kaccess.desktop                         "Bedienungshilfen-Tastenfunktionen (KAccess)"
+aus gmenudbusmenuproxy.desktop              "Globales-Menü-Brücke für GTK-Programme"
+aus xembedsniproxy.desktop                  "Brücke für veraltete X11-Leistensymbole"
+dienst_aus plasma-kaccess.service             "KAccess-Dienst"
+dienst_aus plasma-gmenudbusmenuproxy.service  "Globales-Menü-Dienst"
+dienst_aus plasma-xembedsniproxy.service      "X11-Leistensymbol-Dienst"
+bc=$(command -v balooctl6 || command -v balooctl)
+if [ -n "$bc" ] && ! "$bc" status 2>/dev/null | grep -qi 'disabled\|deaktiviert'; then
+  "$bc" disable >/dev/null 2>&1; "$bc" purge >/dev/null 2>&1; echo "  ✓ Baloo-Dateiindex gelöscht"
+fi
+
+systemctl --user daemon-reload
+# Jetzt schon beenden, nicht erst nach der nächsten Anmeldung
+for u in tracker-miner-fs-3.service localsearch-3.service plasma-kaccess.service \
+         plasma-gmenudbusmenuproxy.service plasma-xembedsniproxy.service kde-baloo.service; do
+  systemctl --user stop "$u" 2>/dev/null
+done
+pkill -u "$USER" -x update-notifier 2>/dev/null
+pkill -u "$USER" -x kdeconnectd 2>/dev/null
+exit 0

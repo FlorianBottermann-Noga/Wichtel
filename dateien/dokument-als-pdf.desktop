@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Dokument als PDF
+GenericName=Office-Dokumente als PDF öffnen
+Comment=Öffnet Word- und andere Office-Dokumente als PDF – speichern über Datei → Speichern unter
+Exec=dokument-als-pdf %F
+Icon=application-pdf
+Terminal=false
+Categories=Office;Viewer;
+MimeType=application/vnd.openxmlformats-officedocument.wordprocessingml.document;application/vnd.openxmlformats-officedocument.wordprocessingml.template;application/vnd.ms-word.document.macroEnabled.12;application/msword;application/vnd.oasis.opendocument.text;application/rtf;text/rtf;application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;application/vnd.ms-excel;application/vnd.oasis.opendocument.spreadsheet;application/vnd.openxmlformats-officedocument.presentationml.presentation;application/vnd.ms-powerpoint;application/vnd.oasis.opendocument.presentation;
+Actions=speichern;
+
+[Desktop Action speichern]
+Name=Als PDF speichern (neben dem Original)
+Exec=dokument-als-pdf --speichern %F

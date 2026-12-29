@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# dokument-als-pdf – Word- und andere Office-Dokumente als PDF anzeigen oder speichern.
+#
+#   dokument-als-pdf <datei>...              umwandeln und im PDF-Leser öffnen
+#                                            (dort speichern: Datei → Speichern unter…, Strg+Umschalt+S)
+#   dokument-als-pdf --speichern <datei>...  PDF direkt neben dem Original ablegen
+#   dokument-als-pdf                         Datei auswählen und anzeigen
+#
+# Die Umwandlung macht LibreOffice unsichtbar im Hintergrund; es läuft nur für die Sekunden der
+# Umwandlung und belegt sonst nichts.
+set -u
+NAME="Dokument als PDF"
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/dokument-als-pdf"
+profil="$cache/libreoffice-profil"
+mkdir -p "$cache/ansicht"
+# Ansichten älter als 12 Stunden aufräumen
+find "$cache/ansicht" -mindepth 1 -maxdepth 1 -mmin +720 -exec rm -rf {} + 2>/dev/null
+
+meldung() { notify-send -a "$NAME" -i application-pdf -t 4000 "$@" 2>/dev/null || true; }
+fehler()  {
+  if command -v kdialog >/dev/null; then kdialog --title "$NAME" --error "$1" 2>/dev/null
+  elif command -v zenity >/dev/null; then zenity --error --title="$NAME" --text="$1" 2>/dev/null
+  else notify-send -a "$NAME" -u critical -i dialog-error "$NAME" "$1" 2>/dev/null; fi
+}
+
+soffice=$(command -v soffice || command -v libreoffice) || { fehler "LibreOffice fehlt – bitte die Systempflege-Einrichtung erneut ausführen."; exit 1; }
+leser=$(command -v okular || command -v xdg-open)
+
+umwandeln() { # umwandeln <quelle> <zielordner>  → gibt den PDF-Pfad aus
+  local quelle="$1" ziel="$2" pdf
+  pdf="$ziel/$(basename "${quelle%.*}").pdf"
+  # Eigenes Profil + Sperre: klappt auch, wenn LibreOffice gerade offen ist
+  flock "$cache/sperre" "$soffice" -env:UserInstallation="file://$profil" \
+    --headless --norestore --nologo --nolockcheck \
+    --convert-to pdf --outdir "$ziel" "$quelle" >/dev/null 2>&1
+  [ -s "$pdf" ] && printf '%s' "$pdf"
+}
+
+frei() { # frei <pfad.pdf> → freier Dateiname, nichts wird überschrieben
+  local p="$1" b="${1%.pdf}" i=2
+  while [ -e "$p" ]; do p="$b ($i).pdf"; i=$((i+1)); done
+  printf '%s' "$p"
+}
+
+modus=anzeigen
+[ "${1:-}" = "--speichern" ] && { modus=speichern; shift; }
+
+if [ $# -eq 0 ]; then
+  if command -v kdialog >/dev/null; then
+    datei=$(kdialog --title "$NAME" --getopenfilename "$HOME" \
+      "Dokumente (*.docx *.doc *.odt *.rtf *.docm *.dotx *.xlsx *.xls *.ods *.pptx *.ppt *.odp)" 2>/dev/null) || exit 0
+  else
+    datei=$(zenity --file-selection --title="$NAME" 2>/dev/null) || exit 0
+  fi
+  set -- "$datei"
+fi
+
+gespeichert=(); fehlgeschlagen=()
+for quelle in "$@"; do
+  [ -f "$quelle" ] || { fehlgeschlagen+=("$quelle (nicht gefunden)"); continue; }
+  case "${quelle,,}" in *.pdf) "$leser" "$quelle" >/dev/null 2>&1 & continue ;; esac
+
+  if [ "$modus" = anzeigen ]; then
+    meldung "Wird geöffnet …" "$(basename "$quelle")"
+    tmp=$(mktemp -d "$cache/ansicht/XXXXXX")
+    if pdf=$(umwandeln "$quelle" "$tmp"); then
+      "$leser" "$pdf" >/dev/null 2>&1 &
+    else
+      fehlgeschlagen+=("$(basename "$quelle")")
+    fi
+  else
+    zielordner=$(dirname "$quelle"); [ -w "$zielordner" ] || zielordner="$HOME/Dokumente"
+    tmp=$(mktemp -d "$cache/ansicht/XXXXXX")
+    if pdf=$(umwandeln "$quelle" "$tmp"); then
+      ziel=$(frei "$zielordner/$(basename "$pdf")")
+      mv "$pdf" "$ziel" && gespeichert+=("$ziel")
+    else
+      fehlgeschlagen+=("$(basename "$quelle")")
+    fi
+    rm -rf "$tmp"
+  fi
+done
+
+if [ ${#gespeichert[@]} -eq 1 ]; then
+  meldung "Als PDF gespeichert" "${gespeichert[0]}"
+elif [ ${#gespeichert[@]} -gt 1 ]; then
+  meldung "${#gespeichert[@]} PDFs gespeichert" "$(dirname "${gespeichert[0]}")"
+fi
+[ ${#fehlgeschlagen[@]} -gt 0 ] && fehler "Konnte nicht umgewandelt werden:
+$(printf '%s\n' "${fehlgeschlagen[@]}")"
+exit 0

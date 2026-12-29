@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# systempflege-status – zeigt auf einen Blick, wie es dem System geht
+S=/var/lib/systempflege
+echo "== Systempflege =="
+printf 'Letztes Update:   %s\n' "$(cat $S/letzter-lauf 2>/dev/null || echo 'noch keins')"
+[ -s $S/neustart-noetig ] && echo "Neustart nötig:   $(cat $S/neustart-noetig)"
+printf 'Virenscan:        %s\n' "$(head -1 $S/virenfunde.txt 2>/dev/null || echo 'noch keiner')"
+printf 'Virendatenbank:   %s\n' "$(systemctl is-active clamav-freshclam.service 2>/dev/null) – $(sigtool --info /var/lib/clamav/daily.c[lv]d 2>/dev/null | grep -m1 '^Build time' | cut -d: -f2- | xargs)"
+printf 'Firewall:         %s\n' "$(LANG=C sudo -n ufw status 2>/dev/null | head -1 || systemctl is-active ufw)"
+printf 'Claude Desktop:   %s\n' "$(dpkg-query -W -f='${Version}' claude-desktop 2>/dev/null || echo 'nicht installiert')"
+printf 'Ausstehend:       %s Paket(e)\n' "$(apt list --upgradable 2>/dev/null | grep -c '/')"
+echo
+systemctl list-timers --no-pager 'systempflege-*' fstrim.timer 2>/dev/null
+echo
+echo "Protokolle: journalctl -u systempflege-update -n 100 · /var/log/unattended-upgrades/"
