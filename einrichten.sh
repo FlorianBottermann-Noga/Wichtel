@@ -87,6 +87,16 @@ fi
 systemctl --user daemon-reload
 systemctl --user enable --now systempflege-benutzer.timer >/dev/null 2>&1 && echo "  ✓ Sitzungsteil (Einstellungen sichern, Flatpak) aktiv."
 
+printf '\n▶ Datensicherung\n'
+systemctl --user enable --now systempflege-sicherung.timer >/dev/null 2>&1
+if [ -f "$HOME/.config/systempflege/sicherung.json" ]; then
+  systempflege-sicherung --status | sed 's/^/  ✓ /'
+else
+  echo "  → Es öffnet sich ein Fenster: Google Drive und den zusätzlichen Ordner dort einmal einschalten."
+  echo "    Später jederzeit im Startmenü unter „Datensicherung (Systempflege)“."
+  (setsid systempflege-sicherung >/dev/null 2>&1 &)
+fi
+
 echo; echo "▶ Systemprüfung (nachher)"
 bash "$HIER/diagnose.sh" "$BERICHTE/diagnose-nachher.txt" && echo "  ✓ $BERICHTE/diagnose-nachher.txt"
 echo; systempflege-status

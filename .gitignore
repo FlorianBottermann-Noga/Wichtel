@@ -16,6 +16,7 @@
 !/dateien/systempflege-autostart
 !/dateien/systempflege-benutzer
 !/dateien/systempflege-desktop
+!/dateien/systempflege-sicherung
 !/dateien/systempflege-status
 !/dateien/systempflege-update
 !/dateien/systempflege-virenscan
@@ -23,4 +24,5 @@
 !/dateien/dokument-als-pdf.desktop
 !/dateien/dienstmenue-dokument-als-pdf.desktop
 !/dateien/nautilus-als-pdf-speichern
+!/dateien/de.systempflege.Datensicherung.desktop
 !/dateien/web-apps.liste

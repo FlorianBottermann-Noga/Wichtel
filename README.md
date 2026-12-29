@@ -21,12 +21,14 @@ bash <(wget -qO- https://raw.githubusercontent.com/florianbottermann-noga/system
 |---|---|
 | Ubuntu-Updates (Sicherheit und normale Updates) sowie Claude Desktop und Google Chrome über Ubuntus `unattended-upgrades`, danach Aufräumen | alle 6 Stunden, am Netzteil oder bei mindestens 40 % Akku |
 | Snaps (z. B. Firefox) und Flatpaks aktualisieren, alte Versionen löschen | mit jedem Update-Lauf |
+| Datensicherung in Google Drive und in einen Ordner deiner Wahl | täglich oder wöchentlich, sobald im Fenster eingeschaltet |
 | Virendatenbank (ClamAV/freshclam) | mehrmals täglich |
 | Virenscan von Home, /tmp und /var/tmp | sonntags nachts |
 | Neustart, wenn ein Update ihn verlangt | in der folgenden Nacht um 04:30 (abschaltbar) |
 | Sitzungseinstellungen (nie Standby, nie Sperre) erneut setzen | zweimal täglich und nach dem Anmelden |
 
 **Was nur gemeldet wird:**
+- eine Datensicherung, die länger als eine Woche überfällig ist
 - Firmware-Updates (`fwupdmgr update`)
 - eine neue Ubuntu-Version (Umstieg bewusst selbst starten: `sudo do-release-upgrade`)
 - Fehler beim Update
@@ -57,6 +59,22 @@ Der Rechner geht nie in Standby oder Ruhezustand und nutzt nie das Energiespar-P
 - **Installation:** über Anthropics offizielle apt-Quelle, mit geprüftem Signaturschlüssel.
 - **Updates:** kommen mit den normalen Systemupdates. Nach einem Update die App bei Gelegenheit neu starten.
 - **Cowork:** Für die Virtualisierung kommt der Benutzer in die Gruppe `kvm`, und das Modul `vhost_vsock` wird geladen. Ohne `/dev/kvm` im BIOS/UEFI „Intel VT-x“ bzw. „AMD-V“ einschalten.
+
+## Datensicherung
+
+Beim ersten Lauf öffnet sich ein Fenster, später findest du es im Startmenü unter „Datensicherung (Systempflege)“. Dort wählst du aus, welche Ordner gesichert werden und wohin.
+
+| | Google Drive | Zusätzlicher Ordner |
+|---|---|---|
+| **Womit** | Déjà Dup, Ubuntus eigenes Sicherungsprogramm | `rsync` |
+| **Form** | verschlüsselt, nur mit Déjà Dup lesbar | normale Kopie, überall lesbar |
+| **Ältere Fassungen** | mindestens 90 Tage | 90 Tage unter „Frühere Fassungen“ |
+| **Einmalig nötig** | Anmeldung bei Google und ein Passwort | Ordner auswählen, am besten auf einer externen Festplatte |
+
+- **Passwort aufschreiben:** Ohne das Passwort lässt sich die Drive-Sicherung nicht mehr öffnen. Die Systempflege kennt es nicht.
+- **Zugriff:** Déjà Dup sieht in Google Drive nur die Dateien, die es selbst angelegt hat.
+- **Externe Festplatte:** Fehlt sie, passiert nichts. Innerhalb einer Stunde nach dem Anschließen wird eine fällige Sicherung nachgeholt.
+- **Neuer Rechner:** Zuerst über „Dateien zurückholen“ wiederherstellen, dann die Sicherung einschalten. Eine vorhandene Ordnersicherung wird nie überschrieben, der neue Rechner legt einen eigenen Unterordner an.
 
 ## Meta Muse, Google Gemini, Google Drive und WhatsApp Web
 

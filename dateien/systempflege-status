@@ -9,6 +9,7 @@ printf 'Virendatenbank:   %s\n' "$(systemctl is-active clamav-freshclam.service 
 printf 'Firewall:         %s\n' "$(grep -qs '^ENABLED=yes' /etc/ufw/ufw.conf && systemctl is-active -q ufw && echo 'an (ufw)' || { systemctl is-active -q firewalld && echo 'an (firewalld)'; } || echo 'AUS – prüfen mit: sudo ufw status')"
 printf 'Claude Desktop:   %s\n' "$(dpkg-query -W -f='${Version}' claude-desktop 2>/dev/null || echo 'nicht installiert')"
 printf 'Google Chrome:    %s\n' "$(dpkg-query -W -f='${Version}' google-chrome-stable 2>/dev/null || echo 'nicht installiert')"
+systempflege-sicherung --status 2>/dev/null
 printf 'Ausstehend:       %s Paket(e)\n' "$(apt list --upgradable 2>/dev/null | grep -c '/')"
 echo
 systemctl list-timers --no-pager 'systempflege-*' fstrim.timer 2>/dev/null

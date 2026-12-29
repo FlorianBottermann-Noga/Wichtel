@@ -8,8 +8,10 @@ schlecht() { echo "  ✗ $1"; [ -n "${2:-}" ] && printf '%s\n' "$2" | cut -c1-16
 
 echo "▶ Skripte"
 while read -r f; do
-  head -1 "$HIER/$f" 2>/dev/null | grep '^#!.*bash' >/dev/null || continue
-  bash -n "$HIER/$f" 2>/dev/null || schlecht "Syntaxfehler in $f"
+  case "$(head -1 "$HIER/$f" 2>/dev/null)" in
+    '#!'*bash)    bash -n "$HIER/$f" 2>/dev/null || schlecht "Syntaxfehler in $f" ;;
+    '#!'*python3) python3 -c 'import ast,sys; ast.parse(open(sys.argv[1]).read())' "$HIER/$f" 2>/dev/null || schlecht "Syntaxfehler in $f" ;;
+  esac
 done < <("${G[@]}" ls-files)
 
 echo "▶ Private Daten"

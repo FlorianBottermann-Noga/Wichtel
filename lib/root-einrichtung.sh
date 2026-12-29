@@ -62,6 +62,12 @@ else
   ok "PDF-Programm: wird ergänzt um ${doc_fehlt[*]}"; pakete+=("${doc_fehlt[@]}")
 fi
 
+# Datensicherung: Déjà Dup (Google Drive) und rsync (Zusatzordner), Fenster mit GTK – alles aus Ubuntus Quellen
+sich_fehlt=()
+for p in deja-dup python3-pydrive2 rsync python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 xdg-user-dirs; do hat "$p" || sich_fehlt+=("$p"); done
+if [ ${#sich_fehlt[@]} -eq 0 ]; then ok "Datensicherung: alle Bausteine schon installiert – alles okay."
+else ok "Datensicherung: wird ergänzt um ${sich_fehlt[*]}"; pakete+=("${sich_fehlt[@]}"); fi
+
 # Claude Desktop: offizielle apt-Quelle von Anthropic
 CLAUDE_FPR=31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE
 CLAUDE_KEY=/usr/share/keyrings/claude-desktop-archive-keyring.asc
@@ -146,7 +152,7 @@ konf ZUSATZ_QUELLEN '""' "Weitere fremde Paketquellen (Rechnername), deren Updat
 . /etc/systempflege.conf
 
 for s in systempflege-update systempflege-virenscan; do install -Dm755 "$HIER/dateien/$s" "/usr/local/sbin/$s"; done
-for s in systempflege-status systempflege-benutzer systempflege-desktop systempflege-autostart; do install -Dm755 "$HIER/dateien/$s" "/usr/local/bin/$s"; done
+for s in systempflege-status systempflege-benutzer systempflege-desktop systempflege-autostart systempflege-sicherung; do install -Dm755 "$HIER/dateien/$s" "/usr/local/bin/$s"; done
 mkdir -p /var/lib/systempflege
 
 # Dokumentleser-Werkzeug: nur kopieren, wenn es fehlt oder sich geändert hat
@@ -161,6 +167,8 @@ werkzeug "$HIER/dateien/dokument-als-pdf.desktop"             /usr/local/share/a
 werkzeug "$HIER/dateien/dienstmenue-dokument-als-pdf.desktop" /usr/local/share/kio/servicemenus/dokument-als-pdf.desktop 755
 if [ -n "$doc_neu" ]; then update-desktop-database -q /usr/local/share/applications 2>/dev/null; ok "Werkzeug „Dokument als PDF“ $doc_neu."
 else ok "Werkzeug „Dokument als PDF“ ist aktuell – alles okay."; fi
+
+install -Dm644 "$HIER/dateien/de.systempflege.Datensicherung.desktop" /usr/local/share/applications/de.systempflege.Datensicherung.desktop
 
 # Web-Apps: eigenes Fenster und eigenes Symbol, Inhalt kommt immer aktuell vom Anbieter
 WA_ZIEL=/usr/local/share/applications; WA_SYMBOLE=/usr/local/share/systempflege/symbole
@@ -297,10 +305,31 @@ Persistent=true
 [Install]
 WantedBy=timers.target
 EOF
+cat > /etc/systemd/user/systempflege-sicherung.service <<'EOF'
+[Unit]
+Description=Systempflege: Datensicherung in den Zusatzordner, Überwachung der Drive-Sicherung
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/systempflege-sicherung --lauf
+Nice=19
+IOSchedulingClass=idle
+EOF
+cat > /etc/systemd/user/systempflege-sicherung.timer <<'EOF'
+[Unit]
+Description=Systempflege: stündlich nachsehen, ob eine Datensicherung fällig ist
+
+[Timer]
+OnStartupSec=10min
+OnUnitActiveSec=1h
+
+[Install]
+WantedBy=timers.target
+EOF
 systemctl daemon-reload
 systemctl enable systempflege-update.timer systempflege-virenscan.timer >/dev/null 2>&1
 systemctl start systempflege-virenscan.timer
-systemctl --global enable systempflege-benutzer.timer >/dev/null 2>&1
+systemctl --global enable systempflege-benutzer.timer systempflege-sicherung.timer >/dev/null 2>&1
 ok "Updates alle 6 h (statt Ubuntus eigener Zeitpläne), Virenscan sonntags, Sitzungsteil zweimal täglich."
 
 # ================================================================ Claude Desktop: Cowork-Voraussetzungen
