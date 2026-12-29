@@ -25,7 +25,7 @@ bash <(wget -qO- https://raw.githubusercontent.com/florianbottermann-noga/system
 | Virendatenbank (ClamAV/freshclam) | mehrmals täglich |
 | Virenscan von Home, /tmp und /var/tmp | sonntags nachts |
 | Neustart, wenn ein Update ihn verlangt | in der folgenden Nacht um 04:30 (abschaltbar) |
-| Sitzungseinstellungen (nie Standby, nie Sperre) erneut setzen | zweimal täglich und nach dem Anmelden |
+| Sitzungseinstellungen (Energiemodus, nie Sperre) erneut setzen | zweimal täglich und nach dem Anmelden |
 
 **Was nur gemeldet wird:**
 - eine Datensicherung, die länger als eine Woche überfällig ist
@@ -50,9 +50,30 @@ bash <(wget -qO- https://raw.githubusercontent.com/florianbottermann-noga/system
 
 Nach einer Änderung `einrichten.sh` erneut ausführen. Deine Werte bleiben dabei erhalten.
 
-## Sitzung
+## Wichtel: Fenster und Symbol in der Leiste
 
-Der Rechner geht nie in Standby oder Ruhezustand und nutzt nie das Energiespar-Profil. Er sperrt sich nie von selbst. Der Bildschirm geht nach `BILDSCHIRM_AUS` Minuten aus, ohne Sperre. Bei fast leerem Akku fährt er sauber herunter. Wenn die Hardware es kann, laden die Akkus nur bis 80 %.
+Rechts in der Leiste sitzt immer ein kleiner Wichtel. Er startet mit der Anmeldung.
+
+- **Öffnen:** Klick auf das Symbol und „Wichtel öffnen“, Doppelklick oder über das Startmenü.
+- **X im Fenster:** schließt nur das Fenster, das Symbol bleibt.
+- **Beenden:** Rechtsklick auf das Symbol, dann „Beenden“. Updates, Virenschutz und Sicherungen laufen als Systemdienste trotzdem weiter. Beim nächsten Anmelden oder Öffnen ist das Symbol wieder da.
+- **Leiste unten:** Ubuntus Leiste sitzt normalerweise oben. Die Einrichtung setzt sie einmalig an den unteren Rand, im Fenster unter „Allgemein“ schaltest du das um. Das gilt für GNOME 46 (Ubuntu 24.04), auf anderen Versionen bleibt die Leiste oben.
+- **Anderer Name:** nur die Datei `dateien/programmname` ändern und die Einrichtung erneut ausführen.
+
+## Energiemodus
+
+| | Maximale Leistung | Ausgewogen (Standard) | Energie sparen |
+|---|---|---|---|
+| **Prozessor** | volle Leistung | nach Bedarf | gedrosselt |
+| **Bildschirm** | bleibt an | aus nach `BILDSCHIRM_AUS` Minuten | dunkler, aus nach 3 Minuten |
+| **Standby** | nie | nie | nach 15 Minuten auf Akku, 30 am Netzteil |
+| **Deckel zu** | läuft weiter | läuft weiter | Standby |
+| **Neustart nach Updates** | nie von selbst, nur Hinweis | nachts um `NEUSTART_UHRZEIT` | nachts um `NEUSTART_UHRZEIT` |
+
+- **In jedem Modus:** keine automatische Sperre, kein Ruhezustand. Können die Akkus es, laden sie nur bis 80 %.
+- **Fast leerer Akku:** Der Rechner fährt in jedem Modus sauber herunter, sonst ginge er einfach aus und Daten könnten verloren gehen.
+- **Im Standby** ruhen Updates und Sicherungen. Sie werden nach dem Aufwachen nachgeholt.
+- **Im Terminal:** `systempflege-energie leistung`, `ausgewogen` oder `sparen`.
 
 ## Claude Desktop
 
@@ -62,7 +83,7 @@ Der Rechner geht nie in Standby oder Ruhezustand und nutzt nie das Energiespar-P
 
 ## Datensicherung
 
-Beim ersten Lauf öffnet sich ein Fenster, später findest du es im Startmenü unter „Datensicherung (Systempflege)“. Dort wählst du aus, welche Ordner gesichert werden und wohin.
+Beim ersten Lauf öffnet sich das Fenster von selbst, später über das Symbol in der Leiste. Unter „Datensicherung“ wählst du aus, welche Ordner gesichert werden und wohin.
 
 | | Google Drive | Zusätzlicher Ordner |
 |---|---|---|
@@ -97,6 +118,7 @@ Für keinen dieser Dienste gibt es eine offizielle Linux-App. Die Systempflege r
 
 - **Firewall (ufw):** eingehend gesperrt, schon genutzte Ports bleiben offen.
 - **Kernel und SSH:** maßvolle Kernel-Härtung, kein root-Login per SSH.
+- **Energiemodus ohne Passwort:** Eine eng gefasste `sudo`-Regel erlaubt genau die drei Umschaltbefehle, sonst nichts.
 - **Telemetrie und Werbung:** keine Absturzberichte und Nutzungsstatistik an Ubuntu, keine Werbung in apt und im Terminal.
 
 ## Abgeschaltete Autostarts (nur wenn vorhanden)
@@ -112,7 +134,7 @@ Für keinen dieser Dienste gibt es eine offizielle Linux-App. Die Systempflege r
 - rsyslog
 - Avahi
 - Bluetooth nur auf Wunsch (`BLUETOOTH=nein`)
-- **Entfernt:** apport, whoopsie, kerneloops, Nutzungsstatistik, plocate und der Energieprofil-Dienst (jeweils nur, wenn dabei nichts anderes mitgeht, sonst abgeschaltet)
+- **Entfernt:** apport, whoopsie, kerneloops, Nutzungsstatistik und plocate (jeweils nur, wenn dabei nichts anderes mitgeht, sonst abgeschaltet)
 
 **Sitzung:**
 - Update-Hinweisfenster

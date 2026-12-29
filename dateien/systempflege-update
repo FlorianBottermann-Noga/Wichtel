@@ -103,9 +103,15 @@ fi
 
 # --- Neustart nötig? ---------------------------------------------------------
 if [ -f /var/run/reboot-required ]; then
-  grund=$(sort -u /var/run/reboot-required.pkgs 2>/dev/null | head -4 | tr '\n' ' ')
+  grund=$(sort -u /var/run/reboot-required.pkgs 2>/dev/null | head -4 | paste -sd' ')
   echo "${grund:-Systemkern/Bibliotheken}" > "$STAND/neustart-noetig"
-  if [ "$AUTO_NEUSTART" = nachts ] && ! systemctl is-active -q systempflege-neustart.timer; then
+  if [ "$(cat "$STAND/energie-modus" 2>/dev/null)" = leistung ]; then
+    # Maximale Leistung heißt: nie von selbst neu starten. Einmal am Tag daran erinnern.
+    if [ -z "$(find "$STAND/neustart-erinnert" -mmin -1380 2>/dev/null)" ]; then
+      touch "$STAND/neustart-erinnert"
+      melde normal "Neustart steht aus" "Grund: ${grund:-Systemupdate}. Im Modus „Maximale Leistung“ startet der Rechner nicht von selbst neu, bitte bei Gelegenheit selbst neu starten."
+    fi
+  elif [ "$AUTO_NEUSTART" = nachts ] && ! systemctl is-active -q systempflege-neustart.timer; then
     systemd-run --quiet --unit=systempflege-neustart --on-calendar="*-*-* ${NEUSTART_UHRZEIT}:00" \
       --timer-property=AccuracySec=1min /usr/bin/systemctl reboot
     melde normal "Neustart heute Nacht um $NEUSTART_UHRZEIT" \

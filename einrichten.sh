@@ -28,7 +28,7 @@ if ! sudo bash "$HIER/lib/root-einrichtung.sh" "$USER" "$HIER" "${XDG_CURRENT_DE
   echo; echo "Einrichtung abgebrochen – Details stehen in $BERICHTE/einrichtung.log"; exit 1
 fi
 
-printf '\n▶ Sitzung: nie Standby, nie Energiesparen, nie automatische Sperre\n'
+printf '\n▶ Sitzung: Energiemodus „%s“, nie automatische Sperre\n' "$(cat /var/lib/systempflege/energie-modus 2>/dev/null)"
 /usr/local/bin/systempflege-desktop && echo "  ✓ Desktop (${XDG_CURRENT_DESKTOP:-unbekannt}) eingestellt – wird bei jeder Hintergrundpflege erneut gesetzt."
 
 printf '\n▶ Nicht nötige Autostarts abschalten (Sitzung)\n'
@@ -87,21 +87,36 @@ fi
 systemctl --user daemon-reload
 systemctl --user enable --now systempflege-benutzer.timer >/dev/null 2>&1 && echo "  ✓ Sitzungsteil (Einstellungen sichern, Flatpak) aktiv."
 
+NAME=$(cat /usr/local/share/systempflege/programmname)
+printf '\n▶ %s: Symbol in der Leiste\n' "$NAME"
+(setsid systempflege-app --symbol >/dev/null 2>&1 &)
+# Ubuntus Leiste einmalig nach unten setzen; wer sie im Fenster wieder nach oben schaltet, behält das
+if [[ "${XDG_CURRENT_DESKTOP:-}" == *GNOME* ]] && [ ! -f "$BERICHTE/leiste-eingerichtet" ] && command -v gsettings >/dev/null; then
+  liste=$(gsettings get org.gnome.shell enabled-extensions | sed 's/^@as //')
+  case "$liste" in
+    *leiste-unten@systempflege*) ;;
+    '[]') gsettings set org.gnome.shell enabled-extensions "['leiste-unten@systempflege']" ;;
+    *)    gsettings set org.gnome.shell enabled-extensions "${liste%]}, 'leiste-unten@systempflege']" ;;
+  esac && touch "$BERICHTE/leiste-eingerichtet" \
+    && echo "  ✓ Leiste mit Uhr und Symbolen steht nach dem nächsten Anmelden unten. Zurück nach oben: in $NAME unter „Allgemein“."
+fi
+echo "  ✓ X schließt nur das Fenster. Beenden: Rechtsklick auf das Symbol."
+
 printf '\n▶ Datensicherung\n'
 systemctl --user enable --now systempflege-sicherung.timer >/dev/null 2>&1
 if [ -f "$HOME/.config/systempflege/sicherung.json" ]; then
   systempflege-sicherung --status | sed 's/^/  ✓ /'
 else
   echo "  → Es öffnet sich ein Fenster: Google Drive und den zusätzlichen Ordner dort einmal einschalten."
-  echo "    Später jederzeit im Startmenü unter „Datensicherung (Systempflege)“."
-  (setsid systempflege-sicherung >/dev/null 2>&1 &)
+  echo "    Später jederzeit über das Symbol in der Leiste oder im Startmenü unter „$NAME“."
+  (setsid systempflege-app --seite sicherung >/dev/null 2>&1 &)
 fi
 
 echo; echo "▶ Systemprüfung (nachher)"
 bash "$HIER/diagnose.sh" "$BERICHTE/diagnose-nachher.txt" && echo "  ✓ $BERICHTE/diagnose-nachher.txt"
 echo; systempflege-status
 if ! id -nG | tr ' ' '\n' | grep -qx kvm && getent group kvm | grep -qw "$USER"; then
-  echo; echo "Hinweis: Einmal ab- und wieder anmelden, damit Claude Cowork die Virtualisierung nutzen kann."
+  echo; echo "Hinweis: Einmal ab- und wieder anmelden, damit die Leiste unten steht und Claude Cowork die Virtualisierung nutzen kann."
 fi
 if [ "$PRO" = ja ]; then
   printf '\n▶ Ubuntu Pro: den angezeigten Kurzcode auf ubuntu.com/pro/attach eingeben\n'

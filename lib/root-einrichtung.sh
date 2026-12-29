@@ -34,6 +34,7 @@ fi
 schritt "Bestandsaufnahme"
 pakete=(unattended-upgrades clamav clamav-freshclam libnotify-bin curl gnupg ufw)
 command -v fwupdmgr >/dev/null || pakete+=(fwupd)
+hat power-profiles-daemon || pakete+=(power-profiles-daemon)      # schaltet die drei Energiemodi des Prozessors
 [ -n "$(swapon --noheadings 2>/dev/null)" ] || pakete+=(systemd-zram-generator)
 
 FW=""
@@ -151,8 +152,8 @@ konf BLUETOOTH ja "nein = Bluetooth-Dienst abschalten"
 konf ZUSATZ_QUELLEN '""' "Weitere fremde Paketquellen (Rechnername), deren Updates automatisch kommen, mehrere mit Leerzeichen; Claude und Chrome sind immer dabei"
 . /etc/systempflege.conf
 
-for s in systempflege-update systempflege-virenscan; do install -Dm755 "$HIER/dateien/$s" "/usr/local/sbin/$s"; done
-for s in systempflege-status systempflege-benutzer systempflege-desktop systempflege-autostart systempflege-sicherung; do install -Dm755 "$HIER/dateien/$s" "/usr/local/bin/$s"; done
+for s in systempflege-update systempflege-virenscan systempflege-energie; do install -Dm755 "$HIER/dateien/$s" "/usr/local/sbin/$s"; done
+for s in systempflege-status systempflege-benutzer systempflege-desktop systempflege-autostart systempflege-sicherung systempflege-app; do install -Dm755 "$HIER/dateien/$s" "/usr/local/bin/$s"; done
 mkdir -p /var/lib/systempflege
 
 # Dokumentleser-Werkzeug: nur kopieren, wenn es fehlt oder sich geändert hat
@@ -168,7 +169,24 @@ werkzeug "$HIER/dateien/dienstmenue-dokument-als-pdf.desktop" /usr/local/share/k
 if [ -n "$doc_neu" ]; then update-desktop-database -q /usr/local/share/applications 2>/dev/null; ok "Werkzeug „Dokument als PDF“ $doc_neu."
 else ok "Werkzeug „Dokument als PDF“ ist aktuell – alles okay."; fi
 
-install -Dm644 "$HIER/dateien/de.systempflege.Datensicherung.desktop" /usr/local/share/applications/de.systempflege.Datensicherung.desktop
+# Fenster und Symbol in der Leiste. Der sichtbare Name steht nur in dateien/programmname.
+NAME=$(head -1 "$HIER/dateien/programmname")
+install -Dm644 "$HIER/dateien/programmname" /usr/local/share/systempflege/programmname
+mkdir -p /usr/local/share/applications /etc/xdg/autostart
+sed "s/@NAME@/$NAME/" "$HIER/dateien/de.systempflege.App.desktop"    > /usr/local/share/applications/de.systempflege.App.desktop
+sed "s/@NAME@/$NAME/" "$HIER/dateien/de.systempflege.Symbol.desktop" > /etc/xdg/autostart/de.systempflege.Symbol.desktop
+install -Dm644 "$HIER/dateien/de.systempflege.App.svg"          /usr/local/share/icons/hicolor/scalable/apps/de.systempflege.App.svg
+install -Dm644 "$HIER/dateien/de.systempflege.App-symbolic.svg" /usr/local/share/icons/hicolor/symbolic/apps/de.systempflege.App-symbolic.svg
+rm -f /usr/local/share/applications/de.systempflege.Datensicherung.desktop      # Name aus einer früheren Fassung
+for f in extension.js metadata.json; do
+  install -Dm644 "$HIER/dateien/leiste-unten/$f" "/usr/share/gnome-shell/extensions/leiste-unten@systempflege/$f"
+done
+# Energiemodus umschalten darf jeder Verwalter dieses Rechners ohne Passwort – aber nur genau diese drei Aufrufe
+regel=$(mktemp)
+printf '%%sudo ALL=(root) NOPASSWD: /usr/local/sbin/systempflege-energie leistung, /usr/local/sbin/systempflege-energie ausgewogen, /usr/local/sbin/systempflege-energie sparen\n' > "$regel"
+if visudo -cqf "$regel"; then install -m440 "$regel" /etc/sudoers.d/systempflege-energie; ok "„$NAME“ installiert: Fenster und Symbol in der Leiste."
+else warn "Regel für den Energiemodus fehlerhaft – nicht übernommen."; fi
+rm -f "$regel"
 
 # Web-Apps: eigenes Fenster und eigenes Symbol, Inhalt kommt immer aktuell vom Anbieter
 WA_ZIEL=/usr/local/share/applications; WA_SYMBOLE=/usr/local/share/systempflege/symbole
@@ -395,13 +413,13 @@ fi
 
 # ================================================================ Dauerbetrieb, schlank
 schritt "Dauerbetrieb und schlanker Lauf"
-mkdir -p /etc/systemd/journald.conf.d /etc/systemd/coredump.conf.d /etc/systemd/logind.conf.d /etc/systemd/sleep.conf.d
+mkdir -p /etc/systemd/journald.conf.d /etc/systemd/coredump.conf.d
 printf '[Journal]\nSystemMaxUse=300M\nMaxRetentionSec=2month\n' > /etc/systemd/journald.conf.d/90-systempflege.conf
 printf '[Coredump]\nMaxUse=200M\n' > /etc/systemd/coredump.conf.d/90-systempflege.conf
 systemctl restart systemd-journald && journalctl --vacuum-size=300M -q && ok "Protokolle auf 300 MB begrenzt."
-printf '[Login]\nHandleLidSwitch=ignore\nHandleLidSwitchExternalPower=ignore\nHandleLidSwitchDocked=ignore\nIdleAction=ignore\n' > /etc/systemd/logind.conf.d/90-systempflege.conf
-printf '[Sleep]\nAllowSuspend=no\nAllowHibernation=no\nAllowSuspendThenHibernate=no\nAllowHybridSleep=no\n' > /etc/systemd/sleep.conf.d/90-systempflege.conf
-ok "Nie Standby oder Ruhezustand – auch nicht mit Akku oder bei zugeklapptem Deckel (Deckel-Regel greift nach dem nächsten Neustart)."
+systemctl unmask power-profiles-daemon.service >/dev/null 2>&1; systemctl enable --now power-profiles-daemon.service >/dev/null 2>&1
+modus=$(cat /var/lib/systempflege/energie-modus 2>/dev/null); modus=${modus:-ausgewogen}
+ok "$(/usr/local/sbin/systempflege-energie "$modus") – umschalten im Fenster „$NAME“."
 if lsblk -dno ROTA | grep -q '^ *0'; then systemctl enable --now fstrim.timer >/dev/null 2>&1 && ok "SSD-Pflege (fstrim) wöchentlich."; fi
 
 if hat systemd-zram-generator && [ ! -f /etc/systemd/zram-generator.conf ]; then
@@ -492,8 +510,6 @@ for t in "apport:Absturzberichte (apport)" "whoopsie:Absturzbericht-Versand an U
   paket_weg "${t%%:*}" "${t#*:}" || dienst_aus "${t%%:*}.service" "${t#*:}"
 done
 paket_weg plocate "tägliche Dateisuche-Indizierung (plocate)" || dienst_aus plocate-updatedb.timer "plocate-Index"
-paket_weg power-profiles-daemon "Energieprofil-Dienst – Energiesparmodus kann nicht mehr anspringen" \
-  || maskieren power-profiles-daemon.service "Energieprofil-Dienst – Energiesparmodus kann nicht mehr anspringen"
 "${APT[@]}" autoremove --purge >/dev/null 2>&1 && ok "Nicht mehr benötigte Pakete entfernt."
 
 # ================================================================ Start

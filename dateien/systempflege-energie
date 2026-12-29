@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# systempflege-energie – Energiemodus für den ganzen Rechner umschalten
+#   leistung    volle Leistung, nie Standby, Bildschirm bleibt an, kein automatischer Neustart
+#   ausgewogen  normale Leistung, nie Standby, Bildschirm geht nach BILDSCHIRM_AUS Minuten aus
+#   sparen      sparsamer Prozessor, Standby bei Nichtbenutzung und bei zugeklapptem Deckel
+# Aufruf: systempflege-energie <modus>. Braucht root und holt es sich über eine Regel, die nur genau
+# diese drei Aufrufe erlaubt (/etc/sudoers.d/systempflege-energie). Den Teil für die Sitzung
+# (Bildschirm, Leerlauf) setzt danach systempflege-desktop.
+set -u
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+MERKER=/var/lib/systempflege/energie-modus
+case "${1:-}" in
+  leistung)   profil=performance; deckel=ignore;  standby=no ;;
+  ausgewogen) profil=balanced;    deckel=ignore;  standby=no ;;
+  sparen)     profil=power-saver; deckel=suspend; standby=yes ;;
+  *) echo "Aufruf: systempflege-energie leistung | ausgewogen | sparen"; exit 2 ;;
+esac
+[ "$(id -u)" -eq 0 ] || exec sudo -n /usr/local/sbin/systempflege-energie "$1"
+
+mkdir -p /etc/systemd/logind.conf.d /etc/systemd/sleep.conf.d /var/lib/systempflege
+cat > /etc/systemd/logind.conf.d/90-systempflege.conf <<EOF
+# Von systempflege-energie gesetzt (Modus: $1)
+[Login]
+HandleLidSwitch=$deckel
+HandleLidSwitchExternalPower=$deckel
+HandleLidSwitchDocked=ignore
+IdleAction=ignore
+EOF
+cat > /etc/systemd/sleep.conf.d/90-systempflege.conf <<EOF
+# Von systempflege-energie gesetzt (Modus: $1)
+[Sleep]
+AllowSuspend=$standby
+AllowHibernation=no
+AllowSuspendThenHibernate=no
+AllowHybridSleep=no
+EOF
+systemctl reload systemd-logind.service 2>/dev/null      # Deckel-Regel gilt sofort, ohne Neustart
+echo "$1" > "$MERKER"; chmod 644 "$MERKER"
+
+# Einen schon geplanten nächtlichen Neustart zurücknehmen
+[ "$1" = leistung ] && systemctl stop systempflege-neustart.timer 2>/dev/null
+
+# Prozessorprofil; der Dienst merkt es sich über Neustarts hinweg
+if powerprofilesctl set "$profil" 2>/dev/null; then echo "Energiemodus: $1"
+elif [ "$profil" != balanced ] && powerprofilesctl set balanced 2>/dev/null; then
+  echo "Energiemodus: $1 (der Prozessor kennt kein eigenes Profil dafür und läuft ausgewogen)"
+else echo "Energiemodus: $1 (Prozessorprofil ließ sich nicht setzen)"; fi
+exit 0

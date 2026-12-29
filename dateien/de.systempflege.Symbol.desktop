@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=@NAME@ (Symbol in der Leiste)
+Exec=/usr/local/bin/systempflege-app --symbol
+Icon=de.systempflege.App
+Terminal=false
+NoDisplay=true

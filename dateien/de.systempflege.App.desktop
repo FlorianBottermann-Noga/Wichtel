@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=@NAME@
+GenericName=Systempflege
+Comment=Energiemodus, Datensicherung und Pflege im Hintergrund
+Exec=/usr/local/bin/systempflege-app
+Icon=de.systempflege.App
+Terminal=false
+Categories=Utility;
+Keywords=Systempflege;Energie;Strom;Leistung;Backup;Sicherung;Wiederherstellen;Google Drive;
+StartupWMClass=de.systempflege.App

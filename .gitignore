@@ -13,9 +13,12 @@
 !/lib/
 !/lib/root-einrichtung.sh
 !/dateien/
+!/dateien/programmname
+!/dateien/systempflege-app
 !/dateien/systempflege-autostart
 !/dateien/systempflege-benutzer
 !/dateien/systempflege-desktop
+!/dateien/systempflege-energie
 !/dateien/systempflege-sicherung
 !/dateien/systempflege-status
 !/dateien/systempflege-update
@@ -24,5 +27,11 @@
 !/dateien/dokument-als-pdf.desktop
 !/dateien/dienstmenue-dokument-als-pdf.desktop
 !/dateien/nautilus-als-pdf-speichern
-!/dateien/de.systempflege.Datensicherung.desktop
+!/dateien/de.systempflege.App.desktop
+!/dateien/de.systempflege.App.svg
+!/dateien/de.systempflege.App-symbolic.svg
+!/dateien/de.systempflege.Symbol.desktop
+!/dateien/leiste-unten/
+!/dateien/leiste-unten/extension.js
+!/dateien/leiste-unten/metadata.json
 !/dateien/web-apps.liste

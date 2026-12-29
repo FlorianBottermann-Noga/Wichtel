@@ -10,7 +10,7 @@ echo "▶ Skripte"
 while read -r f; do
   case "$(head -1 "$HIER/$f" 2>/dev/null)" in
     '#!'*bash)    bash -n "$HIER/$f" 2>/dev/null || schlecht "Syntaxfehler in $f" ;;
-    '#!'*python3) python3 -c 'import ast,sys; ast.parse(open(sys.argv[1]).read())' "$HIER/$f" 2>/dev/null || schlecht "Syntaxfehler in $f" ;;
+    '#!'*' python3') python3 -c 'import ast,sys; ast.parse(open(sys.argv[1]).read())' "$HIER/$f" 2>/dev/null || schlecht "Syntaxfehler in $f" ;;
   esac
 done < <("${G[@]}" ls-files)
 

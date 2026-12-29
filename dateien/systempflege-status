@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # systempflege-status – zeigt auf einen Blick, wie es dem System geht
 S=/var/lib/systempflege
-echo "== Systempflege =="
+echo "== $(cat /usr/local/share/systempflege/programmname 2>/dev/null || echo Systempflege) =="
+printf 'Energiemodus:     %s\n' "$(cat $S/energie-modus 2>/dev/null || echo ausgewogen)"
 printf 'Letztes Update:   %s\n' "$(cat $S/letzter-lauf 2>/dev/null || echo 'noch keins')"
 [ -s $S/neustart-noetig ] && echo "Neustart nötig:   $(cat $S/neustart-noetig)"
 printf 'Virenscan:        %s\n' "$(head -1 $S/virenfunde.txt 2>/dev/null || echo 'noch keiner')"

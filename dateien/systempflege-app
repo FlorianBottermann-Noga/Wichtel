@@ -1,0 +1,545 @@
+#!/usr/bin/env python3
+"""systempflege-app – Fenster und Symbol der Systempflege.
+
+  systempflege-app                    Fenster öffnen (und das Symbol in der Leiste, falls es fehlt)
+  systempflege-app --seite sicherung  Fenster gleich mit der Datensicherung öffnen
+  systempflege-app --symbol           nur das Symbol in der Leiste (startet mit der Anmeldung)
+
+Symbol und Fenster sind zwei getrennte Programme: Das Symbol läuft dauernd und braucht kaum Speicher, das
+Fenster nur, solange es offen ist. X schließt nur das Fenster. Ganz beendet wird über das Menü des Symbols.
+Updates, Virenschutz und Sicherungen laufen als Systemdienste und hängen von beidem nicht ab.
+Der sichtbare Name steht nur in der Datei „programmname“.
+"""
+import importlib.machinery
+import importlib.util
+import os
+import socket
+import subprocess
+import sys
+import threading
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+HIER = Path(os.path.realpath(__file__)).parent
+_lader = importlib.machinery.SourceFileLoader("sicherung", str(HIER / "systempflege-sicherung"))
+S = importlib.util.module_from_spec(importlib.util.spec_from_loader("sicherung", _lader))
+_lader.exec_module(S)
+
+APP_ID = "de.systempflege.App"
+SYMBOL_ID = "de.systempflege.Symbol"
+MODUS_DATEI = Path("/var/lib/systempflege/energie-modus")
+LEISTE = "leiste-unten@systempflege"
+MODI = [
+    ("leistung", "Maximale Leistung",
+     "Volle Rechenleistung. Kein Standby, kein automatischer Neustart, der Bildschirm bleibt an."),
+    ("ausgewogen", "Ausgewogen",
+     "Leistung nach Bedarf. Kein Standby, nur der Bildschirm geht nach einer Weile aus."),
+    ("sparen", "Energie sparen",
+     "Gedrosselte Leistung. Standby bei Nichtbenutzung und beim Zuklappen. Im Standby ruhen Updates und Sicherungen."),
+]
+
+
+def modus_lesen():
+    try:
+        m = MODUS_DATEI.read_text().strip()
+    except OSError:
+        m = ""
+    return m if m in [n for n, _, _ in MODI] else "ausgewogen"
+
+
+# ------------------------------------------------------------------ Symbol in der Leiste
+SNI_XML = """<node>
+<interface name="org.kde.StatusNotifierItem">
+  <property name="Category" type="s" access="read"/><property name="Id" type="s" access="read"/>
+  <property name="Title" type="s" access="read"/><property name="Status" type="s" access="read"/>
+  <property name="WindowId" type="i" access="read"/><property name="IconName" type="s" access="read"/>
+  <property name="IconThemePath" type="s" access="read"/><property name="ToolTip" type="(sa(iiay)ss)" access="read"/>
+  <property name="ItemIsMenu" type="b" access="read"/><property name="Menu" type="o" access="read"/>
+  <method name="Activate"><arg type="i" direction="in"/><arg type="i" direction="in"/></method>
+  <method name="SecondaryActivate"><arg type="i" direction="in"/><arg type="i" direction="in"/></method>
+  <method name="ContextMenu"><arg type="i" direction="in"/><arg type="i" direction="in"/></method>
+  <method name="Scroll"><arg type="i" direction="in"/><arg type="s" direction="in"/></method>
+</interface>
+<interface name="com.canonical.dbusmenu">
+  <property name="Version" type="u" access="read"/><property name="TextDirection" type="s" access="read"/>
+  <property name="Status" type="s" access="read"/><property name="IconThemePath" type="as" access="read"/>
+  <method name="GetLayout"><arg type="i" direction="in"/><arg type="i" direction="in"/><arg type="as" direction="in"/>
+    <arg type="u" direction="out"/><arg type="(ia{sv}av)" direction="out"/></method>
+  <method name="GetGroupProperties"><arg type="ai" direction="in"/><arg type="as" direction="in"/><arg type="a(ia{sv})" direction="out"/></method>
+  <method name="GetProperty"><arg type="i" direction="in"/><arg type="s" direction="in"/><arg type="v" direction="out"/></method>
+  <method name="Event"><arg type="i" direction="in"/><arg type="s" direction="in"/><arg type="v" direction="in"/><arg type="u" direction="in"/></method>
+  <method name="EventGroup"><arg type="a(isvu)" direction="in"/><arg type="ai" direction="out"/></method>
+  <method name="AboutToShow"><arg type="i" direction="in"/><arg type="b" direction="out"/></method>
+  <method name="AboutToShowGroup"><arg type="ai" direction="in"/><arg type="ai" direction="out"/><arg type="ai" direction="out"/></method>
+</interface></node>"""
+
+
+def symbol():
+    from gi.repository import Gio, GLib
+    V = GLib.Variant
+    schleife = GLib.MainLoop()
+    bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+
+    def oeffnen():
+        Gio.Subprocess.new([str(HIER / "systempflege-app")], Gio.SubprocessFlags.NONE)
+
+    def beenden():
+        try:            # ein offenes Fenster mit schließen, aber keines dafür starten
+            bus.call_sync(APP_ID, "/de/systempflege/App", "org.gtk.Actions", "Activate",
+                          V("(sava{sv})", ("quit", [], {})), None, Gio.DBusCallFlags.NO_AUTO_START, 2000)
+        except GLib.Error:
+            pass
+        schleife.quit()
+
+    eintraege = {
+        1: ({"label": V("s", f"{S.NAME} öffnen")}, oeffnen),
+        2: ({"type": V("s", "separator")}, None),
+        3: ({"label": V("s", "Beenden")}, beenden),
+    }
+    eigenschaften = {
+        "org.kde.StatusNotifierItem": {
+            "Category": V("s", "SystemServices"), "Id": V("s", SYMBOL_ID), "Title": V("s", S.NAME),
+            "Status": V("s", "Active"), "WindowId": V("i", 0), "IconName": V("s", APP_ID + "-symbolic"),
+            "IconThemePath": V("s", ""), "ItemIsMenu": V("b", False), "Menu": V("o", "/Menue"),
+            "ToolTip": V("(sa(iiay)ss)", ("", [], S.NAME, "Updates, Schutz und Sicherung laufen im Hintergrund")),
+        },
+        "com.canonical.dbusmenu": {
+            "Version": V("u", 3), "TextDirection": V("s", "ltr"), "Status": V("s", "normal"), "IconThemePath": V("as", []),
+        },
+    }
+
+    def ausfuehren(nr, ereignis):
+        if ereignis == "clicked" and nr in eintraege and eintraege[nr][1]:
+            GLib.idle_add(lambda: eintraege[nr][1]() and False)
+
+    def aufruf(_bus, _von, _pfad, _schnittstelle, methode, werte, antwort):
+        w = werte.unpack()
+        if methode in ("Activate", "SecondaryActivate"):
+            oeffnen()
+            antwort.return_value(None)
+        elif methode in ("ContextMenu", "Scroll"):
+            antwort.return_value(None)
+        elif methode == "GetLayout":
+            kinder = [V("(ia{sv}av)", (n, p, [])) for n, (p, _) in eintraege.items()] if w[0] == 0 else []
+            wurzel = {"children-display": V("s", "submenu")} if w[0] == 0 else eintraege.get(w[0], ({}, None))[0]
+            antwort.return_value(V("(u(ia{sv}av))", (1, (w[0], wurzel, kinder))))
+        elif methode == "GetGroupProperties":
+            antwort.return_value(V("(a(ia{sv}))", ([(n, eintraege[n][0]) for n in (w[0] or eintraege) if n in eintraege],)))
+        elif methode == "GetProperty":
+            antwort.return_value(V("(v)", (eintraege.get(w[0], ({}, None))[0].get(w[1], V("s", "")),)))
+        elif methode == "Event":
+            ausfuehren(w[0], w[1])
+            antwort.return_value(None)
+        elif methode == "EventGroup":
+            for nr, ereignis, _daten, _zeit in w[0]:
+                ausfuehren(nr, ereignis)
+            antwort.return_value(V("(ai)", ([],)))
+        elif methode == "AboutToShow":
+            antwort.return_value(V("(b)", (False,)))
+        elif methode == "AboutToShowGroup":
+            antwort.return_value(V("(aiai)", ([], [])))
+
+    def eigenschaft(_bus, _von, _pfad, schnittstelle, name):
+        return eigenschaften[schnittstelle][name]
+
+    knoten = Gio.DBusNodeInfo.new_for_xml(SNI_XML)
+    bus.register_object("/StatusNotifierItem", knoten.interfaces[0], aufruf, eigenschaft, None)
+    bus.register_object("/Menue", knoten.interfaces[1], aufruf, eigenschaft, None)
+
+    def anmelden(*_):   # auch erneut, wenn die Oberfläche neu startet
+        bus.call("org.kde.StatusNotifierWatcher", "/StatusNotifierWatcher", "org.kde.StatusNotifierWatcher",
+                 "RegisterStatusNotifierItem", V("(s)", (SYMBOL_ID,)), None, Gio.DBusCallFlags.NONE, -1, None, None)
+
+    def name_da(*_):
+        Gio.bus_watch_name(Gio.BusType.SESSION, "org.kde.StatusNotifierWatcher", Gio.BusNameWatcherFlags.NONE, anmelden, None)
+
+    # Es gibt immer nur ein Symbol: Läuft schon eines, beendet sich dieses hier sofort
+    Gio.bus_own_name_on_connection(bus, SYMBOL_ID, Gio.BusNameOwnerFlags.DO_NOT_QUEUE, name_da, lambda *_: schleife.quit())
+    schleife.run()
+    return 0
+
+
+def symbol_laeuft(bus):
+    from gi.repository import GLib
+    try:
+        return bus.call_sync("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "NameHasOwner",
+                             GLib.Variant("(s)", (SYMBOL_ID,)), None, 0, 2000).unpack()[0]
+    except GLib.Error:
+        return False
+
+
+# ------------------------------------------------------------------ Fenster
+def fenster(startseite):
+    import gi
+    gi.require_version("Gtk", "4.0")
+    gi.require_version("Adw", "1")
+    from gi.repository import Adw, Gio, GLib, Gtk
+
+    TAKTE = [(1, "Täglich"), (7, "Wöchentlich")]
+
+    def groesse(b):
+        for e in ("B", "KB", "MB", "GB"):
+            if b < 1000:
+                return f"{b:.0f} {e}"
+            b /= 1000
+        return f"{b:.1f} TB".replace(".", ",")
+
+    def knopf(text, tat):
+        b = Gtk.Button(label=text, valign=Gtk.Align.CENTER)
+        b.connect("clicked", tat)
+        return b
+
+    class Fenster(Adw.ApplicationWindow):
+        def __init__(self, app):
+            super().__init__(application=app, title=S.NAME, icon_name=APP_ID, default_width=620, default_height=760)
+            self.k, self.fuellt, self.quell_zeilen, self.laeuft = S.konfiguration(), True, [], False
+            self.seiten = Adw.ViewStack()
+            self.seiten.add_titled_with_icon(self.seite_allgemein(), "allgemein", "Allgemein", "preferences-system-symbolic")
+            self.seiten.add_titled_with_icon(self.seite_sicherung(), "sicherung", "Datensicherung", "drive-harddisk-symbolic")
+            self.seiten.set_visible_child_name(startseite)
+            kopf = Adw.HeaderBar(title_widget=Adw.ViewSwitcher(stack=self.seiten, policy=Adw.ViewSwitcherPolicy.WIDE))
+            ansicht = Adw.ToolbarView()
+            ansicht.add_top_bar(kopf)
+            self.toasts = Adw.ToastOverlay(child=self.seiten)
+            ansicht.set_content(self.toasts)
+            self.set_content(ansicht)
+            self.fuellt = False
+            self.quellen_zeigen()
+            self.auffrischen()
+            self.connect("notify::is-active", lambda *_: self.auffrischen())
+            self.connect("close-request", self.wird_geschlossen)
+
+        def wird_geschlossen(self, *_):
+            st = S.lesen(S.STAND)
+            if not st.get("symbol_erklaert") and symbol_laeuft(self.get_application().get_dbus_connection()):
+                st["symbol_erklaert"] = True
+                S.schreiben(S.STAND, st)
+                S.melden(f"{S.NAME} läuft weiter", "Du findest das Symbol rechts in der Leiste. Ganz beenden: Rechtsklick darauf, dann „Beenden“.")
+            return False
+
+        def toast(self, text):
+            self.toasts.add_toast(Adw.Toast(title=GLib.markup_escape_text(text), timeout=6))
+
+        def hinweis(self, titel, text):
+            d = Adw.AlertDialog(heading=titel, body=text)
+            d.add_response("ok", "Verstanden")
+            d.present(self)
+
+        # ---- Seite „Allgemein“: Energiemodus und Leiste
+        def seite_allgemein(self):
+            seite = Adw.PreferencesPage()
+            g = Adw.PreferencesGroup(title="Energiemodus", description="Gilt sofort und auch nach einem Neustart.")
+            self.modus_knoepfe, erster = {}, None
+            for name, titel, text in MODI:
+                b = Gtk.CheckButton(valign=Gtk.Align.CENTER, group=erster, active=name == modus_lesen())
+                erster = erster or b
+                b.connect("toggled", self.modus_waehlen, name)
+                z = Adw.ActionRow(title=titel, subtitle=text, activatable_widget=b)
+                z.add_prefix(b)
+                g.add(z)
+                self.modus_knoepfe[name] = b
+            seite.add(g)
+
+            self.shell = Gio.Settings.new("org.gnome.shell") if self.leiste_moeglich() else None
+            if self.shell:
+                g = Adw.PreferencesGroup(title="Darstellung")
+                self.s_leiste = Adw.SwitchRow(title="Leiste am unteren Bildschirmrand",
+                                              subtitle="Mit Uhr und Symbolen unten rechts statt oben",
+                                              active=LEISTE in self.shell.get_strv("enabled-extensions"))
+                self.s_leiste.connect("notify::active", self.leiste_umschalten)
+                g.add(self.s_leiste)
+                seite.add(g)
+            return seite
+
+        @staticmethod
+        def leiste_moeglich():
+            quelle = Gio.SettingsSchemaSource.get_default()
+            return ("GNOME" in os.environ.get("XDG_CURRENT_DESKTOP", "") and quelle and quelle.lookup("org.gnome.shell", True)
+                    and Path("/usr/share/gnome-shell/extensions", LEISTE).is_dir())
+
+        def leiste_umschalten(self, *_):
+            an = self.shell.get_strv("enabled-extensions")
+            aus = self.shell.get_strv("disabled-extensions")
+            if self.s_leiste.get_active():
+                an, aus = [*an, LEISTE], [e for e in aus if e != LEISTE]
+            else:
+                an = [e for e in an if e != LEISTE]
+            self.shell.set_strv("disabled-extensions", aus)
+            self.shell.set_strv("enabled-extensions", an)
+
+        def modus_waehlen(self, b, name):
+            if self.fuellt or not b.get_active() or name == modus_lesen():
+                return
+
+            def arbeiten():
+                r = subprocess.run(["/usr/local/sbin/systempflege-energie", name], capture_output=True, text=True, check=False)
+                if r.returncode == 0:
+                    subprocess.run([str(HIER / "systempflege-desktop")], capture_output=True, check=False)
+                GLib.idle_add(self.modus_fertig, name, r.returncode, r.stdout.strip())
+            threading.Thread(target=arbeiten, daemon=True).start()
+
+        def modus_fertig(self, name, rc, text):
+            titel = next(t for n, t, _ in MODI if n == name)
+            if rc == 0:
+                self.toast(f"{titel} ist an, nur der Prozessor bleibt ausgewogen." if "kennt kein" in text else f"{titel} ist eingeschaltet.")
+            else:
+                self.toast("Umschalten hat nicht geklappt. Bitte die Einrichtung erneut ausführen.")
+            self.modus_zeigen()
+
+        def modus_zeigen(self):
+            self.fuellt = True
+            self.modus_knoepfe[modus_lesen()].set_active(True)
+            self.fuellt = False
+
+        # ---- Seite „Datensicherung“
+        def seite_sicherung(self):
+            seite = Adw.PreferencesPage()
+            self.g_was = Adw.PreferencesGroup(title="Was gesichert wird")
+            plus = Gtk.Button(child=Adw.ButtonContent(icon_name="list-add-symbolic", label="Ordner hinzufügen"),
+                              css_classes=["flat"], valign=Gtk.Align.CENTER)
+            plus.connect("clicked", self.quelle_waehlen)
+            self.g_was.set_header_suffix(plus)
+            seite.add(self.g_was)
+
+            g = Adw.PreferencesGroup(title="Google Drive",
+                                     description="Verschlüsselt und mit älteren Versionen, über Ubuntus Sicherungsprogramm Déjà Dup.")
+            self.s_google = Adw.SwitchRow(title="In Google Drive sichern", active=self.k["google"])
+            self.e_google = Adw.EntryRow(title="Ordner in Google Drive", show_apply_button=True)
+            self.b_google = knopf("", self.google_starten)
+            self.z_google = Adw.ActionRow(title="Letzte Sicherung")
+            self.z_google.add_suffix(self.b_google)
+            for z in (self.s_google, self.e_google, self.z_google):
+                g.add(z)
+            seite.add(g)
+
+            g = Adw.PreferencesGroup(title="Zusätzlicher Ordner",
+                                     description="Normale Kopie, die du überall öffnen kannst, zum Beispiel auf einer externen Festplatte.")
+            self.s_ordner = Adw.SwitchRow(title="In einen Ordner sichern", active=self.k["ordner_an"])
+            self.z_ziel = Adw.ActionRow(title="Ordner", subtitle_selectable=True)
+            self.z_ziel.add_suffix(knopf("Auswählen …", self.ziel_waehlen))
+            self.b_ordner = knopf("Jetzt sichern", self.jetzt_sichern)
+            self.dreher = Gtk.Spinner(valign=Gtk.Align.CENTER)
+            self.z_ordner = Adw.ActionRow(title="Letzte Sicherung")
+            self.z_ordner.add_suffix(self.dreher)
+            self.z_ordner.add_suffix(self.b_ordner)
+            for z in (self.s_ordner, self.z_ziel, self.z_ordner):
+                g.add(z)
+            seite.add(g)
+
+            g = Adw.PreferencesGroup(title="Wie oft")
+            self.c_takt = Adw.ComboRow(title="Automatisch sichern", model=Gtk.StringList.new([t for _, t in TAKTE]),
+                                       subtitle="Im Hintergrund, solange du angemeldet bist")
+            self.c_takt.set_selected(next((i for i, (t, _) in enumerate(TAKTE) if t == self.k["tage"]), 0))
+            g.add(self.c_takt)
+            seite.add(g)
+
+            g = Adw.PreferencesGroup(title="Dateien zurückholen")
+            z = Adw.ActionRow(title="Aus Google Drive", subtitle="Öffnet Déjà Dup, dort „Wiederherstellen“ wählen")
+            z.add_suffix(knopf("Öffnen", lambda *_: self.starten("deja-dup")))
+            g.add(z)
+            self.r_ordner = Adw.ActionRow(title="Aus dem zusätzlichen Ordner",
+                                          subtitle=f"„Aktuell“ und „{S.FRUEHER}“ im Dateimanager")
+            self.r_ordner.add_suffix(knopf("Öffnen", lambda *_: Gio.AppInfo.launch_default_for_uri(
+                Gio.File.new_for_path(self.k["ziel"]).get_uri())))
+            g.add(self.r_ordner)
+            seite.add(g)
+
+            self.dd, self.dd_google = S.dejadup(), S.dejadup(".Google")
+            if self.dd:
+                vorgabe = "Sicherung-" + socket.gethostname()
+                self.dd.connect("changed::last-backup", lambda *_: self.auffrischen())
+                self.e_google.set_text(self.dd_google.get_string("folder").replace("$HOSTNAME", vorgabe))
+                self.e_google.connect("apply", lambda e: self.dd_google.set_string("folder", e.get_text().strip().strip("/") or vorgabe))
+            self.s_google.connect("notify::active", self.google_umschalten)
+            self.s_ordner.connect("notify::active", self.ordner_umschalten)
+            self.c_takt.connect("notify::selected", self.takt_aendern)
+            return seite
+
+        def starten(self, *befehl):
+            try:
+                subprocess.Popen(befehl, start_new_session=True)
+            except OSError:
+                self.hinweis("Déjà Dup fehlt", "Bitte die Einrichtung erneut ausführen.")
+
+        def speichern(self):
+            S.schreiben(S.KONF, self.k)
+            S.google_uebernehmen(self.k)
+            self.auffrischen()
+
+        def auffrischen(self):
+            self.modus_zeigen()
+            an = self.k["google"]
+            zuletzt = self.dd.get_string("last-backup") if self.dd else ""
+            self.e_google.set_visible(an)
+            self.z_google.set_visible(an)
+            self.z_google.set_subtitle(S.zeit_text(zuletzt) if zuletzt else "Noch nie. Einmal bei Google anmelden und ein Passwort festlegen.")
+            self.b_google.set_label("Jetzt sichern" if zuletzt else "Anmelden und sichern")
+            self.b_google.set_css_classes([] if zuletzt else ["suggested-action"])
+            hat_ziel, da, st = bool(self.k["ziel"]), S.ziel_da(self.k), S.lesen(S.STAND)
+            self.z_ziel.set_visible(self.k["ordner_an"])
+            self.z_ordner.set_visible(self.k["ordner_an"] and hat_ziel)
+            text = self.k["ziel"] or "Noch keiner gewählt"
+            if hat_ziel and not da:
+                text += "\nLaufwerk nicht angeschlossen. Gesichert wird, sobald es wieder da ist."
+            elif hat_ziel and S.gleiche_platte(self.k):
+                text += "\nAchtung: liegt auf derselben Festplatte wie deine Daten und schützt nicht, wenn sie ausfällt."
+            self.z_ziel.set_subtitle(GLib.markup_escape_text(text))
+            meldung = st.get("ordner_meldung", "")
+            self.z_ordner.set_subtitle(GLib.markup_escape_text(
+                "Läuft gerade …" if self.laeuft else S.zeit_text(st.get("ordner_zuletzt"))
+                + (f"\n{meldung}" if meldung and meldung != "Alles gesichert." else "")))
+            self.b_ordner.set_sensitive(da and not self.laeuft and bool(self.k["quellen"]))
+            self.b_google.set_sensitive(bool(self.k["quellen"]))
+            self.r_ordner.set_sensitive(da)
+
+        def quellen_zeigen(self):
+            for z in self.quell_zeilen:
+                self.g_was.remove(z)
+            self.quell_zeilen = []
+            for q in self.k["quellen"]:
+                p = Path(q)
+                anzeige = "~/" + str(p.relative_to(S.HEIM)) if S.HEIM in p.parents else q
+                z = Adw.ActionRow(title=GLib.markup_escape_text(p.name or q), subtitle=GLib.markup_escape_text(anzeige))
+                z.gr = Gtk.Label(css_classes=["dim-label"])
+                weg = Gtk.Button(icon_name="user-trash-symbolic", tooltip_text="Nicht mehr sichern", css_classes=["flat"],
+                                 valign=Gtk.Align.CENTER)
+                weg.connect("clicked", self.quelle_entfernen, q)
+                z.add_suffix(z.gr)
+                z.add_suffix(weg)
+                self.g_was.add(z)
+                self.quell_zeilen.append(z)
+            if not self.k["quellen"]:
+                z = Adw.ActionRow(title="Noch kein Ordner gewählt")
+                self.g_was.add(z)
+                self.quell_zeilen.append(z)
+            threading.Thread(target=self.messen, args=(list(self.k["quellen"]), list(self.quell_zeilen)), daemon=True).start()
+
+        def messen(self, quellen, zeilen):
+            summe = 0
+            for q, z in zip(quellen, zeilen):
+                r = subprocess.run(["du", "-sb", q], capture_output=True, text=True, check=False).stdout.split()
+                b = int(r[0]) if r else 0
+                summe += b
+                GLib.idle_add(z.gr.set_text, groesse(b) if r else "nicht gefunden")
+            GLib.idle_add(self.g_was.set_description, f"Zusammen {groesse(summe)}" if quellen else "")
+
+        def quelle_waehlen(self, *_):
+            Gtk.FileDialog(title="Ordner zum Sichern auswählen", accept_label="Hinzufügen",
+                           initial_folder=Gio.File.new_for_path(str(S.HEIM))).select_multiple_folders(self, None, self.quelle_gewaehlt)
+
+        def quelle_gewaehlt(self, dialog, ergebnis):
+            try:
+                dateien = dialog.select_multiple_folders_finish(ergebnis)
+            except GLib.Error:
+                return
+            for d in dateien:
+                p = d.get_path()
+                if not p:
+                    continue
+                if self.k["ziel"] and (Path(p) == Path(self.k["ziel"]) or Path(p) in Path(self.k["ziel"]).parents):
+                    self.hinweis("Geht leider nicht", f"In „{Path(p).name}“ liegt der Sicherungsordner selbst.")
+                elif p not in self.k["quellen"]:
+                    self.k["quellen"].append(p)
+            self.quellen_zeigen()
+            self.speichern()
+
+        def quelle_entfernen(self, _knopf, q):
+            self.k["quellen"].remove(q)
+            self.quellen_zeigen()
+            self.speichern()
+
+        def google_umschalten(self, *_):
+            if self.fuellt:
+                return
+            self.k["google"] = self.s_google.get_active()
+            self.speichern()
+            if self.dd_google and self.k["google"]:
+                self.e_google.set_text(self.dd_google.get_string("folder"))
+
+        def google_starten(self, *_):
+            S.google_uebernehmen(self.k)
+            self.starten("deja-dup", "--backup")
+
+        def ordner_umschalten(self, *_):
+            if self.fuellt:
+                return
+            self.k["ordner_an"] = self.s_ordner.get_active()
+            self.speichern()
+            if self.k["ordner_an"] and not self.k["ziel"]:
+                self.ziel_waehlen()
+
+        def ziel_waehlen(self, *_):
+            start = "/media/" + GLib.get_user_name()
+            d = Gtk.FileDialog(title="Wohin soll gesichert werden?", accept_label="Hierhin sichern")
+            d.set_initial_folder(Gio.File.new_for_path(start if os.path.isdir(start) else str(S.HEIM)))
+            d.select_folder(self, None, self.ziel_gewaehlt)
+
+        def ziel_gewaehlt(self, dialog, ergebnis):
+            try:
+                datei = dialog.select_folder_finish(ergebnis)
+            except GLib.Error:
+                return
+            self.ziel_setzen(datei.get_path())
+
+        def ziel_setzen(self, pfad):
+            if pfad and S.ziel_da(self.k) and Path(pfad).resolve() in (Path(self.k["ziel"]), Path(self.k["ziel"]).parent):
+                self.toast("Dieser Ordner ist schon eingestellt.")
+                return
+            try:
+                self.k["ziel"], self.k["ziel_id"] = S.ziel_anlegen(pfad, self.k["quellen"])
+            except S.Hinweis as h:
+                self.hinweis("Dieser Ordner passt nicht", str(h))
+                return
+            st = S.lesen(S.STAND)
+            for e in ("ordner_zuletzt", "ordner_meldung", "ordner_seit", "ordner_ueberfaellig"):
+                st.pop(e, None)
+            S.schreiben(S.STAND, st)
+            self.speichern()
+            self.jetzt_sichern()
+
+        def jetzt_sichern(self, *_):
+            if self.laeuft or not self.k["quellen"]:
+                return
+            self.laeuft = True
+            self.dreher.start()
+            self.auffrischen()
+
+            def arbeiten():     # eigenes Programm: läuft zu Ende, auch wenn das Fenster geschlossen wird
+                r = subprocess.run([str(HIER / "systempflege-sicherung"), "--jetzt"], stdout=subprocess.PIPE, text=True,
+                                   start_new_session=True, check=False)
+                zeilen = r.stdout.strip().splitlines()
+                GLib.idle_add(self.fertig, zeilen[-1] if zeilen else "Die Sicherung ist fehlgeschlagen.")
+            threading.Thread(target=arbeiten, daemon=True).start()
+
+        def fertig(self, text):
+            self.laeuft = False
+            self.dreher.stop()
+            self.auffrischen()
+            self.toast(text)
+
+        def takt_aendern(self, *_):
+            if not self.fuellt:
+                self.k["tage"] = TAKTE[self.c_takt.get_selected()][0]
+                self.speichern()
+
+    def aktivieren(a):
+        subprocess.Popen([str(HIER / "systempflege-app"), "--symbol"], start_new_session=True,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        (a.get_active_window() or Fenster(a)).present()
+
+    app = Adw.Application(application_id=APP_ID)
+    GLib.set_application_name(S.NAME)
+    ende = Gio.SimpleAction.new("quit", None)
+    ende.connect("activate", lambda *_: app.quit())
+    app.add_action(ende)
+    app.connect("activate", aktivieren)
+    return app.run([sys.argv[0]])
+
+
+if __name__ == "__main__":
+    art = sys.argv[1:]
+    if art == ["--symbol"]:
+        sys.exit(symbol())
+    if art and not (len(art) == 2 and art[0] == "--seite" and art[1] in ("allgemein", "sicherung")):
+        sys.exit(__doc__)
+    sys.exit(fenster(art[1] if art else "allgemein"))

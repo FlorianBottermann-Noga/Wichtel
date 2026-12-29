@@ -45,7 +45,7 @@ abschnitt "Autostart";            ls /etc/xdg/autostart ~/.config/autostart 2>/d
 abschnitt "Fehlerhafte Units";    systemctl --failed --no-pager; systemctl --user --failed --no-pager
 abschnitt "Bootzeit";             systemd-analyze; systemd-analyze blame --no-pager | head -15
 abschnitt "Journal";              journalctl --disk-usage; journalctl -p 3 -b --no-pager | tail -25
-abschnitt "Energie/Deckel";       grep -vhE '^\s*#|^\s*$' /etc/systemd/logind.conf.d/*.conf /etc/systemd/sleep.conf.d/*.conf 2>/dev/null
+abschnitt "Energie/Deckel";       echo "Modus: $(cat /var/lib/systempflege/energie-modus 2>/dev/null) · Prozessorprofil: $(powerprofilesctl get 2>/dev/null)"; grep -vhE '^\s*#|^\s*$' /etc/systemd/logind.conf.d/*.conf /etc/systemd/sleep.conf.d/*.conf 2>/dev/null
 abschnitt "Desktop-Energie";      for k in sleep-inactive-ac-type sleep-inactive-battery-type idle-dim; do echo "$k: $(gsettings get org.gnome.settings-daemon.plugins.power $k 2>/dev/null)"; done
                                   echo "lock-enabled: $(gsettings get org.gnome.desktop.screensaver lock-enabled 2>/dev/null) · idle-delay: $(gsettings get org.gnome.desktop.session idle-delay 2>/dev/null)"
                                   cat ~/.config/powerdevilrc 2>/dev/null

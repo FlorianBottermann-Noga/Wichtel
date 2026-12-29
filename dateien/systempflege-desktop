@@ -1,14 +1,20 @@
 #!/usr/bin/env bash
-# systempflege-desktop – Dauerbetrieb für die Sitzung des Benutzers:
-#   • nie Standby/Ruhezustand (Netzteil, Akku, Akku schwach, Deckel zu)
-#   • nie Energiespar-Profil, nie Abdunkeln
-#   • nie automatische Bildschirmsperre (manuell sperren bleibt möglich)
-#   • Bildschirm geht nur aus (ohne Sperre) nach BILDSCHIRM_AUS Minuten, 0 = nie
-# Läuft als normaler Benutzer; wird von einrichten.sh und systempflege-benutzer aufgerufen.
+# systempflege-desktop – Energiemodus und Sperre für die Sitzung des Benutzers
+#   • leistung:    nie Standby, nie Abdunkeln, Bildschirm bleibt an
+#   • ausgewogen:  nie Standby, nie Abdunkeln, Bildschirm aus nach BILDSCHIRM_AUS Minuten (0 = nie)
+#   • sparen:      Abdunkeln, Bildschirm aus nach 3 Minuten, Standby nach 15 (Akku) bzw. 30 Minuten (Netzteil)
+#   • in jedem Modus: nie automatische Bildschirmsperre (manuell sperren bleibt möglich)
+# Den Modus legt systempflege-energie fest. Läuft als normaler Benutzer; wird vom Fenster, von einrichten.sh
+# und von systempflege-benutzer aufgerufen.
 set -u
 KONF=/etc/systempflege.conf; [ -r "$KONF" ] && . "$KONF"
 BILDSCHIRM_AUS="${BILDSCHIRM_AUS:-10}"
-sek=$(( BILDSCHIRM_AUS * 60 ))
+modus=$(cat /var/lib/systempflege/energie-modus 2>/dev/null)
+case "$modus" in
+  leistung) sek=0;                          dimmen=false; ruhe=nothing; ruhe_nr=0; akku=0;   netz=0;    profil=performance ;;
+  sparen)   sek=180;                        dimmen=true;  ruhe=suspend; ruhe_nr=1; akku=900; netz=1800; profil=power-saver ;;
+  *)        sek=$(( BILDSCHIRM_AUS * 60 )); dimmen=false; ruhe=nothing; ruhe_nr=0; akku=0;   netz=0;    profil=balanced ;;
+esac
 
 desktop="${XDG_CURRENT_DESKTOP:-}"
 if [ -z "$desktop" ]; then
@@ -24,10 +30,11 @@ case "$desktop" in
     cfg="${XDG_CONFIG_HOME:-$HOME/.config}"
     vorher=$(cat "$cfg/powerdevilrc" "$cfg/kscreenlockerrc" 2>/dev/null | md5sum)
     for p in AC Battery LowBattery; do
-      "$kw" --file powerdevilrc --group "$p" --group SuspendAndShutdown --key AutoSuspendAction 0
-      "$kw" --file powerdevilrc --group "$p" --group SuspendAndShutdown --key LidAction 0
-      "$kw" --file powerdevilrc --group "$p" --group Performance --key PowerProfile balanced
-      "$kw" --file powerdevilrc --group "$p" --group Display --key DimDisplayWhenIdle false
+      "$kw" --file powerdevilrc --group "$p" --group SuspendAndShutdown --key AutoSuspendAction "$ruhe_nr"
+      [ "$ruhe_nr" = 1 ] && "$kw" --file powerdevilrc --group "$p" --group SuspendAndShutdown --key AutoSuspendIdleTimeoutSec "$([ "$p" = AC ] && echo "$netz" || echo "$akku")"
+      "$kw" --file powerdevilrc --group "$p" --group SuspendAndShutdown --key LidAction "$ruhe_nr"
+      "$kw" --file powerdevilrc --group "$p" --group Performance --key PowerProfile "$profil"
+      "$kw" --file powerdevilrc --group "$p" --group Display --key DimDisplayWhenIdle "$dimmen"
       "$kw" --file powerdevilrc --group "$p" --group Display --key LockBeforeTurnOffDisplay false
       if [ "$sek" -gt 0 ]; then
         "$kw" --file powerdevilrc --group "$p" --group Display --key TurnOffDisplayWhenIdle true
@@ -48,21 +55,22 @@ case "$desktop" in
     ;;
   *GNOME*)
     s=org.gnome.settings-daemon.plugins.power
-    gsettings set $s sleep-inactive-ac-type 'nothing'
-    gsettings set $s sleep-inactive-battery-type 'nothing'
-    gsettings set $s idle-dim false
-    gsettings set $s power-saver-profile-on-low-battery false 2>/dev/null
+    gsettings set $s sleep-inactive-ac-type "$ruhe"
+    gsettings set $s sleep-inactive-battery-type "$ruhe"
+    [ "$ruhe" = suspend ] && gsettings set $s sleep-inactive-ac-timeout "$netz" && gsettings set $s sleep-inactive-battery-timeout "$akku"
+    gsettings set $s idle-dim "$dimmen"
+    gsettings set $s power-saver-profile-on-low-battery "$dimmen" 2>/dev/null
     gsettings set org.gnome.desktop.screensaver lock-enabled false
     gsettings set org.gnome.desktop.screensaver ubuntu-lock-on-suspend false 2>/dev/null
     gsettings set org.gnome.desktop.session idle-delay "uint32 $sek"
     ;;
   *Cinnamon*)
     s=org.cinnamon.settings-daemon.plugins.power
-    gsettings set $s sleep-inactive-ac-timeout 0
-    gsettings set $s sleep-inactive-battery-timeout 0
-    gsettings set $s lid-close-ac-action 'nothing'
-    gsettings set $s lid-close-battery-action 'nothing'
-    gsettings set $s idle-dim-battery false 2>/dev/null
+    gsettings set $s sleep-inactive-ac-timeout "$netz"
+    gsettings set $s sleep-inactive-battery-timeout "$akku"
+    gsettings set $s lid-close-ac-action "$ruhe"
+    gsettings set $s lid-close-battery-action "$ruhe"
+    gsettings set $s idle-dim-battery "$dimmen" 2>/dev/null
     gsettings set org.cinnamon.desktop.screensaver lock-enabled false
     gsettings set org.cinnamon.desktop.session idle-delay "uint32 $sek"
     ;;
@@ -70,15 +78,12 @@ case "$desktop" in
     x() { xfconf-query -c "$1" -p "$2" -n -t "$3" -s "$4" 2>/dev/null; }
     x xfce4-power-manager /xfce4-power-manager/logind-handle-lid-switch bool true
     x xfce4-power-manager /xfce4-power-manager/lock-screen-suspend-hibernate bool false
-    x xfce4-power-manager /xfce4-power-manager/inactivity-sleep-mode-on-ac uint 0
-    x xfce4-power-manager /xfce4-power-manager/inactivity-sleep-mode-on-battery uint 0
+    x xfce4-power-manager /xfce4-power-manager/inactivity-on-ac uint "$(( netz / 60 ))"
+    x xfce4-power-manager /xfce4-power-manager/inactivity-on-battery uint "$(( akku / 60 ))"
     x xfce4-power-manager /xfce4-power-manager/brightness-on-battery uint 9
     x xfce4-screensaver /lock/enabled bool false
     x xfce4-screensaver /saver/enabled bool false
     x xfce4-session /shutdown/LockScreen bool false
     ;;
 esac
-
-# Energieprofil sofort auf „ausgewogen“ (nie Energiesparen)
-command -v powerprofilesctl >/dev/null && powerprofilesctl set balanced 2>/dev/null
 exit 0
