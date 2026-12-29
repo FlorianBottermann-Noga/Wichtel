@@ -6,6 +6,9 @@
 #   systempflege-verwalten ki           an | aus | immer | bedarf      (ohne Passwort erlaubt, schaltet nur den Dienst der lokalen KI)
 #   systempflege-verwalten updates      an | aus
 #   systempflege-verwalten neustart     nachts | nein
+#   systempflege-verwalten firewall     an
+#   systempflege-verwalten virenscan    taeglich | woechentlich | monatlich | nie | jetzt      (jetzt: ohne Passwort erlaubt, prüft nur)
+#   systempflege-verwalten sicherheit   pruefen                                                (ohne Passwort erlaubt, liest nur)
 #
 # Aufgerufen von der Einrichtung (sudo) und vom Fenster (pkexec mit Passwortabfrage). Nimmt nur diese Wörter an.
 # Was dabei neu installiert wird, steht in /var/lib/systempflege/pakete/. Nur das wird später auch wieder entfernt.
@@ -172,14 +175,31 @@ virenschutz_installieren() {
     freshclam --quiet >/dev/null 2>&1 && ok "Virendatenbank geladen." || warn "Der erste Download der Virendatenbank hakte. Der Dienst holt das nach."
   fi
   systemctl enable --now clamav-freshclam.service >/dev/null 2>&1
-  systemctl enable --now systempflege-virenscan.timer >/dev/null 2>&1
-  ok "Virenscanner bereit, Scan jeden Sonntag nachts, Datenbank mehrmals täglich."
+  virenscan "${VIRENSCAN:-woechentlich}"
+  ok "Virenscanner bereit, Datenbank mehrmals täglich."
 }
 virenschutz_entfernen() {
   systemctl disable --now systempflege-virenscan.timer >/dev/null 2>&1; systemctl stop systempflege-virenscan.service clamav-freshclam.service 2>/dev/null
   entferne clamav clamav-freshclam clamav-base || return 1
-  rm -rf /var/lib/clamav /var/log/clamav "$STAND"/virenfunde.txt* "$PAKETE/virenschutz"
+  rm -rf /var/lib/clamav /var/log/clamav "$STAND"/virenfunde.txt* "$STAND"/virenscan-* "$PAKETE/virenschutz"
   ok "Virenscanner entfernt."
+}
+
+virenscan() { # virenscan <takt>
+  setze VIRENSCAN "$1"
+  if [ "$1" = nie ]; then systemctl disable --now systempflege-virenscan.timer >/dev/null 2>&1
+  elif hat clamav; then systemctl enable --now systempflege-virenscan.timer >/dev/null 2>&1; fi
+  case "$1" in taeglich) ok "Virenprüfung jede Nacht: neue Dateien, einmal pro Woche alles." ;; woechentlich) ok "Virenprüfung einmal pro Woche." ;;
+               monatlich) ok "Virenprüfung einmal im Monat." ;; nie) ok "Virenprüfung nur noch von Hand." ;; esac
+}
+
+# ---------------------------------------------------------------- Firewall
+firewall_an() {
+  hat ufw || "${APT[@]}" install ufw || return 1
+  ufw default deny incoming >/dev/null; ufw default allow outgoing >/dev/null
+  ufw --force enable >/dev/null 2>&1; systemctl enable --now ufw.service >/dev/null 2>&1
+  ufw status 2>/dev/null | grep 'Status: active' >/dev/null || { warn "Die Firewall ließ sich nicht einschalten."; return 1; }
+  ok "Firewall an."
 }
 
 # ---------------------------------------------------------------- Automatische Updates
@@ -226,11 +246,21 @@ case "$tat" in
   installieren|entfernen)
     [ $# -gt 0 ] || { echo "Welches Programm?"; exit 2; }
     for p in "$@"; do case "$p" in claude|chrome|gemma|pdf|virenschutz) ;; *) echo "Unbekannt: $p"; exit 2 ;; esac; done
-    for p in "$@"; do "${p}_$tat" || rc=1; done ;;
+    # Der Wächter soll nur melden, was nicht von hier kommt: vorher nachsehen, danach den neuen Bestand merken
+    waechter=/usr/local/bin/systempflege-sicherheit; [ -x "$waechter" ] && [ -f "$STAND/waechter.json" ] || waechter=true
+    "$waechter" --pruefen
+    for p in "$@"; do "${p}_$tat" || rc=1; done
+    "$waechter" --pruefen --still ;;
   ki)       case "${1:-}" in an|aus|immer|bedarf) ki "$1" || rc=1 ;; *) echo "ki an | aus | immer | bedarf"; exit 2 ;; esac ;;
   updates)  case "${1:-}" in an) updates_an ;; aus) updates_aus ;; *) echo "updates an | aus"; exit 2 ;; esac ;;
   neustart) case "${1:-}" in nachts|nein) setze AUTO_NEUSTART "$1"; [ "$1" = nein ] && systemctl stop systempflege-neustart.timer 2>/dev/null; ok "Neustart nach Updates: $1" ;;
                              *) echo "neustart nachts | nein"; exit 2 ;; esac ;;
-  *) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  firewall) case "${1:-}" in an) firewall_an || rc=1 ;; *) echo "firewall an"; exit 2 ;; esac ;;
+  virenscan) case "${1:-}" in taeglich|woechentlich|monatlich|nie) virenscan "$1" ;;
+                              jetzt) systemctl start --no-block systempflege-virenscan-jetzt.service || rc=1 ;;
+                              *) echo "virenscan taeglich | woechentlich | monatlich | nie | jetzt"; exit 2 ;; esac ;;
+  sicherheit) case "${1:-}" in pruefen) /usr/local/bin/systempflege-sicherheit --pruefen || rc=1 ;; *) echo "sicherheit pruefen"; exit 2 ;; esac ;;
+  *) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
+case "$tat" in updates|firewall|virenscan) [ -f "$STAND/sicherheit.json" ] && /usr/local/bin/systempflege-sicherheit --pruefen ;; esac
 exit "$rc"

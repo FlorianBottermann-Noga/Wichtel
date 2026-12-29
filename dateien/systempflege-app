@@ -2,7 +2,7 @@
 """systempflege-app – das Fenster von Wichtel und sein Symbol in der Leiste.
 
   systempflege-app                    Fenster öffnen (und das Symbol in der Leiste, falls es fehlt)
-  systempflege-app --seite programme  Fenster gleich mit dieser Seite öffnen (allgemein, programme, sicherung)
+  systempflege-app --seite programme  Fenster gleich mit dieser Seite öffnen (allgemein, programme, schutz, sicherung)
   systempflege-app --symbol           nur das Symbol in der Leiste (startet mit der Anmeldung)
 
 Symbol und Fenster sind zwei getrennte Programme: Das Symbol läuft dauernd und braucht kaum Speicher, das
@@ -31,7 +31,7 @@ def laden(name):
     return modul
 
 
-S, P = laden("sicherung"), laden("programme")
+S, P, W = laden("sicherung"), laden("programme"), laden("sicherheit")
 
 APP_ID = "de.systempflege.App"
 SYMBOL_ID = "de.systempflege.Symbol"
@@ -50,6 +50,8 @@ MODI = [
      "Gedrosselt, mit Standby bei Nichtbenutzung. Im Standby ruhen Updates und Sicherungen."),
 ]
 PFLEGE = Path("/var/lib/systempflege")
+VIREN_TAKTE = [("taeglich", "Täglich", "Nachts neue Dateien, einmal pro Woche alles"), ("woechentlich", "Wöchentlich", "Nachts, alle Dateien"),
+               ("monatlich", "Monatlich", "Nachts, alle Dateien"), ("nie", "Von Hand", "Nur wenn du es anstößt")]
 
 
 def text_aus(pfad):
@@ -68,6 +70,8 @@ def zustand():
     """Wie geht es dem Rechner? Ergibt (Überschrift, ein Satz, alles gut?)."""
     if "FUNDE" in text_aus(PFLEGE / "virenfunde.txt").split("\n")[0]:
         return "Der Virenscan hat etwas gefunden", f"Die Liste steht in {PFLEGE}/virenfunde.txt", False
+    if luecke := next((p for p in W.ergebnis().get("punkte", []) if p["stand"] == W.SCHLECHT), None):
+        return "Der Schutz hat eine Lücke", f"{luecke['titel']}: {luecke['text']}", False
     if systemkonf().get("UPDATES") == "nein":
         return "Automatische Updates sind aus", "Ubuntu spielt nur Sicherheitsupdates ein.", True
     lauf = text_aus(PFLEGE / "letzter-lauf")
@@ -268,7 +272,8 @@ button.kachel:hover {{ border-color: {rand_stark}; }}
 button.kachel:checked {{ border-color: {akzent}; background: mix({flaeche}, {akzent}, 0.08); }}
 button.kachel:checked image {{ color: {akzent}; }}
 .schmal button.kachel {{ padding: 14px 16px; }}
-.warnung {{ color: {warnung}; }}
+.warnung, row image.zeichen.warnung {{ color: {warnung}; }}
+row image.zeichen.gut {{ color: {akzent}; }}
 .stand {{ font-size: 1.35em; font-weight: 600; }}
 progressbar.duenn trough, progressbar.duenn progress {{ min-height: 4px; border-radius: 2px; }}
 """
@@ -347,6 +352,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid=""):
             super().__init__(application=app, title=S.NAME, icon_name=APP_ID + "-symbolic", width_request=340, height_request=320, **mehr)
             self.k, self.fuellt, self.quell_zeilen, self.laeuft = S.konfiguration(), True, [], False
             self.schmal = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 520sp"))
+            self.mittel = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 660sp"))      # vier Umschalter passen nicht mehr nach oben
             self.breit = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("min-width: 900sp"))
             self.toasts = Adw.ToastOverlay()
 
@@ -486,6 +492,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid=""):
                                konf.get("UPDATES", "ja") != "nein"),
                       schalter("neustart", "Nachts neu starten", f"Nur wenn ein Update es braucht, um {konf.get('NEUSTART_UHRZEIT', '04:30')} Uhr", "mond",
                                konf.get("AUTO_NEUSTART", "nachts") != "nein"),
+                      *([self.viren_takt()] if self.maske else []),
                       schalter("symbol", f"{S.NAME} mit dem System starten", "Das kleine Symbol in der Leiste", "einschalten", symbol_startet())]
             if self.leiste_moeglich():
                 self.shell = Gio.Settings.new("org.gnome.shell")
@@ -494,6 +501,21 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid=""):
             if self.maske:
                 zeilen.append(schalter("pro", "Ubuntu Pro", "Kostenlos, längere Sicherheitsupdates, mit Ubuntu-Konto", "schloss", False))
             return gruppe(*zeilen, titel="Pflege")
+
+        def viren_takt(self):
+            z = mit_zeichen(Adw.ComboRow(title="Virenprüfung", model=Gtk.StringList.new([t for _, t, _ in VIREN_TAKTE])), "schild")
+            self.c_viren = z
+            z.connect("notify::selected", lambda *_: (z.set_subtitle(VIREN_TAKTE[z.get_selected()][2]), self.fuellt or self.viren_takt_waehlen()))
+            z.set_selected(1)
+            self.viren_takt_zeigen()
+            if self.maske:
+                self.haken["virenschutz"].bind_property("active", z, "sensitive", GObject.BindingFlags.SYNC_CREATE)
+            return z
+
+        def viren_takt_zeigen(self):
+            vorher, self.fuellt = self.fuellt, True
+            self.c_viren.set_selected(next((i for i, (t, *_) in enumerate(VIREN_TAKTE) if t == systemkonf().get("VIRENSCAN")), 1))
+            self.fuellt = vorher
 
         def leiste_moeglich(self):
             quelle = Gio.SettingsSchemaSource.get_default()
@@ -722,6 +744,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid=""):
             self.seiten = Adw.ViewStack()
             for inhalt, nr, titel, zeichen in ((self.seite_allgemein(), "allgemein", "Allgemein", "zahnrad"),
                                                (self.seite_programme(), "programme", "Programme", "programme"),
+                                               (self.seite_schutz(), "schutz", "Schutz", "schild"),
                                                (self.seite_sicherung(), "sicherung", "Sicherung", "archiv")):
                 self.seiten.add_titled_with_icon(inhalt, nr, titel, f"wichtel-{zeichen}-symbolic")
             self.seiten.set_visible_child_name(startseite)
@@ -730,16 +753,17 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid=""):
             oben = Adw.ViewSwitcher(stack=self.seiten, policy=Adw.ViewSwitcherPolicy.WIDE)
             name = Adw.WindowTitle(title=S.NAME, visible=False)
             unten = Adw.ViewSwitcherBar(stack=self.seiten)
-            self.schmal.add_setter(oben, "visible", False)
-            self.schmal.add_setter(name, "visible", True)
-            self.schmal.add_setter(unten, "reveal", True)
+            for stufe in (self.mittel, self.schmal):
+                stufe.add_setter(oben, "visible", False)
+                stufe.add_setter(name, "visible", True)
+                stufe.add_setter(unten, "reveal", True)
             self.toasts.set_child(self.seiten)
             ansicht = Adw.ToolbarView(content=self.toasts)
             ansicht.add_top_bar(Adw.HeaderBar(title_widget=kasten(QUER, 0, oben, name, halign=MITTE)))
             ansicht.add_bottom_bar(unten)
             self.set_content(ansicht)
-            self.add_breakpoint(self.breit)
-            self.add_breakpoint(self.schmal)
+            for stufe in (self.breit, self.mittel, self.schmal):        # es gilt immer die letzte, die passt
+                self.add_breakpoint(stufe)
 
             self.fuellt = False
             self.quellen_zeigen()
@@ -762,6 +786,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid=""):
             self.stand.set_text(titel)
             self.stand.set_css_classes(["stand"] if gut else ["stand", "warnung"])
             self.stand_text.set_text(dazu)
+            self.schutz_zeigen()
             self.r_ordner.set_sensitive(S.ziel_da(self.k))
 
         def im_hintergrund(self, befehl, fertig):
@@ -851,6 +876,103 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid=""):
                            else warnung or f"{name} ließ sich nicht {'installieren' if an else 'entfernen'}.")
             self.im_hintergrund([str(HIER / "systempflege-programme"), *befehl], fertig)
 
+        # ---- Seite „Schutz“
+        def seite_schutz(self):
+            self.punkte, self.neu_zeilen, self.sieht_nach = {}, [], False
+            self.b_schutz = knopf("Neu prüfen", self.schutz_pruefen)
+            self.g_schutz = Adw.PreferencesGroup(header_suffix=self.b_schutz)
+            for nr, titel, _ in W.PRUEFUNGEN:
+                bild = Gtk.Image(pixel_size=20)
+                b = knopf("Einschalten", lambda _b, nr=nr: self.verwalten(self.punkte[nr][3], "an"))
+                z = Adw.ActionRow(title=titel)
+                z.add_prefix(bild)
+                z.add_suffix(b)
+                self.g_schutz.add(z)
+                self.punkte[nr] = [z, bild, b, ""]
+            self.d_viren = Gtk.Spinner(valign=MITTE)
+            self.b_viren = knopf("Jetzt prüfen", self.viren_pruefen)
+            self.z_viren = darunter(Adw.ActionRow(title="Letzte Prüfung"), self.d_viren, self.b_viren)
+            self.g_viren = gruppe(self.viren_takt(), self.z_viren, titel="Viren")
+            self.g_neu = Adw.PreferencesGroup(title="Neu auf diesem Rechner", description="Warst du das nicht selbst, sieh es dir genauer an.")
+            return self.seite(kasten(HOCH, 28, self.g_schutz, self.g_viren, self.g_neu), 620)[1]
+
+        def schutz_zeigen(self):
+            e = W.ergebnis()
+            punkte = {p["id"]: p for p in e.get("punkte", [])}
+            schlecht, hinweise = (sum(p["stand"] == s for p in punkte.values()) for s in (W.SCHLECHT, W.HINWEIS))
+            self.g_schutz.set_title("Noch nicht geprüft" if not e else "Hier fehlt Schutz" if schlecht else "Gut geschützt")
+            wann = S.zeit_text(e["zeit"]) if e else ""
+            self.g_schutz.set_description(f"Zuletzt geprüft {'am ' if wann[:1].isdigit() else ''}{wann}"
+                                          + (f", {hinweise} {'Hinweis' if hinweise == 1 else 'Hinweise'}" if hinweise else "") if e else "")
+            for nr, (z, bild, b, _) in self.punkte.items():
+                p = punkte.get(nr, {"stand": W.HINWEIS, "text": "", "beheben": ""})
+                name, farbe = {W.GUT: ("haken", "gut"), W.SCHLECHT: ("achtung", "warnung")}.get(p["stand"], ("hinweis", ""))
+                bild.set_from_icon_name(f"wichtel-{name}-symbolic")
+                bild.set_css_classes(["zeichen", farbe] if farbe else ["zeichen"])
+                z.set_subtitle(GLib.markup_escape_text(p["text"]))
+                b.set_visible(bool(p["beheben"]))
+                self.punkte[nr][3] = p["beheben"]
+            for z in self.neu_zeilen:
+                self.g_neu.remove(z)
+            self.neu_zeilen = []
+            for n in e.get("neues", [])[:10]:
+                ordner = str(Path(n.get("ort", "")).parent).replace(str(S.HEIM), "~") if n.get("ort") else ""
+                zeit = satz(S.zeit_text(GLib.DateTime.new_from_unix_local(n["zeit"]).format("%Y-%m-%d %H:%M:%S")))
+                self.neu_zeilen.append(Adw.ActionRow(title=GLib.markup_escape_text(n["text"]),
+                                                     subtitle=GLib.markup_escape_text(zeit + (f", in {ordner}" if ordner else ""))))
+            for z in self.neu_zeilen:
+                self.g_neu.add(z)
+            self.g_neu.set_visible(bool(self.neu_zeilen))
+            self.g_viren.set_visible(P.installiert("virenschutz"))
+            self.viren_takt_zeigen()
+            self.viren_stand()
+
+        def verwalten(self, *befehl):
+            """Mit Passwortabfrage. Danach zeigt das Fenster, was wirklich gilt."""
+            def fertig(rc, _text):
+                if rc:
+                    self.toast({126: "Nichts geändert.", 127: "Dafür braucht es das Passwort eines Verwalters."}.get(rc, "Das hat nicht geklappt."))
+                self.auffrischen()
+            self.im_hintergrund(["pkexec", P.VERWALTEN, *befehl], fertig)
+
+        def viren_takt_waehlen(self):
+            self.verwalten("virenscan", VIREN_TAKTE[self.c_viren.get_selected()][0])
+
+        def schutz_pruefen(self, *_):
+            self.b_schutz.set_sensitive(False)
+
+            def fertig(rc, _text):
+                self.b_schutz.set_sensitive(True)
+                self.toast("Dafür braucht es ein Verwalterkonto." if rc else "Alles neu geprüft.")
+                self.auffrischen()
+            self.im_hintergrund(["sudo", "-n", P.VERWALTEN, "sicherheit", "pruefen"], fertig)
+
+        def viren_pruefen(self, *_):
+            def fertig(rc, _text):
+                self.toast("Dafür braucht es ein Verwalterkonto." if rc else "Die Prüfung läuft im Hintergrund. Das Fenster darfst du schließen.")
+                self.viren_stand()
+            self.im_hintergrund(["sudo", "-n", P.VERWALTEN, "virenscan", "jetzt"], fertig)
+
+        def viren_stand(self):
+            """Solange eine Prüfung läuft, alle paar Sekunden nachsehen."""
+            laeuft = P.installiert("virenschutz") and "activating" in subprocess.run(
+                ["systemctl", "is-active", "systempflege-virenscan.service", "systempflege-virenscan-jetzt.service"], capture_output=True, text=True, check=False).stdout
+            zeile = text_aus(PFLEGE / "virenfunde.txt").split("\n")[0]
+            wann, was = S.zeit_text(zeile[:19]) if zeile else "noch keine", zeile[19:].strip(" ,")
+            was = "verdächtige Dateien gefunden" if was.startswith("FUNDE") else was
+            self.z_viren.set_subtitle("Läuft gerade …" if laeuft else satz(wann) + (f"\n{satz(was)}" if was else ""))
+            self.d_viren.set_visible(bool(laeuft))
+            (self.d_viren.start if laeuft else self.d_viren.stop)()
+            self.b_viren.set_sensitive(not laeuft)
+            if laeuft and not self.sieht_nach:
+                self.sieht_nach = True
+
+                def nochmal():
+                    self.sieht_nach = False
+                    self.auffrischen()
+                    return False
+                GLib.timeout_add_seconds(5, nochmal)
+
         # ---- Seite „Sicherung“
         def seite_sicherung(self):
             def extern(zeile):
@@ -913,6 +1035,9 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid=""):
         def start_waehlen(self, nr, an):
             pass
 
+        def viren_takt_waehlen(self):
+            pass
+
         def programm_an(self, nr):
             self.weg.discard(nr)
 
@@ -937,11 +1062,11 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid=""):
             maske = Path(maske_datei)
             maske.with_suffix(".neu").write_text(
                 f"ENERGIE={self.modus}\nUPDATES={'ja' if an['updates'] else 'nein'}\nNEUSTART={'nachts' if an['neustart'] else 'nein'}\n"
-                f"LEISTE={'ja' if an.get('leiste', True) else 'nein'}\nPRO={'ja' if an['pro'] else 'nein'}\n")
+                f"VIRENSCAN={VIREN_TAKTE[self.c_viren.get_selected()][0]}\nLEISTE={'ja' if an.get('leiste', True) else 'nein'}\nPRO={'ja' if an['pro'] else 'nein'}\n")
             maske.with_suffix(".neu").replace(maske)        # darauf wartet einrichten.sh
             self.unten.set_reveal_child(False)
             self.stapel.set_visible_child_name("lauf")
-            self.gesamt, self.anteil = 16 + len({b for nr in programme for b in P.bausteine(nr)}), 0.0
+            self.gesamt, self.anteil = 17 + len({b for nr in programme for b in P.bausteine(nr)}), 0.0
             GLib.timeout_add(400, self.nachsehen)
 
         # ---- Fortschritt: liest das Protokoll mit
@@ -1069,6 +1194,6 @@ if __name__ == "__main__":
         sys.exit(symbol())
     if len(art) == 4 and art[0] == "--einrichtung":
         sys.exit(fenster("", *art[1:]))
-    if art and not (len(art) == 2 and art[0] == "--seite" and art[1] in ("allgemein", "programme", "sicherung")):
+    if art and not (len(art) == 2 and art[0] == "--seite" and art[1] in ("allgemein", "programme", "schutz", "sicherung")):
         sys.exit(__doc__)
     sys.exit(fenster(art[1] if art else "allgemein"))

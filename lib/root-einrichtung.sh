@@ -2,14 +2,15 @@
 # Root-Teil der Einrichtung für Ubuntu 24.04 und neuer. Wird von einrichten.sh per sudo aufgerufen.
 # Aufruf: sudo bash root-einrichtung.sh <benutzer> <projektordner> <desktop> [SCHLÜSSEL=Wert …]
 #   BAUSTEINE="claude chrome …"  was installiert wird        WEG="claude …"  was entfernt wird (in der Maske bestätigt)
-#   ENERGIE=…  UPDATES=ja|nein  NEUSTART=nachts|nein         nur direkt nach der Maske, sonst gilt /etc/systempflege.conf
+#   ENERGIE=…  UPDATES=ja|nein  NEUSTART=nachts|nein  VIRENSCAN=…   nur direkt nach der Maske, sonst gilt /etc/systempflege.conf
 # Prüft jeden Teil vorher und ergänzt nur, was fehlt – ein erneuter Lauf schadet nicht.
 set -u
 BENUTZER="${1:?Benutzer fehlt}"; HIER="${2:?Ordner fehlt}"; DESKTOP="${3:-}"
-BAUSTEINE="claude chrome pdf virenschutz"; WEG=""; ENERGIE=""; UPDATES_NEU=""; NEUSTART=""
+BAUSTEINE="claude chrome pdf virenschutz"; WEG=""; ENERGIE=""; UPDATES_NEU=""; NEUSTART=""; VIRENSCAN_NEU=""
 for a in "${@:4}"; do case "$a" in
   BAUSTEINE=*) BAUSTEINE="${a#*=}" ;; WEG=*) WEG="${a#*=}" ;; ENERGIE=*) ENERGIE="${a#*=}" ;;
-  UPDATES=*) UPDATES_NEU="${a#*=}" ;; NEUSTART=*) NEUSTART="${a#*=}" ;; esac; done
+  UPDATES=*) UPDATES_NEU="${a#*=}" ;; NEUSTART=*) NEUSTART="${a#*=}" ;;
+  VIRENSCAN=taeglich|VIRENSCAN=woechentlich|VIRENSCAN=monatlich|VIRENSCAN=nie) VIRENSCAN_NEU="${a#*=}" ;; esac; done
 export DEBIAN_FRONTEND=noninteractive
 export LC_ALL=C.UTF-8      # Programmausgaben werden ausgewertet – auf einem deutschen System wären sie übersetzt
 APT=(apt-get -y -q -o DPkg::Lock::Timeout=600 -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold)
@@ -94,14 +95,18 @@ konf NEUSTART_UHRZEIT 04:30 "Uhrzeit für den automatischen Neustart"
 konf BILDSCHIRM_AUS 10 "Bildschirm nach so vielen Minuten ausschalten (ohne Sperre, Rechner läuft weiter); 0 = nie"
 konf AUTO_ANMELDUNG nein "ja = nach dem Hochfahren ohne Passwort angemeldet (praktisch nach nächtlichem Neustart, aber jeder am Gerät ist in deiner Sitzung)"
 konf UPDATES ja "ja = alles automatisch aktualisieren, alle 6 Stunden; nein = nur Ubuntus eigene Sicherheitsupdates"
+konf VIRENSCAN woechentlich "taeglich (nachts neue Dateien, einmal pro Woche alles), woechentlich, monatlich oder nie (nur von Hand)"
 konf NETZWERKDRUCKER nein "ja = Drucker im Heimnetz automatisch finden (Avahi bleibt an); nein = abgeschaltet"
 konf BLUETOOTH ja "nein = Bluetooth-Dienst abschalten"
 konf ZUSATZ_QUELLEN '""' "Weitere fremde Paketquellen (Rechnername), deren Updates automatisch kommen, mehrere mit Leerzeichen; Claude und Chrome sind immer dabei"
 sed -i '/^WEB_APPS=/d; /^# ja = Google Chrome sowie/d' /etc/systempflege.conf      # seit 1.1 wählt man Programme einzeln aus
+[ -z "$VIRENSCAN_NEU" ] || sed -i "s/^VIRENSCAN=.*/VIRENSCAN=$VIRENSCAN_NEU/" /etc/systempflege.conf
 . /etc/systempflege.conf
 
+# Hat sich seit der letzten Prüfung etwas eingenistet? Erst melden, denn danach gilt der neue Bestand als bekannt
+[ -x /usr/local/bin/systempflege-sicherheit ] && [ -f /var/lib/systempflege/waechter.json ] && /usr/local/bin/systempflege-sicherheit --pruefen
 for s in systempflege-update systempflege-virenscan systempflege-energie systempflege-verwalten; do install -Dm755 "$HIER/dateien/$s" "/usr/local/sbin/$s"; done
-for s in systempflege-status systempflege-programme systempflege-benutzer systempflege-desktop systempflege-autostart systempflege-sicherung systempflege-app; do install -Dm755 "$HIER/dateien/$s" "/usr/local/bin/$s"; done
+for s in systempflege-status systempflege-programme systempflege-benutzer systempflege-desktop systempflege-autostart systempflege-sicherung systempflege-sicherheit systempflege-app; do install -Dm755 "$HIER/dateien/$s" "/usr/local/bin/$s"; done
 mkdir -p /var/lib/systempflege
 
 # Vorlagen, aus denen einzelne Programme eingerichtet werden
@@ -124,9 +129,9 @@ rm -f /usr/local/share/applications/de.systempflege.Datensicherung.desktop /usr/
 for f in extension.js metadata.json; do
   install -Dm644 "$HIER/dateien/leiste-unten/$f" "/usr/share/gnome-shell/extensions/leiste-unten@systempflege/$f"
 done
-# Energiemodus und Dienst der lokalen KI umschalten darf jeder Verwalter dieses Rechners ohne Passwort – aber nur genau diese Aufrufe
+# Ohne Passwort darf ein Verwalter dieses Rechners nur genau diese Aufrufe: Energiemodus, Dienst der lokalen KI und das Anstoßen einer Prüfung
 regel=$(mktemp)
-printf '%%sudo ALL=(root) NOPASSWD: /usr/local/sbin/systempflege-energie leistung, /usr/local/sbin/systempflege-energie ausgewogen, /usr/local/sbin/systempflege-energie sparen, /usr/local/sbin/systempflege-verwalten ki an, /usr/local/sbin/systempflege-verwalten ki aus, /usr/local/sbin/systempflege-verwalten ki immer, /usr/local/sbin/systempflege-verwalten ki bedarf\n' > "$regel"
+printf '%%sudo ALL=(root) NOPASSWD: /usr/local/sbin/systempflege-energie leistung, /usr/local/sbin/systempflege-energie ausgewogen, /usr/local/sbin/systempflege-energie sparen, /usr/local/sbin/systempflege-verwalten ki an, /usr/local/sbin/systempflege-verwalten ki aus, /usr/local/sbin/systempflege-verwalten ki immer, /usr/local/sbin/systempflege-verwalten ki bedarf, /usr/local/sbin/systempflege-verwalten virenscan jetzt, /usr/local/sbin/systempflege-verwalten sicherheit pruefen\n' > "$regel"
 if visudo -cqf "$regel"; then install -m440 "$regel" /etc/sudoers.d/systempflege-energie; ok "„$NAME“ installiert: Fenster und Symbol in der Leiste."
 else warn "Regel zum Umschalten ohne Passwort fehlerhaft – nicht übernommen."; fi
 rm -f "$regel"
@@ -171,25 +176,49 @@ Persistent=true
 [Install]
 WantedBy=timers.target
 EOF
-cat > /etc/systemd/system/systempflege-virenscan.service <<'EOF'
+for art in "|nachts, wenn sie fällig ist" "-jetzt|sofort, vom Fenster aus"; do
+  cat > "/etc/systemd/system/systempflege-virenscan${art%%|*}.service" <<EOF
 [Unit]
-Description=Wichtel: wöchentlicher Virenscan (ClamAV)
+Description=Wichtel: Virenprüfung mit ClamAV (${art#*|})
 
 [Service]
 Type=oneshot
-ExecStart=/usr/local/sbin/systempflege-virenscan
+ExecStart=/usr/local/sbin/systempflege-virenscan$([ -n "${art%%|*}" ] && echo " --jetzt")
 Nice=19
 IOSchedulingClass=idle
-CPUSchedulingPolicy=idle
-CPUQuota=60%
 EOF
+done
+# Jede Nacht nachsehen. Ob wirklich geprüft wird, entscheidet das Skript nach VIRENSCAN in /etc/systempflege.conf
 cat > /etc/systemd/system/systempflege-virenscan.timer <<'EOF'
 [Unit]
-Description=Wichtel: Virenscan sonntags nachts
+Description=Wichtel: nachts nachsehen, ob eine Virenprüfung fällig ist
 
 [Timer]
-OnCalendar=Sun *-*-* 02:00:00
+OnCalendar=*-*-* 02:00:00
 RandomizedDelaySec=30min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+EOF
+cat > /etc/systemd/system/systempflege-sicherheit.service <<'EOF'
+[Unit]
+Description=Wichtel: tägliche Sicherheitsprüfung und Wächter
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/systempflege-sicherheit --pruefen
+Nice=19
+IOSchedulingClass=idle
+EOF
+cat > /etc/systemd/system/systempflege-sicherheit.timer <<'EOF'
+[Unit]
+Description=Wichtel: einmal am Tag und kurz nach dem Hochfahren nachsehen
+
+[Timer]
+OnBootSec=3min
+OnCalendar=*-*-* 12:00:00
+RandomizedDelaySec=10min
 Persistent=true
 
 [Install]
@@ -273,9 +302,13 @@ cat > /etc/sysctl.d/90-systempflege.conf <<'EOF'
 # Wichtel – maßvolle Kernel-Härtung (Docker-/VPN-verträglich)
 kernel.kptr_restrict = 2
 kernel.dmesg_restrict = 1
+kernel.yama.ptrace_scope = 1
+dev.tty.ldisc_autoload = 0
 kernel.unprivileged_bpf_disabled = 1
 net.core.bpf_jit_harden = 2
 fs.suid_dumpable = 0
+fs.protected_fifos = 2
+fs.protected_regular = 2
 net.ipv4.tcp_syncookies = 1
 net.ipv4.icmp_echo_ignore_broadcasts = 1
 net.ipv4.conf.all.rp_filter = 2
@@ -288,10 +321,14 @@ net.ipv4.conf.all.accept_source_route = 0
 net.ipv6.conf.all.accept_redirects = 0
 net.ipv6.conf.default.accept_redirects = 0
 EOF
-sysctl --system >/dev/null && ok "Kernel-Härtung aktiv."
+sysctl --system >/dev/null 2>&1; ok "Kernel-Härtung aktiv."
+# Netzprotokolle, die auf einem Arbeitsrechner niemand braucht und die immer wieder Lücken hatten, gar nicht erst laden
+printf 'install %s /bin/false\n' dccp rds tipc ax25 netrom rose > /etc/modprobe.d/90-systempflege.conf && ok "Seltene Netzprotokolle gesperrt."
 if systemctl is-enabled -q ssh.service 2>/dev/null || systemctl is-enabled -q ssh.socket 2>/dev/null; then
-  install -Dm644 /dev/stdin /etc/ssh/sshd_config.d/90-systempflege.conf <<<'PermitRootLogin no'
-  sshd -t && systemctl reload ssh 2>/dev/null; ok "SSH: kein root-Login."
+  install -Dm644 /dev/stdin /etc/ssh/sshd_config.d/90-systempflege.conf <<<$'PermitRootLogin no\nPermitEmptyPasswords no\nMaxAuthTries 4\nLoginGraceTime 30'
+  sshd -t && systemctl reload ssh 2>/dev/null; ok "SSH: kein root-Login, höchstens vier Versuche."
+  # Passwörter durchprobieren ausbremsen: nach sechs Verbindungen in 30 Sekunden ist die Gegenstelle gesperrt
+  ufw status 2>/dev/null | grep -E '^22/tcp +ALLOW' >/dev/null && ufw limit 22/tcp >/dev/null && ok "SSH: Durchprobieren wird ausgebremst."
 fi
 [ -f /etc/default/apport ] && sed -i 's/^enabled=1/enabled=0/' /etc/default/apport
 
@@ -400,4 +437,8 @@ paket_weg plocate "tägliche Dateisuche-Indizierung (plocate)" || dienst_aus plo
 schritt "Automatische Updates"
 [ -z "$NEUSTART" ] || /usr/local/sbin/systempflege-verwalten neustart "$NEUSTART"
 if [ "${UPDATES_NEU:-${UPDATES:-ja}}" = nein ]; then /usr/local/sbin/systempflege-verwalten updates aus; else /usr/local/sbin/systempflege-verwalten updates an; fi
+
+schritt "Sicherheitsprüfung"
+systemctl enable --now systempflege-sicherheit.timer >/dev/null 2>&1
+/usr/local/bin/systempflege-sicherheit --pruefen --still && ok "Geprüft. Ab jetzt täglich, und Verdächtiges wird gemeldet."
 ok "Wichtel läuft."

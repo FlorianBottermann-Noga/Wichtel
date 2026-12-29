@@ -78,6 +78,9 @@ SYMBOLE = {
                  "a1.3 1.3 0 0 1 1.27-.35l2.7.75a1.3 1.3 0 0 1 .95 1.25V18a2.1 2.1 0 0 1-2.25 2.1C10.3 19.6 4.4 13.7 3.9 6.15A2.1 2.1 0 0 1 6 3.9Z"),
     "programme": rechteck(4, 4, 6.5, 6.5, 1.75) + rechteck(13.5, 4, 6.5, 6.5, 1.75)
     + rechteck(4, 13.5, 6.5, 6.5, 1.75) + rechteck(13.5, 13.5, 6.5, 6.5, 1.75),
+    "haken": kreis(12, 12, 8.5) + p("m8.2 12.3 2.6 2.6 5-5.5"),
+    "hinweis": kreis(12, 12, 8.5) + p("M12 11.25v4.75") + punkt(12, 8.1, 1),
+    "achtung": p("M10.6 4.9 3.7 17.1a1.6 1.6 0 0 0 1.4 2.4h13.8a1.6 1.6 0 0 0 1.4-2.4L13.4 4.9a1.6 1.6 0 0 0-2.8 0Z", "M12 9.75v4") + punkt(12, 16.4, 1),
     "uhr": kreis(12, 12, 8.5) + p("M12 7.25V12l3.25 2"),
 }
 GROSS = ("blitz", "tacho", "blatt")       # stehen groß auf den Tasten und bekommen eine feinere Linie

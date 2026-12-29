@@ -49,7 +49,7 @@ bash "$HIER/diagnose.sh" "$BERICHTE/diagnose-vorher.txt" && echo "  ✓ $BERICHT
 sudo bash "$HIER/lib/root-einrichtung.sh" "$USER" "$HIER" "${XDG_CURRENT_DESKTOP:-}" \
   BAUSTEINE="$(python3 -B "$HIER/dateien/systempflege-programme" --wurzel)" \
   WEG="$(python3 -B "$HIER/dateien/systempflege-programme" --wurzel-weg)" \
-  ENERGIE="$(gewaehlt ENERGIE)" UPDATES="$(gewaehlt UPDATES)" NEUSTART="$(gewaehlt NEUSTART)" \
+  ENERGIE="$(gewaehlt ENERGIE)" UPDATES="$(gewaehlt UPDATES)" NEUSTART="$(gewaehlt NEUSTART)" VIRENSCAN="$(gewaehlt VIRENSCAN)" \
   || ende "Details stehen in $LOG"
 
 printf '\n▶ Deine Programme\n'

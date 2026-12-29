@@ -32,6 +32,6 @@
   {"id": "pdf", "name": "Dokument als PDF", "text": "Öffnet Word-Dateien als PDF und wandelt sie um", "zeichen": "dokument", "art": "paket", "startbar": false,
    "loescht": "Das Programm und der unsichtbare Umwandler im Hintergrund werden gelöscht. Deine Dokumente bleiben."},
 
-  {"id": "virenschutz", "name": "Virenscanner", "text": "Prüft jede Woche deine Dateien", "zeichen": "schild", "art": "paket", "startbar": false,
-   "loescht": "ClamAV, die Virendatenbank und der wöchentliche Scan werden gelöscht. Firewall und Sicherheitsupdates bleiben."}
+  {"id": "virenschutz", "name": "Virenscanner", "text": "Prüft deine Dateien auf Schadsoftware", "zeichen": "schild", "art": "paket", "startbar": false,
+   "loescht": "ClamAV, die Virendatenbank und die automatische Prüfung werden gelöscht. Firewall und Sicherheitsupdates bleiben."}
 ]

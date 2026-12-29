@@ -28,11 +28,14 @@ bash <(wget -qO- https://raw.githubusercontent.com/florianbottermann-noga/system
 | Snaps (z. B. Firefox) und Flatpaks aktualisieren, alte Versionen löschen | mit jedem Update-Lauf |
 | Datensicherung in Google Drive und in einen Ordner deiner Wahl | täglich oder wöchentlich, sobald im Fenster eingeschaltet |
 | Virendatenbank (ClamAV/freshclam) | mehrmals täglich |
-| Virenscan von Home, /tmp und /var/tmp | sonntags nachts |
+| Virenprüfung von Home, /tmp und /var/tmp | täglich, wöchentlich, monatlich oder von Hand, du wählst |
+| Sicherheitsprüfung und Wächter | einmal am Tag und kurz nach dem Hochfahren, dauert Sekunden |
 | Neustart, wenn ein Update ihn verlangt | in der folgenden Nacht um 04:30 (abschaltbar) |
 | Sitzungseinstellungen (Energiemodus, nie Sperre) erneut setzen | zweimal täglich und nach dem Anmelden |
 
 **Was nur gemeldet wird:**
+- eine Lücke im Schutz, zum Beispiel eine abgeschaltete Firewall
+- alles, was sich neu einnistet: Autostarts, Dienste, Zeitpläne, Verwalterrechte, Zertifikate, Paketquellen
 - eine Datensicherung, die länger als eine Woche überfällig ist
 - Firmware-Updates (`fwupdmgr update`)
 - eine neue Ubuntu-Version (Umstieg bewusst selbst starten: `sudo do-release-upgrade`)
@@ -49,11 +52,12 @@ bash <(wget -qO- https://raw.githubusercontent.com/florianbottermann-noga/system
 | `BILDSCHIRM_AUS` | `10` | Minuten bis der Bildschirm ausgeht, ohne Sperre; `0` = nie |
 | `AUTO_ANMELDUNG` | `nein` | `ja` = nach dem Hochfahren ohne Passwort angemeldet |
 | `UPDATES` | `ja` | `nein` = nur Ubuntus eigene Sicherheitsupdates |
+| `VIRENSCAN` | `woechentlich` | `taeglich`, `monatlich` oder `nie` (nur von Hand) |
 | `NETZWERKDRUCKER` | `nein` | `ja` = Drucker im Heimnetz automatisch finden |
 | `BLUETOOTH` | `ja` | `nein` = Bluetooth-Dienst abschalten |
 | `ZUSATZ_QUELLEN` | leer | Weitere fremde Paketquellen, deren Updates automatisch kommen (Claude und Chrome sind immer dabei) |
 
-`UPDATES` und `AUTO_NEUSTART` schaltest du bequemer im Fenster um. Nach einer Änderung in der Datei `einrichten.sh` erneut ausführen. Deine Werte bleiben dabei erhalten.
+`UPDATES`, `AUTO_NEUSTART` und `VIRENSCAN` stellst du bequemer im Fenster ein. Nach einer Änderung in der Datei `einrichten.sh` erneut ausführen. Deine Werte bleiben dabei erhalten.
 
 ## Programme
 
@@ -65,7 +69,7 @@ Auf der Seite „Programme“ stehen alle Programme mit einem Haken. Die Zeile a
 | **Meta Muse, Google Gemini, Google Drive, WhatsApp Web** | Web-Apps mit eigenem Fenster, siehe unten |
 | **Lokale KI** | Gemma 4 von Google als fertiges Paket von Ubuntu, anfangs abgeschaltet, siehe unten |
 | **Dokument als PDF** | öffnet Word-Dateien als PDF und wandelt sie um |
-| **Virenscanner** | ClamAV mit wöchentlichem Scan |
+| **Virenscanner** | ClamAV, wie oft er prüft, stellst du unter „Schutz“ ein |
 
 - **Haken setzen** installiert das Programm und richtet es ein.
 - **Haken entfernen** fragt nach. Bei „Deinstallieren“ verschwinden das Programm, seine Paketquelle, die Anmeldung und alle lokalen Dateien. Was in deinem Konto beim Anbieter liegt, bleibt.
@@ -97,7 +101,7 @@ Rechts in der Leiste sitzt immer ein kleiner Wichtel. Er startet mit der Anmeldu
 - **X im Fenster:** schließt nur das Fenster, das Symbol bleibt.
 - **Beenden:** Rechtsklick auf das Symbol, dann „Beenden“. Updates, Virenschutz und Sicherungen laufen als Systemdienste trotzdem weiter. Beim nächsten Anmelden oder Öffnen ist das Symbol wieder da.
 - **Leiste unten:** Ubuntus Leiste sitzt normalerweise oben. Die Einrichtung setzt sie einmalig an den unteren Rand, im Fenster unter „Allgemein“ schaltest du das um. Das gilt für GNOME 46 (Ubuntu 24.04), auf anderen Versionen bleibt die Leiste oben.
-- **Auf einen Blick:** Oben steht, ob alles aktuell ist, ein Neustart ansteht oder der Virenscan etwas gefunden hat.
+- **Auf einen Blick:** Oben steht, ob alles aktuell ist, ein Neustart ansteht oder der Schutz eine Lücke hat.
 - **Größe und Farben:** Das Fenster passt sich jeder Breite an und folgt dem hellen oder dunklen Design des Systems.
 - **Anderer Name:** nur die Datei `dateien/programmname` ändern und die Einrichtung erneut ausführen.
 
@@ -156,13 +160,48 @@ Für keinen dieser Dienste gibt es eine offizielle Linux-App. Wichtel richtet si
 - **Rechtsklick → Skripte → „Als PDF speichern“:** legt die PDF neben das Original, auch für Excel und PowerPoint. Nichts wird überschrieben. Unter KDE heißt der Eintrag direkt „Als PDF speichern“.
 - **Im Hintergrund:** LibreOffice ohne Oberfläche wandelt unsichtbar um. Ersatzschriften für Calibri, Cambria, Arial und Times halten das Layout originalgetreu.
 
-## Sicherheit
+## Schutz
 
-- **Firewall (ufw):** eingehend gesperrt, schon genutzte Ports bleiben offen.
-- **Kernel und SSH:** maßvolle Kernel-Härtung, kein root-Login per SSH.
-- **Energiemodus ohne Passwort:** Eine eng gefasste `sudo`-Regel erlaubt genau die drei Umschaltbefehle und das Ein- und Ausschalten der lokalen KI, sonst nichts.
-- **Programme und Updates nur mit Passwort:** Das Fenster darf einen einzigen Verwaltungsbefehl starten (`systempflege-verwalten`), und der nimmt nur feste Wörter an.
+Die Seite „Schutz“ zeigt auf einen Blick, wie gut der Rechner geschützt ist, und was du noch tun kannst. Im Hintergrund läuft dafür nichts dauerhaft.
+
+| Geprüft wird | Was dahintersteckt |
+|---|---|
+| **Firewall** | ufw, eingehend gesperrt. Schon genutzte Ports bleiben offen, Docker-Ports an der Firewall vorbei werden gemeldet |
+| **Updates** | laufen sie, steht ein Neustart aus? |
+| **Virenschutz** | Virendatenbank aktuell, Funde |
+| **Abschottung** | AppArmor begrenzt, was Programme dürfen |
+| **Fernzugang** | SSH: aus, nur mit Schlüssel oder mit Passwort |
+| **Anmeldung** | Konten ohne Passwort oder mit unerwartet vollen Rechten |
+| **Sicherer Start** | Secure Boot |
+| **Verschlüsselung** | der Festplatte. Geht nur beim Installieren von Ubuntu, für tragbare Geräte sehr zu empfehlen |
+
+### Virenprüfung
+
+| Auswahl | Was passiert |
+|---|---|
+| **Täglich** | jede Nacht neue und geänderte Dateien, einmal pro Woche alles |
+| **Wöchentlich** (Standard) | einmal pro Woche nachts alles |
+| **Monatlich** | einmal im Monat nachts alles |
+| **Von Hand** | nur mit „Jetzt prüfen“ |
+
+- **Schont den Rechner:** niedrigste Priorität, höchstens 60 % eines Prozessorkerns. Bei knappem Arbeitsspeicher oder schwachem Akku wartet die Prüfung auf die nächste Nacht. Einen dauerhaft laufenden Virenwächter gibt es bewusst nicht, er würde rund 1 GB Arbeitsspeicher belegen.
+- **Eingesperrt:** Der Scanner liest fremde Dateien und darf deshalb selbst nichts schreiben und nicht ins Netz.
+- **Funde** werden gemeldet, nicht gelöscht, denn Fehlalarme kommen vor. Die Liste steht in `/var/lib/systempflege/virenfunde.txt`.
+
+### Wächter
+
+Schadprogramme wollen den nächsten Neustart überleben und tragen sich dafür irgendwo ein. Der Wächter vergleicht diese Stellen einmal am Tag mit dem Vortag und meldet, was dazugekommen ist und nicht aus einem installierten Paket stammt. Er löscht nichts. Was Wichtel selbst einrichtet, meldet er nicht.
+
+### Fest eingerichtet
+
+- **Kernel:** maßvolle Härtung, seltene Netzprotokolle gesperrt.
+- **SSH (nur wenn es läuft):** kein root-Login, höchstens vier Versuche, Durchprobieren wird ausgebremst.
+- **Ohne Passwort** erlaubt eine eng gefasste `sudo`-Regel nur: Energiemodus umschalten, die lokale KI ein- und ausschalten, eine Prüfung anstoßen.
+- **Programme, Updates und Firewall nur mit Passwort:** Das Fenster darf einen einzigen Verwaltungsbefehl starten (`systempflege-verwalten`), und der nimmt nur feste Wörter an.
 - **Telemetrie und Werbung:** keine Absturzberichte und Nutzungsstatistik an Ubuntu, keine Werbung in apt und im Terminal.
+- **Bildschirmsperre:** Der Rechner sperrt nie von selbst. Beim Weggehen sperrst du mit Super + L.
+
+Überblick im Terminal: `systempflege-sicherheit`
 
 ## Abgeschaltete Autostarts (nur wenn vorhanden)
 

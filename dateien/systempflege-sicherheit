@@ -1,0 +1,283 @@
+#!/usr/bin/env python3
+"""systempflege-sicherheit – sieht einmal am Tag nach, ob der Rechner gut geschützt ist, und meldet Verdächtiges.
+
+  systempflege-sicherheit              Ergebnis der letzten Prüfung zeigen
+  systempflege-sicherheit --pruefen    neu prüfen (root, vom Zeitplan oder vom Fenster aufgerufen)
+  … --pruefen --still                  neuen Bestand nur merken, nichts melden (nachdem Wichtel selbst etwas geändert hat)
+
+Dauert wenige Sekunden, danach läuft nichts weiter. Es wird nur gelesen, nichts verändert.
+Der Wächter merkt sich, was von allein startet, wer verwalten darf und wem der Rechner vertraut. Kommt etwas dazu,
+das nicht aus einem Paket stammt, gibt es eine Meldung. So fällt auf, wenn sich ein Programm heimlich einnistet.
+"""
+import glob
+import hashlib
+import json
+import os
+import pwd
+import re
+import subprocess
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+STAND = Path("/var/lib/systempflege")
+ERGEBNIS, GEMERKT = STAND / "sicherheit.json", STAND / "waechter.json"
+GUT, HINWEIS, SCHLECHT = "gut", "hinweis", "schlecht"
+NEU_TAGE = 14          # so lange bleibt eine Neuigkeit im Fenster stehen
+
+
+def lesen(pfad, binaer=False):
+    try:
+        return Path(pfad).read_bytes() if binaer else Path(pfad).read_text(errors="replace")
+    except OSError:
+        return b"" if binaer else ""
+
+
+def ausgabe(*befehl):
+    try:
+        return subprocess.run(befehl, capture_output=True, text=True, timeout=30, check=False,
+                              env={"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "LC_ALL": "C.UTF-8"}).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+
+
+def laeuft(dienst):
+    return ausgabe("systemctl", "is-active", dienst).strip() == "active"
+
+
+def konf():
+    zeilen = (z.partition("=") for z in lesen("/etc/systempflege.conf").splitlines() if not z.startswith("#"))
+    return {a: w.strip("\"'") for a, gleich, w in zeilen if gleich}
+
+
+def ergebnis():
+    """Für das Fenster: Ergebnis der letzten Prüfung, leer vor der ersten."""
+    try:
+        return json.loads(ERGEBNIS.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+# ------------------------------------------------------------------ Die einzelnen Prüfungen: (Stand, ein Satz, was Wichtel tun kann)
+def firewall():
+    if laeuft("firewalld"):
+        return GUT, "Von außen ist gesperrt, was nicht ausdrücklich erlaubt ist.", ""
+    text = ausgabe("ufw", "status", "verbose")
+    if "Status: active" not in text:
+        return SCHLECHT, "Aus. Andere Geräte im Netz erreichen, was auf diesem Rechner läuft.", "firewall"
+    if "deny (incoming)" not in text and "reject (incoming)" not in text:
+        return SCHLECHT, "An, lässt aber alles von außen herein.", "firewall"
+    offen = sorted({m[1] for m in re.finditer(r"^(\S+)(?: \(v6\))?\s+(?:ALLOW|LIMIT) IN\s+Anywhere", text, re.M)})
+    # Docker trägt seine Regeln an der Firewall vorbei ein
+    docker = {z.split()[3].rsplit(":", 1)[-1] for z in ausgabe("ss", "-tlnpH").splitlines()
+              if "docker-proxy" in z and not z.split()[3].startswith(("127.", "[::1]"))}
+    if docker:
+        return HINWEIS, f"An. Docker öffnet trotzdem Port {', '.join(sorted(docker, key=int))} für andere Geräte im Netz.", ""
+    return GUT, f"Von außen offen: nur {', '.join(offen)}" if offen else "Von außen kommt niemand herein.", ""
+
+
+def updates():
+    if konf().get("UPDATES") == "nein":
+        return HINWEIS, "Automatik ist aus, Ubuntu spielt nur Sicherheitsupdates ein.", "updates"
+    lauf = lesen(STAND / "letzter-lauf")
+    try:
+        alter = (datetime.now() - datetime.strptime(lauf[:19], "%Y-%m-%d %H:%M:%S")).days
+    except ValueError:
+        return GUT, "Automatisch, der erste Lauf steht noch aus.", ""
+    if alter > 3:
+        return HINWEIS, f"Seit {alter} Tagen kein Lauf.", ""
+    if "pakete=nein" in lauf:
+        return HINWEIS, "Der letzte Lauf hat nicht geklappt, der nächste kommt von selbst.", ""
+    if (STAND / "neustart-noetig").exists():
+        return HINWEIS, "Eingespielt, wirken aber erst nach einem Neustart.", ""
+    return GUT, "Sicherheitsupdates kommen von allein.", ""
+
+
+def viren():
+    if not Path("/usr/bin/clamscan").exists():
+        return HINWEIS, "Kein Virenscanner. Er lässt sich unter „Programme“ einschalten.", ""
+    if "FUNDE" in lesen(STAND / "virenfunde.txt").split("\n")[0]:
+        return SCHLECHT, f"Verdächtige Dateien gefunden, die Liste steht in {STAND}/virenfunde.txt", ""
+    daten = [os.stat(p).st_mtime for p in glob.glob("/var/lib/clamav/daily.c[lv]d")]
+    if not daten:
+        return HINWEIS, "Die Virendatenbank wird noch geladen.", ""
+    if time.time() - max(daten) > 5 * 86400:
+        return HINWEIS, f"Die Virendatenbank ist {int((time.time() - max(daten)) / 86400)} Tage alt.", ""
+    if konf().get("VIRENSCAN") == "nie":
+        return HINWEIS, "Datenbank aktuell, geprüft wird nur von Hand.", ""
+    return GUT, "Datenbank aktuell, geprüft wird regelmäßig.", ""
+
+
+def abschottung():
+    if lesen("/sys/module/apparmor/parameters/enabled").strip() != "Y":
+        return SCHLECHT, "AppArmor ist aus. Programme dürfen mehr, als sie müssten.", ""
+    return GUT, "Programme dürfen nur, was sie müssen (AppArmor).", ""
+
+
+def fernzugang():
+    if not (laeuft("ssh.service") or laeuft("ssh.socket")):
+        return GUT, "Niemand kann sich aus der Ferne anmelden.", ""
+    if re.search(r"^passwordauthentication yes", ausgabe("sshd", "-T"), re.M):
+        return HINWEIS, "SSH ist an und nimmt Passwörter. Sicherer sind Schlüssel.", ""
+    return GUT, "SSH ist an, nur mit Schlüssel.", ""
+
+
+def anmeldung():
+    andere = [z.split(":")[0] for z in lesen("/etc/passwd").splitlines() if z.count(":") >= 6 and z.split(":")[2] == "0" and not z.startswith("root:")]
+    if andere:
+        return SCHLECHT, f"Das Konto „{andere[0]}“ hat ebenfalls volle Rechte.", ""
+    if any(z.split(":")[1] == "" for z in lesen("/etc/shadow").splitlines() if ":" in z):
+        return SCHLECHT, "Ein Konto hat kein Passwort.", ""
+    if konf().get("AUTO_ANMELDUNG") == "ja":
+        return HINWEIS, "Nach dem Einschalten ohne Passwort angemeldet, so eingestellt.", ""
+    return GUT, "Nur mit Passwort. Beim Weggehen selbst sperren: Super + L.", ""
+
+
+def sicherer_start():
+    if not Path("/sys/firmware/efi").is_dir():
+        return HINWEIS, "Der Rechner startet im alten BIOS-Modus, der das nicht kennt.", ""
+    wert = lesen("/sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c", binaer=True)
+    if wert[-1:] == b"\x01":
+        return GUT, "Beim Einschalten startet nur geprüfte Software (Secure Boot).", ""
+    return HINWEIS, "Secure Boot ist aus. Einschalten geht in den UEFI-Einstellungen des Rechners.", ""
+
+
+def verschluesselung():
+    quelle = ausgabe("findmnt", "-no", "SOURCE", "/").strip().split("[")[0]
+    if "crypt" in ausgabe("lsblk", "-sno", "TYPE", quelle).split():
+        return GUT, "Ohne dein Passwort ist die Festplatte unlesbar.", ""
+    return HINWEIS, "Wer das Gerät stiehlt, kann alles lesen. Einschalten geht nur beim Neuinstallieren von Ubuntu.", ""
+
+
+PRUEFUNGEN = [("firewall", "Firewall", firewall), ("updates", "Updates", updates), ("viren", "Virenschutz", viren),
+              ("abschottung", "Abschottung", abschottung), ("fernzugang", "Fernzugang", fernzugang), ("anmeldung", "Anmeldung", anmeldung),
+              ("start", "Sicherer Start", sicherer_start), ("platte", "Verschlüsselung", verschluesselung)]
+
+
+# ------------------------------------------------------------------ Wächter
+def aus_paket(pfad):
+    echt = os.path.realpath(pfad)          # Ubuntus eigene Dienste werden oft nur verknüpft
+    namen = {str(pfad), echt, echt.removeprefix("/usr")}
+    return subprocess.run(["dpkg-query", "-S", *namen], capture_output=True, text=True, check=False).stdout.strip() != ""
+
+
+def vertraut(p, text):
+    """Einträge von Wichtel selbst und von Snaps, die wirklich installiert sind, sind keine Neuigkeit."""
+    if snap := re.match(r"snap\.([a-z0-9-]+)\.", p.name):
+        return Path("/snap", snap[1], "current").exists() and str(p).startswith("/etc/")
+    if p.name.startswith("systempflege-"):
+        return str(p).startswith("/etc/")
+    if p.name.startswith("wichtel-") or p.name == "claude-desktop.desktop":
+        return bool(re.search(r'^Exec="?(/usr/bin/google-chrome-stable|/usr/local/bin/systempflege-programme|/usr/lib/claude-desktop/claude-desktop)"? ', text, re.M))
+    return p.name in ("90-systempflege-aus.conf", "docker")
+
+
+def beobachtet():
+    """Alles, womit sich ein Programm dauerhaft einnisten kann. Ergibt {Schlüssel: Beschreibung}. Ändert sich der Inhalt, ist es ein neuer Schlüssel."""
+    da = {}
+
+    def dateien(muster, was, pakete=False):
+        for name in glob.glob(str(muster), include_hidden=True, recursive=True):
+            p, text = Path(name), lesen(name)
+            abgeschaltet = p.suffix == ".desktop" and re.search(r"^(Hidden\s*=\s*true|X-GNOME-Autostart-enabled\s*=\s*false)\s*$", text, re.M | re.I)
+            if p.is_file() and not abgeschaltet and not vertraut(p, text) and not (pakete and aus_paket(p)):
+                da[f"{name}#{hashlib.sha256(lesen(p, binaer=True)).hexdigest()[:16]}"] = f"{was}: {p.name}"
+
+    for heim in {Path(p.pw_dir) for p in pwd.getpwall() if p.pw_uid == 0 or 1000 <= p.pw_uid < 60000}:
+        dateien(heim / ".config/autostart/*.desktop", "Startet mit der Anmeldung")
+        dateien(heim / ".config/systemd/user/*.service", "Dienst im Benutzerkonto")
+        dateien(heim / ".config/systemd/user/*.d/*.conf", "Dienst im Benutzerkonto")
+        dateien(heim / ".ssh/authorized_keys", "Darf sich aus der Ferne anmelden")
+        for start in (".bashrc", ".profile", ".bash_profile", ".zshrc"):
+            dateien(heim / start, "Startdatei des Terminals")
+    dateien("/etc/xdg/autostart/*.desktop", "Startet mit der Anmeldung", pakete=True)
+    dateien("/etc/systemd/system/*.service", "Systemdienst", pakete=True)
+    dateien("/etc/systemd/system/*.timer", "Zeitplan", pakete=True)
+    for ordner in ("cron.d", "cron.hourly", "cron.daily", "cron.weekly", "cron.monthly"):
+        dateien(f"/etc/{ordner}/*", "Zeitplan", pakete=True)
+    dateien("/var/spool/cron/crontabs/*", "Zeitplan des Kontos")
+    dateien("/etc/sudoers.d/*", "Verwalterrechte", pakete=True)
+    dateien("/etc/ld.so.preload", "Wird in jedes Programm geladen")
+    dateien("/usr/local/share/ca-certificates/**/*.crt", "Vertrautes Zertifikat")
+    dateien("/etc/apt/sources.list.d/*", "Paketquelle")
+    for zeile in lesen("/etc/group").splitlines():
+        gruppe, *_, namen = zeile.split(":")
+        if gruppe in ("sudo", "docker", "lxd"):
+            da.update({f"gruppe:{gruppe}:{n}": f"Konto mit vollen Rechten: {n} ({gruppe})" for n in namen.split(",") if n})
+    return da
+
+
+def waechter(alt, still):
+    """Vergleicht mit dem letzten Mal. Ergibt (Neuigkeiten der letzten Tage, davon gerade eben entdeckt). still: nur merken."""
+    jetzt, da = time.time(), beobachtet()
+    try:
+        gemerkt = set(json.loads(GEMERKT.read_text()))
+    except (OSError, ValueError, TypeError):
+        gemerkt = None              # allererster Lauf: Bestand aufnehmen, nichts melden
+    frisch = {} if gemerkt is None or still else {text: s.partition("#")[0] for s, text in da.items() if s not in gemerkt}
+    schreiben(GEMERKT, sorted(da), 0o600)
+    behalten = [n for n in alt if jetzt - n["zeit"] < NEU_TAGE * 86400]
+    return [{"zeit": int(jetzt), "text": t, "ort": o if o.startswith("/") else ""} for t, o in sorted(frisch.items())] + behalten, sorted(frisch)
+
+
+# ------------------------------------------------------------------ Aufruf
+def schreiben(pfad, daten, rechte):
+    neu = pfad.with_suffix(".neu")
+    with open(os.open(neu, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, rechte), "w") as datei:
+        json.dump(daten, datei, ensure_ascii=False, indent=1)
+    os.chmod(neu, rechte)
+    neu.replace(pfad)
+
+
+def melden(titel, text):
+    name = konf().get("BENUTZER", "")
+    try:
+        uid = pwd.getpwnam(name).pw_uid
+    except KeyError:
+        return
+    if Path(f"/run/user/{uid}/bus").exists():
+        programm = lesen("/usr/local/share/systempflege/programmname").strip() or "Wichtel"
+        subprocess.run(["runuser", "-u", name, "--", "env", f"DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{uid}/bus", "notify-send", "-a", programm,
+                        "-i", "de.systempflege.Zeichen-symbolic", titel, text], check=False, timeout=20)
+
+
+def pruefen(still=False):
+    if os.getuid():
+        sys.exit("Muss als root laufen.")
+    STAND.mkdir(parents=True, exist_ok=True)
+    vorher = ergebnis()
+    punkte = []
+    for nr, titel, tat in PRUEFUNGEN:
+        stand, text, beheben = tat()
+        punkte.append({"id": nr, "titel": titel, "stand": stand, "text": text, "beheben": beheben})
+    neues, frisch = waechter(vorher.get("neues", []), still)
+    schreiben(ERGEBNIS, {"zeit": datetime.now().strftime("%Y-%m-%d %H:%M:%S"), "punkte": punkte, "neues": neues}, 0o644)
+    war_schlecht = {p["id"] for p in vorher.get("punkte", []) if p["stand"] == SCHLECHT}
+    for p in punkte:
+        if p["stand"] == SCHLECHT and p["id"] not in war_schlecht and p["id"] != "viren":       # Funde meldet schon der Virenscan
+            melden(f"{p['titel']}: bitte ansehen", p["text"])
+    if frisch:
+        melden("Neu auf diesem Rechner", "\n".join(frisch[:4]) + (f"\nund {len(frisch) - 4} mehr" if len(frisch) > 4 else "")
+               + "\nWarst du das nicht selbst, sieh in Wichtel unter „Schutz“ nach.")
+
+
+def zeigen():
+    e = ergebnis()
+    if not e:
+        print("Noch nicht geprüft.")
+        return
+    print(f"Sicherheit, geprüft {e['zeit']}")
+    for p in e["punkte"]:
+        print(f"  {({GUT: '✓', HINWEIS: '·'}).get(p['stand'], '!')} {p['titel'] + ':':<17}{p['text']}")
+    for n in e["neues"]:
+        print(f"  + {datetime.fromtimestamp(n['zeit']):%d.%m. %H:%M}  {n['text']}  {n.get('ort', '')}")
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] in (["--pruefen"], ["--pruefen", "--still"]):
+        pruefen(len(sys.argv) > 2)
+    elif sys.argv[1:]:
+        sys.exit(__doc__)
+    else:
+        zeigen()

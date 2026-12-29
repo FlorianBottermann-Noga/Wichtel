@@ -1,10 +1,17 @@
 #!/usr/bin/env bash
-# systempflege-virenscan – wöchentlicher, sanfter ClamAV-Scan des Benutzerordners
+# systempflege-virenscan – sanfter ClamAV-Scan des Benutzerordners
+#
+#   systempflege-virenscan           nachts vom Zeitplan aufgerufen: sieht nach, ob eine Prüfung fällig ist
+#   systempflege-virenscan --jetzt   sofort alles prüfen
+#
+# Wie oft, steht als VIRENSCAN in /etc/systempflege.conf: taeglich (nachts neue Dateien, einmal pro Woche alles),
+# woechentlich, monatlich oder nie (nur von Hand). Läuft mit niedrigster Priorität und wartet, wenn Speicher knapp ist.
 set -u
 KONF=/etc/systempflege.conf; [ -r "$KONF" ] && . "$KONF"
-BENUTZER="${BENUTZER:-}"; STAND=/var/lib/systempflege; mkdir -p "$STAND"
+BENUTZER="${BENUTZER:-}"; TAKT="${VIRENSCAN:-woechentlich}"; STAND=/var/lib/systempflege; mkdir -p "$STAND"
 HEIM=$(getent passwd "$BENUTZER" | cut -d: -f6); HEIM="${HEIM:-/home}"
-FUNDE="$STAND/virenfunde.txt"
+FUNDE="$STAND/virenfunde.txt"; VOLL="$STAND/virenscan-voll"; TEIL="$STAND/virenscan-teil"      # Zeitpunkte der letzten Prüfungen
+LISTE="$STAND/virenscan-liste"; trap 'rm -f "$LISTE" "$FUNDE.neu"' EXIT
 
 strom_ok() { # Netzteil dran oder Akkus im Schnitt mindestens $1 %
   systemd-ac-power && return 0
@@ -19,24 +26,55 @@ melde() {
   sudo -u "$BENUTZER" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
     notify-send -a "$(cat /usr/local/share/systempflege/programmname 2>/dev/null || echo Wichtel)" -u critical -i de.systempflege.Zeichen-symbolic "$1" "$2" 2>/dev/null || true
 }
+aelter_als() { [ -z "$(find "$1" -mmin "-$2" 2>/dev/null)" ]; }      # aelter_als <datei> <minuten> – gilt auch, wenn sie fehlt
 
-strom_ok 60 || { echo "Akku unter 60 % – Scan verschoben."; exit 0; }
-ziele=("$HEIM" /tmp /var/tmp)
-clamscan -r -i --no-summary --max-filesize=200M --max-scansize=400M \
-  --exclude-dir='^/home/[^/]+/\.cache' \
-  --exclude-dir='/\.local/share/Steam' \
-  --exclude-dir='/\.ollama' \
-  --exclude-dir='/node_modules' \
-  --exclude-dir='/\.git$' \
-  --exclude-dir='/\.var/app/[^/]+/cache' \
-  --exclude-dir='/\.snapshots' \
-  "${ziele[@]}" > "$FUNDE.neu" 2>/dev/null
-rc=$?
-case $rc in
-  0) echo "$(date '+%F %T')  keine Funde" > "$FUNDE"; rm -f "$FUNDE.neu"; echo "Keine Funde." ;;
-  1) { echo "$(date '+%F %T')  FUNDE:"; grep 'FOUND$' "$FUNDE.neu"; } > "$FUNDE"; rm -f "$FUNDE.neu"
-     cat "$FUNDE"
-     melde "Virenscan: Fund!" "$(grep -c 'FOUND$' "$FUNDE") verdächtige Datei(en). Liste: $FUNDE" ;;
-  *) echo "Scan mit Fehlercode $rc beendet."; rm -f "$FUNDE.neu" ;;
-esac
+# ---- Was ist fällig?
+art=voll; tempo=60%; [ "${1:-}" != --jetzt ] || tempo=100%      # höchstens so viel von einem Prozessorkern
+if [ "${1:-}" != --jetzt ]; then
+  case "$TAKT" in
+    taeglich)  aelter_als "$VOLL" 9800 || art=teil ;;                                            # knapp sieben Tage
+    monatlich) aelter_als "$VOLL" 42000 || { echo "Noch nicht fällig."; exit 0; } ;;             # gut 29 Tage
+    nie)       echo "Automatische Prüfung ist abgeschaltet."; exit 0 ;;
+    *)         aelter_als "$VOLL" 9800 || { echo "Noch nicht fällig."; exit 0; } ;;
+  esac
+  strom_ok 60 || { echo "Akku unter 60 % – Scan verschoben."; exit 0; }
+  [ "$(awk '/^MemAvailable/{print int($2/1024)}' /proc/meminfo)" -ge 2500 ] || { echo "Arbeitsspeicher gerade knapp – Scan verschoben."; exit 0; }
+fi
+compgen -G '/var/lib/clamav/*.c[lv]d' >/dev/null || { echo "Noch keine Virendatenbank – Scan verschoben."; exit 0; }
+
+# ---- Prüfen. Der Scanner liest fremde Dateien und bekommt deshalb nur Leserechte: kein Schreiben, kein Netz, keine weiteren Rechte.
+beginn=$(mktemp "$STAND/.beginn.XXXXXX")
+if [ "$art" = teil ]; then
+  marke="$TEIL"; [ "$VOLL" -nt "$TEIL" ] && marke="$VOLL"
+  { find "$HEIM" /tmp /var/tmp \( -path '/home/*/.cache' -o -path '*/.local/share/Steam' -o -path '*/.ollama' -o -name node_modules -o -name .git \
+        -o -path '*/.var/app/*/cache' -o -name .snapshots \) -prune -o -type f -cnewer "$marke" -size -200M ! -name $'*\n*' -print 2>/dev/null
+    sed -n 's/: [^:]* FOUND$//p' "$FUNDE" 2>/dev/null | while IFS= read -r f; do [ -f "$f" ] && printf '%s\n' "$f"; done      # frühere Funde, falls noch da
+  } | sort -u > "$LISTE"
+  chmod 644 "$LISTE"; was=(--file-list="$LISTE")
+else
+  was=(-r --exclude-dir='^/home/[^/]+/\.cache' --exclude-dir='/\.local/share/Steam' --exclude-dir='/\.ollama' --exclude-dir='/node_modules'
+       --exclude-dir='/\.git$' --exclude-dir='/\.var/app/[^/]+/cache' --exclude-dir='/\.snapshots' "$HEIM" /tmp /var/tmp)
+fi
+if [ "$art" = teil ] && [ ! -s "$LISTE" ]; then printf 'Scanned files: 0\nInfected files: 0\n' > "$FUNDE.neu"
+else
+  systemd-run --quiet --pipe --wait --collect --unit=systempflege-clamscan \
+    -p Nice=19 -p IOSchedulingClass=idle -p CPUSchedulingPolicy=idle -p CPUQuota="$tempo" -p RuntimeMaxSec=20h \
+    -p CapabilityBoundingSet=CAP_DAC_READ_SEARCH -p NoNewPrivileges=yes -p PrivateNetwork=yes -p RestrictAddressFamilies=AF_UNIX \
+    -p ProtectSystem=strict -p ProtectHome=read-only -p PrivateDevices=yes -p ProtectKernelTunables=yes -p ProtectKernelModules=yes \
+    -p ProtectControlGroups=yes -p RestrictNamespaces=yes -p RestrictSUIDSGID=yes -p MemoryDenyWriteExecute=yes -p SystemCallFilter=@system-service \
+    -p TemporaryFileSystem=/run/clamscan \
+    clamscan -i --tempdir=/run/clamscan --max-filesize=200M --max-scansize=400M "${was[@]}" > "$FUNDE.neu" 2>/dev/null
+fi
+# Nur die Zusammenfassung am Ende beweist, dass wirklich geprüft wurde. Fehlt sie, gilt die Prüfung nicht.
+zahl() { sed -n "s/^$1: *//p" "$FUNDE.neu" | tail -1; }
+gelesen=$(zahl "Scanned files"); infiziert=$(zahl "Infected files")
+if [ -z "$gelesen" ] || [ -z "$infiziert" ]; then
+  echo "Prüfung nicht zu Ende gelaufen, nächster Versuch beim nächsten Mal."; rm -f "$beginn"; exit 0
+elif [ "$infiziert" -gt 0 ]; then
+  { echo "$(date '+%F %T')  FUNDE:"; grep 'FOUND$' "$FUNDE.neu"; } > "$FUNDE"; cat "$FUNDE"
+  melde "Virenprüfung: Fund!" "$infiziert verdächtige Datei(en). Liste: $FUNDE"
+else
+  echo "$(date '+%F %T')  keine Funde, $gelesen $([ "$art" = teil ] && echo "neue ")Dateien geprüft" > "$FUNDE"; cat "$FUNDE"
+fi
+if [ "$art" = voll ]; then mv "$beginn" "$VOLL"; else mv "$beginn" "$TEIL"; fi
 exit 0
