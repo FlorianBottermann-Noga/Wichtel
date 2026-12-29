@@ -1,4 +1,8 @@
-# Systempflege – Einrichtung für jeden eigenen Linux-Rechner (Ubuntu 24.04 oder neuer)
+# Wichtel
+
+Hält einen Ubuntu-Rechner (24.04 oder neuer) von selbst aktuell, geschützt und gesichert. Er arbeitet unsichtbar, nur ein kleines Symbol in der Leiste zeigt, dass er da ist.
+
+![Das Fenster von Wichtel, hell und dunkel, breit und schmal](bilder/wichtel.png)
 
 ## Installieren mit einem Befehl
 
@@ -8,12 +12,12 @@ Auf einem frischen Ubuntu ein Terminal öffnen (Strg+Alt+T) und eingeben:
 bash <(wget -qO- https://raw.githubusercontent.com/florianbottermann-noga/systempflege_ubuntu/main/installieren.sh)
 ```
 
-- **Was der Befehl tut:** Er installiert bei Bedarf `git`, holt dieses Repository nach `~/Projekte/systempflege_ubuntu` und startet `einrichten.sh`.
+- **Was der Befehl tut:** Er installiert bei Bedarf `git`, holt dieses Repository nach `~/Projekte/Wichtel` und startet `einrichten.sh`.
 - **sudo-Passwort:** Du gibst es einmal ein.
 - **Ubuntu Pro (optional):** Privat kostenlos, verlängert die Sicherheitsupdates auf alle Pakete. Mit `j` zeigt das Skript am Ende einen Kurzcode, den du auf ubuntu.com/pro/attach eingibst. Enter überspringt es, später geht es mit `sudo pro attach`.
 - **Google-Konto für Drive:** Beim ersten Lauf öffnen sich die Einstellungen bei „Online-Konten“. Dort meldest du dich einmal bei Google an, danach steht Drive links im Dateimanager.
 - **Nach dem ersten Lauf:** Einmal ab- und wieder anmelden, damit Claude Cowork die Virtualisierung nutzen kann.
-- **Später:** Derselbe Befehl bringt die Systempflege auf den neuesten Stand und gleicht das System ab. Das Skript prüft jeden Teil vorher und ergänzt nur, was fehlt.
+- **Später:** Derselbe Befehl bringt Wichtel auf den neuesten Stand und gleicht das System ab. Ein Ordner mit dem früheren Namen `systempflege_ubuntu` zieht dabei um. Das Skript prüft jeden Teil vorher und ergänzt nur, was fehlt.
 
 ## Was ab dann automatisch passiert
 
@@ -50,7 +54,7 @@ bash <(wget -qO- https://raw.githubusercontent.com/florianbottermann-noga/system
 
 Nach einer Änderung `einrichten.sh` erneut ausführen. Deine Werte bleiben dabei erhalten.
 
-## Wichtel: Fenster und Symbol in der Leiste
+## Fenster und Symbol in der Leiste
 
 Rechts in der Leiste sitzt immer ein kleiner Wichtel. Er startet mit der Anmeldung.
 
@@ -58,6 +62,8 @@ Rechts in der Leiste sitzt immer ein kleiner Wichtel. Er startet mit der Anmeldu
 - **X im Fenster:** schließt nur das Fenster, das Symbol bleibt.
 - **Beenden:** Rechtsklick auf das Symbol, dann „Beenden“. Updates, Virenschutz und Sicherungen laufen als Systemdienste trotzdem weiter. Beim nächsten Anmelden oder Öffnen ist das Symbol wieder da.
 - **Leiste unten:** Ubuntus Leiste sitzt normalerweise oben. Die Einrichtung setzt sie einmalig an den unteren Rand, im Fenster unter „Allgemein“ schaltest du das um. Das gilt für GNOME 46 (Ubuntu 24.04), auf anderen Versionen bleibt die Leiste oben.
+- **Auf einen Blick:** Oben steht, ob alles aktuell ist, ein Neustart ansteht oder der Virenscan etwas gefunden hat.
+- **Größe und Farben:** Das Fenster passt sich jeder Breite an und folgt dem hellen oder dunklen Design des Systems.
 - **Anderer Name:** nur die Datei `dateien/programmname` ändern und die Einrichtung erneut ausführen.
 
 ## Energiemodus
@@ -83,23 +89,23 @@ Rechts in der Leiste sitzt immer ein kleiner Wichtel. Er startet mit der Anmeldu
 
 ## Datensicherung
 
-Beim ersten Lauf öffnet sich das Fenster von selbst, später über das Symbol in der Leiste. Unter „Datensicherung“ wählst du aus, welche Ordner gesichert werden und wohin.
+Beim ersten Lauf öffnet sich das Fenster von selbst, später über das Symbol in der Leiste. Unter „Sicherung“ wählst du aus, welche Ordner gesichert werden und wohin.
 
-| | Google Drive | Zusätzlicher Ordner |
+| | Google Drive | Eigener Ordner |
 |---|---|---|
 | **Womit** | Déjà Dup, Ubuntus eigenes Sicherungsprogramm | `rsync` |
 | **Form** | verschlüsselt, nur mit Déjà Dup lesbar | normale Kopie, überall lesbar |
 | **Ältere Fassungen** | mindestens 90 Tage | 90 Tage unter „Frühere Fassungen“ |
 | **Einmalig nötig** | Anmeldung bei Google und ein Passwort | Ordner auswählen, am besten auf einer externen Festplatte |
 
-- **Passwort aufschreiben:** Ohne das Passwort lässt sich die Drive-Sicherung nicht mehr öffnen. Die Systempflege kennt es nicht.
+- **Passwort aufschreiben:** Ohne das Passwort lässt sich die Drive-Sicherung nicht mehr öffnen. Wichtel kennt es nicht.
 - **Zugriff:** Déjà Dup sieht in Google Drive nur die Dateien, die es selbst angelegt hat.
 - **Externe Festplatte:** Fehlt sie, passiert nichts. Innerhalb einer Stunde nach dem Anschließen wird eine fällige Sicherung nachgeholt.
-- **Neuer Rechner:** Zuerst über „Dateien zurückholen“ wiederherstellen, dann die Sicherung einschalten. Eine vorhandene Ordnersicherung wird nie überschrieben, der neue Rechner legt einen eigenen Unterordner an.
+- **Neuer Rechner:** Zuerst über „Zurückholen“ wiederherstellen, dann die Sicherung einschalten. Eine vorhandene Ordnersicherung wird nie überschrieben, der neue Rechner legt einen eigenen Unterordner an.
 
 ## Meta Muse, Google Gemini, Google Drive und WhatsApp Web
 
-Für keinen dieser Dienste gibt es eine offizielle Linux-App. Die Systempflege richtet sie deshalb als Web-Apps ein: eigenes Fenster, eigenes Symbol, eigener Eintrag im Startmenü. Inoffizielle Nachbauten Dritter kommen bewusst nicht zum Einsatz, weil sie Zugriff auf die Anmeldungen hätten.
+Für keinen dieser Dienste gibt es eine offizielle Linux-App. Wichtel richtet sie deshalb als Web-Apps ein: eigenes Fenster, eigenes Symbol, eigener Eintrag im Startmenü. Inoffizielle Nachbauten Dritter kommen bewusst nicht zum Einsatz, weil sie Zugriff auf die Anmeldungen hätten.
 
 - **Unterbau:** Google Chrome aus Googles offizieller Paketquelle, mit geprüftem Schlüssel.
 - **Aktuell:** Chrome kommt mit den Systemupdates, die Dienste selbst liefert der Anbieter immer in der neuesten Fassung.
@@ -149,6 +155,12 @@ Für keinen dieser Dienste gibt es eine offizielle Linux-App. Die Systempflege r
 **Wieder einschalten:**
 - **Sitzung:** die Datei in `~/.config/autostart/` löschen, bei Diensten `~/.config/systemd/user/<dienst>.d/90-systempflege-aus.conf`
 - **System:** `sudo systemctl enable --now <dienst>`, Avahi zusätzlich `sudo systemctl unmask avahi-daemon`
+
+## Gestaltung
+
+- **Symbole:** ein eigener Satz feiner Linien nach denselben Regeln wie im Browser Alias, ohne Flächen und ohne eigene Farbe. Gezeichnet wird nur in `gestaltung/symbole.py`, daraus entstehen die Dateien in `dateien/symbole/`.
+- **Farben:** warme Grautöne und ein blauer Akzent, festgelegt am Anfang des Fenster-Teils in `dateien/systempflege-app`.
+- **Technische Namen:** Befehle, Dienste und Einstellungen heißen weiter `systempflege-…`.
 
 ## Datenschutz im Repository
 

@@ -29,9 +29,9 @@ KENNUNG = ".systempflege-sicherung"
 FRUEHER = "Frühere Fassungen"
 VERSIONEN_TAGE = 90
 try:
-    NAME = Path("/usr/local/share/systempflege/programmname").read_text().strip() or "Systempflege"
+    NAME = Path("/usr/local/share/systempflege/programmname").read_text().strip() or "Wichtel"
 except OSError:
-    NAME = "Systempflege"
+    NAME = "Wichtel"
 ZEITFORMAT = "%Y-%m-%d_%H-%M-%S"
 
 
@@ -77,7 +77,7 @@ def ohne_doppelte(quellen):
 
 
 def melden(titel, text, dringend=False):
-    subprocess.run(["notify-send", "-a", NAME, "-i", "de.systempflege.App", "-u",
+    subprocess.run(["notify-send", "-a", NAME, "-i", "de.systempflege.Zeichen-symbolic", "-u",
                     "critical" if dringend else "normal", titel, text], stderr=subprocess.DEVNULL, check=False)
 
 
@@ -265,13 +265,13 @@ def lauf(sofort=False):
     # Stille Ausfälle melden: höchstens einmal pro Woche je Ziel
     faelle = []
     if k["ordner_an"] and k["ziel"]:
-        faelle.append(("ordner", st.get("ordner_zuletzt"), "in den Zusatzordner",
+        faelle.append(("ordner", st.get("ordner_zuletzt"), "in den eigenen Ordner",
                        "Ist das Laufwerk angeschlossen?"))
     if k["google"]:
         try:
             s = dejadup()
             faelle.append(("google", s.get_string("last-backup") if s else "", "in Google Drive",
-                           f"Bitte in {NAME} unter „Datensicherung“ nachsehen."))
+                           f"Bitte in {NAME} unter „Sicherung“ nachsehen."))
         except ImportError:
             pass
     for art, zuletzt, wohin, rat in faelle:

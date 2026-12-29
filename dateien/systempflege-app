@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""systempflege-app – Fenster und Symbol der Systempflege.
+"""systempflege-app – das Fenster von Wichtel und sein Symbol in der Leiste.
 
   systempflege-app                    Fenster öffnen (und das Symbol in der Leiste, falls es fehlt)
   systempflege-app --seite sicherung  Fenster gleich mit der Datensicherung öffnen
@@ -27,16 +27,46 @@ _lader.exec_module(S)
 
 APP_ID = "de.systempflege.App"
 SYMBOL_ID = "de.systempflege.Symbol"
+ZEICHEN_NAME = "de.systempflege.Zeichen-symbolic"
 MODUS_DATEI = Path("/var/lib/systempflege/energie-modus")
 LEISTE = "leiste-unten@systempflege"
 MODI = [
-    ("leistung", "Maximale Leistung",
-     "Volle Rechenleistung. Kein Standby, kein automatischer Neustart, der Bildschirm bleibt an."),
-    ("ausgewogen", "Ausgewogen",
+    ("leistung", "Maximale Leistung", "wichtel-blitz-symbolic",
+     "Volle Rechenleistung. Kein Standby, kein Neustart von selbst, der Bildschirm bleibt an."),
+    ("ausgewogen", "Ausgewogen", "wichtel-tacho-symbolic",
      "Leistung nach Bedarf. Kein Standby, nur der Bildschirm geht nach einer Weile aus."),
-    ("sparen", "Energie sparen",
-     "Gedrosselte Leistung. Standby bei Nichtbenutzung und beim Zuklappen. Im Standby ruhen Updates und Sicherungen."),
+    ("sparen", "Energie sparen", "wichtel-blatt-symbolic",
+     "Gedrosselt, mit Standby bei Nichtbenutzung. Im Standby ruhen Updates und Sicherungen."),
 ]
+PFLEGE = Path("/var/lib/systempflege")
+
+
+def text_aus(pfad):
+    try:
+        return Path(pfad).read_text().strip()
+    except OSError:
+        return ""
+
+
+def zustand():
+    """Wie geht es dem Rechner? Ergibt (Überschrift, ein Satz, alles gut?)."""
+    if "FUNDE" in text_aus(PFLEGE / "virenfunde.txt").split("\n")[0]:
+        return "Der Virenscan hat etwas gefunden", f"Die Liste steht in {PFLEGE}/virenfunde.txt", False
+    lauf = text_aus(PFLEGE / "letzter-lauf")
+    if not lauf or S.alter_tage(lauf[:19]) is None:
+        return "Schön, dass du da bist", "Der erste Update-Lauf steht noch aus.", True
+    zeit, was = lauf[:19], lauf[19:].strip()
+    wann = S.zeit_text(zeit)
+    wann = f"am {wann}" if wann[0].isdigit() else wann
+    if S.alter_tage(zeit) > 3:
+        return "Lange keine Updates", f"Zuletzt geprüft {wann}", False
+    if was.startswith(("verschoben", "übersprungen")):
+        return "Updates warten", f"{wann[0].upper()}{wann[1:]} {was}", True
+    if was.startswith("pakete=") and not was.startswith("pakete=ja"):
+        return "Das letzte Update hat nicht geklappt", f"{wann[0].upper()}{wann[1:]}. Der nächste Versuch kommt von selbst.", False
+    if text_aus(PFLEGE / "neustart-noetig"):
+        return "Ein Neustart steht an", "Damit die letzten Updates wirken.", True
+    return "Alles auf dem neuesten Stand", f"Zuletzt geprüft {wann}", True
 
 
 def modus_lesen():
@@ -44,7 +74,7 @@ def modus_lesen():
         m = MODUS_DATEI.read_text().strip()
     except OSError:
         m = ""
-    return m if m in [n for n, _, _ in MODI] else "ausgewogen"
+    return m if m in [n for n, *_ in MODI] else "ausgewogen"
 
 
 # ------------------------------------------------------------------ Symbol in der Leiste
@@ -169,13 +199,47 @@ def symbol_laeuft(bus):
 
 
 # ------------------------------------------------------------------ Fenster
+# Farben und Regeln wie in Alias: warme Grautöne, ein blauer Akzent, feine Rahmen statt Schatten
+FARBEN = {
+    False: {"grund": "#faf9f5", "flaeche": "#ffffff", "rand": "#e3e1d9", "rand_stark": "#d2cfc4", "text": "#1f1e1d",
+            "leise": "#6c6a64", "akzent": "#2f6fd6", "warnung": "#93580a"},
+    True: {"grund": "#262624", "flaeche": "#30302e", "rand": "#3a3936", "rand_stark": "#4a4945", "text": "#ecebe7",
+           "leise": "#a8a59d", "akzent": "#6ba3ee", "warnung": "#e0a043"},
+}
+STIL = """
+@define-color window_bg_color {grund}; @define-color window_fg_color {text};
+@define-color view_bg_color {flaeche}; @define-color view_fg_color {text};
+@define-color headerbar_bg_color {grund}; @define-color headerbar_backdrop_color {grund}; @define-color headerbar_fg_color {text};
+@define-color card_bg_color {flaeche}; @define-color card_fg_color {text}; @define-color card_shade_color {rand};
+@define-color dialog_bg_color {grund}; @define-color dialog_fg_color {text};
+@define-color popover_bg_color {flaeche}; @define-color popover_fg_color {text};
+@define-color accent_bg_color #2f6fd6; @define-color accent_fg_color #ffffff; @define-color accent_color {akzent};
+list.boxed-list {{ box-shadow: none; border: 1px solid {rand}; border-radius: 12px; }}
+list.boxed-list > row {{ border-color: {rand}; }}
+row .subtitle, .leise {{ color: {leise}; opacity: 1; }}
+row image.zeichen {{ color: {leise}; }}
+row button {{ border-radius: 8px; }}
+row button.flat {{ color: {leise}; }}
+button.kachel {{ background: {flaeche}; border: 1px solid {rand}; border-radius: 12px; padding: 18px 12px; box-shadow: none;
+                 font-weight: 500; transition: background 150ms, border-color 150ms; }}
+button.kachel image {{ color: {leise}; }}
+button.kachel:hover {{ border-color: {rand_stark}; }}
+button.kachel:checked {{ border-color: {akzent}; background: mix({flaeche}, {akzent}, 0.08); }}
+button.kachel:checked image {{ color: {akzent}; }}
+.schmal button.kachel {{ padding: 14px 16px; }}
+.warnung {{ color: {warnung}; }}
+.stand {{ font-size: 1.35em; font-weight: 600; }}
+"""
+
+
 def fenster(startseite):
     import gi
     gi.require_version("Gtk", "4.0")
     gi.require_version("Adw", "1")
-    from gi.repository import Adw, Gio, GLib, Gtk
+    from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk
 
     TAKTE = [(1, "Täglich"), (7, "Wöchentlich")]
+    HOCH, QUER, MITTE = Gtk.Orientation.VERTICAL, Gtk.Orientation.HORIZONTAL, Gtk.Align.CENTER
 
     def groesse(b):
         for e in ("B", "KB", "MB", "GB"):
@@ -184,30 +248,79 @@ def fenster(startseite):
             b /= 1000
         return f"{b:.1f} TB".replace(".", ",")
 
+    def kasten(richtung, abstand, *kinder, **mehr):
+        k = Gtk.Box(orientation=richtung, spacing=abstand, **mehr)
+        for kind in kinder:
+            k.append(kind)
+        return k
+
     def knopf(text, tat):
-        b = Gtk.Button(label=text, valign=Gtk.Align.CENTER)
+        b = Gtk.Button(label=text, valign=MITTE)
         b.connect("clicked", tat)
         return b
 
+    def mit_zeichen(zeile, name):
+        zeile.add_prefix(Gtk.Image(icon_name=f"wichtel-{name}-symbolic", pixel_size=20, css_classes=["zeichen"]))
+        return zeile
+
+    def darunter(zeile, *rechts):   # gehört zur Zeile darüber und steht deshalb eingerückt
+        zeile.add_prefix(Gtk.Box(width_request=20))
+        for ding in rechts:
+            zeile.add_suffix(ding)
+        return zeile
+
+    def satz(text):
+        return text[:1].upper() + text[1:]
+
+    def oeffner(zeile, tat):        # ganze Zeile anklickbar
+        zeile.set_activatable(True)
+        zeile.connect("activated", lambda *_: tat())
+        return zeile
+
+    def gruppe(*zeilen, titel=""):
+        g = Adw.PreferencesGroup(title=titel)
+        for z in zeilen:
+            g.add(z)
+        return g
+
     class Fenster(Adw.ApplicationWindow):
         def __init__(self, app):
-            super().__init__(application=app, title=S.NAME, icon_name=APP_ID, default_width=620, default_height=760)
+            super().__init__(application=app, title=S.NAME, icon_name=APP_ID + "-symbolic", default_width=680, default_height=610,
+                             width_request=340, height_request=320)
             self.k, self.fuellt, self.quell_zeilen, self.laeuft = S.konfiguration(), True, [], False
+            self.schmal = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 520sp"))
+            self.breit = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("min-width: 900sp"))
             self.seiten = Adw.ViewStack()
-            self.seiten.add_titled_with_icon(self.seite_allgemein(), "allgemein", "Allgemein", "preferences-system-symbolic")
-            self.seiten.add_titled_with_icon(self.seite_sicherung(), "sicherung", "Datensicherung", "drive-harddisk-symbolic")
+            self.seiten.add_titled_with_icon(self.seite_allgemein(), "allgemein", "Allgemein", "wichtel-zahnrad-symbolic")
+            self.seiten.add_titled_with_icon(self.seite_sicherung(), "sicherung", "Sicherung", "wichtel-archiv-symbolic")
             self.seiten.set_visible_child_name(startseite)
-            kopf = Adw.HeaderBar(title_widget=Adw.ViewSwitcher(stack=self.seiten, policy=Adw.ViewSwitcherPolicy.WIDE))
-            ansicht = Adw.ToolbarView()
-            ansicht.add_top_bar(kopf)
+
+            # Breites Fenster: Umschalter oben. Schmales Fenster: oben der Name, Umschalter unten.
+            oben = Adw.ViewSwitcher(stack=self.seiten, policy=Adw.ViewSwitcherPolicy.WIDE)
+            name = Adw.WindowTitle(title=S.NAME, visible=False)
+            unten = Adw.ViewSwitcherBar(stack=self.seiten)
+            self.schmal.add_setter(oben, "visible", False)
+            self.schmal.add_setter(name, "visible", True)
+            self.schmal.add_setter(unten, "reveal", True)
             self.toasts = Adw.ToastOverlay(child=self.seiten)
-            ansicht.set_content(self.toasts)
+            ansicht = Adw.ToolbarView(content=self.toasts)
+            ansicht.add_top_bar(Adw.HeaderBar(title_widget=kasten(QUER, 0, oben, name, halign=MITTE)))
+            ansicht.add_bottom_bar(unten)
             self.set_content(ansicht)
+            self.add_breakpoint(self.breit)
+            self.add_breakpoint(self.schmal)
+
             self.fuellt = False
             self.quellen_zeigen()
             self.auffrischen()
             self.connect("notify::is-active", lambda *_: self.auffrischen())
             self.connect("close-request", self.wird_geschlossen)
+
+        @staticmethod
+        def seite(inhalt, breite):
+            klammer = Adw.Clamp(child=inhalt, maximum_size=breite, tightening_threshold=breite, margin_start=16, margin_end=16,
+                                margin_top=20, margin_bottom=28)
+            return klammer, Gtk.ScrolledWindow(child=klammer, hscrollbar_policy=Gtk.PolicyType.NEVER)
 
         def wird_geschlossen(self, *_):
             st = S.lesen(S.STAND)
@@ -225,31 +338,44 @@ def fenster(startseite):
             d.add_response("ok", "Verstanden")
             d.present(self)
 
-        # ---- Seite „Allgemein“: Energiemodus und Leiste
+        # ---- Seite „Allgemein“: Zustand, Energiemodus und Leiste
         def seite_allgemein(self):
-            seite = Adw.PreferencesPage()
-            g = Adw.PreferencesGroup(title="Energiemodus", description="Gilt sofort und auch nach einem Neustart.")
+            self.stand = Gtk.Label(css_classes=["stand"], wrap=True, justify=Gtk.Justification.CENTER)
+            self.stand_text = Gtk.Label(css_classes=["leise"], wrap=True, justify=Gtk.Justification.CENTER)
+            kopf = kasten(HOCH, 4, Gtk.Image(icon_name=ZEICHEN_NAME, pixel_size=88, margin_bottom=10, accessible_role=Gtk.AccessibleRole.PRESENTATION),
+                          self.stand, self.stand_text, margin_bottom=8)
+
             self.modus_knoepfe, erster = {}, None
-            for name, titel, text in MODI:
-                b = Gtk.CheckButton(valign=Gtk.Align.CENTER, group=erster, active=name == modus_lesen())
+            kacheln = kasten(QUER, 12, homogeneous=True)
+            self.schmal.add_setter(kacheln, "orientation", HOCH)
+            self.schmal.add_setter(kacheln, "spacing", 8)
+            self.schmal.add_setter(kacheln, "css-classes", GObject.Value(GObject.TYPE_STRV, ["schmal"]))
+            for name, titel, bild, text in MODI:
+                innen = kasten(HOCH, 10, Gtk.Image(icon_name=bild, pixel_size=32), Gtk.Label(label=titel, wrap=True, justify=Gtk.Justification.CENTER),
+                               halign=MITTE, valign=MITTE)
+                self.schmal.add_setter(innen, "orientation", QUER)
+                self.schmal.add_setter(innen, "spacing", 14)
+                self.schmal.add_setter(innen, "halign", Gtk.Align.START)
+                self.schmal.add_setter(innen.get_first_child(), "pixel-size", 24)
+                b = Gtk.ToggleButton(child=innen, group=erster, css_classes=["kachel"], active=name == modus_lesen(), tooltip_text=text)
                 erster = erster or b
                 b.connect("toggled", self.modus_waehlen, name)
-                z = Adw.ActionRow(title=titel, subtitle=text, activatable_widget=b)
-                z.add_prefix(b)
-                g.add(z)
+                kacheln.append(b)
                 self.modus_knoepfe[name] = b
-            seite.add(g)
+            self.modus_text = Gtk.Label(css_classes=["leise"], wrap=True, xalign=0, margin_top=12)
+            energie = Adw.PreferencesGroup(title="Energiemodus")
+            energie.add(kasten(HOCH, 0, kacheln, self.modus_text))
+            inhalt = kasten(HOCH, 28, kopf, energie)
 
             self.shell = Gio.Settings.new("org.gnome.shell") if self.leiste_moeglich() else None
             if self.shell:
-                g = Adw.PreferencesGroup(title="Darstellung")
-                self.s_leiste = Adw.SwitchRow(title="Leiste am unteren Bildschirmrand",
-                                              subtitle="Mit Uhr und Symbolen unten rechts statt oben",
+                self.s_leiste = Adw.SwitchRow(title="Leiste unten", subtitle="Uhr und Symbole am unteren Bildschirmrand",
                                               active=LEISTE in self.shell.get_strv("enabled-extensions"))
                 self.s_leiste.connect("notify::active", self.leiste_umschalten)
-                g.add(self.s_leiste)
-                seite.add(g)
-            return seite
+                inhalt.append(gruppe(mit_zeichen(self.s_leiste, "bildschirm")))
+            fassung = text_aus("/usr/local/share/systempflege/version")
+            inhalt.append(Gtk.Label(label=f"{S.NAME} {fassung}", css_classes=["leise", "caption"]))
+            return self.seite(inhalt, 620)[1]
 
         @staticmethod
         def leiste_moeglich():
@@ -279,7 +405,7 @@ def fenster(startseite):
             threading.Thread(target=arbeiten, daemon=True).start()
 
         def modus_fertig(self, name, rc, text):
-            titel = next(t for n, t, _ in MODI if n == name)
+            titel = next(t for n, t, *_ in MODI if n == name)
             if rc == 0:
                 self.toast(f"{titel} ist an, nur der Prozessor bleibt ausgewogen." if "kennt kein" in text else f"{titel} ist eingeschaltet.")
             else:
@@ -288,72 +414,60 @@ def fenster(startseite):
 
         def modus_zeigen(self):
             self.fuellt = True
-            self.modus_knoepfe[modus_lesen()].set_active(True)
+            modus = modus_lesen()
+            self.modus_knoepfe[modus].set_active(True)
+            self.modus_text.set_text(next(text for n, _, _, text in MODI if n == modus))
             self.fuellt = False
 
-        # ---- Seite „Datensicherung“
+        # ---- Seite „Sicherung“: was, wohin, zurückholen
         def seite_sicherung(self):
-            seite = Adw.PreferencesPage()
             self.g_was = Adw.PreferencesGroup(title="Was gesichert wird")
-            plus = Gtk.Button(child=Adw.ButtonContent(icon_name="list-add-symbolic", label="Ordner hinzufügen"),
-                              css_classes=["flat"], valign=Gtk.Align.CENTER)
-            plus.connect("clicked", self.quelle_waehlen)
-            self.g_was.set_header_suffix(plus)
-            seite.add(self.g_was)
-
-            g = Adw.PreferencesGroup(title="Google Drive",
-                                     description="Verschlüsselt und mit älteren Versionen, über Ubuntus Sicherungsprogramm Déjà Dup.")
-            self.s_google = Adw.SwitchRow(title="In Google Drive sichern", active=self.k["google"])
-            self.e_google = Adw.EntryRow(title="Ordner in Google Drive", show_apply_button=True)
-            self.b_google = knopf("", self.google_starten)
-            self.z_google = Adw.ActionRow(title="Letzte Sicherung")
-            self.z_google.add_suffix(self.b_google)
-            for z in (self.s_google, self.e_google, self.z_google):
-                g.add(z)
-            seite.add(g)
-
-            g = Adw.PreferencesGroup(title="Zusätzlicher Ordner",
-                                     description="Normale Kopie, die du überall öffnen kannst, zum Beispiel auf einer externen Festplatte.")
-            self.s_ordner = Adw.SwitchRow(title="In einen Ordner sichern", active=self.k["ordner_an"])
-            self.z_ziel = Adw.ActionRow(title="Ordner", subtitle_selectable=True)
-            self.z_ziel.add_suffix(knopf("Auswählen …", self.ziel_waehlen))
-            self.b_ordner = knopf("Jetzt sichern", self.jetzt_sichern)
-            self.dreher = Gtk.Spinner(valign=Gtk.Align.CENTER)
-            self.z_ordner = Adw.ActionRow(title="Letzte Sicherung")
-            self.z_ordner.add_suffix(self.dreher)
-            self.z_ordner.add_suffix(self.b_ordner)
-            for z in (self.s_ordner, self.z_ziel, self.z_ordner):
-                g.add(z)
-            seite.add(g)
-
-            g = Adw.PreferencesGroup(title="Wie oft")
-            self.c_takt = Adw.ComboRow(title="Automatisch sichern", model=Gtk.StringList.new([t for _, t in TAKTE]),
-                                       subtitle="Im Hintergrund, solange du angemeldet bist")
+            self.z_plus = oeffner(mit_zeichen(Adw.ActionRow(title="Ordner hinzufügen"), "mappe-plus"), self.quelle_waehlen)
+            self.c_takt = Adw.ComboRow(title="Automatisch", model=Gtk.StringList.new([t for _, t in TAKTE]),
+                                       subtitle="Solange du angemeldet bist")
             self.c_takt.set_selected(next((i for i, (t, _) in enumerate(TAKTE) if t == self.k["tage"]), 0))
-            g.add(self.c_takt)
-            seite.add(g)
+            was = kasten(HOCH, 12, self.g_was, gruppe(mit_zeichen(self.c_takt, "uhr")), valign=Gtk.Align.START)
 
-            g = Adw.PreferencesGroup(title="Dateien zurückholen")
-            z = Adw.ActionRow(title="Aus Google Drive", subtitle="Öffnet Déjà Dup, dort „Wiederherstellen“ wählen")
-            z.add_suffix(knopf("Öffnen", lambda *_: self.starten("deja-dup")))
-            g.add(z)
-            self.r_ordner = Adw.ActionRow(title="Aus dem zusätzlichen Ordner",
-                                          subtitle=f"„Aktuell“ und „{S.FRUEHER}“ im Dateimanager")
-            self.r_ordner.add_suffix(knopf("Öffnen", lambda *_: Gio.AppInfo.launch_default_for_uri(
-                Gio.File.new_for_path(self.k["ziel"]).get_uri())))
-            g.add(self.r_ordner)
-            seite.add(g)
+            self.s_google = Adw.SwitchRow(title="Google Drive", subtitle="Verschlüsselt, mit älteren Fassungen", active=self.k["google"])
+            self.o_google = darunter(Adw.ActionRow(title="Speicherort"), knopf("Ändern", self.google_ordner))
+            self.b_google = knopf("", self.google_starten)
+            self.z_google = darunter(Adw.ActionRow(title="Letzte Sicherung"), self.b_google)
+            self.s_ordner = Adw.SwitchRow(title="Eigener Ordner", subtitle="Normale Kopie, am besten auf einer externen Festplatte",
+                                          active=self.k["ordner_an"])
+            self.b_ziel = knopf("", self.ziel_waehlen)
+            self.z_ziel = darunter(Adw.ActionRow(title="Speicherort"), self.b_ziel)
+            self.b_ordner = knopf("Jetzt sichern", self.jetzt_sichern)
+            self.dreher = Gtk.Spinner(valign=MITTE)
+            self.z_ordner = darunter(Adw.ActionRow(title="Letzte Sicherung"), self.dreher, self.b_ordner)
+            wohin = kasten(HOCH, 12, gruppe(mit_zeichen(self.s_google, "wolke"), self.o_google, self.z_google, titel="Wohin"),
+                           gruppe(mit_zeichen(self.s_ordner, "festplatte"), self.z_ziel, self.z_ordner), valign=Gtk.Align.START)
+
+            def extern(zeile):
+                zeile.add_suffix(Gtk.Image(icon_name="wichtel-extern-symbolic", pixel_size=16, css_classes=["zeichen"]))
+                return mit_zeichen(zeile, "zurueckholen")
+            self.r_ordner = oeffner(extern(Adw.ActionRow(title="Aus dem eigenen Ordner",
+                                                         subtitle=f"„Aktuell“ und „{S.FRUEHER}“ im Dateimanager")), self.ziel_oeffnen)
+            zurueck = gruppe(oeffner(extern(Adw.ActionRow(title="Aus Google Drive", subtitle="In Déjà Dup auf „Wiederherstellen“")),
+                                     lambda: self.starten("deja-dup")), self.r_ordner, titel="Zurückholen")
+
+            # Ab 900 Punkten Breite stehen „Was“ und „Wohin“ nebeneinander
+            oben = kasten(HOCH, 28, was, wohin, homogeneous=False)
+            klammer, seite = self.seite(kasten(HOCH, 28, oben, zurueck), 620)
+            for ding, eigenschaft, wert in ((oben, "orientation", QUER), (oben, "homogeneous", True), (oben, "spacing", 24),
+                                            (klammer, "maximum-size", 1080), (klammer, "tightening-threshold", 1080)):
+                self.breit.add_setter(ding, eigenschaft, wert)
 
             self.dd, self.dd_google = S.dejadup(), S.dejadup(".Google")
             if self.dd:
-                vorgabe = "Sicherung-" + socket.gethostname()
                 self.dd.connect("changed::last-backup", lambda *_: self.auffrischen())
-                self.e_google.set_text(self.dd_google.get_string("folder").replace("$HOSTNAME", vorgabe))
-                self.e_google.connect("apply", lambda e: self.dd_google.set_string("folder", e.get_text().strip().strip("/") or vorgabe))
+                self.dd_google.connect("changed::folder", lambda *_: self.auffrischen())
             self.s_google.connect("notify::active", self.google_umschalten)
             self.s_ordner.connect("notify::active", self.ordner_umschalten)
             self.c_takt.connect("notify::selected", self.takt_aendern)
             return seite
+
+        def ziel_oeffnen(self):
+            Gio.AppInfo.launch_default_for_uri(Gio.File.new_for_path(self.k["ziel"]).get_uri())
 
         def starten(self, *befehl):
             try:
@@ -368,12 +482,17 @@ def fenster(startseite):
 
         def auffrischen(self):
             self.modus_zeigen()
+            titel, dazu, gut = zustand()
+            self.stand.set_text(titel)
+            self.stand.set_css_classes(["stand"] if gut else ["stand", "warnung"])
+            self.stand_text.set_text(dazu)
             an = self.k["google"]
             zuletzt = self.dd.get_string("last-backup") if self.dd else ""
-            self.e_google.set_visible(an)
+            self.o_google.set_visible(an)
+            self.o_google.set_subtitle(GLib.markup_escape_text(self.google_ordnername()))
             self.z_google.set_visible(an)
-            self.z_google.set_subtitle(S.zeit_text(zuletzt) if zuletzt else "Noch nie. Einmal bei Google anmelden und ein Passwort festlegen.")
-            self.b_google.set_label("Jetzt sichern" if zuletzt else "Anmelden und sichern")
+            self.z_google.set_subtitle(satz(S.zeit_text(zuletzt)) if zuletzt else "Noch keine. Einmal anmelden und ein Passwort festlegen.")
+            self.b_google.set_label("Jetzt sichern" if zuletzt else "Anmelden")
             self.b_google.set_css_classes([] if zuletzt else ["suggested-action"])
             hat_ziel, da, st = bool(self.k["ziel"]), S.ziel_da(self.k), S.lesen(S.STAND)
             self.z_ziel.set_visible(self.k["ordner_an"])
@@ -384,44 +503,39 @@ def fenster(startseite):
             elif hat_ziel and S.gleiche_platte(self.k):
                 text += "\nAchtung: liegt auf derselben Festplatte wie deine Daten und schützt nicht, wenn sie ausfällt."
             self.z_ziel.set_subtitle(GLib.markup_escape_text(text))
+            self.b_ziel.set_label("Ändern" if hat_ziel else "Auswählen")
             meldung = st.get("ordner_meldung", "")
             self.z_ordner.set_subtitle(GLib.markup_escape_text(
-                "Läuft gerade …" if self.laeuft else S.zeit_text(st.get("ordner_zuletzt"))
+                "Läuft gerade …" if self.laeuft else satz(S.zeit_text(st.get("ordner_zuletzt")))
                 + (f"\n{meldung}" if meldung and meldung != "Alles gesichert." else "")))
             self.b_ordner.set_sensitive(da and not self.laeuft and bool(self.k["quellen"]))
             self.b_google.set_sensitive(bool(self.k["quellen"]))
             self.r_ordner.set_sensitive(da)
 
         def quellen_zeigen(self):
-            for z in self.quell_zeilen:
-                self.g_was.remove(z)
+            for z in (*self.quell_zeilen, self.z_plus):
+                if z.get_parent():
+                    self.g_was.remove(z)
             self.quell_zeilen = []
             for q in self.k["quellen"]:
                 p = Path(q)
                 anzeige = "~/" + str(p.relative_to(S.HEIM)) if S.HEIM in p.parents else q
-                z = Adw.ActionRow(title=GLib.markup_escape_text(p.name or q), subtitle=GLib.markup_escape_text(anzeige))
-                z.gr = Gtk.Label(css_classes=["dim-label"])
-                weg = Gtk.Button(icon_name="user-trash-symbolic", tooltip_text="Nicht mehr sichern", css_classes=["flat"],
-                                 valign=Gtk.Align.CENTER)
+                z = mit_zeichen(Adw.ActionRow(title=GLib.markup_escape_text(p.name or q), subtitle=GLib.markup_escape_text(anzeige)), "mappe")
+                z.gr = Gtk.Label(css_classes=["leise", "numeric"])
+                weg = Gtk.Button(icon_name="wichtel-papierkorb-symbolic", tooltip_text=f"{p.name or q} nicht mehr sichern", css_classes=["flat"],
+                                 valign=MITTE)
                 weg.connect("clicked", self.quelle_entfernen, q)
                 z.add_suffix(z.gr)
                 z.add_suffix(weg)
                 self.g_was.add(z)
                 self.quell_zeilen.append(z)
-            if not self.k["quellen"]:
-                z = Adw.ActionRow(title="Noch kein Ordner gewählt")
-                self.g_was.add(z)
-                self.quell_zeilen.append(z)
+            self.g_was.add(self.z_plus)
             threading.Thread(target=self.messen, args=(list(self.k["quellen"]), list(self.quell_zeilen)), daemon=True).start()
 
         def messen(self, quellen, zeilen):
-            summe = 0
             for q, z in zip(quellen, zeilen):
                 r = subprocess.run(["du", "-sb", q], capture_output=True, text=True, check=False).stdout.split()
-                b = int(r[0]) if r else 0
-                summe += b
-                GLib.idle_add(z.gr.set_text, groesse(b) if r else "nicht gefunden")
-            GLib.idle_add(self.g_was.set_description, f"Zusammen {groesse(summe)}" if quellen else "")
+                GLib.idle_add(z.gr.set_text, groesse(int(r[0])) if r else "nicht gefunden")
 
         def quelle_waehlen(self, *_):
             Gtk.FileDialog(title="Ordner zum Sichern auswählen", accept_label="Hinzufügen",
@@ -453,8 +567,22 @@ def fenster(startseite):
                 return
             self.k["google"] = self.s_google.get_active()
             self.speichern()
-            if self.dd_google and self.k["google"]:
-                self.e_google.set_text(self.dd_google.get_string("folder"))
+
+        def google_ordner(self, *_):
+            feld = Gtk.Entry(text=self.google_ordnername(), activates_default=True)
+            d = Adw.AlertDialog(heading="Ordner in Google Drive", body="Gibt es ihn noch nicht, wird er angelegt.", extra_child=feld,
+                                default_response="ok", close_response="nein")
+            d.add_response("nein", "Abbrechen")
+            d.add_response("ok", "Übernehmen")
+            d.set_response_appearance("ok", Adw.ResponseAppearance.SUGGESTED)
+            d.connect("response::ok", lambda *_: self.dd_google and self.dd_google.set_string(
+                "folder", feld.get_text().strip().strip("/") or self.google_ordnername()))
+            d.set_focus(feld)
+            d.present(self)
+
+        def google_ordnername(self):
+            vorgabe = "Sicherung-" + socket.gethostname()
+            return (self.dd_google.get_string("folder").replace("$HOSTNAME", vorgabe) if self.dd_google else "") or vorgabe
 
         def google_starten(self, *_):
             S.google_uebernehmen(self.k)
@@ -532,6 +660,17 @@ def fenster(startseite):
     ende = Gio.SimpleAction.new("quit", None)
     ende.connect("activate", lambda *_: app.quit())
     app.add_action(ende)
+    app.set_accels_for_action("window.close", ["<Control>w"])
+
+    def gestalten(_app):
+        anzeige, farben, stil = Gdk.Display.get_default(), Adw.StyleManager.get_default(), Gtk.CssProvider()
+        Gtk.StyleContext.add_provider_for_display(anzeige, stil, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+        def faerben(*_):
+            stil.load_from_string(STIL.format(**FARBEN[farben.get_dark()]))
+        farben.connect("notify::dark", faerben)
+        faerben()
+    app.connect("startup", gestalten)
     app.connect("activate", aktivieren)
     return app.run([sys.argv[0]])
 

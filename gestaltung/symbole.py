@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""symbole.py – alle Symbole von Wichtel aus einem Satz. Erzeugt dateien/symbole/*.svg.
+
+  pip install picosvg && python3 gestaltung/symbole.py
+
+Regeln (wie in Alias): 24er-Raster, Inhalt zwischen 3,5 und 20,5, eine einzige Strichstärke, runde
+Enden und Ecken, Radien 2–3, keine Flächen (einzige Ausnahme: Punkte), keine eigene Farbe. GTK färbt nur
+Flächen um, deshalb werden die Linien hier in Umrisse verwandelt. Gezeichnet wird nur in dieser Datei.
+"""
+from math import cos, pi, sin
+from pathlib import Path
+
+from picosvg.svg import SVG
+
+ZIEL = Path(__file__).resolve().parent.parent / "dateien/symbole"
+
+
+def p(*wege):
+    return "".join(f'<path d="{w}"/>' for w in wege)
+
+
+def kreis(x, y, r):     # aus 16 Bögen, sonst werden kleine Kreise beim Umwandeln eckig
+    ecken = [(x + r * cos(pi * i / 8), y + r * sin(pi * i / 8)) for i in range(16)]
+    return p("M%.4f %.4f" % ecken[0] + "".join(f"A{r} {r} 0 0 1 %.4f %.4f" % e for e in ecken[1:]) + f"A{r} {r} 0 0 1 %.4f %.4fZ" % ecken[0])
+
+
+def rechteck(x, y, b, h, r):
+    return f'<rect x="{x}" y="{y}" width="{b}" height="{h}" rx="{r}"/>'
+
+
+def punkt(x, y, r=1.15):
+    return f'<circle class="fill" cx="{x}" cy="{y}" r="{r}"/>'
+
+
+MAPPE = ("M3.5 7.5a2 2 0 0 1 2-2h3.17a2 2 0 0 1 1.42.59l1.32 1.32a2 2 0 0 0 1.42.59h5.67a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13"
+         "a2 2 0 0 1-2-2Z")
+ZAHNRAD = ("M10.32 5.72L10.67 3.6A8.5 8.5 0 0 1 13.33 3.6L13.68 5.72A6.5 6.5 0 0 1 15.25 6.37L17 5.12A8.5 8.5 0 0 1 18.88 7L17.63 8.75"
+           "A6.5 6.5 0 0 1 18.28 10.32L20.4 10.67A8.5 8.5 0 0 1 20.4 13.33L18.28 13.68A6.5 6.5 0 0 1 17.63 15.25L18.88 17"
+           "A8.5 8.5 0 0 1 17 18.88L15.25 17.63A6.5 6.5 0 0 1 13.68 18.28L13.33 20.4A8.5 8.5 0 0 1 10.67 20.4L10.32 18.28"
+           "A6.5 6.5 0 0 1 8.75 17.63L7 18.88A8.5 8.5 0 0 1 5.12 17L6.37 15.25A6.5 6.5 0 0 1 5.72 13.68L3.6 13.33"
+           "A8.5 8.5 0 0 1 3.6 10.67L5.72 10.32A6.5 6.5 0 0 1 6.37 8.75L5.12 7A8.5 8.5 0 0 1 7 5.12L8.75 6.37A6.5 6.5 0 0 1 10.32 5.72Z")
+
+# Der Wichtel: Zipfelmütze, Nase, Schnurrbart, Bart. In der Leiste ohne Nase, dafür ist dort kein Platz.
+_KOPF = p("M6 11.4C6.9 7.1 9 4.2 13.2 3.55c1.2-.2 2.1.4 2.1 1.25 0 .85-.75 1.35-1.65 1.5 2.3 1 3.75 2.7 4.35 5.1-4-.95-8-.95-12 0Z",
+          "M6.9 11.3c-.9 4.4.9 7.5 5.1 9.2 4.2-1.7 6-4.8 5.1-9.2")
+WICHTEL = _KOPF + kreis(12, 13.6, 1.35) + p("M12 15.6c-.9 1.15-2.5 1.15-3.3.1M12 15.6c.9 1.15 2.5 1.15 3.3.1")
+WICHTEL_KLEIN = _KOPF + p("M12 14.4c-.8 1.5-2.7 1.7-3.9.5M12 14.4c.8 1.5 2.7 1.7 3.9.5")
+
+SYMBOLE = {
+    # aus dem Satz von Alias
+    "zahnrad": p(ZAHNRAD) + kreis(12, 12, 2.75),
+    "archiv": rechteck(3.5, 4.5, 17, 4.5, 1.5) + p("M5 9v8.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9", "M10 13h4"),
+    "mappe": p(MAPPE),
+    "mappe-plus": p(MAPPE, "M12 10.75v5M9.5 13.25h5"),
+    "papierkorb": p("M4.5 7h15", "M9.5 7V5.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1V7", "M6.5 7l.8 11.1a2 2 0 0 0 2 1.9h5.4a2 2 0 0 0 2-1.9l.8-11.1",
+                    "M10 11v5M14 11v5"),
+    "zurueckholen": p("M8.5 5 4.5 9l4 4", "M4.5 9h9.25a5.25 5.25 0 0 1 0 10.5H10"),
+    "extern": p("M13.5 4.5h6v6", "M19.5 4.5 11 13", "M18 13.5v4a2 2 0 0 1-2 2H6.5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"),
+    "bildschirm": rechteck(3.5, 4.5, 17, 12, 2.5) + p("M12 16.5v3.5M8.5 20h7"),
+    # nach denselben Regeln dazu gezeichnet
+    "blitz": p("M13.3 3.5 5.7 12.9a.6.6 0 0 0 .47.98h4.98l-.95 6.62 7.95-9.5a.6.6 0 0 0-.46-.98h-5.24Z"),
+    "tacho": p("M5.3 18a8.5 8.5 0 1 1 13.4 0", "M12 12.7V8") + kreis(12, 14.2, 1.5),
+    "blatt": p("M19.8 4.2c-9.3-.3-14.8 3-14.8 9a5.8 5.8 0 0 0 6 5.8c6.5 0 9.3-5.8 8.8-14.8Z", "M3.8 20.2c2-4.4 5.2-7.5 9.7-9.7"),
+    "wolke": p("M7.5 18.5a4 4 0 0 1-.55-7.96 5.5 5.5 0 0 1 10.5-.84 4.45 4.45 0 0 1-.45 8.8Z"),
+    "festplatte": rechteck(3.5, 12.5, 17, 7, 2.5) + p("M4.2 13.4 6.5 6.3a2 2 0 0 1 1.9-1.3h7.2a2 2 0 0 1 1.9 1.3l2.3 7.1") + punkt(16.75, 16),
+    "uhr": kreis(12, 12, 8.5) + p("M12 7.25V12l3.25 2"),
+}
+GROSS = ("blitz", "tacho", "blatt")       # stehen groß auf den Tasten und bekommen eine feinere Linie
+FEIN = 40                                 # rechnet vergrößert, das macht die Kanten genauer
+
+
+def umrisse(inhalt, strich, groesse=1.0):
+    """Linien in Flächen umwandeln; groesse vergrößert die Zeichnung um die Mitte."""
+    inhalt = inhalt.replace('class="fill"', 'fill="#000" stroke="none"')
+    s = SVG.fromstring(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {24 * FEIN} {24 * FEIN}">'
+                       f'<g transform="scale({FEIN}) translate(12 12) scale({groesse}) translate(-12 -12)" fill="none" stroke="#000" '
+                       f'stroke-width="{strich}" stroke-linecap="round" stroke-linejoin="round">{inhalt}</g></svg>').topicosvg()
+    wege = "".join(f'<path d="{f.as_path().round_floats(1).d}"/>' for f in s.shapes())
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 {24 * FEIN} {24 * FEIN}">{wege}</svg>\n'
+
+
+if __name__ == "__main__":
+    ZIEL.mkdir(parents=True, exist_ok=True)
+    for alt in ZIEL.glob("*.svg"):
+        alt.unlink()
+    for name, inhalt in SYMBOLE.items():
+        (ZIEL / f"wichtel-{name}-symbolic.svg").write_text(umrisse(inhalt, 1.35 if name in GROSS else 1.6))
+    # Das Zeichen: fein für Startmenü, Dock und Fenster, kräftig und randfüllend für die Leiste
+    (ZIEL / "de.systempflege.Zeichen-symbolic.svg").write_text(umrisse(WICHTEL, 1.05, 1.18))
+    (ZIEL / "de.systempflege.App-symbolic.svg").write_text(umrisse(WICHTEL_KLEIN, 1.4, 1.28))
+    print(len(list(ZIEL.glob("*.svg"))), "Symbole erzeugt")

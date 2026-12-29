@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Systempflege – Einrichtung für jeden eigenen Linux-Rechner mit Ubuntu 24.04 oder neuer
-# Ausführen:  bash <ordner>/einrichten.sh   (Ordner beliebig, z. B. ~/Projekte/systempflege)
+# Wichtel – Einrichtung für jeden eigenen Linux-Rechner mit Ubuntu 24.04 oder neuer
+# Ausführen:  bash <ordner>/einrichten.sh   (Ordner beliebig, z. B. ~/Projekte/Wichtel)
 # Fragt einmal nach dem sudo-Passwort. Prüft vorher, was schon da ist – ein erneuter Lauf schadet nicht.
 set -u
 HIER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -11,7 +11,7 @@ exec > >(tee "$BERICHTE/einrichtung.log") 2>&1
 [ "$(id -u)" -ne 0 ] || { echo "Bitte ohne sudo starten: bash $0"; exit 1; }
 grep -qi ubuntu /etc/os-release || { echo "Diese Fassung ist für Ubuntu gedacht."; exit 1; }
 
-echo "=== Systempflege – Einrichtung $(date '+%F %T') ==="
+echo "=== Wichtel – Einrichtung $(date '+%F %T') ==="
 echo "▶ Systemprüfung (vorher)"
 bash "$HIER/diagnose.sh" "$BERICHTE/diagnose-vorher.txt" && echo "  ✓ $BERICHTE/diagnose-vorher.txt"
 
@@ -107,7 +107,7 @@ systemctl --user enable --now systempflege-sicherung.timer >/dev/null 2>&1
 if [ -f "$HOME/.config/systempflege/sicherung.json" ]; then
   systempflege-sicherung --status | sed 's/^/  ✓ /'
 else
-  echo "  → Es öffnet sich ein Fenster: Google Drive und den zusätzlichen Ordner dort einmal einschalten."
+  echo "  → Es öffnet sich ein Fenster: Google Drive und den eigenen Ordner dort einmal einschalten."
   echo "    Später jederzeit über das Symbol in der Leiste oder im Startmenü unter „$NAME“."
   (setsid systempflege-app --seite sicherung >/dev/null 2>&1 &)
 fi

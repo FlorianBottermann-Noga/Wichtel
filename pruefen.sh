@@ -32,11 +32,11 @@ if [ -n "$alle" ]; then
 fi
 
 # 3. Namen dieses Rechners: Benutzer, voller Name, Rechnername (die Adresse des Repositorys selbst ist erlaubt)
-adresse=$("${G[@]}" remote get-url origin 2>/dev/null | sed -E 's#\.git$##; s#.*[:/]([^/]+/[^/]+)$#\1#')
+konto=$("${G[@]}" remote get-url origin 2>/dev/null | sed -E 's#.*[:/]([^/]+)/[^/]+$#github(usercontent)?\\.com/\1#')
 for n in "$(id -un)" "$(getent passwd "$(id -u)" | cut -d: -f5 | cut -d, -f1)" "$(hostname)"; do
   case "$n" in root|ubuntu|localhost|user|claude) continue ;; esac
   [ ${#n} -ge 4 ] || continue      # kürzere Namen kämen in gewöhnlichen Wörtern vor
-  t=$("${G[@]}" grep --cached -nIiF -- "$n" | sed "s#${adresse:-###}##g" | grep -iF -- "$n"); [ -z "$t" ] || schlecht "Name dieses Rechners oder Benutzers („$n“):" "$t"
+  t=$("${G[@]}" grep --cached -nIiF -- "$n" | sed -E "s#${konto:-^$}##Ig" | grep -iF -- "$n"); [ -z "$t" ] || schlecht "Name dieses Rechners oder Benutzers („$n“):" "$t"
 done
 
 # 4. Commits nur mit anonymer Absenderadresse

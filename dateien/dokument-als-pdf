@@ -23,7 +23,7 @@ fehler()  {
   else notify-send -a "$NAME" -u critical -i dialog-error "$NAME" "$1" 2>/dev/null; fi
 }
 
-soffice=$(command -v soffice || command -v libreoffice) || { fehler "LibreOffice fehlt – bitte die Systempflege-Einrichtung erneut ausführen."; exit 1; }
+soffice=$(command -v soffice || command -v libreoffice) || { fehler "LibreOffice fehlt – bitte die Einrichtung von Wichtel erneut ausführen."; exit 1; }
 leser=$(command -v okular || command -v xdg-open)
 
 umwandeln() { # umwandeln <quelle> <zielordner>  → gibt den PDF-Pfad aus

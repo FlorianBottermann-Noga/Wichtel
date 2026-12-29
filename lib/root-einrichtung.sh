@@ -137,7 +137,7 @@ fi
 
 # ================================================================ Einstellungen + Skripte
 schritt "Skripte und Zeitpläne"
-[ -f /etc/systempflege.conf ] || printf '# Systempflege – Einstellungen (eigene Änderungen bleiben bei erneuter Einrichtung erhalten)\n' > /etc/systempflege.conf
+[ -f /etc/systempflege.conf ] || printf '# Wichtel – Einstellungen (eigene Änderungen bleiben bei erneuter Einrichtung erhalten)\n' > /etc/systempflege.conf
 konf() { # konf <schlüssel> <wert> <kommentar> – nur ergänzen, nie überschreiben
   grep -q "^$1=" /etc/systempflege.conf || printf '# %s\n%s=%s\n' "$3" "$1" "$2" >> /etc/systempflege.conf
 }
@@ -175,9 +175,12 @@ install -Dm644 "$HIER/dateien/programmname" /usr/local/share/systempflege/progra
 mkdir -p /usr/local/share/applications /etc/xdg/autostart
 sed "s/@NAME@/$NAME/" "$HIER/dateien/de.systempflege.App.desktop"    > /usr/local/share/applications/de.systempflege.App.desktop
 sed "s/@NAME@/$NAME/" "$HIER/dateien/de.systempflege.Symbol.desktop" > /etc/xdg/autostart/de.systempflege.Symbol.desktop
-install -Dm644 "$HIER/dateien/de.systempflege.App.svg"          /usr/local/share/icons/hicolor/scalable/apps/de.systempflege.App.svg
-install -Dm644 "$HIER/dateien/de.systempflege.App-symbolic.svg" /usr/local/share/icons/hicolor/symbolic/apps/de.systempflege.App-symbolic.svg
-rm -f /usr/local/share/applications/de.systempflege.Datensicherung.desktop      # Name aus einer früheren Fassung
+install -Dm644 "$HIER/dateien/version" /usr/local/share/systempflege/version
+SYMBOLE=/usr/local/share/icons/hicolor/symbolic/apps
+mkdir -p "$SYMBOLE"; rm -f "$SYMBOLE"/{wichtel-*,de.systempflege.*}-symbolic.svg
+install -m644 "$HIER"/dateien/symbole/*-symbolic.svg "$SYMBOLE/"
+# Reste früherer Fassungen
+rm -f /usr/local/share/applications/de.systempflege.Datensicherung.desktop /usr/local/share/icons/hicolor/scalable/apps/de.systempflege.App.svg
 for f in extension.js metadata.json; do
   install -Dm644 "$HIER/dateien/leiste-unten/$f" "/usr/share/gnome-shell/extensions/leiste-unten@systempflege/$f"
 done
@@ -220,9 +223,9 @@ grep -ls '^X-Systempflege=WebApp' "$WA_ZIEL"/*.desktop 2>/dev/null | while read 
 done
 update-desktop-database -q "$WA_ZIEL" 2>/dev/null
 
-# Ubuntus unattended-upgrades: alle Ubuntu-Updates + Zusatzquellen; Neustart und Akku-Regel steuert die Systempflege
+# Ubuntus unattended-upgrades: alle Ubuntu-Updates + Zusatzquellen; Neustart und Akku-Regel steuert Wichtel
 {
-  echo '// Systempflege – wird bei jeder Einrichtung neu geschrieben, Einstellungen in /etc/systempflege.conf'
+  echo '// Wichtel – wird bei jeder Einrichtung neu geschrieben, Einstellungen in /etc/systempflege.conf'
   echo 'Unattended-Upgrade::Origins-Pattern {'
   echo '  "origin=Ubuntu,archive=${distro_codename}";'
   echo '  "origin=Ubuntu,archive=${distro_codename}-security";'
@@ -239,7 +242,7 @@ update-desktop-database -q "$WA_ZIEL" 2>/dev/null
   echo 'Unattended-Upgrade::Skip-Updates-On-Metered-Connections "true";'
   echo 'Dpkg::Options { "--force-confdef"; "--force-confold"; };'
 } > /etc/apt/apt.conf.d/52systempflege
-# Ubuntus eigene Zeitpläne abschalten – die Systempflege ist der einzige Taktgeber (keine doppelten Läufe)
+# Ubuntus eigene Zeitpläne abschalten – Wichtel ist der einzige Taktgeber (keine doppelten Läufe)
 printf 'APT::Periodic::Update-Package-Lists "0";\nAPT::Periodic::Unattended-Upgrade "0";\nAPT::Periodic::Download-Upgradeable-Packages "0";\nAPT::Periodic::AutocleanInterval "0";\n' > /etc/apt/apt.conf.d/21systempflege-zeitplan
 systemctl disable --now apt-daily.timer apt-daily-upgrade.timer >/dev/null 2>&1
 # needrestart (falls vorhanden): Dienste nach Updates still neu starten statt nachzufragen
@@ -250,13 +253,13 @@ fi
 
 cat > /etc/systemd/system/systempflege-update.service <<'EOF'
 [Unit]
-Description=Systempflege: automatische System-, Snap-, Flatpak- und Sicherheitsupdates
+Description=Wichtel: automatische System-, Snap-, Flatpak- und Sicherheitsupdates
 Wants=network-online.target
 After=network-online.target
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/systemd-inhibit --what=shutdown:sleep:handle-lid-switch --who=Systempflege --why="Systemupdate läuft" /usr/local/sbin/systempflege-update
+ExecStart=/usr/bin/systemd-inhibit --what=shutdown:sleep:handle-lid-switch --who=Wichtel --why="Systemupdate läuft" /usr/local/sbin/systempflege-update
 Nice=19
 IOSchedulingClass=idle
 CPUSchedulingPolicy=batch
@@ -264,7 +267,7 @@ TimeoutStartSec=3h
 EOF
 cat > /etc/systemd/system/systempflege-update.timer <<'EOF'
 [Unit]
-Description=Systempflege: alle 6 Stunden nach Updates sehen
+Description=Wichtel: alle 6 Stunden nach Updates sehen
 
 [Timer]
 OnBootSec=10min
@@ -277,7 +280,7 @@ WantedBy=timers.target
 EOF
 cat > /etc/systemd/system/systempflege-virenscan.service <<'EOF'
 [Unit]
-Description=Systempflege: wöchentlicher Virenscan (ClamAV)
+Description=Wichtel: wöchentlicher Virenscan (ClamAV)
 
 [Service]
 Type=oneshot
@@ -289,7 +292,7 @@ CPUQuota=60%
 EOF
 cat > /etc/systemd/system/systempflege-virenscan.timer <<'EOF'
 [Unit]
-Description=Systempflege: Virenscan sonntags nachts
+Description=Wichtel: Virenscan sonntags nachts
 
 [Timer]
 OnCalendar=Sun *-*-* 02:00:00
@@ -302,7 +305,7 @@ EOF
 mkdir -p /etc/systemd/user
 cat > /etc/systemd/user/systempflege-benutzer.service <<'EOF'
 [Unit]
-Description=Systempflege: Sitzungseinstellungen sichern, Benutzer-Flatpaks aktualisieren
+Description=Wichtel: Sitzungseinstellungen sichern, Benutzer-Flatpaks aktualisieren
 
 [Service]
 Type=oneshot
@@ -312,7 +315,7 @@ IOSchedulingClass=idle
 EOF
 cat > /etc/systemd/user/systempflege-benutzer.timer <<'EOF'
 [Unit]
-Description=Systempflege (Benutzer): zweimal täglich
+Description=Wichtel (Benutzer): zweimal täglich
 
 [Timer]
 OnBootSec=5min
@@ -325,7 +328,7 @@ WantedBy=timers.target
 EOF
 cat > /etc/systemd/user/systempflege-sicherung.service <<'EOF'
 [Unit]
-Description=Systempflege: Datensicherung in den Zusatzordner, Überwachung der Drive-Sicherung
+Description=Wichtel: Datensicherung in den Zusatzordner, Überwachung der Drive-Sicherung
 
 [Service]
 Type=oneshot
@@ -335,7 +338,7 @@ IOSchedulingClass=idle
 EOF
 cat > /etc/systemd/user/systempflege-sicherung.timer <<'EOF'
 [Unit]
-Description=Systempflege: stündlich nachsehen, ob eine Datensicherung fällig ist
+Description=Wichtel: stündlich nachsehen, ob eine Datensicherung fällig ist
 
 [Timer]
 OnStartupSec=10min
@@ -386,7 +389,7 @@ fi
 # ================================================================ Härtung
 schritt "Sicherheitseinstellungen"
 cat > /etc/sysctl.d/90-systempflege.conf <<'EOF'
-# Systempflege – maßvolle Kernel-Härtung (Docker-/VPN-verträglich)
+# Wichtel – maßvolle Kernel-Härtung (Docker-/VPN-verträglich)
 kernel.kptr_restrict = 2
 kernel.dmesg_restrict = 1
 kernel.unprivileged_bpf_disabled = 1
@@ -437,7 +440,7 @@ if [ ${#akkus[@]} -gt 0 ]; then
   done
   cat > /etc/systemd/system/systempflege-akkuschutz.service <<UNIT
 [Unit]
-Description=Systempflege: Akkus im Dauerbetrieb nur bis 80 % laden
+Description=Wichtel: Akkus im Dauerbetrieb nur bis 80 % laden
 After=multi-user.target
 
 [Service]
@@ -514,4 +517,4 @@ paket_weg plocate "tägliche Dateisuche-Indizierung (plocate)" || dienst_aus plo
 
 # ================================================================ Start
 systemctl start systempflege-update.timer
-ok "Systempflege läuft."
+ok "Wichtel läuft."

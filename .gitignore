@@ -12,6 +12,10 @@
 !/pruefen.sh
 !/lib/
 !/lib/root-einrichtung.sh
+!/gestaltung/
+!/gestaltung/symbole.py
+!/bilder/
+!/bilder/wichtel.png
 !/dateien/
 !/dateien/programmname
 !/dateien/systempflege-app
@@ -28,8 +32,9 @@
 !/dateien/dienstmenue-dokument-als-pdf.desktop
 !/dateien/nautilus-als-pdf-speichern
 !/dateien/de.systempflege.App.desktop
-!/dateien/de.systempflege.App.svg
-!/dateien/de.systempflege.App-symbolic.svg
+!/dateien/symbole/
+!/dateien/symbole/*-symbolic.svg
+!/dateien/version
 !/dateien/de.systempflege.Symbol.desktop
 !/dateien/leiste-unten/
 !/dateien/leiste-unten/extension.js

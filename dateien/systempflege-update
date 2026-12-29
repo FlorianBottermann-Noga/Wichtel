@@ -25,7 +25,7 @@ melde() { # melde <dringlichkeit> <titel> <text>
   local uid; uid=$(id -u "$BENUTZER" 2>/dev/null) || return 0
   [ -S "/run/user/$uid/bus" ] || return 0
   sudo -u "$BENUTZER" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
-    notify-send -a Systempflege -u "$1" -i system-software-update "$2" "$3" 2>/dev/null || true
+    notify-send -a "$(cat /usr/local/share/systempflege/programmname 2>/dev/null || echo Wichtel)" -u "$1" -i de.systempflege.Zeichen-symbolic "$2" "$3" 2>/dev/null || true
 }
 strom_ok() { # Netzteil dran oder Akkus im Schnitt mindestens $1 %
   systemd-ac-power && return 0

@@ -20,7 +20,7 @@ dienst_aus() { # dienst_aus <unit> <beschreibung> – Benutzerdienst per Bedingu
   local dd="$cfg/systemd/user/$1.d"
   [ -f "$dd/90-systempflege-aus.conf" ] && return 0
   mkdir -p "$dd"
-  printf '[Unit]\n# Von Systempflege abgeschaltet – Datei löschen, um wieder einzuschalten\nConditionPathExists=/systempflege-nie-vorhanden\n' > "$dd/90-systempflege-aus.conf"
+  printf '[Unit]\n# Von Wichtel abgeschaltet – Datei löschen, um wieder einzuschalten\nConditionPathExists=/systempflege-nie-vorhanden\n' > "$dd/90-systempflege-aus.conf"
   echo "  ✓ aus: $2"
 }
 

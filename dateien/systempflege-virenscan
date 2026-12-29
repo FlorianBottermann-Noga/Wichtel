@@ -17,7 +17,7 @@ melde() {
   local uid; uid=$(id -u "$BENUTZER") || return 0
   [ -S "/run/user/$uid/bus" ] || return 0
   sudo -u "$BENUTZER" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
-    notify-send -a Systempflege -u critical -i security-low "$1" "$2" 2>/dev/null || true
+    notify-send -a "$(cat /usr/local/share/systempflege/programmname 2>/dev/null || echo Wichtel)" -u critical -i de.systempflege.Zeichen-symbolic "$1" "$2" 2>/dev/null || true
 }
 
 strom_ok 60 || { echo "Akku unter 60 % – Scan verschoben."; exit 0; }

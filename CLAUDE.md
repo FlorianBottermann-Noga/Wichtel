@@ -10,3 +10,6 @@ Dieses Repository ist **öffentlich**. Alles hier ist auf Deutsch.
 - **Was auf dem Rechner entsteht** (Protokolle, Berichte), liegt in `~/.local/state/systempflege/`, nie im Projektordner.
 - **Software** kommt nur aus Ubuntus Quellen oder direkt vom Hersteller, mit geprüftem Schlüssel. Keine inoffiziellen Nachbauten.
 - **Jeder Schritt** prüft zuerst, was schon da ist. Ein erneuter Lauf darf nichts kaputt machen und keine eigenen Einstellungen überschreiben.
+- **Name:** Das Programm heißt Wichtel. Befehle, Dienste und Pfade behalten den technischen Namen `systempflege`.
+- **Symbole** nur in `gestaltung/symbole.py` zeichnen, nie einzeln und nie aus fremden Sätzen. **Fenster:** jede Änderung hell und dunkel sowie in 340, 680 und 1100 Punkten Breite ansehen.
+- **Neue Version:** `dateien/version` erhöhen, nach dem Push nach `main` ein Release mit derselben Nummer anlegen.

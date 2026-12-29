@@ -52,7 +52,7 @@ abschnitt "Desktop-Energie";      for k in sleep-inactive-ac-type sleep-inactive
 abschnitt "Autologin";            grep -sE '^AutomaticLogin' /etc/gdm3/custom.conf; cat /etc/sddm.conf.d/90-systempflege.conf 2>/dev/null
 abschnitt "Sicherheit";           echo "Secure Boot: $(mokutil --sb-state 2>/dev/null)"; id
                                   echo "SSH: $(systemctl is-enabled ssh.service ssh.socket 2>&1 | tr '\n' ' ')"
-abschnitt "Systempflege";         ls -la /var/lib/systempflege 2>/dev/null; cat /var/lib/systempflege/letzter-lauf 2>/dev/null
+abschnitt "Wichtel";         ls -la /var/lib/systempflege 2>/dev/null; cat /var/lib/systempflege/letzter-lauf 2>/dev/null
                                   systemctl status --no-pager 'systempflege-*' clamav-freshclam 2>/dev/null | grep -E '●|Active:'
                                   journalctl -u systempflege-update -b --no-pager 2>/dev/null | tail -40
 abschnitt "Ende"
