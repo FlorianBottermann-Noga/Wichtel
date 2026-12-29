@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Systemdiagnose für Ubuntu – nur lesend, verändert nichts.
 # Aufruf: bash diagnose.sh [ausgabedatei]
-OUT="${1:-$(dirname "$(readlink -f "$0")")/diagnose.txt}"
+# Der Bericht enthält Rechner- und Benutzernamen und bleibt deshalb außerhalb des Repositorys.
+OUT="${1:-$HOME/.local/state/systempflege/diagnose.txt}"; mkdir -p "$(dirname "$OUT")"
 exec >"$OUT" 2>&1
 abschnitt() { printf '\n===== %s =====\n' "$1"; }
 
@@ -26,10 +27,11 @@ abschnitt "Pakete";               echo "installiert: $(dpkg -l | grep -c '^ii') 
 abschnitt "Snaps";                snap list 2>/dev/null
 abschnitt "Flatpak";              flatpak list --app --columns=application 2>/dev/null
 abschnitt "Ubuntu Pro";           pro status 2>/dev/null | head -12
-abschnitt "Werkzeuge vorhanden";  for t in unattended-upgrade snap flatpak fwupdmgr freshclam clamscan ufw notify-send zenity okular evince soffice claude-desktop do-release-upgrade; do printf '%-20s %s\n' "$t" "$(command -v $t || echo -)"; done
+abschnitt "Werkzeuge vorhanden";  for t in unattended-upgrade snap flatpak fwupdmgr freshclam clamscan ufw notify-send zenity okular evince soffice claude-desktop google-chrome-stable do-release-upgrade; do printf '%-20s %s\n' "$t" "$(command -v $t || echo -)"; done
 abschnitt "Claude Desktop";       dpkg-query -W -f='${Version}\n' claude-desktop 2>/dev/null || echo "nicht installiert"
                                   id -nG | tr ' ' '\n' | grep -x kvm || echo "nicht in Gruppe kvm"
                                   ls -l /dev/kvm /dev/vhost-vsock 2>&1
+abschnitt "Web-Apps";             dpkg-query -W -f='Chrome ${Version}\n' google-chrome-stable 2>/dev/null; grep -ls '^X-Systempflege=WebApp' /usr/local/share/applications/*.desktop; ls -la /usr/local/share/systempflege/symbole 2>/dev/null
 abschnitt "Firewall";             systemctl is-active ufw firewalld 2>&1; sudo -n ufw status verbose 2>/dev/null
 abschnitt "Offene Ports";         ss -tulpn 2>/dev/null | grep -v '127.0.0'
 abschnitt "Timer";                systemctl list-timers --all --no-pager

@@ -1,5 +1,26 @@
-# Lokale Laufergebnisse – gehören nicht ins Repository
-einrichtung.log
-diagnose.txt
-diagnose-vorher.txt
-diagnose-nachher.txt
+# Umgekehrte Liste: Alles ist gesperrt, nur die hier genannten Dateien dürfen ins Repository.
+# So kann nichts Privates (Protokolle, Diagnosen, Notizen, Zugangsdaten) versehentlich hineingeraten.
+*
+!/.gitignore
+!/.githooks/
+!/.githooks/pre-commit
+!/CLAUDE.md
+!/README.md
+!/installieren.sh
+!/einrichten.sh
+!/diagnose.sh
+!/pruefen.sh
+!/lib/
+!/lib/root-einrichtung.sh
+!/dateien/
+!/dateien/systempflege-autostart
+!/dateien/systempflege-benutzer
+!/dateien/systempflege-desktop
+!/dateien/systempflege-status
+!/dateien/systempflege-update
+!/dateien/systempflege-virenscan
+!/dateien/dokument-als-pdf
+!/dateien/dokument-als-pdf.desktop
+!/dateien/dienstmenue-dokument-als-pdf.desktop
+!/dateien/nautilus-als-pdf-speichern
+!/dateien/web-apps.liste

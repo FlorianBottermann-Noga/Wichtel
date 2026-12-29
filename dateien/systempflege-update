@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # systempflege-update – vollautomatische Aktualisierung für Ubuntu
 # Läuft als root über systempflege-update.timer. Protokoll: journalctl -u systempflege-update
-# Pakete (Ubuntu, Sicherheit, Claude Desktop) spielt Ubuntus unattended-upgrades ein; Konfiguration:
+# Pakete (Ubuntu, Sicherheit, Claude Desktop, Google Chrome) spielt Ubuntus unattended-upgrades ein; Konfiguration:
 # /etc/apt/apt.conf.d/52systempflege (schreibt die Einrichtung aus /etc/systempflege.conf).
 set -u
 KONF=/etc/systempflege.conf
@@ -11,6 +11,7 @@ BENUTZER="${BENUTZER:-}"
 AUTO_NEUSTART="${AUTO_NEUSTART:-nachts}"     # nachts | nein
 NEUSTART_UHRZEIT="${NEUSTART_UHRZEIT:-04:30}"
 export DEBIAN_FRONTEND=noninteractive
+export LC_ALL=C.UTF-8      # Programmausgaben werden ausgewertet – auf einem deutschen System wären sie übersetzt
 APT=(apt-get -y -q -o DPkg::Lock::Timeout=900 -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold)
 mkdir -p "$STAND"
 
@@ -96,7 +97,7 @@ if command -v do-release-upgrade >/dev/null && [ -z "$(find "$STAND/release-chec
   neu=$(do-release-upgrade -c 2>/dev/null | grep -oE "[0-9]{2}\.[0-9]{2}(\.[0-9])?( LTS)?" | head -1)
   if [ -n "$neu" ] && [ "$(cat "$STAND/release-gemeldet" 2>/dev/null)" != "$neu" ]; then
     echo "$neu" > "$STAND/release-gemeldet"
-    melde normal "Ubuntu $neu verfügbar" "Umstieg bewusst selbst starten: sudo do-release-upgrade (vorher Daten sichern)"
+    melde normal "Ubuntu $neu verfügbar" "Kein Grund zur Eile: 24.04 bekommt bis 2029 Updates, und ab 26.04 fehlt Google Drive im Dateimanager. Umstieg: sudo do-release-upgrade (vorher Daten sichern)"
   fi
 fi
 

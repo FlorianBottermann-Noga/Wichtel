@@ -1,0 +1,7 @@
+# Web-Apps, die als eigene Programme im Startmenü erscheinen (eigenes Fenster, eigenes Symbol).
+# Für diese Dienste gibt es keine offizielle Linux-App. Eine Zeile je App, Felder mit | getrennt:
+# Fenstername unter Wayland | Fenstername unter X11 | Name | Beschreibung | Adresse | Symbol | Ersatz-Symbol
+chrome-muse.ai__-Default|muse.ai|Meta Muse|Persönlicher KI-Agent von Meta|https://muse.ai/|https://muse.ai/images/favicon/app-squiggle.svg|https://www.google.com/s2/favicons?domain=muse.ai&sz=256
+chrome-gemini.google.com__app-Default|gemini.google.com__app|Google Gemini|KI-Assistent von Google|https://gemini.google.com/app|https://www.google.com/s2/favicons?domain=gemini.google.com&sz=256|
+chrome-drive.google.com__drive_my-drive-Default|drive.google.com__drive_my-drive|Google Drive|Dateien in Google Drive|https://drive.google.com/drive/my-drive|https://www.gstatic.com/images/branding/productlogos/drive_2026/v1/web-512dp/logo_drive_2026_color_1x_web_512dp.png|https://ssl.gstatic.com/images/branding/product/1x/drive_2020q4_512dp.png
+chrome-web.whatsapp.com__-Default|web.whatsapp.com|WhatsApp Web|Nachrichten und Anrufe mit WhatsApp|https://web.whatsapp.com/|https://web.whatsapp.com/apple-touch-icon.png|https://web.whatsapp.com/favicon.ico

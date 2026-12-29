@@ -6,8 +6,9 @@ printf 'Letztes Update:   %s\n' "$(cat $S/letzter-lauf 2>/dev/null || echo 'noch
 [ -s $S/neustart-noetig ] && echo "Neustart nötig:   $(cat $S/neustart-noetig)"
 printf 'Virenscan:        %s\n' "$(head -1 $S/virenfunde.txt 2>/dev/null || echo 'noch keiner')"
 printf 'Virendatenbank:   %s\n' "$(systemctl is-active clamav-freshclam.service 2>/dev/null) – $(sigtool --info /var/lib/clamav/daily.c[lv]d 2>/dev/null | grep -m1 '^Build time' | cut -d: -f2- | xargs)"
-printf 'Firewall:         %s\n' "$(LANG=C sudo -n ufw status 2>/dev/null | head -1 || systemctl is-active ufw)"
+printf 'Firewall:         %s\n' "$(grep -qs '^ENABLED=yes' /etc/ufw/ufw.conf && systemctl is-active -q ufw && echo 'an (ufw)' || { systemctl is-active -q firewalld && echo 'an (firewalld)'; } || echo 'AUS – prüfen mit: sudo ufw status')"
 printf 'Claude Desktop:   %s\n' "$(dpkg-query -W -f='${Version}' claude-desktop 2>/dev/null || echo 'nicht installiert')"
+printf 'Google Chrome:    %s\n' "$(dpkg-query -W -f='${Version}' google-chrome-stable 2>/dev/null || echo 'nicht installiert')"
 printf 'Ausstehend:       %s Paket(e)\n' "$(apt list --upgradable 2>/dev/null | grep -c '/')"
 echo
 systemctl list-timers --no-pager 'systempflege-*' fstrim.timer 2>/dev/null

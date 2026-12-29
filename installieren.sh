@@ -14,7 +14,8 @@ grep -qi ubuntu /etc/os-release || { echo "Diese Systempflege ist für Ubuntu ge
 
 if ! command -v git >/dev/null; then
   echo "▶ git wird installiert (einmal das sudo-Passwort eingeben):"
-  sudo apt-get update -qq && sudo apt-get install -y -qq git || { echo "git ließ sich nicht installieren."; exit 1; }
+  sudo apt-get update -qq || true      # läuft evtl. gerade schon im Hintergrund
+  sudo apt-get install -y -qq -o DPkg::Lock::Timeout=600 git || { echo "git ließ sich nicht installieren."; exit 1; }
 fi
 
 if [ -d "$ZIEL/.git" ]; then
@@ -25,5 +26,8 @@ else
   mkdir -p "$(dirname "$ZIEL")"
   git clone -q "$REPO" "$ZIEL" || { echo "Herunterladen fehlgeschlagen."; exit 1; }
 fi
+
+# Prüfung vor jedem Commit einschalten: nichts Privates gelangt versehentlich ins Repository
+git -C "$ZIEL" config core.hooksPath .githooks
 
 exec bash "$ZIEL/einrichten.sh"

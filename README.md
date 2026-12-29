@@ -10,7 +10,8 @@ bash <(wget -qO- https://raw.githubusercontent.com/florianbottermann-noga/system
 
 - **Was der Befehl tut:** Er installiert bei Bedarf `git`, holt dieses Repository nach `~/Projekte/systempflege_ubuntu` und startet `einrichten.sh`.
 - **sudo-Passwort:** Du gibst es einmal ein.
-- **Ubuntu Pro (optional):** Das Skript fragt nach einem Token. Ubuntu Pro ist privat kostenlos (ubuntu.com/pro) und verlängert die Sicherheitsupdates auf alle Pakete. Mit Enter überspringst du die Frage.
+- **Ubuntu Pro (optional):** Privat kostenlos, verlängert die Sicherheitsupdates auf alle Pakete. Mit `j` zeigt das Skript am Ende einen Kurzcode, den du auf ubuntu.com/pro/attach eingibst. Enter überspringt es, später geht es mit `sudo pro attach`.
+- **Google-Konto für Drive:** Beim ersten Lauf öffnen sich die Einstellungen bei „Online-Konten“. Dort meldest du dich einmal bei Google an, danach steht Drive links im Dateimanager.
 - **Nach dem ersten Lauf:** Einmal ab- und wieder anmelden, damit Claude Cowork die Virtualisierung nutzen kann.
 - **Später:** Derselbe Befehl bringt die Systempflege auf den neuesten Stand und gleicht das System ab. Das Skript prüft jeden Teil vorher und ergänzt nur, was fehlt.
 
@@ -18,7 +19,7 @@ bash <(wget -qO- https://raw.githubusercontent.com/florianbottermann-noga/system
 
 | Was | Wann |
 |---|---|
-| Ubuntu-Updates (Sicherheit und normale Updates) und Claude Desktop über Ubuntus `unattended-upgrades`, danach Aufräumen | alle 6 Stunden, am Netzteil oder bei mindestens 40 % Akku |
+| Ubuntu-Updates (Sicherheit und normale Updates) sowie Claude Desktop und Google Chrome über Ubuntus `unattended-upgrades`, danach Aufräumen | alle 6 Stunden, am Netzteil oder bei mindestens 40 % Akku |
 | Snaps (z. B. Firefox) und Flatpaks aktualisieren, alte Versionen löschen | mit jedem Update-Lauf |
 | Virendatenbank (ClamAV/freshclam) | mehrmals täglich |
 | Virenscan von Home, /tmp und /var/tmp | sonntags nachts |
@@ -40,7 +41,10 @@ bash <(wget -qO- https://raw.githubusercontent.com/florianbottermann-noga/system
 | `NEUSTART_UHRZEIT` | `04:30` | Uhrzeit für den Neustart |
 | `BILDSCHIRM_AUS` | `10` | Minuten bis der Bildschirm ausgeht, ohne Sperre; `0` = nie |
 | `AUTO_ANMELDUNG` | `nein` | `ja` = nach dem Hochfahren ohne Passwort angemeldet |
-| `ZUSATZ_QUELLEN` | `downloads.claude.ai` | Fremde Paketquellen, deren Updates ebenfalls automatisch kommen |
+| `WEB_APPS` | `ja` | Chrome mit Muse, Gemini, Drive und WhatsApp; `nein` = Einträge entfernen |
+| `NETZWERKDRUCKER` | `nein` | `ja` = Drucker im Heimnetz automatisch finden |
+| `BLUETOOTH` | `ja` | `nein` = Bluetooth-Dienst abschalten |
+| `ZUSATZ_QUELLEN` | leer | Weitere fremde Paketquellen, deren Updates automatisch kommen (Claude und Chrome sind immer dabei) |
 
 Nach einer Änderung `einrichten.sh` erneut ausführen. Deine Werte bleiben dabei erhalten.
 
@@ -53,6 +57,16 @@ Der Rechner geht nie in Standby oder Ruhezustand und nutzt nie das Energiespar-P
 - **Installation:** über Anthropics offizielle apt-Quelle, mit geprüftem Signaturschlüssel.
 - **Updates:** kommen mit den normalen Systemupdates. Nach einem Update die App bei Gelegenheit neu starten.
 - **Cowork:** Für die Virtualisierung kommt der Benutzer in die Gruppe `kvm`, und das Modul `vhost_vsock` wird geladen. Ohne `/dev/kvm` im BIOS/UEFI „Intel VT-x“ bzw. „AMD-V“ einschalten.
+
+## Meta Muse, Google Gemini, Google Drive und WhatsApp Web
+
+Für keinen dieser Dienste gibt es eine offizielle Linux-App. Die Systempflege richtet sie deshalb als Web-Apps ein: eigenes Fenster, eigenes Symbol, eigener Eintrag im Startmenü. Inoffizielle Nachbauten Dritter kommen bewusst nicht zum Einsatz, weil sie Zugriff auf die Anmeldungen hätten.
+
+- **Unterbau:** Google Chrome aus Googles offizieller Paketquelle, mit geprüftem Schlüssel.
+- **Aktuell:** Chrome kommt mit den Systemupdates, die Dienste selbst liefert der Anbieter immer in der neuesten Fassung.
+- **Anmelden:** je Dienst einmal. Gemini und Drive teilen sich die Google-Anmeldung, WhatsApp koppelst du per QR-Code mit dem Handy.
+- **Drive im Dateimanager:** über Ubuntus Online-Konten. Dateien werden beim Öffnen geladen, es gibt keine Offline-Kopien. Ab Ubuntu 26.04 fällt diese Funktion weg, das Drive-Fenster bleibt.
+- **Weitere Web-Apps:** eine Zeile in `dateien/web-apps.liste`.
 
 ## PDF-Programm
 
@@ -74,12 +88,12 @@ Der Rechner geht nie in Standby oder Ruhezustand und nutzt nie das Energiespar-P
 - Handbuch-Index
 - Ubuntu-Werbenachrichten und Update-Hinweise
 - Fernzugriff auf den Desktop
-- Ubuntu-Pro-Dienst
+- Leistungsmessung (sysstat)
 - Druckersuche im Netz (Drucken selbst startet nur noch bei Bedarf)
-- Modem-Dienst
+- Modem-Dienst, falls kein Mobilfunkmodem eingebaut ist
 - rsyslog
 - Avahi
-- Bluetooth, falls kein Gerät gekoppelt ist
+- Bluetooth nur auf Wunsch (`BLUETOOTH=nein`)
 - **Entfernt:** apport, whoopsie, kerneloops, Nutzungsstatistik, plocate und der Energieprofil-Dienst (jeweils nur, wenn dabei nichts anderes mitgeht, sonst abgeschaltet)
 
 **Sitzung:**
@@ -95,3 +109,12 @@ Der Rechner geht nie in Standby oder Ruhezustand und nutzt nie das Energiespar-P
 **Wieder einschalten:**
 - **Sitzung:** die Datei in `~/.config/autostart/` löschen, bei Diensten `~/.config/systemd/user/<dienst>.d/90-systempflege-aus.conf`
 - **System:** `sudo systemctl enable --now <dienst>`, Avahi zusätzlich `sudo systemctl unmask avahi-daemon`
+
+## Datenschutz im Repository
+
+Das Repository ist öffentlich und enthält nur Skripte und Anleitung.
+
+- **Protokolle und Diagnosen** bleiben auf dem Rechner in `~/.local/state/systempflege/`.
+- **Sperrliste umgekehrt:** `.gitignore` sperrt alles, was nicht ausdrücklich erlaubt ist.
+- **Prüfung:** `pruefen.sh` sucht vor jedem Commit nach E-Mail-Adressen, IP-Adressen, Schlüsseln, Benutzer- und Rechnernamen und bricht bei einem Fund ab.
+- **Keine Geheimnisse:** Kein Skript nimmt Passwörter oder Token entgegen.

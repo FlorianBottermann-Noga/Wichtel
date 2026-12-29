@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Root-Teil der Einrichtung für Ubuntu 24.04 und neuer. Wird von einrichten.sh per sudo aufgerufen.
-# Aufruf: sudo [PRO_TOKEN=…] bash root-einrichtung.sh <benutzer> <projektordner> [desktop]
+# Aufruf: sudo bash root-einrichtung.sh <benutzer> <projektordner> [desktop]
 # Prüft jeden Teil vorher und ergänzt nur, was fehlt – ein erneuter Lauf schadet nicht.
 set -u
 BENUTZER="${1:?Benutzer fehlt}"; HIER="${2:?Ordner fehlt}"; DESKTOP="${3:-}"
-PRO_TOKEN="${PRO_TOKEN:-}"
 export DEBIAN_FRONTEND=noninteractive
+export LC_ALL=C.UTF-8      # Programmausgaben werden ausgewertet – auf einem deutschen System wären sie übersetzt
 APT=(apt-get -y -q -o DPkg::Lock::Timeout=600 -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold)
 schritt() { printf '\n▶ %s\n' "$*"; }
 ok()      { printf '  ✓ %s\n' "$*"; }
@@ -19,6 +19,16 @@ if [ "$ID" = ubuntu ] && dpkg --compare-versions "${VERSION_ID:-0}" lt 24.04; th
   echo "Ubuntu ${VERSION_ID} ist zu alt – gedacht für 24.04 oder neuer."; exit 1
 fi
 echo "System: ${PRETTY_NAME:-$ID} · Rechner: $(hostname) · Desktop: ${DESKTOP:-unbekannt}"
+
+apt_listen() { # Paketlisten laden; auf einem frischen Ubuntu holt das System sie oft gerade selbst – dann warten
+  local i; for i in $(seq 1 40); do "${APT[@]}" update >/dev/null 2>&1 && return 0; sleep 10; [ "$i" -ge 3 ] && ! fuser /var/lib/apt/lists/lock >/dev/null 2>&1 && return 1; done; return 1
+}
+# Ein frisches Ubuntu bringt curl nicht mit – ohne curl ließen sich die Schlüssel der Hersteller nicht holen
+if ! command -v curl >/dev/null || ! command -v gpg >/dev/null; then
+  schritt "Grundwerkzeuge"
+  apt_listen; "${APT[@]}" install curl gnupg >/dev/null || { echo "curl/gnupg ließen sich nicht installieren – Internetverbindung prüfen."; exit 2; }
+  ok "curl und gnupg installiert."
+fi
 
 # ================================================================ Bestandsaufnahme
 schritt "Bestandsaufnahme"
@@ -76,10 +86,30 @@ elif [ "$CLAUDE_OK" = ja ]; then
   pakete+=(claude-desktop)
 fi
 
+# Google Chrome: offizielle Google-Quelle – Unterbau für die Web-Apps (Muse, Gemini, Drive, WhatsApp)
+# Datei- und Schlüsselnamen sind dieselben, die das Chrome-Paket selbst anlegt und danach pflegt.
+WEB_APPS=$(. /etc/systempflege.conf 2>/dev/null; echo "${WEB_APPS:-ja}")
+CHROME_FPR=EB4C1BFD4F042F6DDDCCEC917721F63BD38B4796
+CHROME_KEY=/usr/share/keyrings/google-chrome.gpg
+if [ "$WEB_APPS" = ja ] && ! hat google-chrome-stable; then
+  tmpkey=$(mktemp)
+  if curl -fsSLo "$tmpkey" https://dl.google.com/linux/linux_signing_key.pub \
+     && gpg --show-keys --with-colons "$tmpkey" 2>/dev/null | awk -F: '$1=="fpr"{print $10}' | grep -x "$CHROME_FPR" >/dev/null; then
+    gpg --dearmor < "$tmpkey" > "$tmpkey.gpg" 2>/dev/null && install -Dm644 "$tmpkey.gpg" "$CHROME_KEY"
+    printf 'Types: deb\nURIs: https://dl.google.com/linux/chrome-stable/deb/\nSuites: stable\nComponents: main\nArchitectures: %s\nSigned-By: %s\n' \
+      "$(dpkg --print-architecture)" "$CHROME_KEY" > /etc/apt/sources.list.d/google-chrome.sources
+    pakete+=(google-chrome-stable)
+    ok "Google-Paketquelle eingerichtet (Schlüssel geprüft: $CHROME_FPR)."
+  else
+    warn "Google-Schlüssel nicht abrufbar oder falsch – Chrome und die Web-Apps werden diesmal ausgelassen."
+  fi
+  rm -f "$tmpkey" "$tmpkey.gpg"
+fi
+
 # ================================================================ Vollupdate + Pakete
 schritt "Systemupdate und benötigte Pakete"
 dpkg --configure -a >/dev/null 2>&1
-"${APT[@]}" update >/dev/null || warn "Paketlisten nicht vollständig aktualisiert."
+apt_listen || warn "Paketlisten nicht vollständig aktualisiert."
 "${APT[@]}" full-upgrade || { echo "Systemupdate fehlgeschlagen – Einrichtung abgebrochen."; exit 2; }
 if ! "${APT[@]}" install "${pakete[@]}"; then
   echo "Paketinstallation fehlgeschlagen – Einrichtung abgebrochen, nichts weiter verändert."; exit 2
@@ -94,12 +124,7 @@ fi
 
 # Ubuntu Pro (kostenlos für private Nutzung): längere Sicherheitsupdates auch für Universe-Pakete
 if command -v pro >/dev/null; then
-  if pro status --format json 2>/dev/null | grep -q '"attached": *true'; then
-    ok "Ubuntu Pro ist aktiv – erweiterte Sicherheitsupdates (ESM) laufen mit."
-  elif [ -n "$PRO_TOKEN" ]; then
-    if pro attach "$PRO_TOKEN" >/dev/null 2>&1; then ok "Ubuntu Pro verbunden – erweiterte Sicherheitsupdates aktiv."
-    else warn "Ubuntu Pro: Token nicht angenommen."; fi
-  fi
+  pro status --format json 2>/dev/null | grep '"attached": *true' >/dev/null && ok "Ubuntu Pro ist aktiv – erweiterte Sicherheitsupdates (ESM) laufen mit."
   pro config set apt_news=false >/dev/null 2>&1 && ok "Keine Ubuntu-Pro-Werbung mehr in apt."
 fi
 
@@ -114,7 +139,10 @@ konf AUTO_NEUSTART nachts "nachts = wenn ein Update es verlangt, automatisch um 
 konf NEUSTART_UHRZEIT 04:30 "Uhrzeit für den automatischen Neustart"
 konf BILDSCHIRM_AUS 10 "Bildschirm nach so vielen Minuten ausschalten (ohne Sperre, Rechner läuft weiter); 0 = nie"
 konf AUTO_ANMELDUNG nein "ja = nach dem Hochfahren ohne Passwort angemeldet (praktisch nach nächtlichem Neustart, aber jeder am Gerät ist in deiner Sitzung)"
-konf ZUSATZ_QUELLEN '"downloads.claude.ai"' "Fremde Paketquellen (Rechnername), deren Updates ebenfalls automatisch kommen; mehrere mit Leerzeichen"
+konf WEB_APPS ja "ja = Google Chrome sowie Meta Muse, Google Gemini, Google Drive und WhatsApp Web als eigene Programme; nein = Einträge entfernen"
+konf NETZWERKDRUCKER nein "ja = Drucker im Heimnetz automatisch finden (Avahi bleibt an); nein = abgeschaltet"
+konf BLUETOOTH ja "nein = Bluetooth-Dienst abschalten"
+konf ZUSATZ_QUELLEN '""' "Weitere fremde Paketquellen (Rechnername), deren Updates automatisch kommen, mehrere mit Leerzeichen; Claude und Chrome sind immer dabei"
 . /etc/systempflege.conf
 
 for s in systempflege-update systempflege-virenscan; do install -Dm755 "$HIER/dateien/$s" "/usr/local/sbin/$s"; done
@@ -134,6 +162,38 @@ werkzeug "$HIER/dateien/dienstmenue-dokument-als-pdf.desktop" /usr/local/share/k
 if [ -n "$doc_neu" ]; then update-desktop-database -q /usr/local/share/applications 2>/dev/null; ok "Werkzeug „Dokument als PDF“ $doc_neu."
 else ok "Werkzeug „Dokument als PDF“ ist aktuell – alles okay."; fi
 
+# Web-Apps: eigenes Fenster und eigenes Symbol, Inhalt kommt immer aktuell vom Anbieter
+WA_ZIEL=/usr/local/share/applications; WA_SYMBOLE=/usr/local/share/systempflege/symbole
+if [ "$WEB_APPS" = ja ] && hat google-chrome-stable; then
+  mkdir -p "$WA_ZIEL" "$WA_SYMBOLE"; wa_namen=()
+  while IFS='|' read -r id x11 name text adresse bild ersatz; do
+    case "$id" in ''|'#'*) continue ;; esac
+    symbol=$(find "$WA_SYMBOLE" -name "$id.*" -size +0 | head -1)
+    if [ -z "$symbol" ]; then
+      for b in "$bild" "$ersatz"; do
+        [ -n "$b" ] && curl -fsSL -m 30 -A "Mozilla/5.0 (X11; Linux x86_64)" -o "$WA_SYMBOLE/neu" "$b" 2>/dev/null || continue
+        case "$(file -b --mime-type "$WA_SYMBOLE/neu")" in
+          image/png) endung=png ;; image/svg*) endung=svg ;; image/*icon) endung=ico ;; *) continue ;;
+        esac
+        symbol="$WA_SYMBOLE/$id.$endung"; mv "$WA_SYMBOLE/neu" "$symbol"; chmod 644 "$symbol"; break
+      done
+      rm -f "$WA_SYMBOLE/neu"
+    fi
+    printf '[Desktop Entry]\nType=Application\nName=%s\nComment=%s\nExec=/usr/bin/google-chrome-stable --no-first-run --no-default-browser-check --app=%s\nIcon=%s\nTerminal=false\nCategories=Network;\nStartupWMClass=%s\nX-Systempflege=WebApp\n' \
+      "$name" "$text" "$adresse" "${symbol:-google-chrome}" "$x11" > "$WA_ZIEL/$id.desktop"
+    wa_namen+=("$name")
+  done < "$HIER/dateien/web-apps.liste"
+  ok "Web-Apps im Startmenü: $(printf '%s, ' "${wa_namen[@]}" | sed 's/, $//') – Chrome aktualisiert sich mit dem System."
+fi
+# Einträge entfernen, die nicht mehr gewünscht sind
+grep -ls '^X-Systempflege=WebApp' "$WA_ZIEL"/*.desktop 2>/dev/null | while read -r f; do
+  id=$(basename "$f" .desktop)
+  if [ "$WEB_APPS" != ja ] || ! cut -d'|' -f1 "$HIER/dateien/web-apps.liste" | grep -xF "$id" >/dev/null; then
+    rm -f "$f" "$WA_SYMBOLE/$id".*; ok "Web-App entfernt: $id"
+  fi
+done
+update-desktop-database -q "$WA_ZIEL" 2>/dev/null
+
 # Ubuntus unattended-upgrades: alle Ubuntu-Updates + Zusatzquellen; Neustart und Akku-Regel steuert die Systempflege
 {
   echo '// Systempflege – wird bei jeder Einrichtung neu geschrieben, Einstellungen in /etc/systempflege.conf'
@@ -143,7 +203,7 @@ else ok "Werkzeug „Dokument als PDF“ ist aktuell – alles okay."; fi
   echo '  "origin=Ubuntu,archive=${distro_codename}-updates";'
   echo '  "origin=UbuntuESMApps,archive=${distro_codename}-apps-security";'
   echo '  "origin=UbuntuESM,archive=${distro_codename}-infra-security";'
-  for q in ${ZUSATZ_QUELLEN:-}; do echo "  \"site=$q\";"; done
+  for q in $(printf '%s\n' downloads.claude.ai dl.google.com ${ZUSATZ_QUELLEN:-} | sort -u); do echo "  \"site=$q\";"; done
   echo '};'
   echo 'Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";'
   echo 'Unattended-Upgrade::Remove-New-Unused-Dependencies "true";'
@@ -258,7 +318,9 @@ fi
 # ================================================================ Virenschutz
 schritt "Virenschutz (ClamAV)"
 systemctl stop clamav-freshclam.service 2>/dev/null
-freshclam --quiet && ok "Virendatenbank geladen." || warn "Erster Datenbank-Download hakte – der Dienst holt das nach."
+# Kein dauerhaft laufender Scanner installiert (spart rund 1 GB RAM) – also auch nicht vergeblich benachrichtigen
+[ -f /etc/clamav/freshclam.conf ] && [ ! -f /etc/clamav/clamd.conf ] && sed -i '/^NotifyClamd/d' /etc/clamav/freshclam.conf
+freshclam --quiet >/dev/null 2>&1 && ok "Virendatenbank geladen." || warn "Erster Datenbank-Download hakte – der Dienst holt das nach."
 systemctl enable --now clamav-freshclam.service >/dev/null 2>&1 && ok "Virendatenbank aktualisiert sich ab jetzt selbst (mehrmals täglich)."
 
 # ================================================================ Firewall
@@ -269,7 +331,9 @@ if [ -n "$FW" ]; then
     [ -n "$p" ] || continue
     ufw allow "${p%/*}/${p#*/}" >/dev/null && ok "Offen gelassen (wurde schon genutzt): $p"
   done
-  ufw --force enable >/dev/null && ok "ufw aktiv: eingehend gesperrt, ausgehend frei."
+  ufw --force enable >/dev/null 2>&1
+  if ufw status 2>/dev/null | grep 'Status: active' >/dev/null; then ok "ufw aktiv: eingehend gesperrt, ausgehend frei."
+  else warn "Die Firewall ließ sich nicht einschalten – prüfen mit: sudo ufw enable"; fi
 fi
 
 # ================================================================ Härtung
@@ -356,7 +420,7 @@ fi
 schritt "Nicht nötige Autostarts abschalten (System)"
 dienst_aus() { # dienst_aus <unit> <beschreibung>
   systemctl cat "$1" &>/dev/null || return 0
-  systemctl is-enabled -q "$1" 2>/dev/null || systemctl is-active -q "$1" 2>/dev/null || return 0
+  case "$(systemctl is-enabled "$1" 2>/dev/null)" in enabled*) ;; *) return 0 ;; esac
   systemctl disable --now "$1" >/dev/null 2>&1 && ok "aus: $2"
 }
 paket_weg() { # paket_weg <paket> <beschreibung> – nur entfernen, wenn dabei nichts anderes mitgeht
@@ -377,20 +441,23 @@ dienst_aus motd-news.timer                    "Ubuntu-Werbenachrichten im Termin
 dienst_aus update-notifier-download.timer     "Update-Hinweis-Downloads (Updates laufen automatisch)"
 dienst_aus update-notifier-motd.timer         "Update-Hinweise im Terminal"
 dienst_aus gnome-remote-desktop.service       "Fernzugriff auf den Desktop"
-dienst_aus ubuntu-advantage-desktop-daemon.service "Ubuntu-Pro-Oberflächendienst"
 dienst_aus cups-browsed.service               "automatische Suche nach Netzwerkdruckern"
-dienst_aus ModemManager.service               "Mobilfunkmodem-Dienst"
+compgen -G '/sys/class/net/ww*' >/dev/null || dienst_aus ModemManager.service "Mobilfunkmodem-Dienst (kein Modem im Gerät)"
 dienst_aus rsyslog.service                    "doppeltes Protokoll neben dem Journal"
+dienst_aus sysstat-collect.timer              "Leistungsmessung alle 10 Minuten (sysstat)"
+dienst_aus sysstat-summary.timer              "Tagesauswertung der Leistungsmessung"
 if systemctl is-enabled -q cups.service 2>/dev/null; then
   systemctl disable --now cups.service >/dev/null 2>&1; systemctl enable --now cups.socket >/dev/null 2>&1
   ok "Druckdienst startet nur noch, wenn gedruckt wird."
 fi
-if systemctl is-enabled -q bluetooth.service 2>/dev/null && \
-   [ -z "$(find /var/lib/bluetooth -mindepth 2 -maxdepth 2 -type d -name '??:??:??:??:??:??' 2>/dev/null)" ]; then
-  systemctl disable --now bluetooth.service >/dev/null 2>&1 && ok "aus: Bluetooth (kein Gerät gekoppelt)"
+[ "${BLUETOOTH:-ja}" = ja ] || dienst_aus bluetooth.service "Bluetooth"
+if [ "${NETZWERKDRUCKER:-nein}" = ja ]; then
+  systemctl unmask avahi-daemon.service avahi-daemon.socket >/dev/null 2>&1
+  systemctl enable --now avahi-daemon.socket avahi-daemon.service >/dev/null 2>&1 && ok "Drucker im Heimnetz werden gefunden (Avahi an)."
+else
+  maskieren avahi-daemon.socket  "Avahi-Anfragen"
+  maskieren avahi-daemon.service "Avahi (Geräte-Erkennung im Netz per mDNS)"
 fi
-maskieren avahi-daemon.socket  "Avahi-Anfragen"
-maskieren avahi-daemon.service "Avahi (Geräte-Erkennung im Netz per mDNS)"
 for t in "apport:Absturzberichte (apport)" "whoopsie:Absturzbericht-Versand an Ubuntu" "kerneloops:Kernelfehler-Versand" \
          "popularity-contest:Nutzungsstatistik" "ubuntu-report:Ubuntu-Systembericht"; do
   paket_weg "${t%%:*}" "${t#*:}" || dienst_aus "${t%%:*}.service" "${t#*:}"

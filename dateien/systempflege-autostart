@@ -32,6 +32,8 @@ aus geoclue-demo-agent.desktop              "Standortdienst-Agent"
 aus print-applet.desktop                    "Drucker-Symbol in der Leiste"
 aus xdg-user-dirs.desktop                   "Ordner-Abgleich bei jeder Anmeldung"
 aus ubuntu-advantage-notification.desktop   "Ubuntu-Pro-Hinweise"
+aus ubuntu-report-on-upgrade.desktop        "Systembericht an Ubuntu nach Versionswechsel"
+aus tracker-miner-fs-3.desktop              "Dateiindizierung beim Anmelden (Tracker)"
 dienst_aus tracker-miner-fs-3.service       "Dateiindizierung (Tracker)"
 dienst_aus localsearch-3.service            "Dateiindizierung (LocalSearch)"
 if command -v gsettings >/dev/null && gsettings list-schemas 2>/dev/null | grep -qx org.freedesktop.Tracker3.Miner.Files; then

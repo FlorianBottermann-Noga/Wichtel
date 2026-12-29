@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# pruefen.sh – vor jedem Commit und Push: Skripte in Ordnung, keine privaten Daten im Repository?
+# Läuft auch als Git-Hook (.githooks/pre-commit). Rückgabewert 0 = alles gut.
+set -u
+HIER="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+G=(git -C "$HIER"); fehler=0
+schlecht() { echo "  ✗ $1"; [ -n "${2:-}" ] && printf '%s\n' "$2" | cut -c1-160 | sed 's/^/      /'; fehler=1; }
+
+echo "▶ Skripte"
+while read -r f; do
+  head -1 "$HIER/$f" 2>/dev/null | grep '^#!.*bash' >/dev/null || continue
+  bash -n "$HIER/$f" 2>/dev/null || schlecht "Syntaxfehler in $f"
+done < <("${G[@]}" ls-files)
+
+echo "▶ Private Daten"
+# 1. Nur ausdrücklich erlaubte Dateien (siehe .gitignore)
+t=$("${G[@]}" ls-files -ci --exclude-standard); [ -z "$t" ] || schlecht "Dateien, die nicht ins Repository gehören:" "$t"
+
+# 2. Allgemeine Muster: E-Mail-Adressen, private IP- und MAC-Adressen, Schlüssel, Zugangsdaten, Benutzerordner
+MUSTER='[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}'
+MUSTER+='|(^|[^0-9.])(10\.[0-9]{1,3}|192\.168|172\.(1[6-9]|2[0-9]|3[01]))\.[0-9]{1,3}\.[0-9]{1,3}'
+MUSTER+='|([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}'
+MUSTER+='|BEGIN [A-Z ]*PRIVATE KEY|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{20,}|AIza[A-Za-z0-9_-]{30,}|ya29\.'
+MUSTER+='|/home/[a-z][a-z0-9_-]+'
+OHNE='@[a-z0-9]+\.(service|socket|timer)'     # systemd-Dienste wie name@geraet.service sind keine Adressen
+t=$("${G[@]}" grep --cached -nIE "$MUSTER" -- ':!pruefen.sh' | grep -vE "$OHNE"); [ -z "$t" ] || schlecht "Verdächtige Stellen:" "$t"
+alle=$("${G[@]}" rev-list --all 2>/dev/null)
+if [ -n "$alle" ]; then
+  t=$("${G[@]}" grep -nIE "$MUSTER" $alle -- ':!pruefen.sh' | grep -vE "$OHNE"); [ -z "$t" ] || schlecht "Verdächtige Stellen in älteren Fassungen:" "$t"
+fi
+
+# 3. Namen dieses Rechners: Benutzer, voller Name, Rechnername (die Adresse des Repositorys selbst ist erlaubt)
+adresse=$("${G[@]}" remote get-url origin 2>/dev/null | sed -E 's#\.git$##; s#.*[:/]([^/]+/[^/]+)$#\1#')
+for n in "$(id -un)" "$(getent passwd "$(id -u)" | cut -d: -f5 | cut -d, -f1)" "$(hostname)"; do
+  case "$n" in root|ubuntu|localhost|user|claude) continue ;; esac
+  [ ${#n} -ge 4 ] || continue      # kürzere Namen kämen in gewöhnlichen Wörtern vor
+  t=$("${G[@]}" grep --cached -nIiF -- "$n" | sed "s#${adresse:-###}##g" | grep -iF -- "$n"); [ -z "$t" ] || schlecht "Name dieses Rechners oder Benutzers („$n“):" "$t"
+done
+
+# 4. Commits nur mit anonymer Absenderadresse
+t=$({ "${G[@]}" log --all --format='%ae%n%ce' 2>/dev/null; "${G[@]}" config user.email; } | sort -u | grep -viE '^(noreply@|[^@]*@users\.noreply\.)')
+[ -z "$t" ] || schlecht "Echte E-Mail-Adresse als Absender. Abhilfe: git config user.email \"noreply@users.noreply.github.com\"" "$t"
+
+[ "$fehler" -eq 0 ] && echo "  ✓ Alles sauber – keine privaten Daten gefunden."
+exit "$fehler"
