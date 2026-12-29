@@ -407,8 +407,8 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid=""):
             self.haken, self.dreher_p, self.starts = {}, {}, {}
             da = P.gewaehlt()
             for nr, p in P.PROGRAMME.items():
-                haken = Gtk.CheckButton(valign=MITTE, active=nr in da if self.maske else P.installiert(nr), css_classes=["selection-mode"],
-                                        tooltip_text=p["name"])
+                haken = Gtk.CheckButton(valign=MITTE, active=nr in da if self.maske else P.installiert(nr), css_classes=["selection-mode"])
+                haken.update_property([Gtk.AccessibleProperty.LABEL], [p["name"]])
                 dreher = Gtk.Spinner(valign=MITTE, visible=False)
                 if p["startbar"]:
                     z = Adw.ExpanderRow(title=p["name"], subtitle=p["text"])
@@ -423,8 +423,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid=""):
                     z = Adw.ActionRow(title=p["name"], subtitle=p["text"], activatable_widget=haken)
                     haken.set_margin_end(25)        # steht damit genau unter den Haken der aufklappbaren Zeilen
                 haken.connect("toggled", self.haken_geaendert, nr)
-                z.add_suffix(dreher)
-                z.add_suffix(haken)
+                z.add_suffix(kasten(QUER, 10, dreher, haken))
                 g.add(mit_zeichen(z, p["zeichen"]))
                 self.haken[nr], self.dreher_p[nr] = haken, dreher
             return g
@@ -972,7 +971,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid=""):
             return True
 
         def zeige_pro(self, text):
-            code = re.search(r"code[^:\n]*:\s*([A-Z0-9]{4,10})\b", text, re.I)
+            code = re.search(r"code[^:\n]*:\s*([A-Z0-9]{4,10})\b", re.sub(r"\x1b\[[0-9;]*m", "", text), re.I)
             if code and self.l_titel.get_text() != code[1]:
                 self.l_titel.set_text(code[1])
                 self.l_dazu.set_text("Letzter Schritt: diesen Code auf der Seite von Ubuntu Pro eingeben.")
