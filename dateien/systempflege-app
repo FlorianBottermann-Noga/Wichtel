@@ -959,12 +959,13 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid=""):
             self.balken.set_fraction(min(self.anteil, 0.98))
             if schritte:
                 self.l_text.set_text(schritte[-1])
-            schluss = next((z for z in reversed(zeilen) if z.startswith(("=== Fertig", "=== Abgebrochen"))), "")
-            if schluss.startswith("=== Fertig"):
+            lebt = Path("/proc", lauf_pid).is_dir()         # erst fragen, dann das Ergebnis lesen, sonst entginge es uns am Schluss
+            ergebnis = text_aus(Path(log_datei).with_name("ergebnis"))
+            if ergebnis == "fertig":
                 self.zeige_fertig([z.strip(" !") for z in zeilen if z.startswith("  ! ")])
                 return False
-            if schluss or not Path("/proc", lauf_pid).is_dir():
-                self.zeige_fehler(schluss.removeprefix("=== Abgebrochen: ").removesuffix(" ===") or "Die Einrichtung wurde beendet, bevor sie fertig war.")
+            if ergebnis or not lebt:
+                self.zeige_fehler(ergebnis or "Die Einrichtung wurde beendet, bevor sie fertig war.")
                 return False
             if schritte and schritte[-1].startswith("Ubuntu Pro"):
                 self.zeige_pro("\n".join(zeilen[-30:]))

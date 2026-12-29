@@ -9,17 +9,17 @@ set -u
 HIER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Protokoll und Diagnose enthalten Rechner- und Benutzernamen – sie bleiben im privaten Ordner, nie im Repository
 BERICHTE="$HOME/.local/state/systempflege"; mkdir -p "$BERICHTE"; chmod 700 "$BERICHTE"
-MASKE="$BERICHTE/maske"; LOG="$BERICHTE/einrichtung.log"
-rm -f "$HIER"/einrichtung.log "$HIER"/diagnose*.txt "$MASKE"
+MASKE="$BERICHTE/maske"; LOG="$BERICHTE/einrichtung.log"; ERGEBNIS="$BERICHTE/ergebnis"      # Ergebnis: für die Fortschrittsanzeige
+rm -f "$HIER"/einrichtung.log "$HIER"/diagnose*.txt "$MASKE" "$ERGEBNIS"
 exec > >(tee "$LOG") 2>&1
-ende() { echo; echo "=== Abgebrochen: $1 ==="; exit 1; }      # diese Zeile liest auch die Fortschrittsanzeige
+ende() { echo; echo "=== Abgebrochen: $1 ==="; echo "$1" > "$ERGEBNIS"; exit 1; }
 [ "$(id -u)" -ne 0 ] || ende "Bitte ohne sudo starten: bash $0"
 grep -qi ubuntu /etc/os-release || ende "Diese Fassung ist für Ubuntu gedacht."
 
 echo "=== Wichtel – Einrichtung $(date '+%F %T') ==="
 echo; echo "Einmal das sudo-Passwort eingeben, danach läuft alles von allein:"
 sudo true || ende "Ohne Passwort geht es nicht."
-(while kill -0 $$ 2>/dev/null; do sudo -n true 2>/dev/null; sleep 50; done) &      # hält die Freigabe, bis das Skript fertig ist
+(while kill -0 $$ 2>/dev/null; do sudo -n true 2>/dev/null; sleep 50; done) >/dev/null 2>&1 &      # hält die Freigabe, bis das Skript fertig ist
 
 # ---------------------------------------------------------------- Auswahl vor dem ersten Lauf
 if [ ! -f "$HOME/.config/systempflege/auswahl.json" ] || [ "${1:-}" = --auswahl ]; then
@@ -94,4 +94,5 @@ if [ "$(gewaehlt PRO)" = ja ]; then
   sudo pro attach || echo "  ! Nicht verbunden – später jederzeit mit: sudo pro attach"
 fi
 rm -f "$MASKE"
+echo fertig > "$ERGEBNIS"
 echo; echo "=== Fertig. Ab jetzt hält sich das System selbst aktuell. Überblick jederzeit: systempflege-status ==="
