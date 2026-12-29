@@ -2,11 +2,12 @@
 """systempflege-sicherung – automatische Datensicherung in Google Drive und in einen frei wählbaren Ordner.
 
   systempflege-sicherung --lauf     Hintergrundlauf: sichert nur, wenn es wieder Zeit ist (stündlicher Zeitplan)
-  systempflege-sicherung --jetzt    Zusatzordner sofort sichern
+  systempflege-sicherung --jetzt    eigenen Ordner sofort sichern
   systempflege-sicherung --status   zwei Zeilen Überblick
+  systempflege-sicherung --uebernehmen  Einstellungen aus der Auswahl an Déjà Dup weitergeben (für die Einrichtung)
 
 Eingestellt wird alles im Fenster (systempflege-app). Google Drive übernimmt Déjà Dup, Ubuntus eigenes Sicherungsprogramm (verschlüsselt, mit Versionen).
-Der Zusatzordner ist eine lesbare Kopie: „Aktuell“ entspricht dem letzten Stand, geänderte und gelöschte
+Der eigene Ordner ist eine lesbare Kopie: „Aktuell“ entspricht dem letzten Stand, geänderte und gelöschte
 Dateien bleiben 90 Tage unter „Frühere Fassungen“. Läuft als normaler Benutzer.
 """
 import datetime as dt
@@ -122,15 +123,15 @@ def google_uebernehmen(k):
         if s.get_int("delete-after") == 0:      # sonst liefe Google Drive irgendwann voll
             s.set_int("delete-after", VERSIONEN_TAGE)
         g = dejadup(".Google")
-        if g.get_string("folder") in ("", "$HOSTNAME"):
-            g.set_string("folder", "Sicherung-" + socket.gethostname())
+        if k.get("google_ordner") or g.get_string("folder") in ("", "$HOSTNAME"):
+            g.set_string("folder", k.get("google_ordner") or "Sicherung-" + socket.gethostname())
     if k["google"] or s.get_string("backend") == "google":
         s.set_boolean("periodic", k["google"])
     from gi.repository import Gio
     Gio.Settings.sync()
 
 
-# ------------------------------------------------------------------ Zusatzordner
+# ------------------------------------------------------------------ Eigener Ordner
 class Hinweis(Exception):
     """Verständliche Meldung für den Benutzer."""
 
@@ -306,6 +307,12 @@ if __name__ == "__main__":
         sys.exit(lauf())
     if art == "--jetzt":
         sys.exit(lauf(sofort=True))
+    if art == "--uebernehmen":
+        einst = konfiguration()
+        google_uebernehmen(einst)
+        if einst.pop("google_ordner", None):    # ab jetzt gilt, was in Déjà Dup steht
+            schreiben(KONF, einst)
+        sys.exit(0)
     if art == "--status":
         sys.exit(status())
     sys.exit(__doc__)

@@ -12,4 +12,5 @@ Dieses Repository ist **öffentlich**. Alles hier ist auf Deutsch.
 - **Jeder Schritt** prüft zuerst, was schon da ist. Ein erneuter Lauf darf nichts kaputt machen und keine eigenen Einstellungen überschreiben.
 - **Name:** Das Programm heißt Wichtel. Befehle, Dienste und Pfade behalten den technischen Namen `systempflege`.
 - **Symbole** nur in `gestaltung/symbole.py` zeichnen, nie einzeln und nie aus fremden Sätzen. **Fenster:** jede Änderung hell und dunkel sowie in 340, 680 und 1100 Punkten Breite ansehen.
+- **Programme** stehen nur in `dateien/programme.json`. Was root braucht, macht allein `systempflege-verwalten` mit festen Wörtern, alles im Benutzerkonto `systempflege-programme`. Jedes Programm muss sich restlos entfernen lassen, und vor dem Löschen wird gefragt.
 - **Neue Version:** `dateien/version` erhöhen, nach dem Push nach `main` ein Release mit derselben Nummer anlegen.

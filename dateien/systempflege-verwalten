@@ -1,0 +1,203 @@
+#!/usr/bin/env bash
+# systempflege-verwalten – der Teil, der root braucht, um einzelne Programme zu installieren und zu entfernen.
+#
+#   systempflege-verwalten installieren <claude|chrome|pdf|virenschutz> …
+#   systempflege-verwalten entfernen    <claude|chrome|pdf|virenschutz> …
+#   systempflege-verwalten updates      an | aus
+#   systempflege-verwalten neustart     nachts | nein
+#
+# Aufgerufen von der Einrichtung (sudo) und vom Fenster (pkexec mit Passwortabfrage). Nimmt nur diese Wörter an.
+# Was dabei neu installiert wird, steht in /var/lib/systempflege/pakete/. Nur das wird später auch wieder entfernt.
+set -u
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8
+STAND=/var/lib/systempflege; PAKETE=$STAND/pakete; KONF=/etc/systempflege.conf; GETEILT=/usr/local/share/systempflege
+APT=(apt-get -y -q -o DPkg::Lock::Timeout=600 -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold)
+ok()   { printf '  ✓ %s\n' "$*"; }
+warn() { printf '  ! %s\n' "$*"; }
+hat()  { dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q 'install ok installed'; }
+[ "$(id -u)" -eq 0 ] || { echo "Muss als root laufen."; exit 1; }
+[ -r "$KONF" ] && . "$KONF"
+BENUTZER="${BENUTZER:-}"
+mkdir -p "$PAKETE"
+
+setze() { # setze <schlüssel> <wert> – in /etc/systempflege.conf
+  if grep -q "^$1=" "$KONF" 2>/dev/null; then sed -i "s|^$1=.*|$1=$2|" "$KONF"; else printf '%s=%s\n' "$1" "$2" >> "$KONF"; fi
+}
+quelle_pruefen() { # quelle_pruefen <schlüssel-adresse> <fingerabdruck> <zieldatei> – lädt den Schlüssel nur, wenn er echt ist
+  local tmp; tmp=$(mktemp)
+  if curl -fsSLo "$tmp" "$1" && gpg --show-keys --with-colons "$tmp" 2>/dev/null | awk -F: '$1=="fpr"{print $10}' | grep -x "$2" >/dev/null; then
+    case "$3" in *.gpg) gpg --dearmor < "$tmp" > "$tmp.gpg" 2>/dev/null; mv "$tmp.gpg" "$tmp" ;; esac
+    install -Dm644 "$tmp" "$3"; rm -f "$tmp"; return 0
+  fi
+  rm -f "$tmp"; return 1
+}
+installiere() { # installiere <merkname> <paket> … – merkt sich, was vorher nicht da war
+  local name="$1" p neu=(); shift
+  for p in "$@"; do hat "$p" || neu+=("$p"); done
+  [ ${#neu[@]} -eq 0 ] && return 0
+  "${APT[@]}" install "${neu[@]}" || return 1
+  printf '%s\n' "${neu[@]}" >> "$PAKETE/$name"; sort -uo "$PAKETE/$name" "$PAKETE/$name"
+}
+entferne() { # entferne <paket> … – mit allem, was nur dafür da war, aber nie etwas, das jemand bewusst installiert hat
+  local p da=() fremd
+  for p in "$@"; do hat "$p" && da+=("$p"); done
+  [ ${#da[@]} -eq 0 ] && return 0
+  fremd=$("${APT[@]}" -s purge "${da[@]}" 2>/dev/null | awk '/^(Purg|Remv) /{print $2}' | grep -vxF "$(printf '%s\n' "${da[@]}")" \
+          | grep -xF "$(apt-mark showmanual; echo ubuntu-desktop; echo ubuntu-desktop-minimal; echo ubuntu-session; echo gnome-shell)")
+  [ -z "$fremd" ] || { warn "Nicht entfernt, weil dabei auch verschwinden würde: $(echo $fremd)"; return 1; }
+  "${APT[@]}" purge "${da[@]}" || return 1
+  "${APT[@]}" autoremove --purge || true
+}
+
+# ---------------------------------------------------------------- Claude Desktop, offizielle Quelle von Anthropic
+CLAUDE_FPR=31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE
+CLAUDE_KEY=/usr/share/keyrings/claude-desktop-archive-keyring.asc
+CLAUDE_LISTE=/etc/apt/sources.list.d/claude-desktop.list
+claude_installieren() {
+  if [ ! -s "$CLAUDE_LISTE" ] || [ ! -s "$CLAUDE_KEY" ]; then
+    quelle_pruefen https://downloads.claude.ai/claude-desktop/key.asc "$CLAUDE_FPR" "$CLAUDE_KEY" \
+      || { warn "Der Schlüssel von Anthropic ist nicht abrufbar oder falsch. Claude wird ausgelassen."; return 1; }
+    echo "deb [arch=amd64,arm64 signed-by=$CLAUDE_KEY] https://downloads.claude.ai/claude-desktop/apt/stable stable main" > "$CLAUDE_LISTE"
+    ok "Paketquelle von Anthropic eingerichtet (Schlüssel geprüft: $CLAUDE_FPR)."
+  fi
+  if ! hat claude-desktop; then
+    "${APT[@]}" update >/dev/null 2>&1; installiere claude claude-desktop || { warn "Claude ließ sich nicht installieren."; return 1; }
+  fi
+  ok "Claude $(dpkg-query -W -f='${Version}' claude-desktop), Updates über die offizielle Quelle."
+  # Voraussetzungen für Cowork
+  if [ -n "$BENUTZER" ] && ! id -nG "$BENUTZER" | tr ' ' '\n' | grep -qx kvm; then
+    usermod -aG kvm "$BENUTZER" && touch "$PAKETE/claude-gruppe-kvm" && ok "Benutzer in Gruppe kvm aufgenommen (für Cowork, aktiv nach dem nächsten Anmelden)."
+  fi
+  echo vhost_vsock > /etc/modules-load.d/vhost_vsock.conf
+  modprobe vhost_vsock 2>/dev/null && ok "Kernelmodul vhost_vsock für Cowork geladen."
+  [ -e /dev/kvm ] || warn "Keine Hardware-Virtualisierung (/dev/kvm). Für Cowork im BIOS/UEFI „Intel VT-x“ bzw. „AMD-V“ einschalten."
+  return 0
+}
+claude_entfernen() {
+  pkill -f '^/usr/lib/claude-desktop/' 2>/dev/null; sleep 1
+  entferne claude-desktop || return 1
+  rm -f "$CLAUDE_LISTE" "$CLAUDE_KEY" /etc/modules-load.d/vhost_vsock.conf "$PAKETE/claude"
+  if [ -f "$PAKETE/claude-gruppe-kvm" ]; then gpasswd -d "$BENUTZER" kvm >/dev/null 2>&1; rm -f "$PAKETE/claude-gruppe-kvm"; fi
+  ok "Claude entfernt."
+}
+
+# ---------------------------------------------------------------- Google Chrome, Unterbau der Web-Apps
+# Datei- und Schlüsselnamen sind dieselben, die das Chrome-Paket selbst anlegt und danach pflegt.
+CHROME_FPR=EB4C1BFD4F042F6DDDCCEC917721F63BD38B4796
+CHROME_KEY=/usr/share/keyrings/google-chrome.gpg
+chrome_installieren() {
+  if ! hat google-chrome-stable; then
+    quelle_pruefen https://dl.google.com/linux/linux_signing_key.pub "$CHROME_FPR" "$CHROME_KEY" \
+      || { warn "Der Schlüssel von Google ist nicht abrufbar oder falsch. Die Web-Apps werden ausgelassen."; return 1; }
+    printf 'Types: deb\nURIs: https://dl.google.com/linux/chrome-stable/deb/\nSuites: stable\nComponents: main\nArchitectures: %s\nSigned-By: %s\n' \
+      "$(dpkg --print-architecture)" "$CHROME_KEY" > /etc/apt/sources.list.d/google-chrome.sources
+    ok "Paketquelle von Google eingerichtet (Schlüssel geprüft: $CHROME_FPR)."
+    "${APT[@]}" update >/dev/null 2>&1; installiere chrome google-chrome-stable || { warn "Chrome ließ sich nicht installieren."; return 1; }
+  fi
+  ok "Google Chrome $(dpkg-query -W -f='${Version}' google-chrome-stable) als Unterbau der Web-Apps."
+}
+chrome_entfernen() {
+  # Nur, wenn Wichtel Chrome selbst mitgebracht hat
+  [ -f "$PAKETE/chrome" ] || return 0
+  entferne google-chrome-stable || return 1
+  rm -f /etc/apt/sources.list.d/google-chrome.sources /etc/apt/sources.list.d/google-chrome.list "$CHROME_KEY" /etc/default/google-chrome "$PAKETE/chrome"
+  ok "Google Chrome entfernt."
+}
+
+# ---------------------------------------------------------------- Dokument als PDF
+pdf_installieren() {
+  local l leser="" fehlt=() p
+  for l in okular evince papers atril xreader qpdfview zathura; do hat "$l" && { leser=$l; break; }; done
+  if hat plasma-desktop && ! hat okular; then fehlt+=(okular); elif [ -z "$leser" ]; then fehlt+=(evince); fi
+  # LibreOffice nur als unsichtbarer Umwandler. Eine volle Version wird genutzt, falls schon da.
+  command -v soffice >/dev/null || fehlt+=(libreoffice-writer-nogui libreoffice-calc-nogui libreoffice-impress-nogui)
+  for p in fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea; do hat "$p" || fehlt+=("$p"); done
+  [ ${#fehlt[@]} -eq 0 ] || installiere pdf "${fehlt[@]}" || { warn "Der Umwandler für PDFs ließ sich nicht installieren."; return 1; }
+  install -Dm755 "$GETEILT/pdf/dokument-als-pdf"                     /usr/local/bin/dokument-als-pdf
+  install -Dm644 "$GETEILT/pdf/dokument-als-pdf.desktop"             /usr/local/share/applications/dokument-als-pdf.desktop
+  install -Dm755 "$GETEILT/pdf/dienstmenue-dokument-als-pdf.desktop" /usr/local/share/kio/servicemenus/dokument-als-pdf.desktop
+  update-desktop-database -q /usr/local/share/applications 2>/dev/null
+  ok "Dokument als PDF ist bereit."
+}
+pdf_entfernen() {
+  rm -f /usr/local/bin/dokument-als-pdf /usr/local/share/applications/dokument-als-pdf.desktop /usr/local/share/kio/servicemenus/dokument-als-pdf.desktop
+  update-desktop-database -q /usr/local/share/applications 2>/dev/null
+  # Fassung 1.0 hat noch nichts gemerkt. Die Umwandler ohne Oberfläche stammen dann sicher von hier.
+  [ -f "$PAKETE/pdf" ] || printf '%s\n' libreoffice-writer-nogui libreoffice-calc-nogui libreoffice-impress-nogui > "$PAKETE/pdf"
+  entferne $(cat "$PAKETE/pdf") || return 1
+  rm -f "$PAKETE/pdf"; ok "Dokument als PDF entfernt."
+}
+
+# ---------------------------------------------------------------- Virenscanner
+virenschutz_installieren() {
+  local neu=""; hat clamav-freshclam || neu=ja
+  installiere virenschutz clamav clamav-freshclam || { warn "ClamAV ließ sich nicht installieren."; return 1; }
+  # Kein dauerhaft laufender Scanner installiert (spart rund 1 GB RAM), also auch nicht vergeblich benachrichtigen
+  [ -f /etc/clamav/freshclam.conf ] && [ ! -f /etc/clamav/clamd.conf ] && sed -i '/^NotifyClamd/d' /etc/clamav/freshclam.conf
+  if [ -n "$neu" ] || ! ls /var/lib/clamav/daily.* >/dev/null 2>&1; then
+    systemctl stop clamav-freshclam.service 2>/dev/null
+    freshclam --quiet >/dev/null 2>&1 && ok "Virendatenbank geladen." || warn "Der erste Download der Virendatenbank hakte. Der Dienst holt das nach."
+  fi
+  systemctl enable --now clamav-freshclam.service >/dev/null 2>&1
+  systemctl enable --now systempflege-virenscan.timer >/dev/null 2>&1
+  ok "Virenscanner bereit, Scan jeden Sonntag nachts, Datenbank mehrmals täglich."
+}
+virenschutz_entfernen() {
+  systemctl disable --now systempflege-virenscan.timer >/dev/null 2>&1; systemctl stop systempflege-virenscan.service clamav-freshclam.service 2>/dev/null
+  entferne clamav clamav-freshclam clamav-base || return 1
+  rm -rf /var/lib/clamav /var/log/clamav "$STAND"/virenfunde.txt* "$PAKETE/virenschutz"
+  ok "Virenscanner entfernt."
+}
+
+# ---------------------------------------------------------------- Automatische Updates
+updates_an() {
+  setze UPDATES ja
+  # Ubuntus eigene Zeitpläne abschalten, Wichtel ist der einzige Taktgeber (keine doppelten Läufe)
+  printf 'APT::Periodic::Update-Package-Lists "0";\nAPT::Periodic::Unattended-Upgrade "0";\nAPT::Periodic::Download-Upgradeable-Packages "0";\nAPT::Periodic::AutocleanInterval "0";\n' > /etc/apt/apt.conf.d/21systempflege-zeitplan
+  # Was Ubuntus unattended-upgrades einspielt: alles von Ubuntu, Claude, Chrome und die Zusatzquellen
+  {
+    echo '// Wichtel – wird bei jeder Einrichtung neu geschrieben, Einstellungen in /etc/systempflege.conf'
+    echo 'Unattended-Upgrade::Origins-Pattern {'
+    echo '  "origin=Ubuntu,archive=${distro_codename}";'
+    echo '  "origin=Ubuntu,archive=${distro_codename}-security";'
+    echo '  "origin=Ubuntu,archive=${distro_codename}-updates";'
+    echo '  "origin=UbuntuESMApps,archive=${distro_codename}-apps-security";'
+    echo '  "origin=UbuntuESM,archive=${distro_codename}-infra-security";'
+    for q in $(printf '%s\n' downloads.claude.ai dl.google.com ${ZUSATZ_QUELLEN:-} | sort -u); do echo "  \"site=$q\";"; done
+    echo '};'
+    echo 'Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";'
+    echo 'Unattended-Upgrade::Remove-New-Unused-Dependencies "true";'
+    echo 'Unattended-Upgrade::Remove-Unused-Dependencies "true";'
+    echo 'Unattended-Upgrade::Automatic-Reboot "false";'
+    echo 'Unattended-Upgrade::OnlyOnACPower "false";'
+    echo 'Unattended-Upgrade::Skip-Updates-On-Metered-Connections "true";'
+    echo 'Dpkg::Options { "--force-confdef"; "--force-confold"; };'
+  } > /etc/apt/apt.conf.d/52systempflege
+  systemctl disable --now apt-daily.timer apt-daily-upgrade.timer >/dev/null 2>&1
+  systemctl enable --now systempflege-update.timer >/dev/null 2>&1
+  ok "Updates laufen automatisch, alle 6 Stunden."
+}
+updates_aus() {
+  setze UPDATES nein
+  systemctl disable --now systempflege-update.timer >/dev/null 2>&1; systemctl stop systempflege-neustart.timer 2>/dev/null
+  # Ganz ohne geht es nicht: Ubuntus eigene tägliche Sicherheitsupdates übernehmen wieder
+  rm -f /etc/apt/apt.conf.d/21systempflege-zeitplan /etc/apt/apt.conf.d/52systempflege
+  systemctl enable --now apt-daily.timer apt-daily-upgrade.timer >/dev/null 2>&1
+  ok "Automatik aus. Ubuntu spielt weiter täglich Sicherheitsupdates ein."
+}
+
+# ---------------------------------------------------------------- Aufruf
+tat="${1:-}"; [ $# -gt 0 ] && shift
+rc=0
+case "$tat" in
+  installieren|entfernen)
+    [ $# -gt 0 ] || { echo "Welches Programm?"; exit 2; }
+    for p in "$@"; do case "$p" in claude|chrome|pdf|virenschutz) ;; *) echo "Unbekannt: $p"; exit 2 ;; esac; done
+    for p in "$@"; do "${p}_$tat" || rc=1; done ;;
+  updates)  case "${1:-}" in an) updates_an ;; aus) updates_aus ;; *) echo "updates an | aus"; exit 2 ;; esac ;;
+  neustart) case "${1:-}" in nachts|nein) setze AUTO_NEUSTART "$1"; [ "$1" = nein ] && systemctl stop systempflege-neustart.timer 2>/dev/null; ok "Neustart nach Updates: $1" ;;
+                             *) echo "neustart nachts | nein"; exit 2 ;; esac ;;
+  *) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+esac
+exit "$rc"

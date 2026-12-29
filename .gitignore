@@ -23,9 +23,11 @@
 !/dateien/systempflege-benutzer
 !/dateien/systempflege-desktop
 !/dateien/systempflege-energie
+!/dateien/systempflege-programme
 !/dateien/systempflege-sicherung
 !/dateien/systempflege-status
 !/dateien/systempflege-update
+!/dateien/systempflege-verwalten
 !/dateien/systempflege-virenscan
 !/dateien/dokument-als-pdf
 !/dateien/dokument-als-pdf.desktop
@@ -39,4 +41,5 @@
 !/dateien/leiste-unten/
 !/dateien/leiste-unten/extension.js
 !/dateien/leiste-unten/metadata.json
-!/dateien/web-apps.liste
+!/dateien/programme.json
+!/dateien/de.systempflege.policy

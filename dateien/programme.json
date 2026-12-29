@@ -1,0 +1,31 @@
+[
+  {"id": "claude", "name": "Claude", "text": "KI-Assistent von Anthropic", "zeichen": "gespraech", "art": "paket", "startbar": true,
+   "loescht": "Das Programm, die Anmeldung und alle lokalen Dateien werden gelöscht, auch Dateien aus Cowork, die nur dort liegen. Gespräche in deinem Claude-Konto bleiben."},
+
+  {"id": "muse", "name": "Meta Muse", "text": "KI-Agent von Meta", "zeichen": "gespraech", "art": "web", "startbar": true,
+   "adresse": "https://muse.ai/", "fenster": "chrome-muse.ai__-Default", "fenster_x11": "muse.ai",
+   "symbole": ["https://muse.ai/images/favicon/app-squiggle.svg", "https://www.google.com/s2/favicons?domain=muse.ai&sz=256"],
+   "loescht": "Das Programm, die Anmeldung und alle lokalen Dateien werden gelöscht. Was in deinem Meta-Konto liegt, bleibt."},
+
+  {"id": "gemini", "name": "Google Gemini", "text": "KI-Assistent von Google", "zeichen": "gespraech", "art": "web", "startbar": true,
+   "adresse": "https://gemini.google.com/app", "fenster": "chrome-gemini.google.com__app-Default", "fenster_x11": "gemini.google.com__app",
+   "symbole": ["https://www.google.com/s2/favicons?domain=gemini.google.com&sz=256"],
+   "loescht": "Das Programm, die Anmeldung und alle lokalen Dateien werden gelöscht. Was in deinem Google-Konto liegt, bleibt."},
+
+  {"id": "drive", "name": "Google Drive", "text": "Deine Dateien bei Google", "zeichen": "wolke", "art": "web", "startbar": true,
+   "adresse": "https://drive.google.com/drive/my-drive", "fenster": "chrome-drive.google.com__drive_my-drive-Default", "fenster_x11": "drive.google.com__drive_my-drive",
+   "symbole": ["https://www.gstatic.com/images/branding/productlogos/drive_2026/v1/web-512dp/logo_drive_2026_color_1x_web_512dp.png",
+               "https://ssl.gstatic.com/images/branding/product/1x/drive_2020q4_512dp.png"],
+   "loescht": "Das Programm, die Anmeldung und alle lokalen Dateien werden gelöscht. Deine Dateien in Google Drive bleiben, auch vorhandene Sicherungen."},
+
+  {"id": "whatsapp", "name": "WhatsApp Web", "text": "Nachrichten und Anrufe", "zeichen": "telefon", "art": "web", "startbar": true,
+   "adresse": "https://web.whatsapp.com/", "fenster": "chrome-web.whatsapp.com__-Default", "fenster_x11": "web.whatsapp.com",
+   "symbole": ["https://web.whatsapp.com/apple-touch-icon.png", "https://web.whatsapp.com/favicon.ico"],
+   "loescht": "Das Programm, die Verknüpfung mit dem Handy und alle lokalen Dateien werden gelöscht. Deine Chats auf dem Handy bleiben."},
+
+  {"id": "pdf", "name": "Dokument als PDF", "text": "Öffnet Word-Dateien als PDF und wandelt sie um", "zeichen": "dokument", "art": "paket", "startbar": false,
+   "loescht": "Das Programm und der unsichtbare Umwandler im Hintergrund werden gelöscht. Deine Dokumente bleiben."},
+
+  {"id": "virenschutz", "name": "Virenscanner", "text": "Prüft jede Woche deine Dateien", "zeichen": "schild", "art": "paket", "startbar": false,
+   "loescht": "ClamAV, die Virendatenbank und der wöchentliche Scan werden gelöscht. Firewall und Sicherheitsupdates bleiben."}
+]

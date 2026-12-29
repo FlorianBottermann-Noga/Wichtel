@@ -2,7 +2,7 @@
 
 Hält einen Ubuntu-Rechner (24.04 oder neuer) von selbst aktuell, geschützt und gesichert. Er arbeitet unsichtbar, nur ein kleines Symbol in der Leiste zeigt, dass er da ist.
 
-![Das Fenster von Wichtel, hell und dunkel, breit und schmal](bilder/wichtel.png)
+![Die Auswahl vor dem ersten Lauf und das Fenster, hell und dunkel, breit und schmal](bilder/wichtel.png)
 
 ## Installieren mit einem Befehl
 
@@ -12,12 +12,13 @@ Auf einem frischen Ubuntu ein Terminal öffnen (Strg+Alt+T) und eingeben:
 bash <(wget -qO- https://raw.githubusercontent.com/florianbottermann-noga/systempflege_ubuntu/main/installieren.sh)
 ```
 
-- **Was der Befehl tut:** Er installiert bei Bedarf `git`, holt dieses Repository nach `~/Projekte/Wichtel` und startet `einrichten.sh`.
-- **sudo-Passwort:** Du gibst es einmal ein.
-- **Ubuntu Pro (optional):** Privat kostenlos, verlängert die Sicherheitsupdates auf alle Pakete. Mit `j` zeigt das Skript am Ende einen Kurzcode, den du auf ubuntu.com/pro/attach eingibst. Enter überspringt es, später geht es mit `sudo pro attach`.
-- **Google-Konto für Drive:** Beim ersten Lauf öffnen sich die Einstellungen bei „Online-Konten“. Dort meldest du dich einmal bei Google an, danach steht Drive links im Dateimanager.
-- **Nach dem ersten Lauf:** Einmal ab- und wieder anmelden, damit Claude Cowork die Virtualisierung nutzen kann.
-- **Später:** Derselbe Befehl bringt Wichtel auf den neuesten Stand und gleicht das System ab. Ein Ordner mit dem früheren Namen `systempflege_ubuntu` zieht dabei um. Das Skript prüft jeden Teil vorher und ergänzt nur, was fehlt.
+1. **Passwort:** Das Terminal fragt einmal nach dem sudo-Passwort.
+2. **Auswählen:** Es öffnet sich ein Fenster. Dort wählst du Programme, Datensicherung, Energiemodus und Pflege aus. Bis zum Speichern wird nichts verändert.
+3. **„Speichern und loslegen“:** Ab da läuft alles von allein, das Fenster zeigt den Fortschritt. Am Ende steht dort, wo du dich noch einmal selbst anmelden musst, zum Beispiel bei Google.
+
+- **Später:** Derselbe Befehl bringt Wichtel auf den neuesten Stand und gleicht das System mit deiner Auswahl ab. Die Auswahl erscheint nur beim ersten Mal. Noch einmal zeigen: `bash ~/Projekte/Wichtel/einrichten.sh --auswahl`
+- **Ordner:** Das Repository liegt danach in `~/Projekte/Wichtel`. Ein Ordner mit dem früheren Namen `systempflege_ubuntu` zieht dabei um.
+- **Ubuntu Pro (optional):** Privat kostenlos, verlängert die Sicherheitsupdates auf alle Pakete. In der Auswahl einschalten, am Ende zeigt das Fenster einen Kurzcode für ubuntu.com/pro/attach. Später geht es mit `sudo pro attach`.
 
 ## Was ab dann automatisch passiert
 
@@ -47,16 +48,34 @@ bash <(wget -qO- https://raw.githubusercontent.com/florianbottermann-noga/system
 | `NEUSTART_UHRZEIT` | `04:30` | Uhrzeit für den Neustart |
 | `BILDSCHIRM_AUS` | `10` | Minuten bis der Bildschirm ausgeht, ohne Sperre; `0` = nie |
 | `AUTO_ANMELDUNG` | `nein` | `ja` = nach dem Hochfahren ohne Passwort angemeldet |
-| `WEB_APPS` | `ja` | Chrome mit Muse, Gemini, Drive und WhatsApp; `nein` = Einträge entfernen |
+| `UPDATES` | `ja` | `nein` = nur Ubuntus eigene Sicherheitsupdates |
 | `NETZWERKDRUCKER` | `nein` | `ja` = Drucker im Heimnetz automatisch finden |
 | `BLUETOOTH` | `ja` | `nein` = Bluetooth-Dienst abschalten |
 | `ZUSATZ_QUELLEN` | leer | Weitere fremde Paketquellen, deren Updates automatisch kommen (Claude und Chrome sind immer dabei) |
 
-Nach einer Änderung `einrichten.sh` erneut ausführen. Deine Werte bleiben dabei erhalten.
+`UPDATES` und `AUTO_NEUSTART` schaltest du bequemer im Fenster um. Nach einer Änderung in der Datei `einrichten.sh` erneut ausführen. Deine Werte bleiben dabei erhalten.
+
+## Programme
+
+Auf der Seite „Programme“ stehen alle Programme mit einem Haken. Die Zeile aufklappen zeigt „Mit dem System starten“.
+
+| Programm | Was es ist |
+|---|---|
+| **Claude** | Claude Desktop aus Anthropics offizieller Paketquelle |
+| **Meta Muse, Google Gemini, Google Drive, WhatsApp Web** | Web-Apps mit eigenem Fenster, siehe unten |
+| **Dokument als PDF** | öffnet Word-Dateien als PDF und wandelt sie um |
+| **Virenscanner** | ClamAV mit wöchentlichem Scan |
+
+- **Haken setzen** installiert das Programm und richtet es ein.
+- **Haken entfernen** fragt nach. Bei „Deinstallieren“ verschwinden das Programm, seine Paketquelle, die Anmeldung und alle lokalen Dateien. Was in deinem Konto beim Anbieter liegt, bleibt.
+- **Claude:** Der Ordner `~/Claude` mit Arbeitsdateien bleibt immer. `~/.claude` mit Skills und Verläufen von Claude Code geht nur mit, wenn du es in der Rückfrage ankreuzt.
+- **Google Chrome** geht mit der letzten Web-App, aber nur, wenn Wichtel es mitgebracht hat und du es nicht als Browser benutzt.
+- **Passwort:** Wo Pakete installiert oder entfernt werden, fragt das System nach deinem Passwort.
+- **Im Terminal:** `systempflege-programme --status`, `systempflege-programme hinzufuegen muse`, `systempflege-programme entfernen muse` (ohne Rückfrage).
 
 ## Fenster und Symbol in der Leiste
 
-Rechts in der Leiste sitzt immer ein kleiner Wichtel. Er startet mit der Anmeldung.
+Rechts in der Leiste sitzt immer ein kleiner Wichtel. Er startet mit der Anmeldung, wenn du das nicht unter „Allgemein“ abschaltest.
 
 - **Öffnen:** Klick auf das Symbol und „Wichtel öffnen“, Doppelklick oder über das Startmenü.
 - **X im Fenster:** schließt nur das Fenster, das Symbol bleibt.
@@ -83,13 +102,13 @@ Rechts in der Leiste sitzt immer ein kleiner Wichtel. Er startet mit der Anmeldu
 
 ## Claude Desktop
 
-- **Installation:** über Anthropics offizielle apt-Quelle, mit geprüftem Signaturschlüssel.
-- **Updates:** kommen mit den normalen Systemupdates. Nach einem Update die App bei Gelegenheit neu starten.
+- **Installation:** über den Haken „Claude“, aus Anthropics offizieller apt-Quelle, mit geprüftem Signaturschlüssel.
+- **Updates:** kommen mit den Systemupdates, solange „Dauerhaft aktualisieren“ an ist. Nach einem Update die App bei Gelegenheit neu starten.
 - **Cowork:** Für die Virtualisierung kommt der Benutzer in die Gruppe `kvm`, und das Modul `vhost_vsock` wird geladen. Ohne `/dev/kvm` im BIOS/UEFI „Intel VT-x“ bzw. „AMD-V“ einschalten.
 
 ## Datensicherung
 
-Beim ersten Lauf öffnet sich das Fenster von selbst, später über das Symbol in der Leiste. Unter „Sicherung“ wählst du aus, welche Ordner gesichert werden und wohin.
+Einstellen kannst du sie schon in der Auswahl vor dem ersten Lauf, später unter „Sicherung“. Dort wählst du aus, welche Ordner gesichert werden und wohin.
 
 | | Google Drive | Eigener Ordner |
 |---|---|---|
@@ -108,10 +127,11 @@ Beim ersten Lauf öffnet sich das Fenster von selbst, später über das Symbol i
 Für keinen dieser Dienste gibt es eine offizielle Linux-App. Wichtel richtet sie deshalb als Web-Apps ein: eigenes Fenster, eigenes Symbol, eigener Eintrag im Startmenü. Inoffizielle Nachbauten Dritter kommen bewusst nicht zum Einsatz, weil sie Zugriff auf die Anmeldungen hätten.
 
 - **Unterbau:** Google Chrome aus Googles offizieller Paketquelle, mit geprüftem Schlüssel.
+- **Getrennt:** Jede Web-App hat ihren eigenen Ordner unter `~/.local/share/systempflege/web/`. Sie sehen einander und deinen Browser nicht und lassen sich restlos löschen.
 - **Aktuell:** Chrome kommt mit den Systemupdates, die Dienste selbst liefert der Anbieter immer in der neuesten Fassung.
-- **Anmelden:** je Dienst einmal. Gemini und Drive teilen sich die Google-Anmeldung, WhatsApp koppelst du per QR-Code mit dem Handy.
+- **Anmelden:** je Web-App einmal, auch bei Gemini und Drive getrennt. WhatsApp koppelst du per QR-Code mit dem Handy.
 - **Drive im Dateimanager:** über Ubuntus Online-Konten. Dateien werden beim Öffnen geladen, es gibt keine Offline-Kopien. Ab Ubuntu 26.04 fällt diese Funktion weg, das Drive-Fenster bleibt.
-- **Weitere Web-Apps:** eine Zeile in `dateien/web-apps.liste`.
+- **Weitere Web-Apps:** ein Eintrag in `dateien/programme.json`.
 
 ## PDF-Programm
 
@@ -125,6 +145,7 @@ Für keinen dieser Dienste gibt es eine offizielle Linux-App. Wichtel richtet si
 - **Firewall (ufw):** eingehend gesperrt, schon genutzte Ports bleiben offen.
 - **Kernel und SSH:** maßvolle Kernel-Härtung, kein root-Login per SSH.
 - **Energiemodus ohne Passwort:** Eine eng gefasste `sudo`-Regel erlaubt genau die drei Umschaltbefehle, sonst nichts.
+- **Programme und Updates nur mit Passwort:** Das Fenster darf einen einzigen Verwaltungsbefehl starten (`systempflege-verwalten`), und der nimmt nur feste Wörter an.
 - **Telemetrie und Werbung:** keine Absturzberichte und Nutzungsstatistik an Ubuntu, keine Werbung in apt und im Terminal.
 
 ## Abgeschaltete Autostarts (nur wenn vorhanden)

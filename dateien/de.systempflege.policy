@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN" "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <!-- Erlaubt dem Fenster nur den einen Verwaltungsbefehl, und nur nach Passwortabfrage -->
+  <action id="de.systempflege.verwalten">
+    <description>Programme und Updates verwalten</description>
+    <message>@NAME@ möchte Programme oder Updates auf diesem Rechner ändern</message>
+    <icon_name>de.systempflege.Zeichen-symbolic</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/local/sbin/systempflege-verwalten</annotate>
+  </action>
+</policyconfig>

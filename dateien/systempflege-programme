@@ -1,0 +1,338 @@
+#!/usr/bin/env python3
+"""systempflege-programme – welche Programme ausgewählt sind, und alles, was dafür im Benutzerkonto geschieht.
+
+  systempflege-programme --status            Überblick
+  systempflege-programme hinzufuegen <id>    installieren und einrichten
+  systempflege-programme entfernen <id>      deinstallieren, mit Anmeldung und allen lokalen Dateien, ohne Rückfrage
+                                             (für Claude zusätzlich --mit-claude-code: auch ~/.claude)
+  systempflege-programme --wurzel            Bausteine, die root für die Auswahl installieren muss (für die Einrichtung)
+  systempflege-programme --wurzel-weg        Bausteine, die laut Auswahl weg sollen (für die Einrichtung)
+  systempflege-programme --einrichten        die gespeicherte Auswahl im Benutzerkonto herstellen (für die Einrichtung)
+
+Die Programme stehen in programme.json. Web-Apps laufen in Google Chrome, jede mit eigenem Ordner unter
+~/.local/share/systempflege/web/. Dadurch sind sie voneinander und vom Browser getrennt und lassen sich restlos löschen.
+Root-Rechte braucht nur systempflege-verwalten, das hier über pkexec (Passwortabfrage) gestartet wird.
+"""
+import fcntl
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+HIER = Path(os.path.realpath(__file__)).parent
+GETEILT = Path("/usr/local/share/systempflege")
+HEIM = Path.home()
+KONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or HEIM / ".config")
+DATEN = Path(os.environ.get("XDG_DATA_HOME") or HEIM / ".local/share")
+CACHE = Path(os.environ.get("XDG_CACHE_HOME") or HEIM / ".cache")
+AUSWAHL = KONFIG / "systempflege/auswahl.json"
+WEB, BILDER, EINTRAEGE, AUTOSTART = DATEN / "systempflege/web", DATEN / "systempflege/bilder", DATEN / "applications", KONFIG / "autostart"
+PAKETE = Path("/var/lib/systempflege/pakete")
+VERWALTEN = "/usr/local/sbin/systempflege-verwalten"
+CHROME = "/usr/bin/google-chrome-stable"
+CLAUDE = "/usr/lib/claude-desktop/claude-desktop"
+ABGEBROCHEN = 3
+_datei = HIER / "programme.json"
+PROGRAMME = {p["id"]: p for p in json.loads((_datei if _datei.is_file() else GETEILT / "programme.json").read_text())}
+
+
+def ok(text):
+    print("  ✓", text, flush=True)
+
+
+# ------------------------------------------------------------------ Auswahl
+def gewaehlt():
+    """Gespeicherte Auswahl. Ohne gespeicherte Auswahl gilt: alles."""
+    try:
+        return [i for i in json.loads(AUSWAHL.read_text())["programme"] if i in PROGRAMME]
+    except (OSError, ValueError, KeyError, TypeError):
+        return list(PROGRAMME)
+
+
+def speichern(programme, **einmalig):
+    """einmalig: start (Liste), loeschen (Liste), mit_claude_code – erledigt --einrichten und vergisst es dann."""
+    AUSWAHL.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    neu = AUSWAHL.with_suffix(".neu")
+    neu.write_text(json.dumps({"programme": [i for i in PROGRAMME if i in programme], **einmalig}, ensure_ascii=False, indent=2))
+    neu.replace(AUSWAHL)
+
+
+def eintrag(p):
+    return EINTRAEGE / f"{p['fenster']}.desktop"
+
+
+def installiert(nr):
+    p = PROGRAMME[nr]
+    if p["art"] == "web":
+        return eintrag(p).is_file()
+    return Path({"claude": CLAUDE, "pdf": "/usr/local/bin/dokument-als-pdf", "virenschutz": "/usr/bin/clamscan"}[nr]).exists()
+
+
+def baustein(nr):
+    return "chrome" if PROGRAMME[nr]["art"] == "web" else nr
+
+
+def chrome_ueberfluessig(ohne):
+    """Chrome geht mit der letzten Web-App, aber nur, wenn Wichtel es mitgebracht hat und es niemand als Browser benutzt."""
+    return (PROGRAMME[ohne]["art"] == "web" and (PAKETE / "chrome").is_file() and not (KONFIG / "google-chrome/Default").is_dir()
+            and not any(installiert(i) for i, p in PROGRAMME.items() if p["art"] == "web" and i != ohne))
+
+
+# ------------------------------------------------------------------ Mit dem System starten
+def startdatei(nr):      # Claude pflegt seinen eigenen Eintrag. Derselbe Name hält beide Schalter im Gleichklang.
+    return AUTOSTART / ("claude-desktop.desktop" if nr == "claude" else f"wichtel-{nr}.desktop")
+
+
+def startet(nr):
+    try:
+        text = startdatei(nr).read_text()
+    except OSError:
+        return False
+    return not re.search(r"^(Hidden\s*=\s*true|X-GNOME-Autostart-enabled\s*=\s*false)\s*$", text, re.M | re.I)
+
+
+def start_setzen(nr, an):
+    if not an:
+        startdatei(nr).unlink(missing_ok=True)
+        return
+    p = PROGRAMME[nr]
+    befehl = f'"{CLAUDE}" --startup' if nr == "claude" else web_befehl(p)
+    AUTOSTART.mkdir(parents=True, exist_ok=True)
+    startdatei(nr).write_text(f"[Desktop Entry]\nType=Application\nName={p['name']}\nExec={befehl}\nX-GNOME-Autostart-enabled=true\n")
+
+
+# ------------------------------------------------------------------ Web-Apps
+def web_befehl(p):
+    return (f'{CHROME} "--user-data-dir={WEB / p["id"]}" --no-first-run --no-default-browser-check --app={p["adresse"]}')
+
+
+def bild_holen(p):
+    da = [b for b in BILDER.glob(p["id"] + ".*") if b.stat().st_size]
+    if da:
+        return str(da[0])
+    import urllib.request       # erst hier, damit das Symbol in der Leiste schlank bleibt
+    for adresse in p["symbole"]:
+        try:
+            anfrage = urllib.request.Request(adresse, headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64)"})
+            daten = urllib.request.urlopen(anfrage, timeout=30).read(5_000_000)
+        except (OSError, ValueError):
+            continue
+        endung = ("png" if daten.startswith(b"\x89PNG") else "ico" if daten.startswith(b"\0\0\1\0")
+                  else "svg" if b"<svg" in daten[:2000] else None)
+        if endung:
+            BILDER.mkdir(parents=True, exist_ok=True)
+            ziel = BILDER / f"{p['id']}.{endung}"
+            ziel.write_bytes(daten)
+            return str(ziel)
+    return "google-chrome"
+
+
+def web_einrichten(p):
+    EINTRAEGE.mkdir(parents=True, exist_ok=True)
+    WEB.mkdir(parents=True, exist_ok=True, mode=0o700)
+    eintrag(p).write_text(
+        f"[Desktop Entry]\nType=Application\nName={p['name']}\nComment={p['text']}\nExec={web_befehl(p)}\nIcon={bild_holen(p)}\n"
+        f"Terminal=false\nCategories=Network;\nStartupWMClass={p['fenster_x11']}\nX-Systempflege=WebApp\n")
+
+
+# ------------------------------------------------------------------ Dokument als PDF
+PDF_ARTEN = ["application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+             "application/vnd.openxmlformats-officedocument.wordprocessingml.template",
+             "application/vnd.ms-word.document.macroEnabled.12", "application/msword",
+             "application/vnd.oasis.opendocument.text", "application/rtf", "text/rtf"]
+PDF_MARKE = Path(os.environ.get("XDG_STATE_HOME") or HEIM / ".local/state") / "systempflege/dokumentleser-eingerichtet"
+PDF_SKRIPT = DATEN / "nautilus/scripts/Als PDF speichern"
+
+
+def pdf_einrichten():
+    if shutil.which("nautilus"):        # Rechtsklick-Eintrag im Dateimanager immer auf aktuellem Stand halten
+        PDF_SKRIPT.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(GETEILT / "pdf/nautilus-als-pdf-speichern", PDF_SKRIPT)
+        PDF_SKRIPT.chmod(0o755)
+    if PDF_MARKE.is_file():             # eigene spätere Änderungen an den Standardprogrammen bleiben unangetastet
+        return
+    subprocess.run(["xdg-mime", "default", "dokument-als-pdf.desktop", *PDF_ARTEN], check=False)
+    if shutil.which("okular"):
+        subprocess.run(["xdg-mime", "default", "org.kde.okular.desktop", "application/pdf"], check=False)
+        kw = shutil.which("kwriteconfig6") or shutil.which("kwriteconfig5")
+        if kw:
+            subprocess.run([kw, "--file", "okularrc", "--group", "General", "--key", "ShowWelcomeScreen", "false"], check=False)
+    elif shutil.which("evince"):
+        subprocess.run(["xdg-mime", "default", "org.gnome.Evince.desktop", "application/pdf"], check=False)
+    PDF_MARKE.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    PDF_MARKE.write_text(time.strftime("%F %T\n"))
+
+
+def standard_austragen(muster):
+    """Einträge eines entfernten Programms aus den Standardprogrammen streichen."""
+    for datei in (KONFIG / "mimeapps.list", EINTRAEGE / "mimeapps.list"):
+        if not datei.is_file():
+            continue
+        zeilen = []
+        for z in datei.read_text().splitlines():
+            art, gleich, programme = z.partition("=")
+            vorher = [x for x in programme.split(";") if x]
+            rest = [x for x in vorher if not re.fullmatch(muster, x)]
+            if gleich and len(rest) != len(vorher):
+                if not rest:
+                    continue
+                z = f"{art}=" + ";".join(rest) + ";"
+            zeilen.append(z)
+        datei.write_text("\n".join(zeilen) + "\n")
+
+
+# ------------------------------------------------------------------ Lokale Dateien löschen
+def weg(pfad):
+    """Löscht einen Ordner oder eine Datei. Nur innerhalb des persönlichen Ordners und nie über eine Verknüpfung hinaus."""
+    pfad = Path(pfad)
+    if HEIM not in pfad.parents:
+        raise ValueError(f"außerhalb des persönlichen Ordners: {pfad}")
+    if pfad.is_symlink() or pfad.is_file():
+        pfad.unlink()
+    elif pfad.is_dir():
+        shutil.rmtree(pfad, ignore_errors=True)
+        if pfad.exists():               # ein Programm hat beim Beenden noch etwas geschrieben
+            time.sleep(1)
+            shutil.rmtree(pfad)
+
+
+def lokal_loeschen(nr, mit_claude_code=False):
+    p = PROGRAMME[nr]
+    start_setzen(nr, False)
+    if p["art"] == "web":
+        for signal in ("-TERM", "-KILL"):
+            if subprocess.run(["pkill", signal, "-u", str(os.getuid()), "-f", "--", f"--user-data-dir={re.escape(str(WEB / nr))}( |$)"],
+                              check=False).returncode == 0:
+                time.sleep(2)
+        weg(WEB / nr)
+        for b in BILDER.glob(nr + ".*"):
+            b.unlink()
+        eintrag(p).unlink(missing_ok=True)
+        for ordner in (WEB, BILDER, WEB.parent):
+            if ordner.is_dir() and not any(ordner.iterdir()):
+                ordner.rmdir()
+    elif nr == "claude":
+        weg(KONFIG / "Claude")
+        weg(CACHE / "Claude")
+        for muster in ("*/NativeMessagingHosts/com.anthropic.claude_browser_extension.json", "*/*/NativeMessagingHosts/com.anthropic.claude_browser_extension.json"):
+            for f in KONFIG.glob(muster):
+                f.unlink()
+        for f in EINTRAEGE.glob("com.anthropic.Claude*.desktop"):
+            f.unlink()
+        standard_austragen(r"com\.anthropic\.Claude.*\.desktop")
+        if mit_claude_code:
+            weg(HEIM / ".claude")
+            for f in HEIM.glob(".claude.json*"):
+                weg(f)
+    elif nr == "pdf":
+        PDF_SKRIPT.unlink(missing_ok=True)
+        PDF_MARKE.unlink(missing_ok=True)
+        weg(CACHE / "dokument-als-pdf")
+        standard_austragen(r"dokument-als-pdf\.desktop")
+
+
+# ------------------------------------------------------------------ Einzelne Programme ändern (vom Fenster aufgerufen)
+def verwalten(*befehl):
+    """0 = erledigt, 1 = fehlgeschlagen, 3 = Passwortabfrage abgebrochen"""
+    rc = subprocess.run(["pkexec", VERWALTEN, *befehl], check=False).returncode
+    if rc == 127:
+        print("  ! Dafür braucht es das Passwort eines Verwalters.", flush=True)
+    return ABGEBROCHEN if rc == 126 else int(rc != 0)
+
+
+def benutzerteil(nr):
+    if PROGRAMME[nr]["art"] == "web":
+        web_einrichten(PROGRAMME[nr])
+    elif nr == "pdf":
+        pdf_einrichten()
+
+
+def allein():
+    """Nur eine Änderung zur Zeit. Die Sperre endet mit dem Programm."""
+    AUSWAHL.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    sperre = open(AUSWAHL.with_suffix(".sperre"), "w")
+    fcntl.flock(sperre, fcntl.LOCK_EX)
+    return sperre
+
+
+def hinzufuegen(nr):
+    noetig = not Path(CHROME).exists() if PROGRAMME[nr]["art"] == "web" else not installiert(nr)
+    rc = verwalten("installieren", baustein(nr)) if noetig else 0
+    if rc == 0:
+        benutzerteil(nr)
+        speichern([*gewaehlt(), nr])
+    return rc
+
+
+def entfernen(nr, mit_claude_code=False):
+    if PROGRAMME[nr]["art"] == "web":
+        letzte = chrome_ueberfluessig(nr)
+        rc = verwalten("entfernen", "chrome") if letzte else 0
+        if letzte and rc == 0:          # Absturzberichte und Zwischenspeicher, ein echtes Browser-Profil gibt es dann nicht
+            weg(KONFIG / "google-chrome")
+            weg(CACHE / "google-chrome")
+    else:
+        rc = verwalten("entfernen", nr) if installiert(nr) else 0
+    if rc == 0:
+        lokal_loeschen(nr, mit_claude_code)
+        speichern([i for i in gewaehlt() if i != nr])
+    return rc
+
+
+# ------------------------------------------------------------------ Einrichtung
+def einrichten():
+    try:
+        einmalig = json.loads(AUSWAHL.read_text())
+    except (OSError, ValueError):
+        einmalig = {}
+    auswahl = gewaehlt()
+    for nr in einmalig.get("loeschen", []):
+        if nr in PROGRAMME and nr not in auswahl:
+            lokal_loeschen(nr, bool(einmalig.get("mit_claude_code")))
+            ok(f"{PROGRAMME[nr]['name']} entfernt, mit allen lokalen Dateien.")
+    namen = []
+    for nr in auswahl:
+        p = PROGRAMME[nr]
+        if not (Path(CHROME).exists() if p["art"] == "web" else installiert(nr)):
+            print(f"  ! {p['name']} fehlt noch und wird beim nächsten Lauf nachgeholt.", flush=True)
+            continue
+        benutzerteil(nr)
+        namen.append(p["name"])
+        if "start" in einmalig and p["startbar"]:
+            start_setzen(nr, nr in einmalig["start"])
+    speichern(auswahl)
+    subprocess.run(["update-desktop-database", "-q", str(EINTRAEGE)], check=False, stderr=subprocess.DEVNULL)
+    ok("Bereit: " + (", ".join(namen) or "nur die Pflege des Systems") + ".")
+    return 0
+
+
+def status():
+    for nr, p in PROGRAMME.items():
+        print(f"{p['name'] + ':':<18}{'installiert' if installiert(nr) else 'nicht installiert'}{', startet mit dem System' if startet(nr) else ''}")
+    return 0
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if a == ["--status"]:
+        sys.exit(status())
+    if a == ["--wurzel"]:
+        print(*dict.fromkeys(baustein(i) for i in gewaehlt()))
+        sys.exit(0)
+    if a == ["--wurzel-weg"]:
+        try:
+            loeschen = [i for i in json.loads(AUSWAHL.read_text()).get("loeschen", []) if i in PROGRAMME and i not in gewaehlt()]
+        except (OSError, ValueError):
+            loeschen = []
+        print(*[i for i in loeschen if PROGRAMME[i]["art"] != "web"])
+        sys.exit(0)
+    if a == ["--einrichten"]:
+        sys.exit(einrichten())
+    if len(a) >= 2 and a[0] in ("hinzufuegen", "entfernen") and a[1] in PROGRAMME:
+        _sperre = allein()
+        sys.exit(hinzufuegen(a[1]) if a[0] == "hinzufuegen" else entfernen(a[1], a[2:] == ["--mit-claude-code"]))
+    sys.exit(__doc__)

@@ -31,7 +31,7 @@ abschnitt "Werkzeuge vorhanden";  for t in unattended-upgrade snap flatpak fwupd
 abschnitt "Claude Desktop";       dpkg-query -W -f='${Version}\n' claude-desktop 2>/dev/null || echo "nicht installiert"
                                   id -nG | tr ' ' '\n' | grep -x kvm || echo "nicht in Gruppe kvm"
                                   ls -l /dev/kvm /dev/vhost-vsock 2>&1
-abschnitt "Web-Apps";             dpkg-query -W -f='Chrome ${Version}\n' google-chrome-stable 2>/dev/null; grep -ls '^X-Systempflege=WebApp' /usr/local/share/applications/*.desktop; ls -la /usr/local/share/systempflege/symbole 2>/dev/null
+abschnitt "Programme";            dpkg-query -W -f='Chrome ${Version}\n' google-chrome-stable 2>/dev/null; systempflege-programme --status 2>/dev/null; cat ~/.config/systempflege/auswahl.json /var/lib/systempflege/pakete/* 2>/dev/null; du -sh ~/.local/share/systempflege/web/* 2>/dev/null
 abschnitt "Datensicherung";       systempflege-sicherung --status 2>/dev/null; cat ~/.config/systempflege/sicherung.json ~/.local/state/systempflege/sicherung-stand.json 2>/dev/null
                                   for k in backend periodic periodic-period delete-after last-backup include-list; do echo "Déjà Dup $k: $(gsettings get org.gnome.DejaDup $k 2>/dev/null)"; done
 abschnitt "Firewall";             systemctl is-active ufw firewalld 2>&1; sudo -n ufw status verbose 2>/dev/null
