@@ -11,7 +11,7 @@ Please never publish names, email addresses, computer names, IP addresses or log
 ### Report a bug
 
 - **Security holes:** not in public, see [SECURITY.md](SECURITY.md).
-- **Everything else:** as an [issue](https://github.com/florianbottermann-noga/systempflege_ubuntu/issues). What did you do, what should have happened, what happened instead? Please add the versions of Wichtel and Ubuntu.
+- **Everything else:** as an [issue](https://github.com/FlorianBottermann-Noga/Wichtel/issues). What did you do, what should have happened, what happened instead? Please add the versions of Wichtel and Ubuntu.
 
 ### Contribute code
 
@@ -50,7 +50,7 @@ Bitte nie Namen, E-Mail-Adressen, Rechnernamen, IP-Adressen oder Protokolle mit 
 ### Fehler melden
 
 - **Sicherheitslücken** nicht öffentlich melden, siehe [SECURITY.md](SECURITY.md).
-- **Alles andere** als [Issue](https://github.com/florianbottermann-noga/systempflege_ubuntu/issues): Was hast du gemacht, was sollte passieren, was ist passiert? Dazu die Fassung von Wichtel und von Ubuntu.
+- **Alles andere** als [Issue](https://github.com/FlorianBottermann-Noga/Wichtel/issues): Was hast du gemacht, was sollte passieren, was ist passiert? Dazu die Fassung von Wichtel und von Ubuntu.
 
 ### Code beitragen
 

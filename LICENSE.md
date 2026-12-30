@@ -1,7 +1,7 @@
 Wichtel
 Copyright 2026 Florian Bottermann-Noga (SlowAutomatics)
 
-Required Notice: Copyright 2026 Florian Bottermann-Noga (SlowAutomatics). Wichtel, developed with Claude (Anthropic). https://github.com/florianbottermann-noga/systempflege_ubuntu
+Required Notice: Copyright 2026 Florian Bottermann-Noga (SlowAutomatics). Wichtel, developed with Claude (Anthropic). https://github.com/FlorianBottermann-Noga/Wichtel
 
 **English**
 

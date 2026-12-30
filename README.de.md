@@ -18,7 +18,7 @@ Kein Konto, keine Statistik, kein Terminal-Wissen nötig. Kostenlos für alles, 
 Du brauchst Ubuntu 24.04 oder neuer. Öffne ein Terminal (Strg + Alt + T), füge diese Zeile ein und drücke Enter:
 
 ```bash
-bash <(wget -qO- https://raw.githubusercontent.com/florianbottermann-noga/systempflege_ubuntu/main/installieren.sh)
+bash <(wget -qO- https://raw.githubusercontent.com/FlorianBottermann-Noga/Wichtel/main/installieren.sh)
 ```
 
 Das Terminal fragt einmal nach deinem Passwort. Danach öffnet sich ein Fenster. Dort wählst du aus, was Wichtel tun soll. Erst wenn du auf „Speichern und loslegen“ klickst, wird etwas umgestellt.
@@ -78,7 +78,7 @@ Eine Sicherheitslücke gefunden? Bitte so melden: [SECURITY.md](SECURITY.md)
 
 ## Mitmachen
 
-[Fehler und Ideen](https://github.com/florianbottermann-noga/systempflege_ubuntu/issues) sind willkommen, Code auch. Wie das geht, steht in [CONTRIBUTING.md](CONTRIBUTING.md). Was sich geändert hat, steht in [CHANGELOG.md](CHANGELOG.md).
+[Fehler und Ideen](https://github.com/FlorianBottermann-Noga/Wichtel/issues) sind willkommen, Code auch. Wie das geht, steht in [CONTRIBUTING.md](CONTRIBUTING.md). Was sich geändert hat, steht in [CHANGELOG.md](CHANGELOG.md).
 
 ## Lizenz
 

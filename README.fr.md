@@ -18,7 +18,7 @@ Pas de compte, pas de statistiques, aucune connaissance du terminal. Gratuit pou
 Il te faut Ubuntu 24.04 ou plus récent. Ouvre un terminal (Ctrl + Alt + T), colle cette ligne et appuie sur Entrée :
 
 ```bash
-bash <(wget -qO- https://raw.githubusercontent.com/florianbottermann-noga/systempflege_ubuntu/main/installieren.sh)
+bash <(wget -qO- https://raw.githubusercontent.com/FlorianBottermann-Noga/Wichtel/main/installieren.sh)
 ```
 
 Le terminal demande une fois ton mot de passe. Ensuite, une fenêtre s’ouvre où tu choisis ce que Wichtel doit faire. Rien n’est modifié tant que tu n’as pas cliqué sur « Enregistrer et démarrer ».
@@ -78,7 +78,7 @@ Tu as trouvé une faille de sécurité ? Signale-la ainsi : [SECURITY.md](SECU
 
 ## Participer
 
-Les [bugs et les idées](https://github.com/florianbottermann-noga/systempflege_ubuntu/issues) sont les bienvenus, le code aussi. La marche à suivre est dans [CONTRIBUTING.md](CONTRIBUTING.md). Ce qui a changé est dans [CHANGELOG.md](CHANGELOG.md).
+Les [bugs et les idées](https://github.com/FlorianBottermann-Noga/Wichtel/issues) sont les bienvenus, le code aussi. La marche à suivre est dans [CONTRIBUTING.md](CONTRIBUTING.md). Ce qui a changé est dans [CHANGELOG.md](CHANGELOG.md).
 
 ## Licence
 

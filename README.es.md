@@ -18,7 +18,7 @@ Sin cuenta, sin estadísticas, sin saber usar el terminal. Gratis para todo lo q
 Necesitas Ubuntu 24.04 o posterior. Abre un terminal (Ctrl + Alt + T), pega esta línea y pulsa Intro:
 
 ```bash
-bash <(wget -qO- https://raw.githubusercontent.com/florianbottermann-noga/systempflege_ubuntu/main/installieren.sh)
+bash <(wget -qO- https://raw.githubusercontent.com/FlorianBottermann-Noga/Wichtel/main/installieren.sh)
 ```
 
 El terminal pide tu contraseña una vez. Después se abre una ventana en la que eliges qué debe hacer Wichtel. No se cambia nada hasta que haces clic en “Guardar y empezar”.
@@ -78,7 +78,7 @@ Todo está explicado en la [ayuda](hilfe/es.md), de forma breve y con palabras s
 
 ## Participar
 
-Los [errores y las ideas](https://github.com/florianbottermann-noga/systempflege_ubuntu/issues) son bienvenidos, el código también. Cómo se hace está en [CONTRIBUTING.md](CONTRIBUTING.md). Lo que ha cambiado está en [CHANGELOG.md](CHANGELOG.md).
+Los [errores y las ideas](https://github.com/FlorianBottermann-Noga/Wichtel/issues) son bienvenidos, el código también. Cómo se hace está en [CONTRIBUTING.md](CONTRIBUTING.md). Lo que ha cambiado está en [CHANGELOG.md](CHANGELOG.md).
 
 ## Licencia
 

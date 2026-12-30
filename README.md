@@ -18,7 +18,7 @@ No account, no statistics, no terminal skills needed. Free for everything that i
 You need Ubuntu 24.04 or newer. Open a terminal (Ctrl + Alt + T), paste this line and press Enter:
 
 ```bash
-bash <(wget -qO- https://raw.githubusercontent.com/florianbottermann-noga/systempflege_ubuntu/main/installieren.sh)
+bash <(wget -qO- https://raw.githubusercontent.com/FlorianBottermann-Noga/Wichtel/main/installieren.sh)
 ```
 
 The terminal asks for your password once. Then a window opens where you choose what Wichtel should do. Nothing is changed until you click “Save and start”.
@@ -78,7 +78,7 @@ Found a security hole? Please report it like this: [SECURITY.md](SECURITY.md)
 
 ## Contribute
 
-[Bugs and ideas](https://github.com/florianbottermann-noga/systempflege_ubuntu/issues) are welcome, so is code. How it works is in [CONTRIBUTING.md](CONTRIBUTING.md). What has changed is in [CHANGELOG.md](CHANGELOG.md).
+[Bugs and ideas](https://github.com/FlorianBottermann-Noga/Wichtel/issues) are welcome, so is code. How it works is in [CONTRIBUTING.md](CONTRIBUTING.md). What has changed is in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
