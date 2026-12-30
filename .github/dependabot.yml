@@ -1,0 +1,11 @@
+# Neue Fassungen der GitHub-Aktionen einmal im Monat, gesammelt in einem Pull Request. Die Aktionen
+# stehen mit fester Prüfsumme in den Abläufen und würden sonst still veralten.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      aktionen:
+        patterns: ["*"]

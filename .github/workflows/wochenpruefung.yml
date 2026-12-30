@@ -1,0 +1,85 @@
+name: Wochenprüfung
+
+# Wichtel holt Programme bei ihren Anbietern: Claude, ChatGPT, Chrome und Alias. Ändert dort jemand einen Schlüssel,
+# eine Paketquelle oder den Namen einer Datei, merkt das hier sonst niemand. Deshalb jede Woche und nach jeder Änderung
+# am Verwalter: jedes Programm auf einem frischen Ubuntu installieren und wieder entfernen, mit Wichtels eigenem Weg.
+on:
+  schedule:
+    - cron: "17 5 * * 5"
+  push:
+    paths: [".github/workflows/wochenpruefung.yml", "dateien/systempflege-verwalten", "dateien/gemeinsam.sh", "dateien/chatgpt.asc"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wochenpruefung-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  programme:
+    name: ${{ matrix.programm }} installieren und entfernen
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { programm: alias, paket: slowautomatics-alias }
+          - { programm: claude, paket: claude-desktop }
+          - { programm: chatgpt, paket: chatgpt }
+          - { programm: chrome, paket: google-chrome-stable }
+    env:
+      PROGRAMM: ${{ matrix.programm }}
+      PAKET: ${{ matrix.paket }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Wichtels Grundlagen ablegen
+        run: |
+          # Der Rechner von GitHub bringt Chrome schon mit
+          sudo apt-get purge -y -q google-chrome-stable >/dev/null 2>&1 || true
+          sudo rm -f /etc/apt/sources.list.d/google-chrome.*
+          sudo mkdir -p /usr/local/share/systempflege
+          sudo cp -r dateien/. /usr/local/share/systempflege/
+      - name: Installieren
+        run: |
+          set -euo pipefail
+          sudo bash dateien/systempflege-verwalten installieren "$PROGRAMM"
+          dpkg-query -W -f='${Package} ${Version} ${Status}\n' "$PAKET" | grep 'install ok installed'
+      - name: Es ist die neueste Fassung von Alias
+        if: matrix.programm == 'alias'
+        run: |
+          set -euo pipefail
+          soll=$(basename "$(curl -fsSLI --retry 3 -o /dev/null -w '%{url_effective}' https://github.com/FlorianBottermann-Noga/Alias/releases/latest)")
+          test "v$(dpkg-query -W -f='${Version}' "$PAKET")" = "$soll"
+      - name: Entfernen
+        run: |
+          set -euo pipefail
+          sudo bash dateien/systempflege-verwalten entfernen "$PROGRAMM"
+          if dpkg-query -W -f='${Status}' "$PAKET" 2>/dev/null | grep -q 'install ok installed'; then echo "::error::$PAKET ist noch da"; exit 1; fi
+
+  # Ein Lauf nach Zeitplan hat keinen Zuschauer: Schlägt er fehl, steht es als Issue im Repository
+  # (eines, das offen bleibt, bis es jemand schließt). Einzelheiten stehen nur im Lauf.
+  melden:
+    name: Fehlschlag melden
+    needs: [programme]
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Issue anlegen oder ergänzen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          LAUF: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          titel='Wochenprüfung fehlgeschlagen'
+          text="Die wöchentliche Prüfung hat etwas gefunden. Einzelheiten: $LAUF"
+          nummer=$(gh issue list --state open --limit 200 --json number,title | jq -r --arg t "$titel" '[.[] | select(.title == $t)][0].number // empty')
+          if [ -n "$nummer" ]; then gh issue comment "$nummer" --body "$text"; else gh issue create --title "$titel" --body "$text"; fi
