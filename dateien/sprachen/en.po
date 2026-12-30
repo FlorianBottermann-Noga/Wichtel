@@ -258,8 +258,8 @@ msgid "nein = Bluetooth-Dienst abschalten"
 msgstr "nein (no) = turn off the Bluetooth service"
 
 #: lib/root-einrichtung.sh
-msgid "Weitere fremde Paketquellen (Rechnername), deren Updates automatisch kommen, mehrere mit Leerzeichen; Claude und Chrome sind immer dabei"
-msgstr "More third-party package sources (host names) to update automatically, separated by spaces; Claude and Chrome are always included"
+msgid "Weitere fremde Paketquellen (Rechnername), deren Updates automatisch kommen, mehrere mit Leerzeichen; Claude, ChatGPT und Chrome sind immer dabei"
+msgstr "More third-party package sources (host name) whose updates come automatically, several with spaces; Claude, ChatGPT and Chrome are always included"
 
 #: lib/root-einrichtung.sh
 msgid "Wichtel ist installiert: Fenster und Symbol in der Leiste."
@@ -288,6 +288,14 @@ msgstr "Removing apps you deselected"
 #: lib/root-einrichtung.sh programme.json
 msgid "Claude"
 msgstr "Claude"
+
+#: lib/root-einrichtung.sh
+msgid "ChatGPT, lädt rund 540 MB"
+msgstr "ChatGPT, downloads about 540 MB"
+
+#: lib/root-einrichtung.sh
+msgid "Alias, lädt rund 200 MB"
+msgstr "Alias, downloads about 200 MB"
 
 #: lib/root-einrichtung.sh
 msgid "Google Chrome für die Web-Apps"
@@ -439,12 +447,32 @@ msgid "Das Programm, die Anmeldung und alle lokalen Dateien werden gelöscht, au
 msgstr "The app, the login and all local files will be deleted, including files from Cowork that exist only there. Chats in your Claude account stay."
 
 #: programme.json
+msgid "Auch Einstellungen, Skills und Verläufe von Claude Code löschen (~/.claude)"
+msgstr "Also delete settings, skills and history of Claude Code (~/.claude)"
+
+#: programme.json
+msgid "ChatGPT"
+msgstr "ChatGPT"
+
+#: programme.json
+msgid "KI-Assistent von OpenAI, noch eine Vorschau, lädt rund 540 MB"
+msgstr "AI assistant by OpenAI, still a preview, downloads about 540 MB"
+
+#: programme.json
+msgid "Das Programm, die Anmeldung und alle lokalen Dateien werden gelöscht. Was in deinem OpenAI-Konto liegt, bleibt."
+msgstr "The app, the login and all local files are deleted. Whatever is in your OpenAI account stays."
+
+#: programme.json
+msgid "Auch Einstellungen, Verläufe und Anmeldung von Codex löschen (~/.codex)"
+msgstr "Also delete settings, histories and login of Codex (~/.codex)"
+
+#: programme.json
 msgid "Meta Muse"
 msgstr "Meta Muse"
 
 #: programme.json
-msgid "KI-Agent von Meta"
-msgstr "AI agent by Meta"
+msgid "KI-Agent von Meta, läuft in Google Chrome"
+msgstr "AI agent by Meta, runs in Google Chrome"
 
 #: programme.json
 msgid "Das Programm, die Anmeldung und alle lokalen Dateien werden gelöscht. Was in deinem Meta-Konto liegt, bleibt."
@@ -455,8 +483,8 @@ msgid "Google Gemini"
 msgstr "Google Gemini"
 
 #: programme.json
-msgid "KI-Assistent von Google"
-msgstr "AI assistant by Google"
+msgid "KI-Assistent von Google, läuft in Google Chrome"
+msgstr "AI assistant by Google, runs in Google Chrome"
 
 #: programme.json
 msgid "Das Programm, die Anmeldung und alle lokalen Dateien werden gelöscht. Was in deinem Google-Konto liegt, bleibt."
@@ -467,8 +495,8 @@ msgid "Lokale KI"
 msgstr "Local AI"
 
 #: programme.json
-msgid "Gemma 4, bleibt ganz auf diesem Rechner, lädt rund 7 GB"
-msgstr "Gemma 4, stays entirely on this computer, downloads about 7 GB"
+msgid "Gemma 4 von Google, bleibt ganz auf diesem Rechner, lädt rund 7 GB"
+msgstr "Gemma 4 by Google, stays entirely on this computer, downloads about 7 GB"
 
 #: programme.json
 msgid "Das Programm, das Sprachmodell und alle Gespräche mit der lokalen KI werden gelöscht. Sie liegen nur auf diesem Rechner und sind danach weg. Bereits abgelegte Belege bleiben."
@@ -482,13 +510,25 @@ msgstr "Always keep ready"
 msgid "Belegt rund 5 GB Arbeitsspeicher. Sonst läuft sie nur, solange ihr Fenster offen ist."
 msgstr "Uses about 5 GB of memory. Otherwise it only runs while its window is open."
 
+#: programme.json
+msgid "Alias"
+msgstr "Alias"
+
+#: programme.json
+msgid "Browser für KI-Dienste, ersetzt persönliche Daten durch Platzhalter, lädt rund 200 MB"
+msgstr "Browser for AI services, replaces personal data with placeholders, downloads about 200 MB"
+
+#: programme.json
+msgid "Das Programm, alle Anmeldungen darin und alle lokalen Dateien werden gelöscht, auch die Dokumente in der Bibliothek von Alias. Sie liegen nur auf diesem Rechner und sind danach weg."
+msgstr "The app, all logins in it and all local files are deleted, including the documents in the library of Alias. They only exist on this computer and are gone afterwards."
+
 #: programme.json systempflege-app
 msgid "Google Drive"
 msgstr "Google Drive"
 
 #: programme.json
-msgid "Deine Dateien bei Google"
-msgstr "Your files at Google"
+msgid "Deine Dateien bei Google, läuft in Google Chrome"
+msgstr "Your files at Google, runs in Google Chrome"
 
 #: programme.json
 msgid "Das Programm, die Anmeldung und alle lokalen Dateien werden gelöscht. Deine Dateien in Google Drive bleiben, auch vorhandene Sicherungen."
@@ -499,24 +539,24 @@ msgid "WhatsApp Web"
 msgstr "WhatsApp Web"
 
 #: programme.json
-msgid "Nachrichten und Anrufe"
-msgstr "Messages and calls"
+msgid "Nachrichten und Anrufe, läuft in Google Chrome"
+msgstr "Messages and calls, runs in Google Chrome"
 
 #: programme.json
 msgid "Das Programm, die Verknüpfung mit dem Handy und alle lokalen Dateien werden gelöscht. Deine Chats auf dem Handy bleiben."
 msgstr "The app, the link to your phone and all local files will be deleted. Your chats on the phone stay."
 
 #: programme.json
-msgid "Öffnet Word-Dateien als PDF und wandelt sie um"
-msgstr "Opens Word files as PDF and converts them"
+msgid "Öffnet Word-Dateien als PDF und wandelt sie um, mit LibreOffice"
+msgstr "Opens Word files as PDF and converts them, with LibreOffice"
 
 #: programme.json
 msgid "Das Programm und der unsichtbare Umwandler im Hintergrund werden gelöscht. Deine Dokumente bleiben."
 msgstr "The app and the invisible converter in the background will be deleted. Your documents stay."
 
 #: programme.json
-msgid "Prüft deine Dateien auf Schadsoftware"
-msgstr "Checks your files for malware"
+msgid "Prüft deine Dateien auf Schadsoftware, mit ClamAV"
+msgstr "Checks your files for malware, with ClamAV"
 
 #: programme.json
 msgid "ClamAV, die Virendatenbank und die automatische Prüfung werden gelöscht. Firewall und Sicherheitsupdates bleiben."
@@ -784,6 +824,10 @@ msgid "Ich denke nach …"
 msgstr "I’m thinking …"
 
 #: systempflege-app
+msgid "Haken setzen installiert. Haken entfernen löscht das Programm mit allen lokalen Dateien."
+msgstr "Ticking a box installs. Unticking it deletes the app with all its local files."
+
+#: systempflege-app
 msgid "Neu prüfen"
 msgstr "Check again"
 
@@ -1048,10 +1092,6 @@ msgstr "Yes"
 #: systempflege-app
 msgid "Sicherung: nicht eingerichtet"
 msgstr "Backup: not set up"
-
-#: systempflege-app
-msgid "Haken setzen installiert. Haken entfernen löscht das Programm mit allen lokalen Dateien."
-msgstr "Ticking a box installs. Unticking it deletes the app with all its local files."
 
 #: systempflege-app
 msgid "Einschalten"
@@ -1442,12 +1482,13 @@ msgstr "The setup was ended before it was finished."
 
 #: systempflege-app
 #, python-brace-format
-msgid "{} deinstallieren?"
-msgstr "Uninstall {}?"
+msgid "Weitere Hinweise unter: {}"
+msgstr "More information at: {}"
 
 #: systempflege-app
-msgid "Auch Einstellungen, Skills und Verläufe von Claude Code löschen (~/.claude)"
-msgstr "Also delete settings, skills and history of Claude Code (~/.claude)"
+#, python-brace-format
+msgid "{} deinstallieren?"
+msgstr "Uninstall {}?"
 
 #: systempflege-app
 #, python-brace-format
@@ -1569,6 +1610,10 @@ msgstr "Wichtel is gone"
 #: systempflege-app
 msgid "Nur noch das"
 msgstr "Just this left"
+
+#: systempflege-app
+msgid "Programme, die in Google Chrome laufen, bringen Chrome mit."
+msgstr "Apps that run in Google Chrome bring Chrome with them."
 
 #: systempflege-app
 msgid "Mit dem System starten"
@@ -1914,14 +1959,14 @@ msgstr "Wichtel will be removed, with all apps installed through it. Your own fi
 msgid "Wichtel wird entfernt. Eigene Dateien und Sicherungen bleiben."
 msgstr "Wichtel will be removed. Your own files and backups stay."
 
+#: systempflege-entfernen systempflege-status
+msgid "ja"
+msgstr "yes"
+
 #: systempflege-entfernen
 #, c-format
 msgid "Wirklich entfernen? Dann bitte „%s“ eintippen:"
 msgstr "Really remove it? Then please type “%s”:"
-
-#: systempflege-entfernen systempflege-status
-msgid "ja"
-msgstr "yes"
 
 #: systempflege-entfernen
 msgid "Abgebrochen."
@@ -2335,6 +2380,11 @@ msgstr "Save as PDF"
 #: systempflege-programme
 msgid "Die lokale KI startet nicht. Bitte die Einrichtung erneut ausführen."
 msgstr "The local AI does not start. Please run the setup again."
+
+#: systempflege-programme
+#, python-brace-format
+msgid "{} gibt es nur für Prozessoren von Intel und AMD."
+msgstr "{} is only available for processors by Intel and AMD."
 
 #: systempflege-programme
 #, python-brace-format
@@ -2941,6 +2991,58 @@ msgstr "No hardware virtualisation (/dev/kvm). For Cowork, turn on “Intel VT-x
 #: systempflege-verwalten
 msgid "Claude entfernt."
 msgstr "Claude removed."
+
+#: systempflege-verwalten
+msgid "Der Schlüssel von OpenAI ist falsch. ChatGPT wird ausgelassen."
+msgstr "The key of OpenAI is wrong. ChatGPT is skipped."
+
+#: systempflege-verwalten
+#, c-format
+msgid "Paketquelle von OpenAI eingerichtet (Schlüssel geprüft: %s)."
+msgstr "Package source of OpenAI set up (key verified: %s)."
+
+#: systempflege-verwalten
+msgid "ChatGPT ließ sich nicht installieren."
+msgstr "Could not install ChatGPT."
+
+#: systempflege-verwalten
+#, c-format
+msgid "ChatGPT %s, Updates über die offizielle Quelle."
+msgstr "ChatGPT %s, updates from the official source."
+
+#: systempflege-verwalten
+msgid "ChatGPT entfernt."
+msgstr "ChatGPT removed."
+
+#: systempflege-verwalten
+msgid "Alias gibt es nur für Prozessoren von Intel und AMD."
+msgstr "Alias is only available for processors by Intel and AMD."
+
+#: systempflege-verwalten
+#, c-format
+msgid "Für Alias gibt es Version %s. Beende Alias und starte die Einrichtung dann noch einmal."
+msgstr "Version %s of Alias is available. Quit Alias, then start the setup again."
+
+#: systempflege-verwalten
+msgid "Alias ist gerade nicht abrufbar."
+msgstr "Alias cannot be downloaded right now."
+
+#: systempflege-verwalten
+msgid "Die Prüfsumme von Alias stimmt nicht oder der Download brach ab. Es wurde nichts installiert."
+msgstr "The checksum of Alias is wrong or the download broke off. Nothing was installed."
+
+#: systempflege-verwalten
+msgid "Alias ließ sich nicht installieren."
+msgstr "Could not install Alias."
+
+#: systempflege-verwalten
+#, c-format
+msgid "Alias %s ist bereit. Neue Versionen meldet Alias selbst."
+msgstr "Alias %s is ready. Alias itself tells you about new versions."
+
+#: systempflege-verwalten
+msgid "Alias entfernt."
+msgstr "Alias removed."
 
 #: systempflege-verwalten
 msgid "Der Schlüssel von Google ist nicht abrufbar oder falsch. Die Web-Apps werden ausgelassen."

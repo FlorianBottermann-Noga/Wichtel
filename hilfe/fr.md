@@ -51,7 +51,7 @@ Wichtel comprend tout de suite les phrases courantes. Pour les phrases compliqu�
 ## Mises à jour
 <!-- neu-laden -->
 
-Toutes les six heures, Wichtel regarde s’il y a du nouveau et l’installe : pour Ubuntu, pour les snaps et Flatpaks, pour Claude et pour Chrome. Sur batterie, il attend qu’elle soit chargée à 40 % au moins.
+Toutes les six heures, Wichtel regarde s’il y a du nouveau et l’installe : pour Ubuntu, pour les snaps et Flatpaks, pour Claude, ChatGPT et Chrome. Sur batterie, il attend qu’elle soit chargée à 40 % au moins.
 
 - **Redémarrage :** Certaines mises à jour n’ont d’effet qu’après un redémarrage. Il a lieu la nuit à 4 h 30, et seulement si c’est nécessaire. Si quelqu’un utilise l’ordinateur ou si une sauvegarde est en cours, il attend la nuit suivante. Enregistre quand même toujours ton travail avant de partir. Cela se désactive sous « Général ».
 - **Nouvelle version d’Ubuntu :** C’est toujours toi qui lances le changement de version, par exemple de 24.04 à 26.04. Wichtel te prévient seulement. Relance ensuite la commande d’installation et tout s’accorde à nouveau.
@@ -156,16 +156,30 @@ Si le disque externe n’est pas connecté, il ne se passe rien. Quand tu le bra
 - **Cocher :** Le programme est installé et configuré.
 - **Décocher :** Wichtel demande d’abord. Ensuite, le programme, la connexion et tous les fichiers locaux ont disparu. Ce qui se trouve dans ton compte chez le fournisseur reste.
 - **Déplier une ligne :** Là, tu fixes si un programme démarre avec le système.
+- **Plus d’informations :** Sous chaque programme se trouve la page officielle de son fournisseur. Tu peux y lire ce qu’il fait, ce qu’il coûte et quelles règles s’appliquent.
 
 Quand quelque chose est installé ou supprimé, Ubuntu demande ton mot de passe.
 
 ### Applications web
 
-Pour Muse, Gemini, Drive et WhatsApp, il n’existe pas de programmes officiels pour Linux. Wichtel ouvre donc les vraies pages des fournisseurs dans une fenêtre à part de Google Chrome. Chaque application web a sa propre connexion et ne voit rien des autres ni de ton navigateur.
+Pour Muse, Gemini, Drive et WhatsApp, il n’existe pas de programmes officiels pour Linux. Wichtel ouvre donc les vraies pages des fournisseurs dans une fenêtre à part de Google Chrome. Chaque application web a sa propre connexion et ne voit rien des autres ni de ton navigateur. Chrome arrive avec la première application web et part avec la dernière.
 
 ### Claude
 
 Vient directement de la source de paquets d’Anthropic. Ton dossier « Claude » avec tes fichiers de travail reste toujours quand tu le supprimes.
+
+### ChatGPT
+
+Vient directement de la source de paquets d’OpenAI. Sous Linux, l’application est encore une préversion. Elle télécharge environ 540 Mo et occupe ensuite environ 1,6 Go. Les mises à jour ont à peu près la même taille.
+
+### Alias
+
+Alias est un navigateur pour ChatGPT, Claude, Gemini et d’autres services d’IA. Il remplace les noms, les adresses et d’autres données personnelles par des marqueurs avant que quelque chose ne quitte ton ordinateur. Il vient du même développeur que Wichtel. Vérifie quand même toujours ce qui est envoyé, car Alias peut oublier quelque chose.
+
+- **D’où il vient :** Wichtel télécharge le paquet sur GitHub et compare la somme de contrôle.
+- **Mises à jour :** Ici, elles n’arrivent pas toutes seules, car le paquet n’a pas de signature numérique. Alias te dit quand il y a une nouvelle version. Quitte-le alors et relance la commande d’installation de Wichtel.
+- **Suppression :** Les documents que tu gardes dans Alias sont supprimés aussi.
+- **Processeur :** Alias n’existe que pour les ordinateurs avec Intel ou AMD.
 
 ## IA locale
 <!-- prozessor -->
@@ -282,13 +296,13 @@ Wichtel ne collecte rien sur toi. Il n’y a ni compte, ni statistiques, ni serv
 
 Il ne se connecte à l’extérieur que pour ceci :
 
-- **Mises à jour** d’Ubuntu, Snap, Flatpak, Anthropic et Google
+- **Mises à jour** d’Ubuntu, Snap, Flatpak, Anthropic, OpenAI et Google
 - **Base de données des virus** de ClamAV
-- **GitHub**, une fois par semaine, pour voir s’il y a une nouvelle version
+- **GitHub**, une fois par semaine, pour voir s’il y a une nouvelle version, et pour Alias si tu l’installes
 - **Google Drive**, si tu y sauvegardes
 - **Icônes des applications web**, une fois à l’installation, de Google et des fournisseurs
 
-Pour Claude, Gemini, Muse, Drive et WhatsApp, les règles des fournisseurs s’appliquent.
+Pour Claude, ChatGPT, Gemini, Muse, Drive et WhatsApp, les règles des fournisseurs s’appliquent.
 
 ## Supprimer Wichtel
 <!-- papierkorb -->
@@ -303,4 +317,4 @@ systempflege-entfernen
 - **Continue :** la sauvegarde dans Google Drive, si elle est activée. Elle se désactive dans Déjà Dup
 - **Part aussi :** l’antivirus, l’IA locale et le programme pour les fichiers Word
 - **Reste également :** quelques petits éléments d’Ubuntu comme Déjà Dup et git. Ils ne font rien d’eux-mêmes
-- **À toi de choisir :** Claude et les applications web. Dans le terminal, ils partent avec `--mit-programmen`
+- **À toi de choisir :** Claude, ChatGPT, Alias et les applications web. Dans le terminal, ils partent avec `--mit-programmen`

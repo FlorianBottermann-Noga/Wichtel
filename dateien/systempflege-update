@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # systempflege-update – vollautomatische Aktualisierung für Ubuntu
 # Läuft als root über systempflege-update.timer. Protokoll: journalctl -u systempflege-update
-# Pakete (Ubuntu, Sicherheit, Claude Desktop, Google Chrome) spielt Ubuntus unattended-upgrades ein; Konfiguration:
+# Pakete (Ubuntu, Sicherheit, Claude Desktop, ChatGPT, Google Chrome) spielt Ubuntus unattended-upgrades ein; Konfiguration:
 # /etc/apt/apt.conf.d/52systempflege (schreibt die Einrichtung aus /etc/systempflege.conf).
 set -u
 . /usr/local/share/systempflege/gemeinsam.sh

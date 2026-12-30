@@ -6,7 +6,7 @@
 
 **The good spirit for your Ubuntu computer.** He installs updates, protects, makes backups and helps when you need something. You set him up once and then forget about him. A Wichtel (say “VIKH-tel”) is a small, helpful house gnome in German tales.
 
-- **Up to date:** Ubuntu, snaps, Flatpaks, Claude and Chrome in their latest version, without a click
+- **Up to date:** Ubuntu, snaps, Flatpaks, Claude, ChatGPT and Chrome in their latest version, without a click
 - **Protected:** firewall, virus scan, eight daily checks and a guard that tells you when something secretly settles in
 - **Backed up:** your folders on an external disk or encrypted in Google Drive, with older versions
 - **Helpful:** press Super + W and write in plain words what you want
@@ -52,7 +52,7 @@ With one tick you add Gemma 4, a language model that runs entirely on your compu
 
 ## What else is in it
 
-- **Apps with one tick**, to install and to delete without leftovers: Claude, Meta Muse, Google Gemini, Google Drive, WhatsApp Web, virus scanner
+- **Apps with one tick**, to install and to delete without leftovers: Claude, ChatGPT, Google Gemini, Meta Muse, [Alias](https://github.com/FlorianBottermann-Noga/Alias), Google Drive, WhatsApp Web, virus scanner. Every app comes with a link to the official page of its provider
 - **Three energy modes:** full power, balanced, save energy
 - **Word files** open as PDF with a double-click
 - **Battery care:** charges only up to 80% if the laptop can do it
@@ -63,7 +63,7 @@ Everything is explained in the [help](hilfe/en.md), briefly and in plain words.
 ## Can I trust him?
 
 - **Open:** You can read every line. They are scripts in Bash and Python, nothing is prebuilt or hidden. The comments in the code are in German.
-- **Only verified sources:** Programs come from Ubuntu or directly from the makers, with a verified key.
+- **Only verified sources:** Programs come from Ubuntu or directly from the makers, with a verified key. Only Alias comes with a verified checksum from GitHub instead, and is therefore never updated by itself.
 - **Few rights:** Everything important needs your password. The window may only start a single admin command, and that one only knows fixed words.
 - **No data:** Wichtel has no server of his own. What he connects to is listed under [Your data](hilfe/en.md#your-data).
 - **Reversible:** When you remove him, he takes back his changes.
@@ -72,7 +72,7 @@ Found a security hole? Please report it like this: [SECURITY.md](SECURITY.md)
 
 ## Good to know
 
-- **Tested** with Ubuntu 24.04 and 26.04 on the normal GNOME desktop. The local AI has only been tested on 24.04 so far. Kubuntu and other flavours are planned for, but not checked yet.
+- **Tested** with Ubuntu 24.04 and 26.04 on the normal GNOME desktop. The local AI has only been tested on 24.04 so far, ChatGPT and Alias only without logging in. Kubuntu and other flavours are planned for, but not checked yet.
 - **Languages:** Commands and settings files keep their German names. The English, Spanish and French texts have not been checked by native speakers yet. Corrections are very welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Your own backup:** No program replaces a copy of your most important files in a second place.
 
@@ -84,4 +84,4 @@ Found a security hole? Please report it like this: [SECURITY.md](SECURITY.md)
 
 Wichtel is under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). Privately, in schools, public authorities and charities you may use, change and share him for free. For commercial use you need written permission. Third-party software and trademarks are listed in [hilfe/dritte.en.md](hilfe/dritte.en.md).
 
-Wichtel is an independent project and does not belong to Canonical, Anthropic, Google or Meta. He was made with the help of Claude (Anthropic).
+Wichtel is an independent project and does not belong to Canonical, Anthropic, OpenAI, Google or Meta. He was made with the help of Claude (Anthropic).

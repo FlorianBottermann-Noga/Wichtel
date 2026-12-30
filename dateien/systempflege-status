@@ -26,7 +26,7 @@ fi
 if { grep -qs '^ENABLED=yes' /etc/ufw/ufw.conf && systemctl is-active -q ufw; } || systemctl is-active -q firewalld; then zeile "Firewall" "$(t "an")"
 else zeile "Firewall" "$(t "aus, einschalten mit: %s" "sudo ufw enable")"; fi
 systempflege-programme --status 2>/dev/null
-for p in claude-desktop google-chrome-stable; do dpkg-query -W -f='${Package} ${Version}\n' $p 2>/dev/null; done
+for p in claude-desktop chatgpt slowautomatics-alias google-chrome-stable; do dpkg-query -W -f='${Package} ${Version}\n' $p 2>/dev/null; done
 systempflege-sicherung --status 2>/dev/null
 systempflege-sicherheit 2>/dev/null
 zeile "Ausstehende Pakete" "$(LC_ALL=C apt list --upgradable 2>/dev/null | grep -c '/')"

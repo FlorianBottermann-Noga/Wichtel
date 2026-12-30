@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # systempflege-verwalten – alles, was an Wichtel root braucht. Nimmt nur die festen Wörter an, die hier stehen.
 #
-#   systempflege-verwalten installieren <claude|chrome|gemma|pdf|virenschutz> …
-#   systempflege-verwalten entfernen    <claude|chrome|gemma|pdf|virenschutz> …
+#   systempflege-verwalten installieren <claude|chatgpt|alias|chrome|gemma|pdf|virenschutz> …
+#   systempflege-verwalten entfernen    <claude|chatgpt|alias|chrome|gemma|pdf|virenschutz> …
 #   systempflege-verwalten updates      an | aus
 #   systempflege-verwalten neustart     nachts | nein
 #   systempflege-verwalten firewall     an
@@ -40,6 +40,7 @@ installiere() { # installiere <merkname> <paket> … – merkt sich, was vorher 
   for p in "$@"; do hat "$p" || neu+=("$p"); done
   [ ${#neu[@]} -eq 0 ] && return 0
   "${APT[@]}" install "${neu[@]}" || return 1
+  "${APT[@]}" clean      # die geladenen Pakete braucht niemand mehr, ChatGPT allein belegt 540 MB
   printf '%s\n' "${neu[@]}" >> "$PAKETE/$name"; sort -uo "$PAKETE/$name" "$PAKETE/$name"
 }
 entferne() { # entferne <paket> … – mit allem, was nur dafür da war, aber nie etwas, das jemand bewusst installiert hat
@@ -83,6 +84,64 @@ claude_entfernen() {
   rm -f "$CLAUDE_LISTE" "$CLAUDE_KEY" /etc/modules-load.d/vhost_vsock.conf "$PAKETE/claude"
   if [ -f "$PAKETE/claude-gruppe-kvm" ]; then gpasswd -d "$BENUTZER" kvm >/dev/null 2>&1; rm -f "$PAKETE/claude-gruppe-kvm"; fi
   ok "Claude entfernt."
+}
+
+# ---------------------------------------------------------------- ChatGPT, offizielle Quelle von OpenAI
+# OpenAI legt den öffentlichen Schlüssel nirgends einzeln ab, er steckt nur im Paket. Deshalb liegt er Wichtel bei.
+# Die Paketquelle heißt und lautet genau so, wie das Paket sie selbst anlegt und danach pflegt.
+CHATGPT_FPR=3BFA0E4AE8B8CC16A2D9BA684A3B4A566C4660E4
+CHATGPT_KEY=/usr/share/keyrings/chatgpt-archive-keyring.gpg
+CHATGPT_LISTE=/etc/apt/sources.list.d/chatgpt.sources
+chatgpt_installieren() {
+  if ! hat chatgpt; then
+    quelle_pruefen "file://$GETEILT/chatgpt.asc" "$CHATGPT_FPR" "$CHATGPT_KEY" || { warn "Der Schlüssel von OpenAI ist falsch. ChatGPT wird ausgelassen."; return 1; }
+    printf '### THIS FILE IS AUTOMATICALLY CONFIGURED ###\n# Remove it to opt out of automatic package updates.\nX-Repolib-Name: ChatGPT\nTypes: deb\nURIs: %s\nSuites: stable\nComponents: main\nArchitectures: %s\nSigned-By: %s\n' \
+      https://persistent.oaistatic.com/codex-app-prod/linux/deb "$(dpkg --print-architecture)" "$CHATGPT_KEY" > "$CHATGPT_LISTE"
+    ok "Paketquelle von OpenAI eingerichtet (Schlüssel geprüft: %s)." "$CHATGPT_FPR"
+    "${APT[@]}" update >/dev/null 2>&1
+    installiere chatgpt chatgpt || { rm -f "$CHATGPT_LISTE" "$CHATGPT_KEY"; warn "ChatGPT ließ sich nicht installieren."; return 1; }
+  fi
+  ok "ChatGPT %s, Updates über die offizielle Quelle." "$(dpkg-query -W -f='${Version}' chatgpt)"
+}
+chatgpt_entfernen() {
+  pkill -f '^/usr/lib/chatgpt/' 2>/dev/null; sleep 1
+  entferne chatgpt || return 1
+  rm -rf "$CHATGPT_LISTE" "$CHATGPT_KEY" /etc/default/chatgpt /var/lib/chatgpt "$PAKETE/chatgpt"
+  ok "ChatGPT entfernt."
+}
+
+# ---------------------------------------------------------------- Alias, fertiges Paket aus dem Release auf GitHub
+# Eine Paketquelle mit Schlüssel gibt es nicht. Geprüft wird wie beim offiziellen Installationsbefehl: nur HTTPS, und die
+# Prüfsumme muss stimmen. Ohne Unterschrift spielt Wichtel nichts von allein ein: Eine neue Fassung kommt nur, wenn jemand
+# die Einrichtung selbst startet. Bescheid sagt Alias.
+ALIAS_RELEASES=https://github.com/FlorianBottermann-Noga/Alias/releases
+alias_installieren() {
+  local tmp datei="" fassung="" bisher=""
+  ! hat slowautomatics-alias || bisher=$(dpkg-query -W -f='${Version}' slowautomatics-alias)
+  [ "$(dpkg --print-architecture)" = amd64 ] || { warn "Alias gibt es nur für Prozessoren von Intel und AMD."; return 1; }
+  tmp=$(mktemp -d); chmod 755 "$tmp"      # apt liest das Paket als eigener Benutzer
+  if curl -fsSL --proto '=https' -o "$tmp/summen" "$ALIAS_RELEASES/latest/download/SHA256SUMS.txt"; then
+    datei=$(sed -nE 's/^[0-9a-f]{64}  (slowautomatics-alias_[0-9]+\.[0-9]+\.[0-9]+_amd64\.deb)$/\1/p' "$tmp/summen" | head -1)
+    fassung=${datei#*_}; fassung=${fassung%_*}
+  fi
+  if [ -n "$bisher" ] && { [ -z "$fassung" ] || ! dpkg --compare-versions "$fassung" gt "$bisher"; }; then datei=""
+  elif [ -n "$bisher" ] && pgrep -f '^/opt/SlowAutomatics Alias/' >/dev/null; then warn "Für Alias gibt es Version %s. Beende Alias und starte die Einrichtung dann noch einmal." "$fassung"; datei=""
+  elif [ -z "$datei" ]; then warn "Alias ist gerade nicht abrufbar."; rm -rf "$tmp"; return 1; fi
+  if [ -n "$datei" ]; then
+    if ! curl -fsSL --proto '=https' -o "$tmp/$datei" "$ALIAS_RELEASES/download/v$fassung/$datei" || ! (cd "$tmp" && grep -F "  $datei" summen | sha256sum -c --status) \
+       || [ "$(dpkg-deb -f "$tmp/$datei" Package 2>/dev/null)" != slowautomatics-alias ]; then
+      warn "Die Prüfsumme von Alias stimmt nicht oder der Download brach ab. Es wurde nichts installiert."; rm -rf "$tmp"; return 1
+    fi
+    "${APT[@]}" update >/dev/null 2>&1
+    "${APT[@]}" install "$tmp/$datei" || { warn "Alias ließ sich nicht installieren."; rm -rf "$tmp"; return 1; }
+    [ -n "$bisher" ] || echo slowautomatics-alias > "$PAKETE/alias"
+  fi
+  rm -rf "$tmp"; ok "Alias %s ist bereit. Neue Versionen meldet Alias selbst." "$(dpkg-query -W -f='${Version}' slowautomatics-alias)"
+}
+alias_entfernen() {
+  pkill -f '^/opt/SlowAutomatics Alias/' 2>/dev/null; sleep 1
+  entferne slowautomatics-alias || return 1
+  rm -f "$PAKETE/alias"; ok "Alias entfernt."
 }
 
 # ---------------------------------------------------------------- Google Chrome, Unterbau der Web-Apps
@@ -210,7 +269,7 @@ updates_an() {
   setze UPDATES ja
   # Ubuntus eigene Zeitpläne abschalten, Wichtel ist der einzige Taktgeber (keine doppelten Läufe)
   printf 'APT::Periodic::Update-Package-Lists "0";\nAPT::Periodic::Unattended-Upgrade "0";\nAPT::Periodic::Download-Upgradeable-Packages "0";\nAPT::Periodic::AutocleanInterval "0";\n' > /etc/apt/apt.conf.d/21systempflege-zeitplan
-  # Was Ubuntus unattended-upgrades einspielt: alles von Ubuntu, Claude, Chrome und die Zusatzquellen
+  # Was Ubuntus unattended-upgrades einspielt: alles von Ubuntu, Claude, ChatGPT, Chrome und die Zusatzquellen
   {
     echo '// Wichtel: wird bei jeder Einrichtung neu geschrieben, Einstellungen in /etc/systempflege.conf'
     echo 'Unattended-Upgrade::Origins-Pattern {'
@@ -219,7 +278,7 @@ updates_an() {
     echo '  "origin=Ubuntu,archive=${distro_codename}-updates";'
     echo '  "origin=UbuntuESMApps,archive=${distro_codename}-apps-security";'
     echo '  "origin=UbuntuESM,archive=${distro_codename}-infra-security";'
-    for q in $(printf '%s\n' downloads.claude.ai dl.google.com ${ZUSATZ_QUELLEN:-} | sort -u); do echo "  \"site=$q\";"; done
+    for q in $(printf '%s\n' downloads.claude.ai persistent.oaistatic.com dl.google.com ${ZUSATZ_QUELLEN:-} | sort -u); do echo "  \"site=$q\";"; done
     echo '};'
     echo 'Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";'
     echo 'Unattended-Upgrade::Remove-New-Unused-Dependencies "true";'
@@ -352,7 +411,7 @@ rc=0
 case "$tat" in
   installieren|entfernen)
     [ $# -gt 0 ] || { sag "Welches Programm?"; exit 2; }
-    for p in "$@"; do case "$p" in claude|chrome|gemma|pdf|virenschutz) ;; *) sag "Unbekannt: %s" "$p"; exit 2 ;; esac; done
+    for p in "$@"; do case "$p" in claude|chatgpt|alias|chrome|gemma|pdf|virenschutz) ;; *) sag "Unbekannt: %s" "$p"; exit 2 ;; esac; done
     # Der Wächter soll nur melden, was nicht von hier kommt: vorher nachsehen, danach den neuen Bestand merken
     waechter=/usr/local/bin/systempflege-sicherheit; [ -x "$waechter" ] && [ -f "$STAND/waechter.json" ] || waechter=true
     "$waechter" --pruefen

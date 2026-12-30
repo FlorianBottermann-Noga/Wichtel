@@ -6,7 +6,7 @@
 
 **Le bon lutin pour ton ordinateur Ubuntu.** Il installe les mises à jour, protège, sauvegarde et aide quand tu as besoin de quelque chose. Tu l’installes une fois, puis tu l’oublies. Dans les contes allemands, un Wichtel est un petit lutin qui aide à la maison.
 
-- **À jour :** Ubuntu, snaps, Flatpaks, Claude et Chrome dans leur dernière version, sans un clic
+- **À jour :** Ubuntu, snaps, Flatpaks, Claude, ChatGPT et Chrome dans leur dernière version, sans un clic
 - **Protégé :** pare-feu, antivirus, huit vérifications par jour et un gardien qui prévient si quelque chose s’installe en cachette
 - **Sauvegardé :** tes dossiers sur un disque externe ou chiffrés dans Google Drive, avec les anciennes versions
 - **Serviable :** appuie sur Super + W et écris avec des mots simples ce que tu veux
@@ -52,7 +52,7 @@ Avec une coche, tu ajoutes Gemma 4, un modèle de langage qui tourne entièremen
 
 ## Ce qu’il y a d’autre
 
-- **Des programmes en une coche**, à installer et à supprimer sans restes : Claude, Meta Muse, Google Gemini, Google Drive, WhatsApp Web, antivirus
+- **Des programmes en une coche**, à installer et à supprimer sans restes : Claude, ChatGPT, Google Gemini, Meta Muse, [Alias](https://github.com/FlorianBottermann-Noga/Alias), Google Drive, WhatsApp Web, antivirus. Chacun est accompagné d’un lien vers la page officielle de son fournisseur
 - **Trois modes d’énergie :** performances maximales, équilibré, économie d’énergie
 - **Les fichiers Word** s’ouvrent en PDF avec un double-clic
 - **Batterie ménagée :** charge seulement jusqu’à 80 % si le portable le permet
@@ -63,7 +63,7 @@ Tout est expliqué dans l’[aide](hilfe/fr.md), brièvement et avec des mots si
 ## Puis-je lui faire confiance ?
 
 - **Ouvert :** Tu peux lire chaque ligne. Ce sont des scripts en Bash et Python, rien n’est précompilé ou caché. Les commentaires dans le code sont en allemand.
-- **Seulement des sources vérifiées :** Les programmes viennent d’Ubuntu ou directement de l’éditeur, avec une clé vérifiée.
+- **Seulement des sources vérifiées :** Les programmes viennent d’Ubuntu ou directement de l’éditeur, avec une clé vérifiée. Seul Alias vient de GitHub avec une somme de contrôle vérifiée, et n’est donc jamais mis à jour tout seul.
 - **Peu de droits :** Tout ce qui est important demande ton mot de passe. La fenêtre ne peut lancer qu’une seule commande d’administration, et celle-ci ne connaît que des mots fixes.
 - **Pas de données :** Wichtel n’a pas de serveur à lui. À quoi il se connecte est indiqué sous [Tes données](hilfe/fr.md#tes-données).
 - **Réversible :** Quand tu le supprimes, il annule ses modifications.
@@ -72,7 +72,7 @@ Tu as trouvé une faille de sécurité ? Signale-la ainsi : [SECURITY.md](SECU
 
 ## Bon à savoir
 
-- **Testé** avec Ubuntu 24.04 et 26.04 et le bureau GNOME normal. L’IA locale n’a été testée que sur 24.04 pour l’instant. Kubuntu et d’autres variantes sont prévues, mais pas encore vérifiées.
+- **Testé** avec Ubuntu 24.04 et 26.04 et le bureau GNOME normal. L’IA locale n’a été testée que sur 24.04 pour l’instant, ChatGPT et Alias seulement sans connexion. Kubuntu et d’autres variantes sont prévues, mais pas encore vérifiées.
 - **Langues :** Les commandes et les fichiers de réglages gardent leurs noms allemands. Les textes français, anglais et espagnols n’ont pas encore été relus par des personnes dont c’est la langue maternelle. Les corrections sont les bienvenues, voir [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Ta propre sauvegarde :** Aucun programme ne remplace une copie de tes fichiers les plus importants à un deuxième endroit.
 
@@ -84,4 +84,4 @@ Les [bugs et les idées](https://github.com/florianbottermann-noga/systempflege_
 
 Wichtel est sous la [PolyForm Noncommercial License 1.0.0](LICENSE.md). En privé, dans les écoles, les administrations et les associations à but non lucratif, tu peux l’utiliser, le modifier et le partager gratuitement. Pour un usage commercial, il te faut une autorisation écrite. Les logiciels tiers et les marques se trouvent dans [hilfe/dritte.fr.md](hilfe/dritte.fr.md).
 
-Wichtel est un projet indépendant et n’appartient pas à Canonical, Anthropic, Google ou Meta. Il a été créé avec l’aide de Claude (Anthropic).
+Wichtel est un projet indépendant et n’appartient pas à Canonical, Anthropic, OpenAI, Google ou Meta. Il a été créé avec l’aide de Claude (Anthropic).

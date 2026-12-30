@@ -51,7 +51,7 @@ Wichtel understands common sentences right away. For complicated ones you can tu
 ## Updates
 <!-- neu-laden -->
 
-Every six hours Wichtel checks for new versions and installs them: for Ubuntu, for snaps and Flatpaks, for Claude and for Chrome. On battery he waits until it is at least 40% full.
+Every six hours Wichtel checks for new versions and installs them: for Ubuntu, for snaps and Flatpaks, for Claude, ChatGPT and Chrome. On battery he waits until it is at least 40% full.
 
 - **Restart:** Some updates only take effect after a restart. It happens at 4:30 at night, and only if it is needed. If someone is using the computer or a backup is running, he waits until the next night. Always save your work before you leave anyway. You can turn this off under “General”.
 - **New Ubuntu version:** You always start the upgrade yourself, for example from 24.04 to 26.04. Wichtel only tells you. Run the install command once more afterwards, then everything fits together again.
@@ -156,16 +156,30 @@ If the external disk is not connected, nothing happens. When you plug it in, Wic
 - **Tick a box:** The app is installed and set up.
 - **Untick a box:** Wichtel asks first. After that the app, the login and all local files are gone. Whatever is in your account with the provider stays.
 - **Unfold a row:** There you set whether an app starts with the system.
+- **More information:** Below every app you find the official page of its provider. There you can read what it does, what it costs and which rules apply.
 
 Wherever something is installed or deleted, Ubuntu asks for your password.
 
 ### Web apps
 
-There are no official Linux apps for Muse, Gemini, Drive and WhatsApp. That is why Wichtel opens the real pages of the providers in a window of Google Chrome. Every web app has its own login and sees nothing of the others or of your browser.
+There are no official Linux apps for Muse, Gemini, Drive and WhatsApp. That is why Wichtel opens the real pages of the providers in a window of Google Chrome. Every web app has its own login and sees nothing of the others or of your browser. Chrome comes with the first web app and goes with the last one.
 
 ### Claude
 
 Comes directly from the package source of Anthropic. Your folder “Claude” with work files always stays when you remove the app.
+
+### ChatGPT
+
+Comes directly from the package source of OpenAI. On Linux the app is still a preview. It downloads about 540 MB and then takes up about 1.6 GB. Updates are about the same size.
+
+### Alias
+
+Alias is a browser for ChatGPT, Claude, Gemini and other AI services. It replaces names, addresses and other personal data with placeholders before anything leaves your computer. It is made by the same developer as Wichtel. Always check what is sent anyway, because Alias can miss something.
+
+- **Where it comes from:** Wichtel gets the package from GitHub and compares the checksum.
+- **Updates:** They do not come by themselves here, because the package has no digital signature. Alias tells you when there is a new version. Then quit it and run the install command of Wichtel once more.
+- **Removing:** The documents you keep in Alias are deleted as well.
+- **Processor:** Alias is only available for computers with Intel or AMD.
 
 ## Local AI
 <!-- prozessor -->
@@ -282,13 +296,13 @@ Wichtel collects nothing about you. There is no account, no statistics and no se
 
 He only connects to the outside for this:
 
-- **Updates** from Ubuntu, Snap, Flatpak, Anthropic and Google
+- **Updates** from Ubuntu, Snap, Flatpak, Anthropic, OpenAI and Google
 - **Virus database** of ClamAV
-- **GitHub**, once a week, to look for a new version
+- **GitHub**, once a week, to look for a new version, and for Alias if you install it
 - **Google Drive**, if you back up there
 - **Icons of the web apps**, once during setup, from Google and the providers
 
-For Claude, Gemini, Muse, Drive and WhatsApp the rules of the providers apply.
+For Claude, ChatGPT, Gemini, Muse, Drive and WhatsApp the rules of the providers apply.
 
 ## Remove Wichtel
 <!-- papierkorb -->
@@ -303,4 +317,4 @@ systempflege-entfernen
 - **Keeps running:** the backup to Google Drive, if turned on. You can turn it off in Déjà Dup
 - **Goes as well:** virus scanner, local AI and the app for Word files
 - **Also stays:** a few small parts from Ubuntu such as Déjà Dup and git. They do nothing by themselves
-- **Your choice:** Claude and the web apps. In the terminal they go with `--mit-programmen`
+- **Your choice:** Claude, ChatGPT, Alias and the web apps. In the terminal they go with `--mit-programmen`

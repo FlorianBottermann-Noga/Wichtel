@@ -6,7 +6,7 @@
 
 **Der gute Geist für deinen Ubuntu-Rechner.** Er spielt Updates ein, schützt, sichert und hilft, wenn du etwas brauchst. Du richtest ihn einmal ein und vergisst ihn dann.
 
-- **Aktuell:** Ubuntu, Snaps, Flatpaks, Claude und Chrome auf dem neuesten Stand, ohne einen Klick
+- **Aktuell:** Ubuntu, Snaps, Flatpaks, Claude, ChatGPT und Chrome auf dem neuesten Stand, ohne einen Klick
 - **Geschützt:** Firewall, Virenprüfung, acht tägliche Prüfungen und ein Wächter, der meldet, wenn sich etwas heimlich einnistet
 - **Gesichert:** deine Ordner auf einer externen Festplatte oder verschlüsselt in Google Drive, mit älteren Fassungen
 - **Hilfsbereit:** Super + W drücken und in normalen Worten schreiben, was du möchtest
@@ -52,7 +52,7 @@ Mit einem Haken holst du dir Gemma 4 dazu, ein Sprachmodell, das ganz auf deinem
 
 ## Was sonst noch drin ist
 
-- **Programme mit einem Haken** installieren und restlos löschen: Claude, Meta Muse, Google Gemini, Google Drive, WhatsApp Web, Virenscanner
+- **Programme mit einem Haken** installieren und restlos löschen: Claude, ChatGPT, Google Gemini, Meta Muse, [Alias](https://github.com/FlorianBottermann-Noga/Alias/blob/main/README.de.md), Google Drive, WhatsApp Web, Virenscanner. Bei jedem steht ein Link zur offiziellen Seite des Anbieters
 - **Drei Energiemodi:** volle Leistung, ausgewogen, sparen
 - **Word-Dateien** mit einem Doppelklick als PDF öffnen
 - **Akku schonen:** lädt nur bis 80 %, wenn der Laptop es kann
@@ -63,7 +63,7 @@ Alles ist in der [Hilfe](hilfe/de.md) erklärt, kurz und in einfachen Worten.
 ## Kann ich ihm vertrauen?
 
 - **Offen:** Du kannst jede Zeile nachlesen. Es sind Skripte in Bash und Python, nichts ist vorgefertigt oder versteckt.
-- **Nur geprüfte Quellen:** Programme kommen aus Ubuntu oder direkt vom Hersteller, mit geprüftem Schlüssel.
+- **Nur geprüfte Quellen:** Programme kommen aus Ubuntu oder direkt vom Hersteller, mit geprüftem Schlüssel. Nur Alias kommt stattdessen mit geprüfter Prüfsumme von GitHub und wird deshalb nie von allein aktualisiert.
 - **Wenig Rechte:** Alles Wichtige braucht dein Passwort. Das Fenster darf nur einen einzigen Verwaltungsbefehl starten, und der kennt nur feste Wörter.
 - **Keine Daten:** Wichtel hat keinen eigenen Server. Womit er sich verbindet, steht unter [Deine Daten](hilfe/de.md#deine-daten).
 - **Umkehrbar:** Beim Entfernen nimmt er seine Änderungen zurück.
@@ -72,7 +72,7 @@ Eine Sicherheitslücke gefunden? Bitte so melden: [SECURITY.md](SECURITY.md)
 
 ## Gut zu wissen
 
-- **Getestet** mit Ubuntu 24.04 und 26.04 mit der normalen GNOME-Oberfläche. Die lokale KI ist bisher nur mit 24.04 getestet. Kubuntu und andere Varianten sind vorgesehen, aber noch nicht geprüft.
+- **Getestet** mit Ubuntu 24.04 und 26.04 mit der normalen GNOME-Oberfläche. Die lokale KI ist bisher nur mit 24.04 getestet, ChatGPT und Alias nur ohne Anmeldung. Kubuntu und andere Varianten sind vorgesehen, aber noch nicht geprüft.
 - **Sprachen:** Befehle und Einstellungsdateien behalten ihre deutschen Namen. Die englischen, spanischen und französischen Texte hat noch niemand geprüft, der die Sprache von klein auf spricht. Korrekturen sind sehr willkommen, siehe [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Eigene Sicherung:** Kein Programm ersetzt eine Kopie deiner wichtigsten Dateien an einem zweiten Ort.
 
@@ -84,4 +84,4 @@ Eine Sicherheitslücke gefunden? Bitte so melden: [SECURITY.md](SECURITY.md)
 
 Wichtel steht unter der [PolyForm Noncommercial License 1.0.0](LICENSE.md). Privat, in Schulen, Behörden und gemeinnützigen Vereinen darfst du ihn kostenlos benutzen, verändern und weitergeben. Für gewerbliche Nutzung brauchst du eine schriftliche Erlaubnis. Fremde Programme und Marken stehen in [hilfe/dritte.de.md](hilfe/dritte.de.md).
 
-Wichtel ist ein unabhängiges Projekt und gehört nicht zu Canonical, Anthropic, Google oder Meta. Entstanden ist er mit Hilfe von Claude (Anthropic).
+Wichtel ist ein unabhängiges Projekt und gehört nicht zu Canonical, Anthropic, OpenAI, Google oder Meta. Entstanden ist er mit Hilfe von Claude (Anthropic).

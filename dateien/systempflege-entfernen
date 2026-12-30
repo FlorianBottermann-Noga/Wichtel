@@ -2,7 +2,7 @@
 # systempflege-entfernen – nimmt Wichtel wieder vom Rechner und stellt Ubuntus Einstellungen her.
 #
 #   systempflege-entfernen                   fragt vorher nach
-#   systempflege-entfernen --mit-programmen  entfernt auch Claude und die Web-Apps, mit Anmeldungen und lokalen Dateien
+#   systempflege-entfernen --mit-programmen  entfernt auch Claude, ChatGPT, Alias und die Web-Apps, mit Anmeldungen und lokalen Dateien
 #   … --ja                                   ohne Rückfrage (so ruft es das Fenster auf)
 #
 # Eigene Dateien, Sicherungen und abgelegte Belege bleiben immer, die Sicherung nach Google Drive führt Déjà Dup allein
@@ -24,7 +24,7 @@ haupt() { # als Funktion, weil das Skript sich am Ende selbst löscht
   fi
 
   # ---- Programme. Zuerst, denn hier fragt das System nach dem Passwort. Bricht man ab, ist noch nichts verändert
-  for p in gemma pdf virenschutz ${alles:+claude muse gemini drive whatsapp}; do
+  for p in gemma pdf virenschutz ${alles:+claude chatgpt alias muse gemini drive whatsapp}; do
     systempflege-programme --ist "$p" || continue
     systempflege-programme entfernen "$p" || { [ $? -eq 3 ] && { sag "Nichts geändert."; return 3; }; }
   done

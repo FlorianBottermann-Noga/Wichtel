@@ -51,7 +51,7 @@ Er löscht nichts, installiert nichts, verschickt nichts, bezahlt nichts und sch
 ## Updates
 <!-- neu-laden -->
 
-Alle sechs Stunden sieht Wichtel nach und spielt ein, was es Neues gibt: für Ubuntu, für Snaps und Flatpaks, für Claude und für Chrome. Auf Akku wartet er, bis mindestens 40 % da sind.
+Alle sechs Stunden sieht Wichtel nach und spielt ein, was es Neues gibt: für Ubuntu, für Snaps und Flatpaks, für Claude, ChatGPT und Chrome. Auf Akku wartet er, bis mindestens 40 % da sind.
 
 - **Neustart:** Manche Updates wirken erst nach einem Neustart. Er kommt nachts um 4:30 Uhr, und nur wenn er nötig ist. Sitzt gerade jemand davor oder läuft eine Sicherung, wartet er bis zur nächsten Nacht. Speichere deine Arbeit trotzdem immer, bevor du gehst. Abschalten kannst du ihn unter „Allgemein“.
 - **Neue Ubuntu-Version:** Den Umstieg, zum Beispiel von 24.04 auf 26.04, startest du immer selbst. Wichtel gibt nur Bescheid. Führe danach den Befehl zum Installieren noch einmal aus, dann passt wieder alles zusammen.
@@ -156,16 +156,30 @@ Ist die externe Festplatte nicht angeschlossen, passiert nichts. Steckst du sie 
 - **Haken setzen:** Das Programm wird installiert und eingerichtet.
 - **Haken entfernen:** Wichtel fragt nach. Danach sind das Programm, die Anmeldung und alle lokalen Dateien weg. Was in deinem Konto beim Anbieter liegt, bleibt.
 - **Zeile aufklappen:** Dort legst du fest, ob ein Programm mit dem System startet.
+- **Weitere Hinweise:** Unter jedem Programm steht die offizielle Seite des Anbieters. Dort liest du nach, was es kann, was es kostet und welche Regeln gelten.
 
 Wo etwas installiert oder gelöscht wird, fragt Ubuntu nach deinem Passwort.
 
 ### Web-Apps
 
-Für Muse, Gemini, Drive und WhatsApp gibt es keine offiziellen Programme für Linux. Wichtel öffnet deshalb die echten Seiten der Anbieter in einem eigenen Fenster von Google Chrome. Jede Web-App hat ihre eigene Anmeldung und sieht nichts von den anderen und von deinem Browser.
+Für Muse, Gemini, Drive und WhatsApp gibt es keine offiziellen Programme für Linux. Wichtel öffnet deshalb die echten Seiten der Anbieter in einem eigenen Fenster von Google Chrome. Jede Web-App hat ihre eigene Anmeldung und sieht nichts von den anderen und von deinem Browser. Chrome kommt mit der ersten Web-App und geht mit der letzten.
 
 ### Claude
 
 Kommt direkt aus der Paketquelle von Anthropic. Dein Ordner „Claude“ mit Arbeitsdateien bleibt beim Entfernen immer erhalten.
+
+### ChatGPT
+
+Kommt direkt aus der Paketquelle von OpenAI. Für Linux ist die App noch eine Vorschau. Sie lädt rund 540 MB und belegt danach etwa 1,6 GB. Updates sind ähnlich groß.
+
+### Alias
+
+Alias ist ein Browser für ChatGPT, Claude, Gemini und andere KI-Dienste. Er ersetzt Namen, Adressen und andere persönliche Daten durch Platzhalter, bevor etwas deinen Rechner verlässt. Er stammt vom selben Entwickler wie Wichtel. Sieh trotzdem immer nach, was gesendet wird, denn Alias kann etwas übersehen.
+
+- **Woher:** Wichtel holt das Paket von GitHub und vergleicht die Prüfsumme.
+- **Updates:** Sie kommen hier nicht von allein, denn das Paket trägt keine digitale Unterschrift. Alias sagt dir, wenn es eine neue Version gibt. Beende es dann und führe den Befehl zum Installieren von Wichtel noch einmal aus.
+- **Entfernen:** Damit verschwinden auch die Dokumente, die du in Alias aufbewahrst.
+- **Prozessor:** Alias gibt es nur für Rechner mit Intel oder AMD.
 
 ## Lokale KI
 <!-- prozessor -->
@@ -282,13 +296,13 @@ Wichtel sammelt nichts über dich. Es gibt kein Konto, keine Statistik und keine
 
 Verbindungen nach außen gibt es nur hierfür:
 
-- **Updates** von Ubuntu, Snap, Flatpak, Anthropic und Google
+- **Updates** von Ubuntu, Snap, Flatpak, Anthropic, OpenAI und Google
 - **Virendatenbank** von ClamAV
-- **GitHub**, einmal pro Woche, um nach einer neuen Fassung zu sehen
+- **GitHub**, einmal pro Woche, um nach einer neuen Fassung zu sehen, und für Alias, wenn du es installierst
 - **Google Drive**, wenn du dorthin sicherst
 - **Symbole der Web-Apps**, einmal beim Einrichten, von Google und den Anbietern
 
-Für Claude, Gemini, Muse, Drive und WhatsApp gelten die Regeln der Anbieter.
+Für Claude, ChatGPT, Gemini, Muse, Drive und WhatsApp gelten die Regeln der Anbieter.
 
 ## Wichtel entfernen
 <!-- papierkorb -->
@@ -303,4 +317,4 @@ systempflege-entfernen
 - **Läuft weiter:** die Sicherung nach Google Drive, falls eingeschaltet. Abschalten kannst du sie in Déjà Dup
 - **Geht mit:** Virenscanner, lokale KI und das Programm für Word-Dateien
 - **Bleibt ebenfalls:** ein paar kleine Bausteine aus Ubuntu wie Déjà Dup und git. Sie tun von allein nichts
-- **Deine Wahl:** Claude und die Web-Apps. Im Terminal gehen sie mit `--mit-programmen`
+- **Deine Wahl:** Claude, ChatGPT, Alias und die Web-Apps. Im Terminal gehen sie mit `--mit-programmen`

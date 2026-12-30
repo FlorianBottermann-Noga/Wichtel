@@ -27,7 +27,7 @@ abschnitt "Packages";             echo "installed: $(dpkg -l | grep -c '^ii') ·
 abschnitt "Snaps";                snap list 2>/dev/null
 abschnitt "Flatpak";              flatpak list --app --columns=application 2>/dev/null
 abschnitt "Ubuntu Pro";           pro status 2>/dev/null | head -12
-abschnitt "Tools";                for t in unattended-upgrade snap flatpak fwupdmgr freshclam clamscan ufw notify-send zenity okular evince soffice claude-desktop google-chrome-stable do-release-upgrade; do printf '%-20s %s\n' "$t" "$(command -v $t || echo -)"; done
+abschnitt "Tools";                for t in unattended-upgrade snap flatpak fwupdmgr freshclam clamscan ufw notify-send zenity okular evince soffice claude-desktop chatgpt slowautomatics-alias google-chrome-stable do-release-upgrade; do printf '%-20s %s\n' "$t" "$(command -v $t || echo -)"; done
 abschnitt "Claude Desktop";       dpkg-query -W -f='${Version}\n' claude-desktop 2>/dev/null || echo "not installed"
                                   id -nG | tr ' ' '\n' | grep -x kvm || echo "not in group kvm"
                                   ls -l /dev/kvm /dev/vhost-vsock 2>&1

@@ -18,6 +18,8 @@ Wichtel bringt fast nur eigenen Code mit. Alles andere holt er auf deinem Rechne
 ## Direkt vom Hersteller, nur wenn du es auswählst
 
 - **Claude Desktop** von Anthropic, es gelten die Bedingungen von Anthropic
+- **ChatGPT** von OpenAI, es gelten die Bedingungen von OpenAI. Der öffentliche Schlüssel, mit dem Ubuntu die Pakete prüft, liegt Wichtel bei
+- **Alias** (PolyForm Noncommercial 1.0.0) vom selben Entwickler, mit eigener Liste fremder Bestandteile
 - **Google Chrome** von Google, es gelten die Bedingungen von Google
 - **Gemma 4** von Google (Apache 2.0) im Snap „gemma4“ von Ubuntu
 - **Meta Muse, Google Gemini, Google Drive und WhatsApp Web:** Wichtel öffnet nur die Seiten der Anbieter, es gelten deren Bedingungen. Ihre Symbole lädt er beim Einrichten von dort, sie liegen nicht in diesem Repository.
@@ -30,6 +32,6 @@ Die Symbole von Wichtel sind selbst gezeichnet. Beim Zeichnen hilft das Werkzeug
 
 ## Namen und Marken
 
-Wichtel ist ein unabhängiges Projekt. Es gehört nicht zu Canonical, Anthropic, Google, Meta oder einem anderen genannten Unternehmen und wird von keinem davon unterstützt oder geprüft. Ubuntu, Claude, Chrome, Gemini, Gemma, Google Drive, Muse, WhatsApp und alle anderen Namen gehören ihren Inhabern und stehen hier nur, um die Programme zu benennen.
+Wichtel ist ein unabhängiges Projekt. Es gehört nicht zu Canonical, Anthropic, OpenAI, Google, Meta oder einem anderen genannten Unternehmen und wird von keinem davon unterstützt oder geprüft. Ubuntu, Claude, ChatGPT, Chrome, Gemini, Gemma, Google Drive, Muse, WhatsApp und alle anderen Namen gehören ihren Inhabern und stehen hier nur, um die Programme zu benennen.
 
 Wichtel ist mit Hilfe von Claude (Anthropic) entstanden.

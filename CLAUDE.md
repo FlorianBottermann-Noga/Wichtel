@@ -8,11 +8,11 @@ Dieses Repository ist **öffentlich**. Code, Kommentare, Commits und diese Regel
 - **Absender der Commits** ist immer eine anonyme noreply-Adresse.
 - **Geheimnisse** nimmt kein Skript entgegen, auch nicht als Befehlsargument oder über `sudo VARIABLE=…`: Das landet im Systemprotokoll.
 - **Was auf dem Rechner entsteht** (Protokolle, Berichte), liegt in `~/.local/state/systempflege/`, nie im Projektordner.
-- **Software** kommt nur aus Ubuntus Quellen oder direkt vom Hersteller, mit geprüftem Schlüssel. Keine inoffiziellen Nachbauten.
+- **Software** kommt nur aus Ubuntus Quellen oder direkt vom Hersteller, mit geprüftem Schlüssel. Keine inoffiziellen Nachbauten. Einzige Ausnahme ist Alias mit geprüfter Prüfsumme von GitHub. Was keine Unterschrift trägt, wird nie von allein aktualisiert.
 - **Jeder Schritt** prüft zuerst, was schon da ist. Ein erneuter Lauf darf nichts kaputt machen und keine eigenen Einstellungen überschreiben.
 - **Name:** Das Programm heißt Wichtel. Befehle, Dienste und Pfade behalten den technischen Namen `systempflege`.
 - **Symbole** nur in `gestaltung/symbole.py` zeichnen, nie einzeln und nie aus fremden Sätzen. **Fenster:** jede Änderung hell und dunkel sowie in 340, 680 und 1100 Punkten Breite ansehen.
-- **Programme** stehen nur in `dateien/programme.json`. Was root braucht, macht allein `systempflege-verwalten` mit festen Wörtern, alles im Benutzerkonto `systempflege-programme`. Jedes Programm muss sich restlos entfernen lassen, und vor dem Löschen wird gefragt.
+- **Programme** stehen nur in `dateien/programme.json`. Jedes nennt in `mehr` die offizielle Seite seines Anbieters, wo es geht in der Sprache des Benutzers, und sagt im Text, was es mitbringt. Was root braucht, macht allein `systempflege-verwalten` mit festen Wörtern, alles im Benutzerkonto `systempflege-programme`. Jedes Programm muss sich restlos entfernen lassen, und vor dem Löschen wird gefragt.
 - **Schutz:** `systempflege-sicherheit` liest nur und ändert nichts. Eine Prüfung, die nicht zu Ende lief, darf nie als „alles gut“ erscheinen.
 - **Frag Wichtel:** Aktionen stehen nur in `AKTIONEN` in `systempflege-helfer`, der Wortschatz je Sprache in `dateien/sprachen/regeln_*.py`. Jede Regel bekommt Beispiele in `gestaltung/saetze.py`, in allen Sprachen. Befehle entstehen nie aus Text oder aus einer Antwort der KI, jeder Wert wird geprüft, und was etwas verändert, wird erst bestätigt. Löschen, Installieren, Geld, Nachrichten und das Abschalten des Schutzes kommen nicht dazu.
 - **Belege:** Die KI bekommt nur Text oder Bild und liefert Angaben, nie Zugriff auf Dateien. Verschoben wird erst nach Bestätigung, nie überschrieben, und alles lässt sich zurücknehmen.

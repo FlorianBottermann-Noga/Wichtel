@@ -193,7 +193,8 @@ def vertraut(p, text):
     if p.name.startswith("systempflege-"):
         return str(p).startswith("/etc/")
     if p.name.startswith("wichtel-") or p.name == "claude-desktop.desktop":
-        return bool(re.search(r'^Exec="?(/usr/bin/google-chrome-stable|/usr/local/bin/systempflege-programme|/usr/lib/claude-desktop/claude-desktop)"? ', text, re.M))
+        return bool(re.search(r'^Exec="?(/usr/bin/google-chrome-stable|/usr/local/bin/systempflege-programme|/usr/lib/claude-desktop/claude-desktop|/usr/bin/chatgpt'
+                              r'|/opt/SlowAutomatics Alias/slowautomatics-alias)"?( |$)', text, re.M))
     if p == Path("/etc/xdg/autostart/de.systempflege.Symbol.desktop"):
         return re.findall(r"^Exec\s*=\s*(.*)$", text, re.M) == ["/usr/local/bin/systempflege-app --symbol"]
     return p.name in ("90-systempflege-aus.conf", "docker")

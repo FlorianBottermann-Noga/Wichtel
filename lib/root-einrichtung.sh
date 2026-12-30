@@ -99,7 +99,7 @@ konf VIRENSCAN woechentlich "taeglich (nachts neue Dateien, einmal pro Woche all
 konf NETZWERKDRUCKER ja "ja = Drucker und andere Geräte im Netzwerk finden (Avahi); nein = nicht danach suchen"
 konf SCHLANK ja "ja = nicht nötige Hintergrunddienste abschalten; nein = alles so lassen, wie Ubuntu es ausliefert"
 konf BLUETOOTH ja "nein = Bluetooth-Dienst abschalten"
-konf ZUSATZ_QUELLEN '""' "Weitere fremde Paketquellen (Rechnername), deren Updates automatisch kommen, mehrere mit Leerzeichen; Claude und Chrome sind immer dabei"
+konf ZUSATZ_QUELLEN '""' "Weitere fremde Paketquellen (Rechnername), deren Updates automatisch kommen, mehrere mit Leerzeichen; Claude, ChatGPT und Chrome sind immer dabei"
 for n in "VIRENSCAN=$VIRENSCAN_NEU" "BILDSCHIRM_SPERRE=$SPERRE_NEU" "NETZWERKDRUCKER=$DRUCKER_NEU" "SCHLANK=$SCHLANK_NEU"; do
   [ -z "${n#*=}" ] || sed -i "s/^${n%%=*}=.*/$n/" /etc/systempflege.conf
 done
@@ -124,7 +124,7 @@ mkdir -p /usr/local/share/systempflege; rm -rf /usr/local/share/systempflege/{sp
 install -m644 "$HIER"/dateien/{gemeinsam.sh,texte.sh,sprache.py} /usr/local/share/systempflege/
 cp -R "$HIER/dateien/sprachen" "$HIER/hilfe" /usr/local/share/systempflege/; chmod -R u=rwX,go=rX /usr/local/share/systempflege/{sprachen,hilfe}
 install -Dm755 "$HIER/installieren.sh" /usr/local/share/systempflege/installieren.sh
-install -m644 "$HIER/LICENSE.md" /usr/local/share/systempflege/
+install -m644 "$HIER/LICENSE.md" "$HIER/dateien/chatgpt.asc" /usr/local/share/systempflege/
 # Woher diese Fassung stammt, damit Wichtel auf neue hinweisen kann
 runuser -u "$BENUTZER" -- git -C "$HIER" config --get remote.origin.url 2>/dev/null | sed -nE 's#^https://github\.com/([^/]+/[^/]+)$#\1#p' | sed 's/\.git$//' > /usr/local/share/systempflege/quelle
 
@@ -314,7 +314,7 @@ if [ -n "$WEG" ]; then
   "$VERWALTEN" entfernen $WEG
 fi
 for b in $BAUSTEINE; do
-  case "$b" in claude) schritt "Claude" ;; chrome) schritt "Google Chrome für die Web-Apps" ;; gemma) schritt "Lokale KI, lädt rund 7 GB" ;; pdf) schritt "Dokument als PDF" ;; virenschutz) schritt "Virenscanner" ;; *) continue ;; esac
+  case "$b" in claude) schritt "Claude" ;; chatgpt) schritt "ChatGPT, lädt rund 540 MB" ;; alias) schritt "Alias, lädt rund 200 MB" ;; chrome) schritt "Google Chrome für die Web-Apps" ;; gemma) schritt "Lokale KI, lädt rund 7 GB" ;; pdf) schritt "Dokument als PDF" ;; virenschutz) schritt "Virenscanner" ;; *) continue ;; esac
   "$VERWALTEN" installieren "$b"
 done
 

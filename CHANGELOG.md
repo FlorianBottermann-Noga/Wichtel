@@ -1,5 +1,19 @@
 # Changes / Änderungen
 
+## 1.2
+
+More transparency when you choose your apps.
+
+- **A link for every app:** Below each entry you find “More information at” with the official page of the provider. Each row also says what runs in Google Chrome, what works in the background and how much is downloaded.
+- **ChatGPT** is new: the official app by OpenAI for Ubuntu, still a preview, with automatic updates from the source of OpenAI.
+- **Alias** is new: a browser for AI services that replaces personal data with placeholders.
+
+**Deutsch:** Mehr Durchblick bei der Auswahl der Programme.
+
+- **Ein Link für jedes Programm:** Unter jedem Eintrag steht „Weitere Hinweise unter“ mit der offiziellen Seite des Anbieters. Jede Zeile sagt auch, was in Google Chrome läuft, was im Hintergrund arbeitet und wie viel geladen wird.
+- **ChatGPT** ist neu: die offizielle App von OpenAI für Ubuntu, noch eine Vorschau, mit automatischen Updates aus der Quelle von OpenAI.
+- **Alias** ist neu: ein Browser für KI-Dienste, der persönliche Daten durch Platzhalter ersetzt.
+
 ## 1.1
 
 Wichtel now speaks four languages.

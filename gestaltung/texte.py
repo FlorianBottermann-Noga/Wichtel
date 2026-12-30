@@ -21,7 +21,7 @@ from sprache import ORDNER, SPRACHEN      # noqa: E402
 KOPF = {"en": "Englisch", "es": "Spanisch", "fr": "Französisch"}
 RUFE = {"_": (0,), "N_": (0,), "gut": (0,), "hinweis": (0,), "schlecht": (0,), "mehrzahl": (1, 2), "in_ordner": (1,)}
 BASH = re.compile(r'(?<![\w$.-])(?:(?:t|ok|warn|sag|schritt|ende|log|zeile) +|(?:dienst_aus|paket_weg|berichte_aus|aus) +[\w@.-]+ +|konf \w+ +\S+ +)"((?:[^"\\]|\\.)*)"')
-FELDER = ("name", "text", "loescht", "start_titel", "start_text")
+FELDER = ("name", "text", "loescht", "auch_text", "start_titel", "start_text")
 
 
 def aus_python(pfad, melde):

@@ -6,7 +6,8 @@
   systempflege-programme --ki                Fenster der lokalen KI öffnen, der Dienst dahinter läuft nur so lange
   systempflege-programme hinzufuegen <id>    installieren und einrichten
   systempflege-programme entfernen <id>      deinstallieren, mit Anmeldung und allen lokalen Dateien, ohne Rückfrage
-                                             (für Claude zusätzlich --mit-claude-code: auch ~/.claude)
+                                             (--mit-auch oder --ohne-auch: was sich Claude und ChatGPT mit ihren
+                                             Terminal-Programmen teilen, also ~/.claude und ~/.codex)
   systempflege-programme --wurzel            Bausteine, die root für die Auswahl installieren muss (für die Einrichtung)
   systempflege-programme --wurzel-weg        Bausteine, die laut Auswahl weg sollen (für die Einrichtung)
   systempflege-programme --sprache           Einträge in den Menüs nach einem Wechsel der Sprache neu schreiben
@@ -28,7 +29,7 @@ import time
 from pathlib import Path
 
 sys.path.append("/usr/local/share/systempflege")          # dort liegt sprache.py nach der Installation
-from sprache import N_, SPRACHEN, _, texte
+from sprache import KENNUNG, N_, SPRACHEN, _, texte
 
 HIER = Path(os.path.realpath(__file__)).parent
 GETEILT = Path("/usr/local/share/systempflege")
@@ -36,18 +37,20 @@ HEIM = Path.home()
 KONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or HEIM / ".config")
 DATEN = Path(os.environ.get("XDG_DATA_HOME") or HEIM / ".local/share")
 CACHE = Path(os.environ.get("XDG_CACHE_HOME") or HEIM / ".cache")
+ZUSTAND = Path(os.environ.get("XDG_STATE_HOME") or HEIM / ".local/state")
 AUSWAHL = KONFIG / "systempflege/auswahl.json"
 WEB, BILDER, EINTRAEGE, AUTOSTART = DATEN / "systempflege/web", DATEN / "systempflege/bilder", DATEN / "applications", KONFIG / "autostart"
 PAKETE = Path("/var/lib/systempflege/pakete")
 VERWALTEN = "/usr/local/sbin/systempflege-verwalten"
 CHROME = "/usr/bin/google-chrome-stable"
 CLAUDE = "/usr/lib/claude-desktop/claude-desktop"
-MERKMAL = {"claude": CLAUDE, "chrome": CHROME, "gemma": "/snap/gemma4/current", "pdf": "/usr/local/bin/dokument-als-pdf",
+ALIAS = "/opt/SlowAutomatics Alias/slowautomatics-alias"
+MERKMAL = {"claude": CLAUDE, "chatgpt": "/usr/lib/chatgpt/ChatGPT", "alias": ALIAS, "chrome": CHROME, "gemma": "/snap/gemma4/current", "pdf": "/usr/local/bin/dokument-als-pdf",
            "virenschutz": "/usr/bin/clamscan"}      # woran man erkennt, dass ein Baustein da ist
 KI_DIENST = Path("/etc/systemd/system/multi-user.target.wants/snap.gemma4.server.service")
 ABGEBROCHEN = 3
 _datei = HIER / "programme.json"
-TEXTFELDER = ("name", "text", "loescht", "start_titel", "start_text")       # stehen in programme.json auf Deutsch
+TEXTFELDER = ("name", "text", "loescht", "auch_text", "start_titel", "start_text")       # stehen in programme.json auf Deutsch
 PROGRAMME = {p["id"]: {feld: _(w) if feld in TEXTFELDER else w for feld, w in p.items()}
              for p in json.loads((_datei if _datei.is_file() else GETEILT / "programme.json").read_text())}
 
@@ -66,11 +69,21 @@ def gewaehlt():
 
 
 def speichern(programme, **einmalig):
-    """einmalig: start (Liste), loeschen (Liste), mit_claude_code – erledigt --einrichten und vergisst es dann."""
+    """einmalig: start (Liste), loeschen (Liste), auch (Liste) – erledigt --einrichten und vergisst es dann."""
     AUSWAHL.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     neu = AUSWAHL.with_suffix(".neu")
     neu.write_text(json.dumps({"programme": [i for i in PROGRAMME if i in programme], **einmalig}, ensure_ascii=False, indent=2))
     neu.replace(AUSWAHL)
+
+
+def mehr(p):
+    """Offizielle Seite des Anbieters, wo es sie gibt in der Sprache des Benutzers"""
+    return p["mehr"] if isinstance(p["mehr"], str) else p["mehr"].get(KENNUNG, p["mehr"]["en"])
+
+
+def auch_vorgabe(nr):
+    """Soll der Ordner, den sich ein Programm mit seinem Terminal-Programm teilt, mitgehen? ~/.codex legt schon ChatGPT selbst an."""
+    return nr == "chatgpt" and not shutil.which("codex")
 
 
 def eintrag(p):
@@ -95,13 +108,15 @@ def fehlend(nr):
 def hindernis(nr):
     """Warum ein Programm auf diesem Rechner keinen Sinn hat, sonst leer."""
     p = PROGRAMME[nr]
-    if installiert(nr) or not p.get("braucht_ram_gb"):
+    if installiert(nr):
         return ""
+    if p.get("nur_amd64") and os.uname().machine != "x86_64":
+        return _("{} gibt es nur für Prozessoren von Intel und AMD.").format(p["name"])
     ram = int(re.search(r"MemTotal:\s+(\d+)", Path("/proc/meminfo").read_text())[1]) * 1024 / 1e9
     platz = shutil.disk_usage("/var").free / 1e9
-    if ram < p["braucht_ram_gb"] * 0.9:         # ein Teil gehört oft der Grafik
+    if ram < p.get("braucht_ram_gb", 0) * 0.9:         # ein Teil gehört oft der Grafik
         return _("{} braucht mindestens {} GB Arbeitsspeicher, hier sind es {} GB.").format(p["name"], p["braucht_ram_gb"], f"{ram:.0f}")
-    if platz < p["braucht_platz_gb"]:
+    if platz < p.get("braucht_platz_gb", 0):
         return _("{} braucht {} GB freien Speicherplatz, hier sind {} GB frei.").format(p["name"], p["braucht_platz_gb"], f"{platz:.0f}")
     return ""
 
@@ -136,7 +151,7 @@ def start_setzen(nr, an):
         startdatei(nr).unlink(missing_ok=True)
         return
     p = PROGRAMME[nr]
-    befehl = f'"{CLAUDE}" --startup' if nr == "claude" else web_befehl(p)
+    befehl = {"claude": f'"{CLAUDE}" --startup', "chatgpt": "/usr/bin/chatgpt", "alias": f'"{ALIAS}" {ALIAS_X11}'}.get(nr) or web_befehl(p)
     AUTOSTART.mkdir(parents=True, exist_ok=True)
     startdatei(nr).write_text(f"[Desktop Entry]\nType=Application\nName={p['name']}\nExec={befehl}\nX-GNOME-Autostart-enabled=true\n")
 
@@ -177,6 +192,31 @@ def web_einrichten(p):
     eintrag(p).write_text(
         f"[Desktop Entry]\nType=Application\nName={p['name']}\nComment={p['text']}\nExec={web_befehl(p)}\nIcon={bild_holen(p)}\n"
         f"Terminal=false\nCategories=Network;\nStartupWMClass={p['fenster_x11']}\nX-Systempflege=WebApp\n")
+
+
+# ------------------------------------------------------------------ Alias
+# Bis 0.35.1 bleibt das Fenster von Alias unter Wayland, Ubuntus Standard, unsichtbar (electron/electron#48859). Über
+# XWayland erscheint es. Zeigt Alias sein Fenster eines Tages selbst, kann beides hier weg.
+ALIAS_X11 = "--ozone-platform=x11"
+ALIAS_EINTRAG = "slowautomatics-alias.desktop"
+
+
+def alias_einrichten():
+    text = Path("/usr/share/applications", ALIAS_EINTRAG).read_text()
+    EINTRAEGE.mkdir(parents=True, exist_ok=True)
+    (EINTRAEGE / ALIAS_EINTRAG).write_text(re.sub(r'^Exec=("[^"]+"|\S+)', rf"Exec=\1 {ALIAS_X11}", text, flags=re.M))
+
+
+def schluessel_loeschen(anwendung):
+    """Den Schlüssel, mit dem ein Programm seine Daten verschlüsselt hat, aus dem Schlüsselbund nehmen"""
+    from gi.repository import Gio, GLib
+    def ruf(pfad, stelle, was, werte=None):
+        return Gio.bus_get_sync(Gio.BusType.SESSION).call_sync("org.freedesktop.secrets", pfad, f"org.freedesktop.Secret.{stelle}", was, werte, None, 0, 5000).unpack()
+    try:
+        for pfad in sum(ruf("/org/freedesktop/secrets", "Service", "SearchItems", GLib.Variant("(a{ss})", ({"application": anwendung},))), []):
+            ruf(pfad, "Item", "Delete")
+    except GLib.Error:
+        pass            # kein Schlüsselbund
 
 
 # ------------------------------------------------------------------ Lokale KI
@@ -265,7 +305,7 @@ PDF_ARTEN = ["application/vnd.openxmlformats-officedocument.wordprocessingml.doc
              "application/vnd.openxmlformats-officedocument.wordprocessingml.template",
              "application/vnd.ms-word.document.macroEnabled.12", "application/msword",
              "application/vnd.oasis.opendocument.text", "application/rtf", "text/rtf"]
-PDF_MARKE = Path(os.environ.get("XDG_STATE_HOME") or HEIM / ".local/state") / "systempflege/dokumentleser-eingerichtet"
+PDF_MARKE = ZUSTAND / "systempflege/dokumentleser-eingerichtet"
 PDF_SKRIPTE = DATEN / "nautilus/scripts"           # der Dateiname ist der Text im Menü und deshalb in jeder Sprache ein anderer
 PDF_TEXT = N_("Als PDF speichern")
 
@@ -328,7 +368,7 @@ def weg(pfad):
             shutil.rmtree(pfad)
 
 
-def lokal_loeschen(nr, mit_claude_code=False):
+def lokal_loeschen(nr, auch):
     p = PROGRAMME[nr]
     start_setzen(nr, False)
     if p["art"] == "web":
@@ -354,15 +394,26 @@ def lokal_loeschen(nr, mit_claude_code=False):
         for f in EINTRAEGE.glob("com.anthropic.Claude*.desktop"):
             f.unlink()
         standard_austragen(r"com\.anthropic\.Claude.*\.desktop")
-        if mit_claude_code:
-            weg(HEIM / ".claude")
+        if auch:
             for f in HEIM.glob(".claude.json*"):
                 weg(f)
+    elif nr == "chatgpt":           # heißt in seinen eigenen Ordnern noch Codex
+        weg(KONFIG / "Codex")
+        weg(CACHE / "Codex")
+        weg(ZUSTAND / "codex")
+        standard_austragen(r"chatgpt\.desktop")
+    elif nr == "alias":
+        weg(KONFIG / "ArtifactDock")            # so hieß Alias zuerst
+        weg(KONFIG / "SlowAutomatics Alias")
+        weg(EINTRAEGE / ALIAS_EINTRAG)
+        schluessel_loeschen("SlowAutomatics Alias")
     elif nr == "pdf":
         pdf_skripte_weg()
         PDF_MARKE.unlink(missing_ok=True)
         weg(CACHE / "dokument-als-pdf")
         standard_austragen(r"dokument-als-pdf\.desktop")
+    if auch and "auch" in p:
+        weg(HEIM / p["auch"])
 
 
 # ------------------------------------------------------------------ Einzelne Programme ändern (vom Fenster aufgerufen)
@@ -379,6 +430,8 @@ def benutzerteil(nr):
         web_einrichten(PROGRAMME[nr])
     elif nr == "pdf":
         pdf_einrichten()
+    elif nr == "alias":
+        alias_einrichten()
 
 
 def allein():
@@ -403,7 +456,7 @@ def hinzufuegen(nr):
     return rc
 
 
-def entfernen(nr, mit_claude_code=False):
+def entfernen(nr, auch):
     if PROGRAMME[nr]["art"] == "web":
         letzte = chrome_ueberfluessig(nr)
         bau = [b for b in PROGRAMME[nr].get("dazu", []) if b not in fehlend(nr)] + ["chrome"] * letzte
@@ -414,7 +467,7 @@ def entfernen(nr, mit_claude_code=False):
     else:
         rc = verwalten("entfernen", nr) if installiert(nr) else 0
     if rc == 0:
-        lokal_loeschen(nr, mit_claude_code)
+        lokal_loeschen(nr, auch)
         speichern([i for i in gewaehlt() if i != nr])
     return rc
 
@@ -428,7 +481,7 @@ def einrichten():
     auswahl = gewaehlt()
     for nr in einmalig.get("loeschen", []):
         if nr in PROGRAMME and nr not in auswahl:
-            lokal_loeschen(nr, bool(einmalig.get("mit_claude_code")))
+            lokal_loeschen(nr, nr in einmalig.get("auch", []))
             ok(_("{} entfernt, mit allen lokalen Dateien.").format(PROGRAMME[nr]["name"]))
     namen = []
     for nr in auswahl:
@@ -484,5 +537,5 @@ if __name__ == "__main__":
         sys.exit(einrichten())
     if len(a) >= 2 and a[0] in ("hinzufuegen", "entfernen") and a[1] in PROGRAMME:
         _sperre = allein()
-        sys.exit(hinzufuegen(a[1]) if a[0] == "hinzufuegen" else entfernen(a[1], a[2:] == ["--mit-claude-code"]))
+        sys.exit(hinzufuegen(a[1]) if a[0] == "hinzufuegen" else entfernen(a[1], a[2:] == ["--mit-auch"] or not a[2:] and auch_vorgabe(a[1])))
     sys.exit(__doc__)
