@@ -22,7 +22,7 @@ t=$(python3 -B "$HIER/gestaltung/texte.py" --pruefen 2>&1) || schlecht "Überset
 for k in de en es fr; do
   for f in "hilfe/$k.md" "hilfe/dritte.$k.md" "bilder/$k/wichtel.png" "bilder/$k/belege.png" "bilder/$k/frag-wichtel.gif" "README$([ $k = en ] || echo ".$k").md"; do [ -s "$HIER/$f" ] || schlecht "$f fehlt"; done
   diff <(grep -o '^<!--.*\|^#* ' "$HIER/hilfe/de.md") <(grep -o '^<!--.*\|^#* ' "$HIER/hilfe/$k.md") >/dev/null || schlecht "hilfe/$k.md hat andere Abschnitte als hilfe/de.md"
-  grep -qx "<!-- $k -->" "$HIER/LICENSE.md" || schlecht "Kurzfassung der Lizenz fehlt: $k"
+  grep -qx "<!-- $k -->" "$HIER/hilfe/lizenz.md" || schlecht "Kurzfassung der Lizenz fehlt: $k"
 done
 t=$(grep -n ' [–—] ' "$HIER"/hilfe/*.md "$HIER"/README*.md | sed "s#$HIER/##"); [ -z "$t" ] || schlecht "Gedankenstriche:" "$t"
 

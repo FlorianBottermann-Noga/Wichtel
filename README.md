@@ -11,7 +11,7 @@
 - **Backed up:** your folders on an external disk or encrypted in Google Drive, with older versions
 - **Helpful:** press Super + W and write in plain words what you want
 
-No account, no statistics, no terminal skills needed. Free for everything that is not commercial. Speaks English, German, Spanish and French.
+No account, no statistics, no terminal skills needed. Open source and free for everyone. Speaks English, German, Spanish and French.
 
 ## Install
 
@@ -82,7 +82,7 @@ Found a security hole? Please report it like this: [SECURITY.md](SECURITY.md)
 
 ## License
 
-Wichtel is under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). Privately, in schools, public authorities and charities you may use, change and share him for free. For commercial use, please ask first: the author is open to it in principle, but you need written permission ([contact](#contact)). Third-party software and trademarks are listed in [hilfe/dritte.en.md](hilfe/dritte.en.md).
+Wichtel is **open source** under the [GNU General Public License, version 3](LICENSE). Anyone may use, change and share him for free, privately and at work. Whoever passes him on does so under the GPL 3 and with the source code. This also applies to all earlier versions in this repository. Explained in plain words in [hilfe/lizenz.md](hilfe/lizenz.md). Third-party software and trademarks are listed in [hilfe/dritte.en.md](hilfe/dritte.en.md).
 
 Wichtel is an independent project and does not belong to Canonical, Anthropic, OpenAI, Google or Meta. He was made with the help of Claude (Anthropic).
 

@@ -120,11 +120,11 @@ for s in systempflege-update systempflege-virenscan systempflege-energie systemp
 for s in systempflege-status systempflege-programme systempflege-benutzer systempflege-desktop systempflege-autostart systempflege-sicherung systempflege-sicherheit systempflege-helfer systempflege-belege systempflege-entfernen systempflege-app; do install -Dm755 "$HIER/dateien/$s" "/usr/local/bin/$s"; done
 mkdir -p /var/lib/systempflege
 [ ! -f /var/lib/systempflege/virenfunde.txt ] || sed -i -E '1s/  keine Funde, ([0-9]+) neue Dateien.*/  sauber-neu \1/; 1s/  keine Funde, ([0-9]+) Dateien.*/  sauber \1/' /var/lib/systempflege/virenfunde.txt      # Wortlaut von 1.0
-mkdir -p /usr/local/share/systempflege; rm -rf /usr/local/share/systempflege/{sprachen,hilfe,programmname,HILFE.md,DRITTE.md}
+mkdir -p /usr/local/share/systempflege; rm -rf /usr/local/share/systempflege/{sprachen,hilfe,programmname,HILFE.md,DRITTE.md,LICENSE.md}
 install -m644 "$HIER"/dateien/{gemeinsam.sh,texte.sh,sprache.py} /usr/local/share/systempflege/
 cp -R "$HIER/dateien/sprachen" "$HIER/hilfe" /usr/local/share/systempflege/; chmod -R u=rwX,go=rX /usr/local/share/systempflege/{sprachen,hilfe}
 install -Dm755 "$HIER/installieren.sh" /usr/local/share/systempflege/installieren.sh
-install -m644 "$HIER/LICENSE.md" "$HIER/dateien/chatgpt.asc" /usr/local/share/systempflege/
+install -m644 "$HIER/LICENSE" "$HIER/dateien/chatgpt.asc" /usr/local/share/systempflege/
 # Woher diese Fassung stammt, damit Wichtel auf neue hinweisen kann
 runuser -u "$BENUTZER" -- git -C "$HIER" config --get remote.origin.url 2>/dev/null | sed -nE 's#^https://github\.com/([^/]+/[^/]+)$#\1#p' | sed 's/\.git$//' > /usr/local/share/systempflege/quelle
 

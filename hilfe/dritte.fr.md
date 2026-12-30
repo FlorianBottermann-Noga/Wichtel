@@ -19,7 +19,7 @@ Wichtel n’apporte presque que son propre code. Tout le reste, il le téléchar
 
 - **Claude Desktop** d’Anthropic, les conditions d’Anthropic s’appliquent
 - **ChatGPT** d’OpenAI, les conditions d’OpenAI s’appliquent. La clé publique avec laquelle Ubuntu vérifie les paquets est fournie avec Wichtel
-- **Alias** (PolyForm Noncommercial 1.0.0) du même développeur, avec sa propre liste de composants tiers
+- **Alias** (GPL 3) du même développeur, avec sa propre liste de composants tiers
 - **Google Chrome** de Google, les conditions de Google s’appliquent
 - **Gemma 4** de Google (Apache 2.0) dans le snap « gemma4 » d’Ubuntu
 - **Meta Muse, Google Gemini, Google Drive et WhatsApp Web :** Wichtel ouvre seulement les pages des fournisseurs, leurs conditions s’appliquent. Il télécharge leurs icônes de là à l’installation, elles ne sont pas dans ce dépôt.

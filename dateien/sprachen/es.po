@@ -1192,8 +1192,8 @@ msgid "Lizenz"
 msgstr "Licencia"
 
 #: systempflege-app
-msgid "Kostenlos für alles, was nicht gewerblich ist"
-msgstr "Gratis para todo lo que no sea comercial"
+msgid "Open Source, kostenlos für alle"
+msgstr "Código abierto, gratis para todos"
 
 #: systempflege-app
 msgid "Fremde Programme"

@@ -1,5 +1,13 @@
 # Changes / Änderungen
 
+## Next version
+
+- **Open source:** Wichtel is now under the GNU General Public License, version 3. Anyone may use, change and share him, also at work.
+
+**Deutsch:**
+
+- **Open Source:** Wichtel steht jetzt unter der GNU General Public License, Version 3. Jeder darf ihn benutzen, verändern und weitergeben, auch bei der Arbeit.
+
 ## 1.2
 
 More transparency when you choose your apps.
