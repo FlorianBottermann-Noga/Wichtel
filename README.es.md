@@ -52,7 +52,7 @@ Con una marca añades Gemma 4, un modelo de lenguaje que funciona por completo e
 
 ## Qué más trae
 
-- **Programas con una marca**, para instalar y borrar sin restos: Claude, ChatGPT, Google Gemini, Meta Muse, [Alias](https://github.com/FlorianBottermann-Noga/Alias), Google Drive, WhatsApp Web, antivirus. Cada uno lleva un enlace a la página oficial de su proveedor
+- **Programas con una marca**, para instalar y borrar sin restos: Claude, ChatGPT, Google Gemini, Meta Muse, [Alias](https://github.com/FlorianBottermann-Noga/Alias), Firefox, Google Chrome, GitHub, Google Drive, WhatsApp Web, antivirus. Cada uno lleva un enlace a la página oficial de su proveedor
 - **Tres modos de energía:** máximo rendimiento, equilibrado, ahorrar energía
 - **Archivos de Word** que se abren como PDF con doble clic
 - **Cuidado de la batería:** solo carga hasta el 80 % si el portátil lo permite

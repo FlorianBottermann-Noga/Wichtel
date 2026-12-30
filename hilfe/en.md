@@ -160,9 +160,17 @@ If the external disk is not connected, nothing happens. When you plug it in, Wic
 
 Wherever something is installed or deleted, Ubuntu asks for your password.
 
+### Browsers
+
+Firefox comes with Ubuntu, so it is usually ticked here already. Google Chrome comes straight from the package source of Google.
+
+- **Updates:** Both update themselves.
+- **Remove:** This also deletes bookmarks, saved passwords and the history. If you want to keep them, sync them with your account at the provider first.
+- **Chrome and the web apps:** Chrome can only be removed once no web app is left.
+
 ### Web apps
 
-There are no official Linux apps for Muse, Gemini, Drive and WhatsApp. That is why Wichtel opens the real pages of the providers in a window of Google Chrome. Every web app has its own login and sees nothing of the others or of your browser. Chrome comes with the first web app and goes with the last one.
+There are no official Linux apps for Muse, Gemini, GitHub, Drive and WhatsApp. That is why Wichtel opens the real pages of the providers in a window of Google Chrome. Every web app has its own login and sees nothing of the others or of your browser. Chrome comes with the first web app and goes with the last one, unless you ticked it yourself or use it as your browser.
 
 ### Claude
 

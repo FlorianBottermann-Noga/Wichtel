@@ -1,6 +1,6 @@
 name: Wochenprüfung
 
-# Wichtel holt Programme bei ihren Anbietern: Claude, ChatGPT, Chrome und Alias. Ändert dort jemand einen Schlüssel,
+# Wichtel holt Programme bei ihren Anbietern: Claude, ChatGPT, Firefox, Chrome und Alias. Ändert dort jemand einen Schlüssel,
 # eine Paketquelle oder den Namen einer Datei, merkt das hier sonst niemand. Deshalb jede Woche und nach jeder Änderung
 # am Verwalter: jedes Programm auf einem frischen Ubuntu installieren und wieder entfernen, mit Wichtels eigenem Weg.
 on:
@@ -30,6 +30,7 @@ jobs:
           - { programm: claude, paket: claude-desktop }
           - { programm: chatgpt, paket: chatgpt }
           - { programm: chrome, paket: google-chrome-stable }
+          - { programm: firefox, paket: firefox }      # kommt als Snap
     env:
       PROGRAMM: ${{ matrix.programm }}
       PAKET: ${{ matrix.paket }}
@@ -44,11 +45,20 @@ jobs:
           sudo rm -f /etc/apt/sources.list.d/google-chrome.*
           sudo mkdir -p /usr/local/share/systempflege
           sudo cp -r dateien/. /usr/local/share/systempflege/
+      - name: Firefox, der schon als Paket da ist, geht restlos weg
+        if: matrix.programm == 'firefox'
+        run: |
+          set -euo pipefail
+          sudo bash dateien/systempflege-verwalten installieren firefox
+          if snap list firefox 2>/dev/null; then echo "::error::Ein vorhandener Firefox darf nicht doppelt kommen"; exit 1; fi
+          sudo bash dateien/systempflege-verwalten entfernen firefox
+          test ! -e /usr/lib/firefox/firefox
       - name: Installieren
         run: |
           set -euo pipefail
           sudo bash dateien/systempflege-verwalten installieren "$PROGRAMM"
-          dpkg-query -W -f='${Package} ${Version} ${Status}\n' "$PAKET" | grep 'install ok installed'
+          if [ "$PROGRAMM" = firefox ]; then snap list firefox; test -e /snap/bin/firefox
+          else dpkg-query -W -f='${Package} ${Version} ${Status}\n' "$PAKET" | grep 'install ok installed'; fi
       - name: Es ist die neueste Fassung von Alias
         if: matrix.programm == 'alias'
         run: |
@@ -59,7 +69,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo bash dateien/systempflege-verwalten entfernen "$PROGRAMM"
-          if dpkg-query -W -f='${Status}' "$PAKET" 2>/dev/null | grep -q 'install ok installed'; then echo "::error::$PAKET ist noch da"; exit 1; fi
+          if dpkg-query -W -f='${Status}' "$PAKET" 2>/dev/null | grep -q 'install ok installed' || snap list "$PAKET" 2>/dev/null; then echo "::error::$PAKET ist noch da"; exit 1; fi
 
   # Ein Lauf nach Zeitplan hat keinen Zuschauer: Schlägt er fehl, steht es als Issue im Repository
   # (eines, das offen bleibt, bis es jemand schließt). Einzelheiten stehen nur im Lauf.

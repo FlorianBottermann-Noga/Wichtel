@@ -20,9 +20,10 @@ Wichtel brings almost only his own code. He gets everything else on your compute
 - **Claude Desktop** by Anthropic, the terms of Anthropic apply
 - **ChatGPT** by OpenAI, the terms of OpenAI apply. The public key that Ubuntu uses to verify the packages is included in Wichtel
 - **Alias** (GPL 3) by the same developer, with its own list of third-party parts
+- **Firefox** by Mozilla (MPL 2.0) as a snap, usually already part of Ubuntu
 - **Google Chrome** by Google, the terms of Google apply
 - **Gemma 4** by Google (Apache 2.0) in the snap “gemma4” from Ubuntu
-- **Meta Muse, Google Gemini, Google Drive and WhatsApp Web:** Wichtel only opens the pages of the providers, their terms apply. He loads their icons from there during setup, they are not in this repository.
+- **Meta Muse, Google Gemini, GitHub, Google Drive and WhatsApp Web:** Wichtel only opens the pages of the providers, their terms apply. He loads their icons from there during setup, they are not in this repository.
 
 ## In the repository, but under another license
 
@@ -32,6 +33,6 @@ The icons of Wichtel are drawn by hand. The tool **picosvg** (Apache 2.0) helps 
 
 ## Names and trademarks
 
-Wichtel is an independent project. It does not belong to Canonical, Anthropic, OpenAI, Google, Meta or any other company named here and is not supported or reviewed by any of them. Ubuntu, Claude, ChatGPT, Chrome, Gemini, Gemma, Google Drive, Muse, WhatsApp and all other names belong to their owners and are used here only to name the programs.
+Wichtel is an independent project. It does not belong to Canonical, Anthropic, OpenAI, Google, Meta, Mozilla, GitHub or any other company named here and is not supported or reviewed by any of them. Ubuntu, Claude, ChatGPT, Firefox, Chrome, Gemini, Gemma, GitHub, Google Drive, Muse, WhatsApp and all other names belong to their owners and are used here only to name the programs.
 
 Wichtel was made with the help of Claude (Anthropic).

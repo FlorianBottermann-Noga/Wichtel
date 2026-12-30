@@ -52,7 +52,7 @@ Mit einem Haken holst du dir Gemma 4 dazu, ein Sprachmodell, das ganz auf deinem
 
 ## Was sonst noch drin ist
 
-- **Programme mit einem Haken** installieren und restlos löschen: Claude, ChatGPT, Google Gemini, Meta Muse, [Alias](https://github.com/FlorianBottermann-Noga/Alias/blob/main/README.de.md), Google Drive, WhatsApp Web, Virenscanner. Bei jedem steht ein Link zur offiziellen Seite des Anbieters
+- **Programme mit einem Haken** installieren und restlos löschen: Claude, ChatGPT, Google Gemini, Meta Muse, [Alias](https://github.com/FlorianBottermann-Noga/Alias/blob/main/README.de.md), Firefox, Google Chrome, GitHub, Google Drive, WhatsApp Web, Virenscanner. Bei jedem steht ein Link zur offiziellen Seite des Anbieters
 - **Drei Energiemodi:** volle Leistung, ausgewogen, sparen
 - **Word-Dateien** mit einem Doppelklick als PDF öffnen
 - **Akku schonen:** lädt nur bis 80 %, wenn der Laptop es kann

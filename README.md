@@ -52,7 +52,7 @@ With one tick you add Gemma 4, a language model that runs entirely on your compu
 
 ## What else is in it
 
-- **Apps with one tick**, to install and to delete without leftovers: Claude, ChatGPT, Google Gemini, Meta Muse, [Alias](https://github.com/FlorianBottermann-Noga/Alias), Google Drive, WhatsApp Web, virus scanner. Every app comes with a link to the official page of its provider
+- **Apps with one tick**, to install and to delete without leftovers: Claude, ChatGPT, Google Gemini, Meta Muse, [Alias](https://github.com/FlorianBottermann-Noga/Alias), Firefox, Google Chrome, GitHub, Google Drive, WhatsApp Web, virus scanner. Every app comes with a link to the official page of its provider
 - **Three energy modes:** full power, balanced, save energy
 - **Word files** open as PDF with a double-click
 - **Battery care:** charges only up to 80% if the laptop can do it

@@ -297,9 +297,13 @@ msgstr "ChatGPT, downloads about 540 MB"
 msgid "Alias, lädt rund 200 MB"
 msgstr "Alias, downloads about 200 MB"
 
-#: lib/root-einrichtung.sh
-msgid "Google Chrome für die Web-Apps"
-msgstr "Google Chrome for the web apps"
+#: lib/root-einrichtung.sh programme.json
+msgid "Firefox"
+msgstr "Firefox"
+
+#: lib/root-einrichtung.sh programme.json
+msgid "Google Chrome"
+msgstr "Google Chrome"
 
 #: lib/root-einrichtung.sh
 msgid "Lokale KI, lädt rund 7 GB"
@@ -521,6 +525,34 @@ msgstr "Browser for AI services, replaces personal data with placeholders, downl
 #: programme.json
 msgid "Das Programm, alle Anmeldungen darin und alle lokalen Dateien werden gelöscht, auch die Dokumente in der Bibliothek von Alias. Sie liegen nur auf diesem Rechner und sind danach weg."
 msgstr "The app, all logins in it and all local files are deleted, including the documents in the library of Alias. They only exist on this computer and are gone afterwards."
+
+#: programme.json
+msgid "Browser von Mozilla, bei Ubuntu meist schon dabei"
+msgstr "Browser by Mozilla, usually already part of Ubuntu"
+
+#: programme.json
+msgid "Das Programm, Lesezeichen, gespeicherte Passwörter, Verlauf und Anmeldungen werden gelöscht. Erhalten bleibt nur, was du mit deinem Mozilla-Konto abgeglichen hast. Dein Ordner „Downloads“ bleibt."
+msgstr "The app, bookmarks, saved passwords, history and logins are deleted. Only what you have synced with your Mozilla account is kept. Your “Downloads” folder stays."
+
+#: programme.json
+msgid "Browser von Google, darin laufen auch die Web-Apps"
+msgstr "Browser by Google, the web apps run in it too"
+
+#: programme.json
+msgid "Das Programm, Lesezeichen, gespeicherte Passwörter, Verlauf und Anmeldungen werden gelöscht. Erhalten bleibt nur, was du mit deinem Google-Konto abgeglichen hast. Dein Ordner „Downloads“ bleibt."
+msgstr "The app, bookmarks, saved passwords, history and logins are deleted. Only what you have synced with your Google account is kept. Your “Downloads” folder stays."
+
+#: programme.json
+msgid "GitHub"
+msgstr "GitHub"
+
+#: programme.json
+msgid "Code, Pull Requests und Releases, läuft in Google Chrome"
+msgstr "Code, pull requests and releases, runs in Google Chrome"
+
+#: programme.json
+msgid "Das Programm, die Anmeldung und alle lokalen Dateien werden gelöscht. Was in deinem GitHub-Konto liegt, bleibt."
+msgstr "The app, the login and all local files are deleted. Whatever is in your GitHub account stays."
 
 #: programme.json systempflege-app
 msgid "Google Drive"
@@ -926,6 +958,10 @@ msgid "Es ist die letzte Web-App, deshalb geht auch Google Chrome."
 msgstr "It is the last web app, so Google Chrome goes as well."
 
 #: systempflege-app
+msgid "Danach ist kein Browser mehr da. Internetseiten lassen sich dann nicht mehr öffnen."
+msgstr "After that there is no browser left. You can then no longer open web pages."
+
+#: systempflege-app
 msgid "Dauerhaft aktualisieren"
 msgstr "Update all the time"
 
@@ -1288,6 +1324,10 @@ msgid "Dafür reicht der Rechner nicht"
 msgstr "This computer is not strong enough for that"
 
 #: systempflege-app
+msgid "Chrome wird noch gebraucht"
+msgstr "Chrome is still needed"
+
+#: systempflege-app
 msgid "Privat kostenlos, längere Sicherheitsupdates, mit Ubuntu-Konto"
 msgstr "Free for private use, longer security updates, needs an Ubuntu account"
 
@@ -1618,6 +1658,11 @@ msgstr "Apps that run in Google Chrome bring Chrome with them."
 #: systempflege-app
 msgid "Mit dem System starten"
 msgstr "Start with the system"
+
+#: systempflege-app
+#, python-brace-format
+msgid "Darin laufen: {}. Entferne zuerst diese Programme."
+msgstr "These run in it: {}. Remove these apps first."
 
 #: systempflege-app
 msgid "Wie Ubuntu"
@@ -2419,6 +2464,11 @@ msgstr "The language model is loading, then the window opens."
 
 #: systempflege-programme
 #, python-brace-format
+msgid "Google Chrome wird noch gebraucht. Darin laufen: {}."
+msgstr "Google Chrome is still needed. These run in it: {}."
+
+#: systempflege-programme
+#, python-brace-format
 msgid "{} entfernt, mit allen lokalen Dateien."
 msgstr "{} removed, with all local files."
 
@@ -3045,8 +3095,24 @@ msgid "Alias entfernt."
 msgstr "Alias removed."
 
 #: systempflege-verwalten
-msgid "Der Schlüssel von Google ist nicht abrufbar oder falsch. Die Web-Apps werden ausgelassen."
-msgstr "The key from Google cannot be loaded or is wrong. The web apps are skipped."
+msgid "Firefox ließ sich nicht installieren."
+msgstr "Could not install Firefox."
+
+#: systempflege-verwalten
+msgid "Firefox ist da, Updates kommen von allein."
+msgstr "Firefox is there, updates come by themselves."
+
+#: systempflege-verwalten
+msgid "Firefox ließ sich nicht entfernen."
+msgstr "Could not remove Firefox."
+
+#: systempflege-verwalten
+msgid "Firefox entfernt."
+msgstr "Firefox removed."
+
+#: systempflege-verwalten
+msgid "Der Schlüssel von Google ist nicht abrufbar oder falsch. Chrome und die Web-Apps werden ausgelassen."
+msgstr "The key of Google cannot be fetched or is wrong. Chrome and the web apps are skipped."
 
 #: systempflege-verwalten
 #, c-format
@@ -3059,16 +3125,12 @@ msgstr "Chrome could not be installed."
 
 #: systempflege-verwalten
 #, c-format
-msgid "Google Chrome %s als Unterbau der Web-Apps."
-msgstr "Google Chrome %s as the base for the web apps."
+msgid "Google Chrome %s, Updates über die offizielle Quelle."
+msgstr "Google Chrome %s, updates from the official source."
 
 #: systempflege-verwalten
 msgid "Google Chrome entfernt."
 msgstr "Google Chrome removed."
-
-#: systempflege-verwalten
-msgid "Snap fehlt, die lokale KI wird ausgelassen."
-msgstr "Snap is missing, the local AI is skipped."
 
 #: systempflege-verwalten
 msgid "Die lokale KI ließ sich nicht installieren."

@@ -45,8 +45,8 @@ VERWALTEN = "/usr/local/sbin/systempflege-verwalten"
 CHROME = "/usr/bin/google-chrome-stable"
 CLAUDE = "/usr/lib/claude-desktop/claude-desktop"
 ALIAS = "/opt/SlowAutomatics Alias/slowautomatics-alias"
-MERKMAL = {"claude": CLAUDE, "chatgpt": "/usr/lib/chatgpt/ChatGPT", "alias": ALIAS, "chrome": CHROME, "gemma": "/snap/gemma4/current", "pdf": "/usr/local/bin/dokument-als-pdf",
-           "virenschutz": "/usr/bin/clamscan"}      # woran man erkennt, dass ein Baustein da ist
+MERKMAL = {"claude": CLAUDE, "chatgpt": "/usr/lib/chatgpt/ChatGPT", "alias": ALIAS, "firefox": ("/snap/bin/firefox", "/usr/lib/firefox/firefox"), "chrome": CHROME, "gemma": "/snap/gemma4/current", "pdf": "/usr/local/bin/dokument-als-pdf",
+           "virenschutz": "/usr/bin/clamscan"}      # woran man erkennt, dass ein Baustein da ist. Bei mehreren genügt eines
 KI_DIENST = Path("/etc/systemd/system/multi-user.target.wants/snap.gemma4.server.service")
 ABGEBROCHEN = 3
 _datei = HIER / "programme.json"
@@ -102,7 +102,7 @@ def bausteine(nr):
 
 
 def fehlend(nr):
-    return [b for b in bausteine(nr) if not Path(MERKMAL[b]).exists()]
+    return [b for b in bausteine(nr) if not any(Path(m).exists() for m in ([MERKMAL[b]] if isinstance(MERKMAL[b], str) else MERKMAL[b]))]
 
 
 def hindernis(nr):
@@ -121,10 +121,32 @@ def hindernis(nr):
     return ""
 
 
+def web(programme):
+    return [i for i in programme if PROGRAMME[i]["art"] == "web"]
+
+
+def chrome_nur_unterbau():
+    """Kam Chrome nur mit den Web-Apps? Dann hat Wichtel es mitgebracht, niemand hat es ausgewählt und niemand benutzt es als Browser."""
+    return (PAKETE / "chrome").is_file() and "chrome" not in gewaehlt() and not any((KONFIG / "google-chrome").glob("*/Preferences"))
+
+
 def chrome_ueberfluessig(ohne):
-    """Chrome geht mit der letzten Web-App, aber nur, wenn Wichtel es mitgebracht hat und es niemand als Browser benutzt."""
-    return (PROGRAMME[ohne]["art"] == "web" and (PAKETE / "chrome").is_file() and not (KONFIG / "google-chrome/Default").is_dir()
-            and not any(installiert(i) for i, p in PROGRAMME.items() if p["art"] == "web" and i != ohne))
+    """Als bloßer Unterbau geht Chrome mit der letzten Web-App."""
+    return bool(web([ohne])) and chrome_nur_unterbau() and not any(installiert(i) for i in web(PROGRAMME) if i != ohne)
+
+
+BROWSER = {"firefox": r"(org\.mozilla\.)?firefox.*", "chrome": r"(google-chrome|com\.google\.Chrome|chrome-).*"}       # so heißen ihre Einträge im Startmenü
+
+
+def letzter_browser(nr):
+    """Kann danach kein Programm mehr Internetseiten öffnen?"""
+    from gi.repository import Gio
+    return nr in BROWSER and all(re.fullmatch(BROWSER[nr], a.get_id() or "") for a in Gio.AppInfo.get_all_for_type("x-scheme-handler/https"))
+
+
+def von_wichtel(nr):
+    """Ein Browser, der schon vorher da war, bleibt, wenn Wichtel geht."""
+    return nr not in BROWSER or (PAKETE / nr).is_file()
 
 
 # ------------------------------------------------------------------ Mit dem System starten
@@ -368,6 +390,21 @@ def weg(pfad):
             shutil.rmtree(pfad)
 
 
+def chrome_reste():
+    """Profil, Zwischenspeicher, Schlüssel und die Verknüpfungen, die Chrome selbst angelegt hat. Erst, wenn keine Web-App mehr da ist."""
+    weg(KONFIG / "google-chrome")
+    weg(CACHE / "google-chrome")
+    for f in [*EINTRAEGE.glob("chrome-*.desktop"), *AUTOSTART.glob("chrome-*.desktop")]:
+        text = f.read_text(errors="replace")
+        if "/opt/google/chrome/" in text and "X-Systempflege=" not in text:
+            for bild in re.findall(r"^Icon=(chrome-[\w-]+)$", text, re.M):
+                for b in (DATEN / "icons/hicolor").glob(f"*/apps/{bild}.png"):
+                    b.unlink()
+            f.unlink()
+    standard_austragen(BROWSER["chrome"] + r"\.desktop")
+    schluessel_loeschen("chrome")
+
+
 def lokal_loeschen(nr, auch):
     p = PROGRAMME[nr]
     start_setzen(nr, False)
@@ -407,6 +444,14 @@ def lokal_loeschen(nr, auch):
         weg(KONFIG / "SlowAutomatics Alias")
         weg(EINTRAEGE / ALIAS_EINTRAG)
         schluessel_loeschen("SlowAutomatics Alias")
+    elif nr == "firefox":           # als Snap, als Paket und in den Ordnern, die neuere Fassungen benutzen
+        for ordner in (HEIM / "snap/firefox", HEIM / ".mozilla/firefox", HEIM / ".mozilla/extensions", KONFIG / "mozilla/firefox", CACHE / "mozilla/firefox"):
+            weg(ordner)
+            if ordner.parent.is_dir() and ordner.parent.name != "snap" and not any(ordner.parent.iterdir()):
+                ordner.parent.rmdir()
+        standard_austragen(BROWSER["firefox"] + r"\.desktop")
+    elif nr == "chrome":
+        chrome_reste()
     elif nr == "pdf":
         pdf_skripte_weg()
         PDF_MARKE.unlink(missing_ok=True)
@@ -461,13 +506,15 @@ def entfernen(nr, auch):
         letzte = chrome_ueberfluessig(nr)
         bau = [b for b in PROGRAMME[nr].get("dazu", []) if b not in fehlend(nr)] + ["chrome"] * letzte
         rc = verwalten("entfernen", *bau) if bau else 0
-        if letzte and rc == 0:          # Absturzberichte und Zwischenspeicher, ein echtes Browser-Profil gibt es dann nicht
-            weg(KONFIG / "google-chrome")
-            weg(CACHE / "google-chrome")
+    elif nr == "chrome" and (noch := [i for i in web(PROGRAMME) if installiert(i)]):
+        print("  !", _("Google Chrome wird noch gebraucht. Darin laufen: {}.").format(", ".join(PROGRAMME[i]["name"] for i in noch)), flush=True)
+        return 1
     else:
         rc = verwalten("entfernen", nr) if installiert(nr) else 0
     if rc == 0:
         lokal_loeschen(nr, auch)
+        if PROGRAMME[nr]["art"] == "web" and letzte:
+            chrome_reste()
         speichern([i for i in gewaehlt() if i != nr])
     return rc
 
@@ -480,9 +527,11 @@ def einrichten():
         einmalig = {}
     auswahl = gewaehlt()
     for nr in einmalig.get("loeschen", []):
-        if nr in PROGRAMME and nr not in auswahl:
+        if nr in PROGRAMME and nr not in auswahl and not (nr == "chrome" and web(auswahl)):
             lokal_loeschen(nr, nr in einmalig.get("auch", []))
             ok(_("{} entfernt, mit allen lokalen Dateien.").format(PROGRAMME[nr]["name"]))
+    if web(einmalig.get("loeschen", [])) and fehlend("chrome"):       # ging als Unterbau mit der letzten Web-App
+        chrome_reste()
     namen = []
     for nr in auswahl:
         p = PROGRAMME[nr]
@@ -529,7 +578,9 @@ if __name__ == "__main__":
             loeschen = [i for i in json.loads(AUSWAHL.read_text()).get("loeschen", []) if i in PROGRAMME and i not in gewaehlt()]
         except (OSError, ValueError):
             loeschen = []
-        print(*[b for i in loeschen for b in bausteine(i) if b != "chrome"])
+        unterbau = web(loeschen) and chrome_nur_unterbau()
+        behalten = web(gewaehlt()) or not (unterbau or "chrome" in loeschen)
+        print(*[b for b in dict.fromkeys(b for i in loeschen for b in bausteine(i)) if b != "chrome" or not behalten])
         sys.exit(0)
     if a == ["--ki"]:
         sys.exit(ki_fenster())

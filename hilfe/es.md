@@ -160,9 +160,17 @@ Si el disco externo no está conectado, no pasa nada. Cuando lo conectas, Wichte
 
 Cuando se instala o se borra algo, Ubuntu pide tu contraseña.
 
+### Navegadores
+
+Firefox viene con Ubuntu, por eso aquí suele estar ya marcado. Google Chrome llega directamente de la fuente de paquetes de Google.
+
+- **Actualizaciones:** Los dos se actualizan solos.
+- **Quitar:** También desaparecen los marcadores, las contraseñas guardadas y el historial. Si quieres conservarlos, sincronízalos antes con tu cuenta del proveedor.
+- **Chrome y las aplicaciones web:** Chrome solo se puede quitar cuando ya no queda ninguna aplicación web.
+
 ### Aplicaciones web
 
-Para Muse, Gemini, Drive y WhatsApp no hay programas oficiales para Linux. Por eso Wichtel abre las páginas auténticas de los proveedores en una ventana propia de Google Chrome. Cada aplicación web tiene su propia sesión y no ve nada de las otras ni de tu navegador. Chrome llega con la primera aplicación web y se va con la última.
+Para Muse, Gemini, GitHub, Drive y WhatsApp no hay programas oficiales para Linux. Por eso Wichtel abre las páginas auténticas de los proveedores en una ventana propia de Google Chrome. Cada aplicación web tiene su propia sesión y no ve nada de las otras ni de tu navegador. Chrome llega con la primera aplicación web y se va con la última, salvo que lo hayas marcado tú o lo uses como navegador.
 
 ### Claude
 

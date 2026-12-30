@@ -20,9 +20,10 @@ Wichtel n’apporte presque que son propre code. Tout le reste, il le téléchar
 - **Claude Desktop** d’Anthropic, les conditions d’Anthropic s’appliquent
 - **ChatGPT** d’OpenAI, les conditions d’OpenAI s’appliquent. La clé publique avec laquelle Ubuntu vérifie les paquets est fournie avec Wichtel
 - **Alias** (GPL 3) du même développeur, avec sa propre liste de composants tiers
+- **Firefox** de Mozilla (MPL 2.0) en snap, en général déjà présent dans Ubuntu
 - **Google Chrome** de Google, les conditions de Google s’appliquent
 - **Gemma 4** de Google (Apache 2.0) dans le snap « gemma4 » d’Ubuntu
-- **Meta Muse, Google Gemini, Google Drive et WhatsApp Web :** Wichtel ouvre seulement les pages des fournisseurs, leurs conditions s’appliquent. Il télécharge leurs icônes de là à l’installation, elles ne sont pas dans ce dépôt.
+- **Meta Muse, Google Gemini, GitHub, Google Drive et WhatsApp Web :** Wichtel ouvre seulement les pages des fournisseurs, leurs conditions s’appliquent. Il télécharge leurs icônes de là à l’installation, elles ne sont pas dans ce dépôt.
 
 ## Dans le dépôt, mais sous une autre licence
 
@@ -32,6 +33,6 @@ Les icônes de Wichtel sont dessinées pour lui. L’outil **picosvg** (Apache 2
 
 ## Noms et marques
 
-Wichtel est un projet indépendant. Il n’appartient pas à Canonical, Anthropic, OpenAI, Google, Meta ou à une autre entreprise citée, et aucune d’elles ne le soutient ou ne l’a vérifié. Ubuntu, Claude, ChatGPT, Chrome, Gemini, Gemma, Google Drive, Muse, WhatsApp et tous les autres noms appartiennent à leurs propriétaires et ne servent ici qu’à nommer les programmes.
+Wichtel est un projet indépendant. Il n’appartient pas à Canonical, Anthropic, OpenAI, Google, Meta, Mozilla, GitHub ou à une autre entreprise citée, et aucune d’elles ne le soutient ou ne l’a vérifié. Ubuntu, Claude, ChatGPT, Firefox, Chrome, Gemini, Gemma, GitHub, Google Drive, Muse, WhatsApp et tous les autres noms appartiennent à leurs propriétaires et ne servent ici qu’à nommer les programmes.
 
 Wichtel a été créé avec l’aide de Claude (Anthropic).

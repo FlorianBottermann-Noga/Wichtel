@@ -160,9 +160,17 @@ Ist die externe Festplatte nicht angeschlossen, passiert nichts. Steckst du sie 
 
 Wo etwas installiert oder gelöscht wird, fragt Ubuntu nach deinem Passwort.
 
+### Browser
+
+Firefox ist bei Ubuntu von Anfang an dabei, deshalb hat er hier meist schon einen Haken. Google Chrome kommt direkt aus der Paketquelle von Google.
+
+- **Updates:** Beide aktualisieren sich von allein.
+- **Entfernen:** Damit verschwinden auch Lesezeichen, gespeicherte Passwörter und der Verlauf. Gleiche sie vorher mit deinem Konto beim Anbieter ab, wenn du sie behalten willst.
+- **Chrome und die Web-Apps:** Chrome lässt sich erst entfernen, wenn keine Web-App mehr da ist.
+
 ### Web-Apps
 
-Für Muse, Gemini, Drive und WhatsApp gibt es keine offiziellen Programme für Linux. Wichtel öffnet deshalb die echten Seiten der Anbieter in einem eigenen Fenster von Google Chrome. Jede Web-App hat ihre eigene Anmeldung und sieht nichts von den anderen und von deinem Browser. Chrome kommt mit der ersten Web-App und geht mit der letzten.
+Für Muse, Gemini, GitHub, Drive und WhatsApp gibt es keine offiziellen Programme für Linux. Wichtel öffnet deshalb die echten Seiten der Anbieter in einem eigenen Fenster von Google Chrome. Jede Web-App hat ihre eigene Anmeldung und sieht nichts von den anderen und von deinem Browser. Chrome kommt mit der ersten Web-App und geht mit der letzten, außer du hast es selbst ausgewählt oder benutzt es als Browser.
 
 ### Claude
 

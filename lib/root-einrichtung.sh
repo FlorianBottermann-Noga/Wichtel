@@ -314,7 +314,7 @@ if [ -n "$WEG" ]; then
   "$VERWALTEN" entfernen $WEG
 fi
 for b in $BAUSTEINE; do
-  case "$b" in claude) schritt "Claude" ;; chatgpt) schritt "ChatGPT, lädt rund 540 MB" ;; alias) schritt "Alias, lädt rund 200 MB" ;; chrome) schritt "Google Chrome für die Web-Apps" ;; gemma) schritt "Lokale KI, lädt rund 7 GB" ;; pdf) schritt "Dokument als PDF" ;; virenschutz) schritt "Virenscanner" ;; *) continue ;; esac
+  case "$b" in claude) schritt "Claude" ;; chatgpt) schritt "ChatGPT, lädt rund 540 MB" ;; alias) schritt "Alias, lädt rund 200 MB" ;; firefox) schritt "Firefox" ;; chrome) schritt "Google Chrome" ;; gemma) schritt "Lokale KI, lädt rund 7 GB" ;; pdf) schritt "Dokument als PDF" ;; virenschutz) schritt "Virenscanner" ;; *) continue ;; esac
   "$VERWALTEN" installieren "$b"
 done
 

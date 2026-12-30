@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # systempflege-verwalten – alles, was an Wichtel root braucht. Nimmt nur die festen Wörter an, die hier stehen.
 #
-#   systempflege-verwalten installieren <claude|chatgpt|alias|chrome|gemma|pdf|virenschutz> …
-#   systempflege-verwalten entfernen    <claude|chatgpt|alias|chrome|gemma|pdf|virenschutz> …
+#   systempflege-verwalten installieren <claude|chatgpt|alias|firefox|chrome|gemma|pdf|virenschutz> …
+#   systempflege-verwalten entfernen    <claude|chatgpt|alias|firefox|chrome|gemma|pdf|virenschutz> …
 #   systempflege-verwalten updates      an | aus
 #   systempflege-verwalten neustart     nachts | nein
 #   systempflege-verwalten firewall     an
@@ -52,6 +52,20 @@ entferne() { # entferne <paket> … – mit allem, was nur dafür da war, aber n
   [ -z "$fremd" ] || { warn "Nicht entfernt, weil dabei auch verschwinden würde: %s" "$(echo $fremd)"; return 1; }
   "${APT[@]}" purge "${da[@]}" || return 1
   "${APT[@]}" autoremove --purge || true
+}
+snap_da() { snap list "$1" >/dev/null 2>&1; }
+snap_installieren() { # snap_installieren <merkname> <snap> – merkt sich auch die Grundlagen, die nur dafür dazukommen
+  command -v snap >/dev/null || installiere "$1-snapd" snapd || return 1
+  local vorher; vorher=$(snap list 2>/dev/null | awk 'NR>1{print $1}')
+  snap install "$2" || return 1
+  snap list | awk 'NR>1{print $1}' | grep -vxF "${vorher:--}" > "$PAKETE/$1"
+}
+snap_entfernen() { # snap_entfernen <merkname> <snap>
+  local s; snap remove --purge "$2" || return 1
+  # Grundlagen, die nur dafür dazukamen. Was ein anderes Snap noch braucht, gibt Snap von selbst nicht her
+  for s in $(grep -vx "$2" "$PAKETE/$1" 2>/dev/null); do snap remove --purge "$s" >/dev/null 2>&1; done
+  find /var/lib/snapd/cache -type f -links 1 -delete 2>/dev/null      # Geladenes, das niemand mehr benutzt
+  rm -f "$PAKETE/$1"
 }
 
 # ---------------------------------------------------------------- Claude Desktop, offizielle Quelle von Anthropic
@@ -144,24 +158,38 @@ alias_entfernen() {
   rm -f "$PAKETE/alias"; ok "Alias entfernt."
 }
 
-# ---------------------------------------------------------------- Google Chrome, Unterbau der Web-Apps
+# ---------------------------------------------------------------- Firefox. Bei Ubuntu meist schon dabei, als Snap von Mozilla
+# Wer ihn selbst als Paket eingerichtet hat, behält ihn so.
+firefox_da() { snap_da firefox || [ -x /usr/lib/firefox/firefox ]; }
+firefox_installieren() {
+  firefox_da || snap_installieren firefox firefox || { warn "Firefox ließ sich nicht installieren."; return 1; }
+  ok "Firefox ist da, Updates kommen von allein."
+}
+firefox_entfernen() {
+  pkill -f '^(/snap/firefox/[^ ]*|/usr/lib/firefox)/firefox' 2>/dev/null; sleep 1
+  # Das Paket „firefox“ von Ubuntu ist nur ein Platzhalter. Bliebe er, käme das Snap mit dem nächsten Update zurück
+  entferne $(dpkg-query -W -f='${db:Status-Abbrev} ${Package}\n' 'firefox' 'firefox-l10n-*' 'firefox-locale-*' 2>/dev/null | awk '$1=="ii"{print $2}') || return 1
+  ! snap_da firefox || snap_entfernen firefox firefox || { warn "Firefox ließ sich nicht entfernen."; return 1; }
+  ok "Firefox entfernt."
+}
+
+# ---------------------------------------------------------------- Google Chrome, Browser und Unterbau der Web-Apps
 # Datei- und Schlüsselnamen sind dieselben, die das Chrome-Paket selbst anlegt und danach pflegt.
 CHROME_FPR=EB4C1BFD4F042F6DDDCCEC917721F63BD38B4796
 CHROME_KEY=/usr/share/keyrings/google-chrome.gpg
 chrome_installieren() {
   if ! hat google-chrome-stable; then
     quelle_pruefen https://dl.google.com/linux/linux_signing_key.pub "$CHROME_FPR" "$CHROME_KEY" \
-      || { warn "Der Schlüssel von Google ist nicht abrufbar oder falsch. Die Web-Apps werden ausgelassen."; return 1; }
+      || { warn "Der Schlüssel von Google ist nicht abrufbar oder falsch. Chrome und die Web-Apps werden ausgelassen."; return 1; }
     printf 'Types: deb\nURIs: https://dl.google.com/linux/chrome-stable/deb/\nSuites: stable\nComponents: main\nArchitectures: %s\nSigned-By: %s\n' \
       "$(dpkg --print-architecture)" "$CHROME_KEY" > /etc/apt/sources.list.d/google-chrome.sources
     ok "Paketquelle von Google eingerichtet (Schlüssel geprüft: %s)." "$CHROME_FPR"
     "${APT[@]}" update >/dev/null 2>&1; installiere chrome google-chrome-stable || { warn "Chrome ließ sich nicht installieren."; return 1; }
   fi
-  ok "Google Chrome %s als Unterbau der Web-Apps." "$(dpkg-query -W -f='${Version}' google-chrome-stable)"
+  ok "Google Chrome %s, Updates über die offizielle Quelle." "$(dpkg-query -W -f='${Version}' google-chrome-stable)"
 }
 chrome_entfernen() {
-  # Nur, wenn Wichtel Chrome selbst mitgebracht hat
-  [ -f "$PAKETE/chrome" ] || return 0
+  pkill -f '^/opt/google/chrome/' 2>/dev/null; sleep 1
   entferne google-chrome-stable || return 1
   rm -f /etc/apt/sources.list.d/google-chrome.sources /etc/apt/sources.list.d/google-chrome.list "$CHROME_KEY" /etc/default/google-chrome "$PAKETE/chrome"
   ok "Google Chrome entfernt."
@@ -169,13 +197,9 @@ chrome_entfernen() {
 
 # ---------------------------------------------------------------- Lokale KI: Gemma 4 als fertiges Paket von Ubuntu (Snap)
 # Das Paket sucht sich die passende Variante für Prozessor oder Grafikkarte selbst aus. Dienst und Chat-Seite hören nur auf 127.0.0.1.
-gemma_da() { snap list gemma4 >/dev/null 2>&1; }
 gemma_installieren() {
-  if ! gemma_da; then
-    command -v snap >/dev/null || installiere gemma-snapd snapd || { warn "Snap fehlt, die lokale KI wird ausgelassen."; return 1; }
-    local vorher; vorher=$(snap list 2>/dev/null | awk 'NR>1{print $1}')
-    snap install gemma4 || { warn "Die lokale KI ließ sich nicht installieren."; return 1; }
-    snap list | awk 'NR>1{print $1}' | grep -vxF "${vorher:--}" > "$PAKETE/gemma"
+  if ! snap_da gemma4; then
+    snap_installieren gemma gemma4 || { warn "Die lokale KI ließ sich nicht installieren."; return 1; }
     ki bedarf
   fi
   # Vorrang für alles andere: Die KI rechnet nur mit dem, was gerade niemand braucht
@@ -185,17 +209,14 @@ gemma_installieren() {
   ok "Lokale KI: Gemma 4, %s, Updates über Snap." "$(snap list gemma4 | awk 'NR==2{print $2}')"
 }
 gemma_entfernen() {
-  local s; gemma_da || return 0
-  snap remove --purge gemma4 || { warn "Die lokale KI ließ sich nicht entfernen."; return 1; }
-  # Grundlagen, die nur dafür dazukamen. Was ein anderes Snap noch braucht, gibt Snap von selbst nicht her.
-  for s in $(grep -vx gemma4 "$PAKETE/gemma" 2>/dev/null); do snap remove --purge "$s" >/dev/null 2>&1; done
-  find /var/lib/snapd/cache -type f -links 1 -delete 2>/dev/null       # heruntergeladene Modelle, die niemand mehr benutzt
+  snap_da gemma4 || return 0
+  snap_entfernen gemma gemma4 || { warn "Die lokale KI ließ sich nicht entfernen."; return 1; }
   rm -rf /etc/systemd/system/snap.gemma4.server.service.d; systemctl daemon-reload
   [ ! -s "$PAKETE/gemma-pdf" ] || entferne $(cat "$PAKETE/gemma-pdf")
-  rm -f "$PAKETE/gemma" "$PAKETE/gemma-pdf"; ok "Lokale KI entfernt, samt Sprachmodell."
+  rm -f "$PAKETE/gemma-pdf"; ok "Lokale KI entfernt, samt Sprachmodell."
 }
 ki() {
-  gemma_da || { warn "Die lokale KI ist nicht installiert."; return 1; }
+  snap_da gemma4 || { warn "Die lokale KI ist nicht installiert."; return 1; }
   case "$1" in
     an)     snap start gemma4 ;;
     aus)    snap stop gemma4 ;;
@@ -411,7 +432,7 @@ rc=0
 case "$tat" in
   installieren|entfernen)
     [ $# -gt 0 ] || { sag "Welches Programm?"; exit 2; }
-    for p in "$@"; do case "$p" in claude|chatgpt|alias|chrome|gemma|pdf|virenschutz) ;; *) sag "Unbekannt: %s" "$p"; exit 2 ;; esac; done
+    for p in "$@"; do case "$p" in claude|chatgpt|alias|firefox|chrome|gemma|pdf|virenschutz) ;; *) sag "Unbekannt: %s" "$p"; exit 2 ;; esac; done
     # Der Wächter soll nur melden, was nicht von hier kommt: vorher nachsehen, danach den neuen Bestand merken
     waechter=/usr/local/bin/systempflege-sicherheit; [ -x "$waechter" ] && [ -f "$STAND/waechter.json" ] || waechter=true
     "$waechter" --pruefen

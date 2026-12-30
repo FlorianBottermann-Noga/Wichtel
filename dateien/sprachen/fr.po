@@ -297,9 +297,13 @@ msgstr "ChatGPT, télécharge environ 540 Mo"
 msgid "Alias, lädt rund 200 MB"
 msgstr "Alias, télécharge environ 200 Mo"
 
-#: lib/root-einrichtung.sh
-msgid "Google Chrome für die Web-Apps"
-msgstr "Google Chrome pour les applications web"
+#: lib/root-einrichtung.sh programme.json
+msgid "Firefox"
+msgstr "Firefox"
+
+#: lib/root-einrichtung.sh programme.json
+msgid "Google Chrome"
+msgstr "Google Chrome"
 
 #: lib/root-einrichtung.sh
 msgid "Lokale KI, lädt rund 7 GB"
@@ -521,6 +525,34 @@ msgstr "Navigateur pour services d’IA, remplace les données personnelles par 
 #: programme.json
 msgid "Das Programm, alle Anmeldungen darin und alle lokalen Dateien werden gelöscht, auch die Dokumente in der Bibliothek von Alias. Sie liegen nur auf diesem Rechner und sind danach weg."
 msgstr "Le programme, toutes ses connexions et tous les fichiers locaux sont supprimés, y compris les documents de la bibliothèque d’Alias. Ils n’existent que sur cet ordinateur et seront perdus."
+
+#: programme.json
+msgid "Browser von Mozilla, bei Ubuntu meist schon dabei"
+msgstr "Navigateur de Mozilla, en général déjà présent dans Ubuntu"
+
+#: programme.json
+msgid "Das Programm, Lesezeichen, gespeicherte Passwörter, Verlauf und Anmeldungen werden gelöscht. Erhalten bleibt nur, was du mit deinem Mozilla-Konto abgeglichen hast. Dein Ordner „Downloads“ bleibt."
+msgstr "Le programme, les favoris, les mots de passe enregistrés, l’historique et les connexions sont supprimés. Seul ce que tu as synchronisé avec ton compte Mozilla est conservé. Ton dossier « Téléchargements » reste."
+
+#: programme.json
+msgid "Browser von Google, darin laufen auch die Web-Apps"
+msgstr "Navigateur de Google, les applications web y fonctionnent aussi"
+
+#: programme.json
+msgid "Das Programm, Lesezeichen, gespeicherte Passwörter, Verlauf und Anmeldungen werden gelöscht. Erhalten bleibt nur, was du mit deinem Google-Konto abgeglichen hast. Dein Ordner „Downloads“ bleibt."
+msgstr "Le programme, les favoris, les mots de passe enregistrés, l’historique et les connexions sont supprimés. Seul ce que tu as synchronisé avec ton compte Google est conservé. Ton dossier « Téléchargements » reste."
+
+#: programme.json
+msgid "GitHub"
+msgstr "GitHub"
+
+#: programme.json
+msgid "Code, Pull Requests und Releases, läuft in Google Chrome"
+msgstr "Code, pull requests et releases, fonctionne dans Google Chrome"
+
+#: programme.json
+msgid "Das Programm, die Anmeldung und alle lokalen Dateien werden gelöscht. Was in deinem GitHub-Konto liegt, bleibt."
+msgstr "Le programme, la connexion et tous les fichiers locaux sont supprimés. Ce qui se trouve dans ton compte GitHub reste."
 
 #: programme.json systempflege-app
 msgid "Google Drive"
@@ -926,6 +958,10 @@ msgid "Es ist die letzte Web-App, deshalb geht auch Google Chrome."
 msgstr "C’est la dernière application web, donc Google Chrome part aussi."
 
 #: systempflege-app
+msgid "Danach ist kein Browser mehr da. Internetseiten lassen sich dann nicht mehr öffnen."
+msgstr "Il n’y aura alors plus aucun navigateur. Tu ne pourras plus ouvrir de pages web."
+
+#: systempflege-app
 msgid "Dauerhaft aktualisieren"
 msgstr "Mettre à jour en continu"
 
@@ -1288,6 +1324,10 @@ msgid "Dafür reicht der Rechner nicht"
 msgstr "L’ordinateur n’est pas assez puissant pour cela"
 
 #: systempflege-app
+msgid "Chrome wird noch gebraucht"
+msgstr "Chrome est encore nécessaire"
+
+#: systempflege-app
 msgid "Privat kostenlos, längere Sicherheitsupdates, mit Ubuntu-Konto"
 msgstr "Gratuit en privé, sécurité plus longtemps, avec un compte Ubuntu"
 
@@ -1618,6 +1658,11 @@ msgstr "Les programmes qui fonctionnent dans Google Chrome installent aussi Chro
 #: systempflege-app
 msgid "Mit dem System starten"
 msgstr "Lancer avec le système"
+
+#: systempflege-app
+#, python-brace-format
+msgid "Darin laufen: {}. Entferne zuerst diese Programme."
+msgstr "Il fait fonctionner : {}. Supprime d’abord ces programmes."
 
 #: systempflege-app
 msgid "Wie Ubuntu"
@@ -2419,6 +2464,11 @@ msgstr "Le modèle de langage se charge, puis la fenêtre s’ouvre."
 
 #: systempflege-programme
 #, python-brace-format
+msgid "Google Chrome wird noch gebraucht. Darin laufen: {}."
+msgstr "Google Chrome est encore nécessaire. Il fait fonctionner : {}."
+
+#: systempflege-programme
+#, python-brace-format
 msgid "{} entfernt, mit allen lokalen Dateien."
 msgstr "{} a été supprimé, avec tous les fichiers locaux."
 
@@ -3045,8 +3095,24 @@ msgid "Alias entfernt."
 msgstr "Alias supprimé."
 
 #: systempflege-verwalten
-msgid "Der Schlüssel von Google ist nicht abrufbar oder falsch. Die Web-Apps werden ausgelassen."
-msgstr "La clé de Google est introuvable ou fausse. Les applications web sont ignorées."
+msgid "Firefox ließ sich nicht installieren."
+msgstr "Impossible d’installer Firefox."
+
+#: systempflege-verwalten
+msgid "Firefox ist da, Updates kommen von allein."
+msgstr "Firefox est là, les mises à jour arrivent toutes seules."
+
+#: systempflege-verwalten
+msgid "Firefox ließ sich nicht entfernen."
+msgstr "Impossible de supprimer Firefox."
+
+#: systempflege-verwalten
+msgid "Firefox entfernt."
+msgstr "Firefox a été supprimé."
+
+#: systempflege-verwalten
+msgid "Der Schlüssel von Google ist nicht abrufbar oder falsch. Chrome und die Web-Apps werden ausgelassen."
+msgstr "La clé de Google est inaccessible ou incorrecte. Chrome et les applications web sont laissés de côté."
 
 #: systempflege-verwalten
 #, c-format
@@ -3059,16 +3125,12 @@ msgstr "Impossible d’installer Chrome."
 
 #: systempflege-verwalten
 #, c-format
-msgid "Google Chrome %s als Unterbau der Web-Apps."
-msgstr "Google Chrome %s comme base des applications web."
+msgid "Google Chrome %s, Updates über die offizielle Quelle."
+msgstr "Google Chrome %s, mises à jour depuis la source officielle."
 
 #: systempflege-verwalten
 msgid "Google Chrome entfernt."
 msgstr "Google Chrome a été supprimé."
-
-#: systempflege-verwalten
-msgid "Snap fehlt, die lokale KI wird ausgelassen."
-msgstr "Snap est absent, l’IA locale est ignorée."
 
 #: systempflege-verwalten
 msgid "Die lokale KI ließ sich nicht installieren."

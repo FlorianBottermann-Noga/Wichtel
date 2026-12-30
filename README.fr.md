@@ -52,7 +52,7 @@ Avec une coche, tu ajoutes Gemma 4, un modèle de langage qui tourne entièremen
 
 ## Ce qu’il y a d’autre
 
-- **Des programmes en une coche**, à installer et à supprimer sans restes : Claude, ChatGPT, Google Gemini, Meta Muse, [Alias](https://github.com/FlorianBottermann-Noga/Alias), Google Drive, WhatsApp Web, antivirus. Chacun est accompagné d’un lien vers la page officielle de son fournisseur
+- **Des programmes en une coche**, à installer et à supprimer sans restes : Claude, ChatGPT, Google Gemini, Meta Muse, [Alias](https://github.com/FlorianBottermann-Noga/Alias), Firefox, Google Chrome, GitHub, Google Drive, WhatsApp Web, antivirus. Chacun est accompagné d’un lien vers la page officielle de son fournisseur
 - **Trois modes d’énergie :** performances maximales, équilibré, économie d’énergie
 - **Les fichiers Word** s’ouvrent en PDF avec un double-clic
 - **Batterie ménagée :** charge seulement jusqu’à 80 % si le portable le permet

@@ -550,7 +550,8 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             self.haken, self.dreher_p, self.starts = {}, {}, {}
             da = P.gewaehlt()
             for nr, p in P.PROGRAMME.items():
-                haken = Gtk.CheckButton(valign=MITTE, active=nr in da if self.maske else P.installiert(nr), css_classes=["selection-mode"])
+                an = P.installiert(nr) if not self.maske else nr in da or P.installiert(nr) and not (nr == "chrome" and P.chrome_nur_unterbau())
+                haken = Gtk.CheckButton(valign=MITTE, active=an, css_classes=["selection-mode"])
                 haken.update_property([Gtk.AccessibleProperty.LABEL], [p["name"]])
                 dreher = Gtk.Spinner(valign=MITTE, visible=False)
                 seite = P.mehr(p)
@@ -582,6 +583,9 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
                     self.hinweis(_("Dafür reicht der Rechner nicht"), grund)
                 else:
                     self.programm_an(nr)
+            elif nr == "chrome" and P.installiert(nr) and (noch := [P.PROGRAMME[i]["name"] for i in P.web(P.PROGRAMME) if self.haken[i].get_active()]):
+                self.haken_setzen(nr, True)
+                self.hinweis(_("Chrome wird noch gebraucht"), _("Darin laufen: {}. Entferne zuerst diese Programme.").format(", ".join(noch)))
             elif P.installiert(nr):
                 self.fragen_ob_weg(nr)
             else:
@@ -600,6 +604,8 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
                 text += "\n\n" + _("Dein Ordner „Claude“ mit Arbeitsdateien bleibt.")
             if P.chrome_ueberfluessig(nr):
                 text += "\n\n" + _("Es ist die letzte Web-App, deshalb geht auch Google Chrome.")
+            if P.letzter_browser(nr):
+                text += "\n\n" + _("Danach ist kein Browser mehr da. Internetseiten lassen sich dann nicht mehr öffnen.")
             d = Adw.AlertDialog(heading=_("{} deinstallieren?").format(p["name"]), body=text, default_response="nein", close_response="nein")
             auch = Gtk.CheckButton(child=Gtk.Label(label=p.get("auch_text", ""), wrap=True, xalign=0), active=P.auch_vorgabe(nr))
             if "auch" in p and (S.HEIM / p["auch"]).is_dir():
@@ -1200,7 +1206,8 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
                 self.g_programme.set_sensitive(True)
                 self.dreher_p[nr].stop()
                 self.dreher_p[nr].set_visible(False)
-                self.haken_setzen(nr, P.installiert(nr))
+                for i in P.PROGRAMME:           # alle, denn Chrome kommt und geht mit den Web-Apps
+                    self.haken_setzen(i, P.installiert(i))
                 vorher, self.fuellt = self.fuellt, True
                 if nr in self.starts:
                     self.starts[nr].set_active(P.startet(nr))
@@ -1535,7 +1542,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
         # ---- Wichtel vom Rechner nehmen
         def entfernen_fragen(self):
             geht = [P.PROGRAMME[nr]["name"] for nr in ("gemma", "pdf", "virenschutz") if P.installiert(nr)]
-            bleibt = [p["name"] for nr, p in P.PROGRAMME.items() if nr not in ("gemma", "pdf", "virenschutz") and P.installiert(nr)]
+            bleibt = [p["name"] for nr, p in P.PROGRAMME.items() if nr not in ("gemma", "pdf", "virenschutz") and P.installiert(nr) and P.von_wichtel(nr)]
             text = (_("Updates, Prüfungen und die Sicherung in den eigenen Ordner laufen dann nicht mehr von allein. Ubuntus eigene Sicherheitsupdates und die Firewall bleiben an.") + "\n\n"
                     + _("Deine Dateien, vorhandene Sicherungen und abgelegte Belege bleiben, wo sie sind."))
             if geht:
@@ -1642,6 +1649,9 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
 
         def programm_an(self, nr):
             self.weg.discard(nr)
+            if P.web([nr]) and "chrome" in self.weg:        # eben erst abgewählt, wird jetzt aber gebraucht
+                self.weg.discard("chrome")
+                self.haken_setzen("chrome", True)
 
         def programm_aus(self, nr, auch):
             if P.installiert(nr):

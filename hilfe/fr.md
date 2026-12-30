@@ -160,9 +160,17 @@ Si le disque externe n’est pas connecté, il ne se passe rien. Quand tu le bra
 
 Quand quelque chose est installé ou supprimé, Ubuntu demande ton mot de passe.
 
+### Navigateurs
+
+Firefox est fourni avec Ubuntu, il est donc souvent déjà coché ici. Google Chrome vient directement de la source de paquets de Google.
+
+- **Mises à jour :** Les deux se mettent à jour tout seuls.
+- **Supprimer :** Les favoris, les mots de passe enregistrés et l’historique disparaissent aussi. Si tu veux les garder, synchronise-les d’abord avec ton compte chez le fournisseur.
+- **Chrome et les applications web :** Chrome ne peut être supprimé que lorsqu’il ne reste plus aucune application web.
+
 ### Applications web
 
-Pour Muse, Gemini, Drive et WhatsApp, il n’existe pas de programmes officiels pour Linux. Wichtel ouvre donc les vraies pages des fournisseurs dans une fenêtre à part de Google Chrome. Chaque application web a sa propre connexion et ne voit rien des autres ni de ton navigateur. Chrome arrive avec la première application web et part avec la dernière.
+Pour Muse, Gemini, GitHub, Drive et WhatsApp, il n’existe pas de programmes officiels pour Linux. Wichtel ouvre donc les vraies pages des fournisseurs dans une fenêtre à part de Google Chrome. Chaque application web a sa propre connexion et ne voit rien des autres ni de ton navigateur. Chrome arrive avec la première application web et part avec la dernière, sauf si tu l’as coché toi-même ou si tu l’utilises comme navigateur.
 
 ### Claude
 

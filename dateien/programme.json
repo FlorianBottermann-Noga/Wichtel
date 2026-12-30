@@ -32,6 +32,20 @@
    "art": "paket", "startbar": true, "vorgabe": false, "nur_amd64": true, "mehr": "https://github.com/FlorianBottermann-Noga/Alias",
    "loescht": "Das Programm, alle Anmeldungen darin und alle lokalen Dateien werden gelöscht, auch die Dokumente in der Bibliothek von Alias. Sie liegen nur auf diesem Rechner und sind danach weg."},
 
+  {"id": "firefox", "name": "Firefox", "text": "Browser von Mozilla, bei Ubuntu meist schon dabei", "zeichen": "browser", "art": "paket", "startbar": false, "vorgabe": false,
+   "mehr": {"de": "https://www.firefox.com/de", "en": "https://www.firefox.com/en-US", "es": "https://www.firefox.com/es-ES", "fr": "https://www.firefox.com/fr"},
+   "loescht": "Das Programm, Lesezeichen, gespeicherte Passwörter, Verlauf und Anmeldungen werden gelöscht. Erhalten bleibt nur, was du mit deinem Mozilla-Konto abgeglichen hast. Dein Ordner „Downloads“ bleibt."},
+
+  {"id": "chrome", "name": "Google Chrome", "text": "Browser von Google, darin laufen auch die Web-Apps", "zeichen": "browser", "art": "paket", "startbar": false, "vorgabe": false,
+   "mehr": {"de": "https://www.google.com/intl/de/chrome", "en": "https://www.google.com/chrome", "es": "https://www.google.com/intl/es_es/chrome", "fr": "https://www.google.com/intl/fr/chrome"},
+   "loescht": "Das Programm, Lesezeichen, gespeicherte Passwörter, Verlauf und Anmeldungen werden gelöscht. Erhalten bleibt nur, was du mit deinem Google-Konto abgeglichen hast. Dein Ordner „Downloads“ bleibt."},
+
+  {"id": "github", "name": "GitHub", "text": "Code, Pull Requests und Releases, läuft in Google Chrome", "zeichen": "zweig", "art": "web", "startbar": true, "vorgabe": false,
+   "mehr": "https://github.com/about",
+   "adresse": "https://github.com/", "fenster": "chrome-github.com__-Default", "fenster_x11": "github.com",
+   "symbole": ["https://github.githubassets.com/favicons/favicon.svg", "https://www.google.com/s2/favicons?domain=github.com&sz=256"],
+   "loescht": "Das Programm, die Anmeldung und alle lokalen Dateien werden gelöscht. Was in deinem GitHub-Konto liegt, bleibt."},
+
   {"id": "drive", "name": "Google Drive", "text": "Deine Dateien bei Google, läuft in Google Chrome", "zeichen": "wolke", "art": "web", "startbar": true, "vorgabe": false,
    "mehr": "https://workspace.google.com/products/drive",
    "adresse": "https://drive.google.com/drive/my-drive", "fenster": "chrome-drive.google.com__drive_my-drive-Default", "fenster_x11": "drive.google.com__drive_my-drive",
