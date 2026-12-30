@@ -82,6 +82,16 @@ Found a security hole? Please report it like this: [SECURITY.md](SECURITY.md)
 
 ## License
 
-Wichtel is under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). Privately, in schools, public authorities and charities you may use, change and share him for free. For commercial use you need written permission. Third-party software and trademarks are listed in [hilfe/dritte.en.md](hilfe/dritte.en.md).
+Wichtel is under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). Privately, in schools, public authorities and charities you may use, change and share him for free. For commercial use, please ask first: the author is open to it in principle, but you need written permission ([contact](#contact)). Third-party software and trademarks are listed in [hilfe/dritte.en.md](hilfe/dritte.en.md).
 
 Wichtel is an independent project and does not belong to Canonical, Anthropic, OpenAI, Google or Meta. He was made with the help of Claude (Anthropic).
+
+## Contact
+
+Florian Bottermann-Noga<br>
+Im Hufschmied 8<br>
+45894 Gelsenkirchen<br>
+North Rhine-Westphalia, Germany
+
+E-mail: [mail@bottermann-noga.com](mailto:mail@bottermann-noga.com)<br>
+Website: [bottermann-noga.com](https://bottermann-noga.com)

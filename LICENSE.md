@@ -20,7 +20,15 @@ Wichtel is under the PolyForm Noncommercial License 1.0.0. Its full text is furt
 - Sell or rent out Wichtel or offer it as a paid service
 - Put the code or parts of it into a commercial product, not even in a changed form
 
-Permission for commercial use is only given on request and in writing. Open an “Issue” on the GitHub page of Wichtel for that, without confidential details.
+Florian Bottermann-Noga is open to commercial use in principle, but wants to be contacted expressly beforehand and asked for consent. This note is not a permission. Permission is only given on request and in writing.
+
+## Contact
+
+- Florian Bottermann-Noga
+- Im Hufschmied 8, 45894 Gelsenkirchen
+- North Rhine-Westphalia, Germany
+- E-mail: mail@bottermann-noga.com
+- Website: bottermann-noga.com
 
 ## Liability
 
@@ -50,7 +58,15 @@ Wichtel steht unter der PolyForm Noncommercial License 1.0.0. Sie steht weiter u
 - Wichtel verkaufen, vermieten oder als bezahlten Dienst anbieten
 - den Code oder Teile davon in ein gewerbliches Produkt übernehmen, auch nicht verändert
 
-Eine Erlaubnis für gewerbliche Nutzung gibt es nur auf Anfrage und schriftlich. Eröffne dafür ein „Issue“ auf der Seite von Wichtel bei GitHub, ohne vertrauliche Angaben.
+Florian Bottermann-Noga steht einer gewerblichen Nutzung grundsätzlich offen gegenüber, möchte aber vorher ausdrücklich kontaktiert und um Einwilligung gebeten werden. Dieser Hinweis ist noch keine Erlaubnis. Es gibt sie nur auf Anfrage und schriftlich.
+
+## Kontakt
+
+- Florian Bottermann-Noga
+- Im Hufschmied 8, 45894 Gelsenkirchen
+- Nordrhein-Westfalen, Deutschland
+- E-Mail: mail@bottermann-noga.com
+- Website: bottermann-noga.com
 
 ## Haftung
 
@@ -80,7 +96,15 @@ Wichtel está bajo la PolyForm Noncommercial License 1.0.0. El texto completo es
 - Vender o alquilar Wichtel u ofrecerlo como servicio de pago
 - Meter el código o partes de él en un producto comercial, tampoco modificado
 
-El permiso para uso comercial solo se da a petición y por escrito. Para eso abre un “Issue” en la página de Wichtel en GitHub, sin datos confidenciales.
+Florian Bottermann-Noga está en principio abierto al uso comercial, pero quiere que se le contacte expresamente antes y se le pida su consentimiento. Esta nota no es un permiso. El permiso solo se da a petición y por escrito.
+
+## Contacto
+
+- Florian Bottermann-Noga
+- Im Hufschmied 8, 45894 Gelsenkirchen
+- Renania del Norte-Westfalia, Alemania
+- Correo: mail@bottermann-noga.com
+- Web: bottermann-noga.com
 
 ## Responsabilidad
 
@@ -110,7 +134,15 @@ Wichtel est sous la PolyForm Noncommercial License 1.0.0. Le texte complet se tr
 - Vendre ou louer Wichtel ou le proposer comme service payant
 - Reprendre le code ou des parties dans un produit commercial, même modifiés
 
-L’autorisation pour un usage commercial se donne seulement sur demande et par écrit. Ouvre pour cela une « Issue » sur la page de Wichtel sur GitHub, sans informations confidentielles.
+Florian Bottermann-Noga est en principe ouvert à un usage commercial, mais souhaite être contacté expressément au préalable et que son accord soit demandé. Cette note n’est pas une autorisation. L’autorisation se donne seulement sur demande et par écrit.
+
+## Contact
+
+- Florian Bottermann-Noga
+- Im Hufschmied 8, 45894 Gelsenkirchen
+- Rhénanie-du-Nord-Westphalie, Allemagne
+- E-mail : mail@bottermann-noga.com
+- Site web : bottermann-noga.com
 
 ## Responsabilité
 

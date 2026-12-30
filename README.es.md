@@ -82,6 +82,16 @@ Los [errores y las ideas](https://github.com/FlorianBottermann-Noga/Wichtel/issu
 
 ## Licencia
 
-Wichtel está bajo la [PolyForm Noncommercial License 1.0.0](LICENSE.md). En privado, en escuelas, administraciones y asociaciones sin ánimo de lucro puedes usarlo, cambiarlo y compartirlo gratis. Para uso comercial necesitas un permiso por escrito. Los programas ajenos y las marcas están en [hilfe/dritte.es.md](hilfe/dritte.es.md).
+Wichtel está bajo la [PolyForm Noncommercial License 1.0.0](LICENSE.md). En privado, en escuelas, administraciones y asociaciones sin ánimo de lucro puedes usarlo, cambiarlo y compartirlo gratis. Para uso comercial, pregunta antes: el autor está en principio abierto a ello, pero necesitas un permiso por escrito ([contacto](#contacto)). Los programas ajenos y las marcas están en [hilfe/dritte.es.md](hilfe/dritte.es.md).
 
 Wichtel es un proyecto independiente y no pertenece a Canonical, Anthropic, OpenAI, Google ni Meta. Se ha hecho con ayuda de Claude (Anthropic).
+
+## Contacto
+
+Florian Bottermann-Noga<br>
+Im Hufschmied 8<br>
+45894 Gelsenkirchen<br>
+Renania del Norte-Westfalia, Alemania
+
+Correo: [mail@bottermann-noga.com](mailto:mail@bottermann-noga.com)<br>
+Web: [bottermann-noga.com](https://bottermann-noga.com)

@@ -82,6 +82,16 @@ Eine Sicherheitslücke gefunden? Bitte so melden: [SECURITY.md](SECURITY.md)
 
 ## Lizenz
 
-Wichtel steht unter der [PolyForm Noncommercial License 1.0.0](LICENSE.md). Privat, in Schulen, Behörden und gemeinnützigen Vereinen darfst du ihn kostenlos benutzen, verändern und weitergeben. Für gewerbliche Nutzung brauchst du eine schriftliche Erlaubnis. Fremde Programme und Marken stehen in [hilfe/dritte.de.md](hilfe/dritte.de.md).
+Wichtel steht unter der [PolyForm Noncommercial License 1.0.0](LICENSE.md). Privat, in Schulen, Behörden und gemeinnützigen Vereinen darfst du ihn kostenlos benutzen, verändern und weitergeben. Bei gewerblicher Nutzung frag bitte vorher: Der Urheber ist dafür grundsätzlich offen, du brauchst aber eine schriftliche Erlaubnis ([Kontakt](#kontakt)). Fremde Programme und Marken stehen in [hilfe/dritte.de.md](hilfe/dritte.de.md).
 
 Wichtel ist ein unabhängiges Projekt und gehört nicht zu Canonical, Anthropic, OpenAI, Google oder Meta. Entstanden ist er mit Hilfe von Claude (Anthropic).
+
+## Kontakt
+
+Florian Bottermann-Noga<br>
+Im Hufschmied 8<br>
+45894 Gelsenkirchen<br>
+Nordrhein-Westfalen, Deutschland
+
+E-Mail: [mail@bottermann-noga.com](mailto:mail@bottermann-noga.com)<br>
+Website: [bottermann-noga.com](https://bottermann-noga.com)

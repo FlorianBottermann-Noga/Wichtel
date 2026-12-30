@@ -42,10 +42,12 @@ MUSTER+='|([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}'
 MUSTER+='|BEGIN [A-Z ]*PRIVATE KEY|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{20,}|AIza[A-Za-z0-9_-]{30,}|ya29\.'
 MUSTER+='|/home/[a-z][a-z0-9_-]+'
 OHNE='@[a-z0-9]+\.(service|socket|timer)'     # systemd-Dienste wie name@geraet.service sind keine Adressen
-t=$("${G[@]}" grep --cached -nIE "$MUSTER" -- ':!pruefen.sh' | grep -vE "$OHNE"); [ -z "$t" ] || schlecht "Verdächtige Stellen:" "$t"
+KONTAKT='mail@bottermann-noga\.com'            # öffentliche Kontaktadresse des Urhebers, nur diese eine
+fremd() { sed -E "s#$KONTAKT##g" | grep -E "$MUSTER" | grep -vE "$OHNE"; }
+t=$("${G[@]}" grep --cached -nIE "$MUSTER" -- ':!pruefen.sh' | fremd); [ -z "$t" ] || schlecht "Verdächtige Stellen:" "$t"
 alle=$("${G[@]}" rev-list --all 2>/dev/null)
 if [ -n "$alle" ]; then
-  t=$("${G[@]}" grep -nIE "$MUSTER" $alle -- ':!pruefen.sh' | grep -vE "$OHNE"); [ -z "$t" ] || schlecht "Verdächtige Stellen in älteren Fassungen:" "$t"
+  t=$("${G[@]}" grep -nIE "$MUSTER" $alle -- ':!pruefen.sh' | fremd); [ -z "$t" ] || schlecht "Verdächtige Stellen in älteren Fassungen:" "$t"
 fi
 
 # 3. Namen dieses Rechners: Benutzer, voller Name, Rechnername. Erlaubt sind die Adresse des Repositorys und der Urheber in der Lizenz

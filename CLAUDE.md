@@ -2,7 +2,7 @@
 
 Dieses Repository ist **öffentlich**. Code, Kommentare, Commits und diese Regeln sind deutsch. Was Benutzer sehen, gibt es immer in vier Sprachen.
 
-- **Keine privaten Daten:** keine Namen, E-Mail-Adressen, Rechnernamen, IP-Adressen, Zugangsdaten, Token, Protokolle oder Diagnoseberichte – weder in Dateien noch in Commit-Texten. Ausgenommen sind nur die Adresse des Repositorys und der Name des Urhebers in Lizenz- und Rechtehinweisen.
+- **Keine privaten Daten:** keine Namen, E-Mail-Adressen, Rechnernamen, IP-Adressen, Zugangsdaten, Token, Protokolle oder Diagnoseberichte – weder in Dateien noch in Commit-Texten. Ausgenommen sind nur die Adresse des Repositorys und der Name des Urhebers in Lizenz- und Rechtehinweisen, dazu seine Kontaktdaten in `LICENSE.md` und den README-Dateien (seine Entscheidung vom 30.12.2026).
 - **Vor jedem Commit und Push:** `bash pruefen.sh` muss ohne Fund durchlaufen.
 - **Neue Dateien** müssen in `.gitignore` ausdrücklich erlaubt werden.
 - **Absender der Commits** ist immer eine anonyme noreply-Adresse.
