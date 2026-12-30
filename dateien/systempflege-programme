@@ -9,6 +9,7 @@
                                              (für Claude zusätzlich --mit-claude-code: auch ~/.claude)
   systempflege-programme --wurzel            Bausteine, die root für die Auswahl installieren muss (für die Einrichtung)
   systempflege-programme --wurzel-weg        Bausteine, die laut Auswahl weg sollen (für die Einrichtung)
+  systempflege-programme --sprache           Einträge in den Menüs nach einem Wechsel der Sprache neu schreiben
   systempflege-programme --einrichten        die gespeicherte Auswahl im Benutzerkonto herstellen (für die Einrichtung)
 
 Die Programme stehen in programme.json. Web-Apps laufen in Google Chrome, jede mit eigenem Ordner unter
@@ -25,6 +26,9 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+
+sys.path.append("/usr/local/share/systempflege")          # dort liegt sprache.py nach der Installation
+from sprache import N_, SPRACHEN, _, texte
 
 HIER = Path(os.path.realpath(__file__)).parent
 GETEILT = Path("/usr/local/share/systempflege")
@@ -43,7 +47,9 @@ MERKMAL = {"claude": CLAUDE, "chrome": CHROME, "gemma": "/snap/gemma4/current", 
 KI_DIENST = Path("/etc/systemd/system/multi-user.target.wants/snap.gemma4.server.service")
 ABGEBROCHEN = 3
 _datei = HIER / "programme.json"
-PROGRAMME = {p["id"]: p for p in json.loads((_datei if _datei.is_file() else GETEILT / "programme.json").read_text())}
+TEXTFELDER = ("name", "text", "loescht", "start_titel", "start_text")       # stehen in programme.json auf Deutsch
+PROGRAMME = {p["id"]: {feld: _(w) if feld in TEXTFELDER else w for feld, w in p.items()}
+             for p in json.loads((_datei if _datei.is_file() else GETEILT / "programme.json").read_text())}
 
 
 def ok(text):
@@ -94,9 +100,9 @@ def hindernis(nr):
     ram = int(re.search(r"MemTotal:\s+(\d+)", Path("/proc/meminfo").read_text())[1]) * 1024 / 1e9
     platz = shutil.disk_usage("/var").free / 1e9
     if ram < p["braucht_ram_gb"] * 0.9:         # ein Teil gehört oft der Grafik
-        return f"{p['name']} braucht mindestens {p['braucht_ram_gb']} GB Arbeitsspeicher, hier sind es {ram:.0f} GB."
+        return _("{} braucht mindestens {} GB Arbeitsspeicher, hier sind es {} GB.").format(p["name"], p["braucht_ram_gb"], f"{ram:.0f}")
     if platz < p["braucht_platz_gb"]:
-        return f"{p['name']} braucht {p['braucht_platz_gb']} GB freien Speicherplatz, hier sind {platz:.0f} GB frei."
+        return _("{} braucht {} GB freien Speicherplatz, hier sind {} GB frei.").format(p["name"], p["braucht_platz_gb"], f"{platz:.0f}")
     return ""
 
 
@@ -198,11 +204,11 @@ class KiBenutzen:
     def starten(self, warten=180, nebenbei=lambda sekunden: None):
         """Ergibt „“, wenn das Sprachmodell geladen ist, sonst den Grund. nebenbei wird beim Warten laufend aufgerufen."""
         if not ki_bereit() and not ki_dienst("an"):
-            return "Die lokale KI startet nicht. Bitte die Einrichtung erneut ausführen."
+            return _("Die lokale KI startet nicht. Bitte die Einrichtung erneut ausführen.")
         beginn = time.time()
         while not ki_bereit():
             if time.time() > beginn + warten:
-                return "Die lokale KI antwortet nicht. Mehr dazu im Terminal: snap logs gemma4"
+                return _("Die lokale KI antwortet nicht. Mehr dazu im Terminal: snap logs gemma4")
             nebenbei(time.time() - beginn)
             time.sleep(0.5)
         return ""
@@ -222,10 +228,10 @@ def ki_fenster():
 
     def nebenbei(sekunden):
         if sekunden > 2 and not gemeldet:
-            gemeldet.append(melden("Die lokale KI startet", "Das Sprachmodell wird geladen, dann öffnet sich das Fenster."))
+            gemeldet.append(melden(_("Die lokale KI startet"), _("Das Sprachmodell wird geladen, dann öffnet sich das Fenster.")))
     with KiBenutzen() as ki:
         if grund := ki.starten(nebenbei=nebenbei):
-            melden("Lokale KI", grund)
+            melden(_("Lokale KI"), grund)
             return 1
         return subprocess.run(["sh", "-c", "exec " + web_befehl(PROGRAMME["gemma"], direkt=True)], check=False).returncode
 
@@ -260,14 +266,21 @@ PDF_ARTEN = ["application/vnd.openxmlformats-officedocument.wordprocessingml.doc
              "application/vnd.ms-word.document.macroEnabled.12", "application/msword",
              "application/vnd.oasis.opendocument.text", "application/rtf", "text/rtf"]
 PDF_MARKE = Path(os.environ.get("XDG_STATE_HOME") or HEIM / ".local/state") / "systempflege/dokumentleser-eingerichtet"
-PDF_SKRIPT = DATEN / "nautilus/scripts/Als PDF speichern"
+PDF_SKRIPTE = DATEN / "nautilus/scripts"           # der Dateiname ist der Text im Menü und deshalb in jeder Sprache ein anderer
+PDF_TEXT = N_("Als PDF speichern")
+
+
+def pdf_skripte_weg():
+    for name in {PDF_TEXT, *(texte(k).get(PDF_TEXT, PDF_TEXT) for k in SPRACHEN)}:
+        (PDF_SKRIPTE / name).unlink(missing_ok=True)
 
 
 def pdf_einrichten():
     if shutil.which("nautilus"):        # Rechtsklick-Eintrag im Dateimanager immer auf aktuellem Stand halten
-        PDF_SKRIPT.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy(GETEILT / "pdf/nautilus-als-pdf-speichern", PDF_SKRIPT)
-        PDF_SKRIPT.chmod(0o755)
+        PDF_SKRIPTE.mkdir(parents=True, exist_ok=True)
+        pdf_skripte_weg()
+        shutil.copy(GETEILT / "pdf/nautilus-als-pdf-speichern", PDF_SKRIPTE / _(PDF_TEXT))
+        (PDF_SKRIPTE / _(PDF_TEXT)).chmod(0o755)
     if PDF_MARKE.is_file():             # eigene spätere Änderungen an den Standardprogrammen bleiben unangetastet
         return
     subprocess.run(["xdg-mime", "default", "dokument-als-pdf.desktop", *PDF_ARTEN], check=False)
@@ -305,7 +318,7 @@ def weg(pfad):
     """Löscht einen Ordner oder eine Datei. Nur innerhalb des persönlichen Ordners und nie über eine Verknüpfung hinaus."""
     pfad = Path(pfad)
     if HEIM not in pfad.parents:
-        raise ValueError(f"außerhalb des persönlichen Ordners: {pfad}")
+        raise ValueError(pfad)
     if pfad.is_symlink() or pfad.is_file():
         pfad.unlink()
     elif pfad.is_dir():
@@ -346,7 +359,7 @@ def lokal_loeschen(nr, mit_claude_code=False):
             for f in HEIM.glob(".claude.json*"):
                 weg(f)
     elif nr == "pdf":
-        PDF_SKRIPT.unlink(missing_ok=True)
+        pdf_skripte_weg()
         PDF_MARKE.unlink(missing_ok=True)
         weg(CACHE / "dokument-als-pdf")
         standard_austragen(r"dokument-als-pdf\.desktop")
@@ -357,7 +370,7 @@ def verwalten(*befehl):
     """0 = erledigt, 1 = fehlgeschlagen, 3 = Passwortabfrage abgebrochen"""
     rc = subprocess.run(["pkexec", VERWALTEN, *befehl], check=False).returncode
     if rc == 127:
-        print("  ! Dafür braucht es das Passwort eines Verwalters.", flush=True)
+        print("  !", _("Dafür braucht es das Passwort eines Verwalters."), flush=True)
     return ABGEBROCHEN if rc == 126 else int(rc != 0)
 
 
@@ -386,7 +399,7 @@ def hinzufuegen(nr):
         benutzerteil(nr)
         speichern([*gewaehlt(), nr])
     if time.time() - beginn > 120 and rc in (0, 1):         # wer so lange wartet, hat das Fenster meist schon geschlossen
-        melden(f"{PROGRAMME[nr]['name']} ist da" if rc == 0 else f"{PROGRAMME[nr]['name']} ließ sich nicht installieren", "")
+        melden(_("{} ist da" if rc == 0 else "{} ließ sich nicht installieren").format(PROGRAMME[nr]["name"]), "")
     return rc
 
 
@@ -416,12 +429,12 @@ def einrichten():
     for nr in einmalig.get("loeschen", []):
         if nr in PROGRAMME and nr not in auswahl:
             lokal_loeschen(nr, bool(einmalig.get("mit_claude_code")))
-            ok(f"{PROGRAMME[nr]['name']} entfernt, mit allen lokalen Dateien.")
+            ok(_("{} entfernt, mit allen lokalen Dateien.").format(PROGRAMME[nr]["name"]))
     namen = []
     for nr in auswahl:
         p = PROGRAMME[nr]
         if fehlend(nr):
-            print(f"  ! {hindernis(nr) or p['name'] + ' fehlt noch und wird beim nächsten Lauf nachgeholt.'}", flush=True)
+            print("  !", hindernis(nr) or _("{} fehlt noch und wird beim nächsten Lauf nachgeholt.").format(p["name"]), flush=True)
             continue
         benutzerteil(nr)
         namen.append(p["name"])
@@ -429,13 +442,21 @@ def einrichten():
             start_setzen(nr, nr in einmalig["start"])
     speichern(auswahl)
     subprocess.run(["update-desktop-database", "-q", str(EINTRAEGE)], check=False, stderr=subprocess.DEVNULL)
-    ok("Bereit: " + (", ".join(namen) or "nur die Pflege des Systems") + ".")
+    ok(_("Bereit: {}.").format(", ".join(namen) or _("nur die Pflege des Systems")))
+    return 0
+
+
+def sprache_uebernehmen():
+    """Einträge im Startmenü und im Rechtsklick-Menü in der neuen Sprache noch einmal schreiben"""
+    for nr in gewaehlt():
+        if installiert(nr):
+            benutzerteil(nr)
     return 0
 
 
 def status():
     for nr, p in PROGRAMME.items():
-        print(f"{p['name'] + ':':<18}{'installiert' if installiert(nr) else 'nicht installiert'}{', startet mit dem System' if startet(nr) else ''}")
+        print(f"{p['name']:<30}{_('installiert') if installiert(nr) else _('nicht installiert')}{', ' + _('startet mit dem System') if startet(nr) else ''}")
     return 0
 
 
@@ -443,6 +464,8 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if a == ["--status"]:
         sys.exit(status())
+    if a == ["--sprache"]:
+        sys.exit(sprache_uebernehmen())
     if len(a) == 2 and a[0] == "--ist" and a[1] in PROGRAMME:
         sys.exit(not installiert(a[1]))
     if a == ["--wurzel"]:

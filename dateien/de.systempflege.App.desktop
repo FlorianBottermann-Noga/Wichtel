@@ -1,11 +1,20 @@
 [Desktop Entry]
 Type=Application
-Name=@NAME@
-GenericName=Systempflege
-Comment=Energiemodus, Datensicherung und Pflege im Hintergrund
+Name=Wichtel
+GenericName=System care
+GenericName[de]=Systempflege
+GenericName[es]=Cuidado del sistema
+GenericName[fr]=Entretien du système
+Comment=Updates, protection and backups in the background
+Comment[de]=Updates, Schutz und Sicherung im Hintergrund
+Comment[es]=Actualizaciones, protección y copias en segundo plano
+Comment[fr]=Mises à jour, protection et sauvegardes en arrière-plan
 Exec=/usr/local/bin/systempflege-app
 Icon=de.systempflege.Zeichen-symbolic
 Terminal=false
 Categories=Utility;
-Keywords=Systempflege;Energie;Strom;Leistung;Backup;Sicherung;Wiederherstellen;Google Drive;
+Keywords=System care;Energy;Power;Performance;Backup;Restore;Update;Virus;Firewall;Google Drive;
+Keywords[de]=Systempflege;Energie;Strom;Leistung;Backup;Sicherung;Wiederherstellen;Update;Virus;Firewall;Google Drive;
+Keywords[es]=Sistema;Energía;Rendimiento;Copia de seguridad;Restaurar;Actualización;Virus;Cortafuegos;Google Drive;
+Keywords[fr]=Système;Énergie;Performance;Sauvegarde;Restaurer;Mise à jour;Virus;Pare-feu;Google Drive;
 StartupWMClass=de.systempflege.App

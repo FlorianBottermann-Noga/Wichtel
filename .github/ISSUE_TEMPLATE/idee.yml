@@ -1,11 +1,11 @@
-name: Idee vorschlagen
-description: Was soll Wichtel noch können?
+name: Idea / Idee
+description: What else should Wichtel be able to do? English, Deutsch, Español or Français
 labels: [enhancement]
 body:
   - type: textarea
     id: idee
     attributes:
-      label: Was fehlt dir?
-      description: Beschreibe am besten die Situation, in der es dir helfen würde.
+      label: What are you missing? / Was fehlt dir?
+      description: Best describe the situation in which it would help you.
     validations:
       required: true

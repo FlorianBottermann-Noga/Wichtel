@@ -12,9 +12,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Skripte, „Frag Wichtel“ und private Daten
+      - name: Skripte, „Frag Wichtel“, Sprachen und private Daten
         run: bash pruefen.sh
       - name: ShellCheck
-        run: shellcheck -S warning -e SC2046,SC1090,SC1091,SC1111 installieren.sh einrichten.sh diagnose.sh pruefen.sh lib/*.sh $(grep -lE '^#!.*bash' dateien/*)
+        run: shellcheck -S warning -e SC2046,SC1090,SC1091,SC1111 installieren.sh einrichten.sh diagnose.sh pruefen.sh lib/*.sh dateien/*.sh $(grep -lE '^#!.*bash' dateien/* 2>/dev/null)
       - name: Python
-        run: pipx run pyflakes $(grep -lE '^#!.*python3' dateien/*) gestaltung/symbole.py
+        run: pipx run pyflakes $(grep -lE '^#!.*python3' dateien/* 2>/dev/null) gestaltung/*.py dateien/sprache.py dateien/sprachen/*.py

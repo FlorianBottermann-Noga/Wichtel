@@ -1,0 +1,3197 @@
+# Wichtel auf Französisch. Der deutsche Text (msgid) steht genau so im Code, hier wird nur msgstr geändert.
+# Neue Texte trägt gestaltung/texte.py ein, geprüft wird mit: bash pruefen.sh
+msgid ""
+msgstr ""
+"Project-Id-Version: Wichtel\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: sprache.py
+msgid "%d.%m.%Y"
+msgstr "%d/%m/%Y"
+
+#: einrichten.sh
+msgid "Abgebrochen"
+msgstr "Interrompu"
+
+#: einrichten.sh
+#, c-format
+msgid "Bitte ohne sudo starten: bash %s"
+msgstr "Lance-le sans sudo : bash %s"
+
+#: einrichten.sh
+msgid "Diese Fassung ist für Ubuntu gedacht."
+msgstr "Cette version est faite pour Ubuntu."
+
+#: einrichten.sh
+msgid "Einrichtung von Wichtel"
+msgstr "Installation de Wichtel"
+
+#: einrichten.sh
+msgid "Einmal das sudo-Passwort eingeben, danach läuft alles von allein:"
+msgstr "Saisis une fois le mot de passe sudo. Ensuite, tout se fait tout seul :"
+
+#: einrichten.sh
+msgid "Ohne Passwort geht es nicht."
+msgstr "Sans mot de passe, c’est impossible."
+
+#: einrichten.sh
+msgid "Kein Bildschirm erreichbar, deshalb ohne Auswahl: Es wird alles eingerichtet. Ändern lässt es sich später im Fenster."
+msgstr "Aucun écran disponible, donc pas de choix : tout sera installé. Tu pourras le changer plus tard dans la fenêtre."
+
+#: einrichten.sh
+msgid "Bausteine für das Auswahlfenster"
+msgstr "Éléments pour la fenêtre de sélection"
+
+#: einrichten.sh
+msgid "Das Auswahlfenster lässt sich nicht öffnen."
+msgstr "La fenêtre de sélection ne s’ouvre pas."
+
+#: einrichten.sh
+msgid "Bitte im Fenster auswählen, was eingerichtet werden soll."
+msgstr "Choisis dans la fenêtre ce qui doit être installé."
+
+#: einrichten.sh
+msgid "Fenster ohne Speichern geschlossen. Es wurde nichts verändert."
+msgstr "Fenêtre fermée sans enregistrer. Rien n’a été modifié."
+
+#: einrichten.sh
+msgid "Systemprüfung (vorher)"
+msgstr "Vérification du système (avant)"
+
+#: einrichten.sh
+#, c-format
+msgid "Details stehen in %s"
+msgstr "Les détails sont dans %s"
+
+#: einrichten.sh
+msgid "Deine Programme"
+msgstr "Tes programmes"
+
+#: einrichten.sh systempflege-app systempflege-status
+msgid "Energiemodus"
+msgstr "Mode d’énergie"
+
+#: einrichten.sh
+#, c-format
+msgid "Für diese Oberfläche eingestellt (%s)."
+msgstr "Réglé pour ce bureau (%s)."
+
+#: einrichten.sh
+msgid "Was mit der Anmeldung startet"
+msgstr "Ce qui démarre à l’ouverture de session"
+
+#: einrichten.sh
+msgid "Die Pflege im Benutzerkonto läuft."
+msgstr "L’entretien de ton compte est actif."
+
+#: einrichten.sh
+msgid "Wichtel in der Leiste"
+msgstr "Wichtel dans la barre"
+
+#: einrichten.sh
+msgid "Leiste mit Uhr und Symbolen steht nach dem nächsten Anmelden unten."
+msgstr "La barre avec l’heure et les icônes sera en bas à la prochaine ouverture de session."
+
+#: einrichten.sh
+msgid "Wichtel fragen"
+msgstr "Demander à Wichtel"
+
+#: einrichten.sh
+msgid "Super + W öffnet die Eingabezeile."
+msgstr "Super + W ouvre la ligne de saisie."
+
+#: einrichten.sh
+msgid "X schließt nur das Fenster. Beenden: Rechtsklick auf das Symbol."
+msgstr "La croix ferme seulement la fenêtre. Pour quitter : clic droit sur l’icône."
+
+#: einrichten.sh
+msgid "Datensicherung"
+msgstr "Sauvegarde"
+
+#: einrichten.sh
+msgid "Systemprüfung (nachher)"
+msgstr "Vérification du système (après)"
+
+#: einrichten.sh
+#, c-format
+msgid "Ubuntu Pro: den angezeigten Kurzcode auf %s eingeben"
+msgstr "Ubuntu Pro : saisis le code affiché sur %s"
+
+#: einrichten.sh
+#, c-format
+msgid "Nicht verbunden. Später jederzeit mit: %s"
+msgstr "Non connecté. Tu peux le faire à tout moment avec : %s"
+
+#: einrichten.sh
+#, c-format
+msgid "Fertig. Ab jetzt hält sich das System selbst aktuell. Überblick jederzeit mit: %s"
+msgstr "Terminé. À partir de maintenant, le système se met à jour tout seul. Aperçu à tout moment avec : %s"
+
+#: lib/root-einrichtung.sh systempflege-sicherheit systempflege-verwalten
+msgid "Muss als root laufen."
+msgstr "Doit être lancé en tant que root."
+
+#: lib/root-einrichtung.sh
+msgid "Wichtel ist für Ubuntu gedacht."
+msgstr "Wichtel est fait pour Ubuntu."
+
+#: lib/root-einrichtung.sh
+#, c-format
+msgid "Ubuntu %s ist zu alt. Wichtel braucht 24.04 oder neuer."
+msgstr "Ubuntu %s est trop ancien. Wichtel a besoin de 24.04 ou plus récent."
+
+#: lib/root-einrichtung.sh
+msgid "Grundwerkzeuge"
+msgstr "Outils de base"
+
+#: lib/root-einrichtung.sh
+msgid "curl/gnupg ließen sich nicht installieren. Bitte die Internetverbindung prüfen."
+msgstr "Impossible d’installer curl/gnupg. Vérifie la connexion internet."
+
+#: lib/root-einrichtung.sh
+msgid "curl und gnupg installiert."
+msgstr "curl et gnupg installés."
+
+#: lib/root-einrichtung.sh
+msgid "Bestandsaufnahme"
+msgstr "État des lieux"
+
+#: lib/root-einrichtung.sh
+msgid "Firewall läuft bereits."
+msgstr "Le pare-feu est déjà actif."
+
+#: lib/root-einrichtung.sh
+msgid "Datensicherung: alle Bausteine schon da."
+msgstr "Sauvegarde : tous les éléments sont déjà là."
+
+#: lib/root-einrichtung.sh
+#, c-format
+msgid "Datensicherung: wird ergänzt um %s"
+msgstr "Sauvegarde : ajout de %s"
+
+#: lib/root-einrichtung.sh
+msgid "Systemupdate und benötigte Pakete"
+msgstr "Mise à jour du système et paquets nécessaires"
+
+#: lib/root-einrichtung.sh
+msgid "Paketlisten nicht vollständig aktualisiert."
+msgstr "Les listes de paquets n’ont pas été entièrement mises à jour."
+
+#: lib/root-einrichtung.sh
+msgid "Systemupdate fehlgeschlagen, Einrichtung abgebrochen."
+msgstr "La mise à jour du système a échoué, installation interrompue."
+
+#: lib/root-einrichtung.sh
+msgid "Paketinstallation fehlgeschlagen, Einrichtung abgebrochen. Sonst wurde nichts verändert."
+msgstr "L’installation des paquets a échoué et a été interrompue. Rien d’autre n’a été modifié."
+
+#: lib/root-einrichtung.sh
+#, c-format
+msgid "System aktuell, Pakete vorhanden: %s"
+msgstr "Système à jour, paquets présents : %s"
+
+#: lib/root-einrichtung.sh
+msgid "NVIDIA-Treiber installiert (aktiv nach einem Neustart)."
+msgstr "Pilote NVIDIA installé (actif après un redémarrage)."
+
+#: lib/root-einrichtung.sh
+msgid "Ubuntu Pro ist aktiv, erweiterte Sicherheitsupdates (ESM) laufen mit."
+msgstr "Ubuntu Pro est actif, avec les mises à jour de sécurité étendues (ESM)."
+
+#: lib/root-einrichtung.sh
+msgid "Keine Ubuntu-Pro-Werbung mehr in apt."
+msgstr "Plus de publicité Ubuntu Pro dans apt."
+
+#: lib/root-einrichtung.sh
+msgid "Skripte und Zeitpläne"
+msgstr "Scripts et horaires"
+
+#: lib/root-einrichtung.sh
+msgid "Einstellungen von Wichtel. Eigene Änderungen bleiben bei einer erneuten Einrichtung erhalten."
+msgstr "Réglages de Wichtel. Tes modifications sont conservées si tu relances l’installation."
+
+#: lib/root-einrichtung.sh
+msgid "Benutzer, der Meldungen bekommt"
+msgstr "Utilisateur qui reçoit les notifications"
+
+#: lib/root-einrichtung.sh
+msgid "nachts = wenn ein Update es verlangt, automatisch um NEUSTART_UHRZEIT neu starten; nein = nur melden"
+msgstr "nachts (la nuit) = redémarrer automatiquement à l’heure NEUSTART_UHRZEIT si une mise à jour le demande ; nein (non) = seulement prévenir"
+
+#: lib/root-einrichtung.sh
+msgid "Uhrzeit für den automatischen Neustart"
+msgstr "Heure du redémarrage automatique"
+
+#: lib/root-einrichtung.sh
+msgid "Bildschirm nach so vielen Minuten ausschalten, der Rechner läuft weiter; 0 = nie"
+msgstr "Éteindre l’écran après ce nombre de minutes, l’ordinateur continue de tourner ; 0 = jamais"
+
+#: lib/root-einrichtung.sh
+msgid "ja = geht der Bildschirm aus, braucht es danach das Passwort; nein = gesperrt wird nur von Hand mit Super + L"
+msgstr "ja (oui) = le mot de passe est demandé quand l’écran s’éteint ; nein (non) = verrouillage à la main avec Super + L"
+
+#: lib/root-einrichtung.sh
+msgid "ja = nach dem Hochfahren ohne Passwort angemeldet (praktisch nach nächtlichem Neustart, aber jeder am Gerät ist in deiner Sitzung)"
+msgstr "ja (oui) = session ouverte sans mot de passe au démarrage (pratique après un redémarrage la nuit, mais toute personne devant l’appareil est dans ta session)"
+
+#: lib/root-einrichtung.sh
+msgid "ja = alles automatisch aktualisieren, alle 6 Stunden; nein = nur Ubuntus eigene Sicherheitsupdates"
+msgstr "ja (oui) = tout mettre à jour automatiquement toutes les 6 heures ; nein (non) = seulement les mises à jour de sécurité d’Ubuntu"
+
+#: lib/root-einrichtung.sh
+msgid "taeglich (nachts neue Dateien, einmal pro Woche alles), woechentlich, monatlich oder nie (nur von Hand)"
+msgstr "taeglich (chaque jour : nouveaux fichiers la nuit, tout une fois par semaine), woechentlich (chaque semaine), monatlich (chaque mois) ou nie (seulement à la main)"
+
+#: lib/root-einrichtung.sh
+msgid "ja = Drucker und andere Geräte im Netzwerk finden (Avahi); nein = nicht danach suchen"
+msgstr "ja (oui) = trouver les imprimantes et autres appareils du réseau (Avahi) ; nein (non) = ne pas les chercher"
+
+#: lib/root-einrichtung.sh
+msgid "ja = nicht nötige Hintergrunddienste abschalten; nein = alles so lassen, wie Ubuntu es ausliefert"
+msgstr "ja (oui) = désactiver les services de fond inutiles ; nein (non) = tout laisser comme Ubuntu le livre"
+
+#: lib/root-einrichtung.sh
+msgid "nein = Bluetooth-Dienst abschalten"
+msgstr "nein (non) = désactiver le service Bluetooth"
+
+#: lib/root-einrichtung.sh
+msgid "Weitere fremde Paketquellen (Rechnername), deren Updates automatisch kommen, mehrere mit Leerzeichen; Claude und Chrome sind immer dabei"
+msgstr "Autres sources de paquets tierces (noms d’hôte) à mettre à jour automatiquement, séparées par des espaces ; Claude et Chrome sont toujours inclus"
+
+#: lib/root-einrichtung.sh
+msgid "Wichtel ist installiert: Fenster und Symbol in der Leiste."
+msgstr "Wichtel est installé : fenêtre et icône dans la barre."
+
+#: lib/root-einrichtung.sh
+msgid "Regel zum Umschalten ohne Passwort fehlerhaft, nicht übernommen."
+msgstr "La règle pour changer de mode sans mot de passe est erronée et n’a pas été appliquée."
+
+#: lib/root-einrichtung.sh
+msgid "Systemupdate läuft"
+msgstr "Mise à jour du système en cours"
+
+#: lib/root-einrichtung.sh
+msgid "Datensicherung läuft"
+msgstr "Sauvegarde en cours"
+
+#: lib/root-einrichtung.sh
+msgid "Zeitpläne für Updates, Sitzung und Datensicherung sind bereit."
+msgstr "Les horaires pour les mises à jour, la session et la sauvegarde sont prêts."
+
+#: lib/root-einrichtung.sh
+msgid "Abgewählte Programme entfernen"
+msgstr "Suppression des programmes décochés"
+
+#: lib/root-einrichtung.sh programme.json
+msgid "Claude"
+msgstr "Claude"
+
+#: lib/root-einrichtung.sh
+msgid "Google Chrome für die Web-Apps"
+msgstr "Google Chrome pour les applications web"
+
+#: lib/root-einrichtung.sh
+msgid "Lokale KI, lädt rund 7 GB"
+msgstr "IA locale, télécharge environ 7 Go"
+
+#: dokument-als-pdf lib/root-einrichtung.sh programme.json
+msgid "Dokument als PDF"
+msgstr "Document en PDF"
+
+#: lib/root-einrichtung.sh programme.json
+msgid "Virenscanner"
+msgstr "Antivirus"
+
+#: lib/root-einrichtung.sh
+msgid "Firewall (ufw)"
+msgstr "Pare-feu (ufw)"
+
+#: lib/root-einrichtung.sh
+#, c-format
+msgid "Offen gelassen (wurde schon genutzt): %s"
+msgstr "Laissé ouvert (déjà utilisé) : %s"
+
+#: lib/root-einrichtung.sh
+msgid "ufw aktiv: eingehend gesperrt, ausgehend frei."
+msgstr "ufw actif : entrées bloquées, sorties libres."
+
+#: lib/root-einrichtung.sh
+msgid "Die Firewall ließ sich nicht einschalten. Prüfen mit: sudo ufw enable"
+msgstr "Impossible d’activer le pare-feu. Vérifie avec : sudo ufw enable"
+
+#: lib/root-einrichtung.sh
+msgid "Sicherheitseinstellungen"
+msgstr "Réglages de sécurité"
+
+#: lib/root-einrichtung.sh
+msgid "Kernel-Härtung aktiv."
+msgstr "Renforcement du noyau actif."
+
+#: lib/root-einrichtung.sh
+msgid "Seltene Netzprotokolle gesperrt."
+msgstr "Protocoles réseau rares bloqués."
+
+#: lib/root-einrichtung.sh
+msgid "SSH: kein root-Login, höchstens vier Versuche."
+msgstr "SSH : pas de connexion root, quatre essais au maximum."
+
+#: lib/root-einrichtung.sh
+msgid "SSH: Durchprobieren wird ausgebremst."
+msgstr "SSH : les essais de mots de passe sont ralentis."
+
+#: lib/root-einrichtung.sh
+msgid "Dauerbetrieb und schlanker Lauf"
+msgstr "Fonctionnement continu et léger"
+
+#: lib/root-einrichtung.sh
+msgid "Protokolle auf 300 MB begrenzt."
+msgstr "Journaux limités à 300 Mo."
+
+#: lib/root-einrichtung.sh
+msgid "Der Prozessor kennt diesen Energiemodus nicht und läuft ausgewogen."
+msgstr "Le processeur ne connaît pas ce mode d’énergie et reste équilibré."
+
+#: lib/root-einrichtung.sh
+msgid "SSD-Pflege (fstrim) wöchentlich."
+msgstr "Entretien du SSD (fstrim) chaque semaine."
+
+#: lib/root-einrichtung.sh
+msgid "Komprimierter Arbeitsspeicher-Puffer (zram) aktiv."
+msgstr "Mémoire compressée (zram) active."
+
+#: lib/root-einrichtung.sh
+#, c-format
+msgid "Akkuschutz für %s Akku(s): laden nur bis 80 %%."
+msgstr "Protection de %s batterie(s) : charge limitée à 80 %%."
+
+#: lib/root-einrichtung.sh
+#, c-format
+msgid "Automatische Anmeldung für %s."
+msgstr "Connexion automatique pour %s."
+
+#: lib/root-einrichtung.sh
+msgid "Hintergrunddienste"
+msgstr "Services en arrière-plan"
+
+#: lib/root-einrichtung.sh systempflege-autostart systempflege-verwalten
+#, c-format
+msgid "aus: %s"
+msgstr "désactivé : %s"
+
+#: lib/root-einrichtung.sh
+msgid "Nicht mehr benötigte Pakete entfernt."
+msgstr "Les paquets devenus inutiles ont été supprimés."
+
+#: lib/root-einrichtung.sh
+msgid "Automatische Updates"
+msgstr "Mises à jour automatiques"
+
+#: lib/root-einrichtung.sh
+msgid "Sicherheitsprüfung"
+msgstr "Vérification de sécurité"
+
+#: lib/root-einrichtung.sh
+msgid "Geprüft. Ab jetzt täglich, und Verdächtiges wird gemeldet."
+msgstr "Vérifié. Désormais chaque jour, et tout élément suspect est signalé."
+
+#: lib/root-einrichtung.sh
+msgid "Wichtel läuft."
+msgstr "Wichtel est en marche."
+
+#: dokument-als-pdf
+msgid "LibreOffice fehlt. Bitte die Einrichtung von Wichtel erneut ausführen."
+msgstr "LibreOffice est absent. Relance l’installation de Wichtel."
+
+#: dokument-als-pdf
+msgid "Dokumente"
+msgstr "Documents"
+
+#: dokument-als-pdf systempflege-app
+msgid "nicht gefunden"
+msgstr "introuvable"
+
+#: dokument-als-pdf
+msgid "Wird geöffnet …"
+msgstr "Ouverture …"
+
+#: dokument-als-pdf
+msgid "Als PDF gespeichert"
+msgstr "Enregistré en PDF"
+
+#: dokument-als-pdf
+#, c-format
+msgid "%s PDFs gespeichert"
+msgstr "%s PDF enregistrés"
+
+#: dokument-als-pdf
+msgid "Konnte nicht umgewandelt werden:"
+msgstr "Conversion impossible :"
+
+#: programme.json
+msgid "KI-Assistent von Anthropic"
+msgstr "Assistant IA d’Anthropic"
+
+#: programme.json
+msgid "Das Programm, die Anmeldung und alle lokalen Dateien werden gelöscht, auch Dateien aus Cowork, die nur dort liegen. Gespräche in deinem Claude-Konto bleiben."
+msgstr "Le programme, la connexion et tous les fichiers locaux seront supprimés, y compris les fichiers de Cowork qui n’existent que là. Les conversations de ton compte Claude restent."
+
+#: programme.json
+msgid "Meta Muse"
+msgstr "Meta Muse"
+
+#: programme.json
+msgid "KI-Agent von Meta"
+msgstr "Agent IA de Meta"
+
+#: programme.json
+msgid "Das Programm, die Anmeldung und alle lokalen Dateien werden gelöscht. Was in deinem Meta-Konto liegt, bleibt."
+msgstr "Le programme, la connexion et tous les fichiers locaux seront supprimés. Ce qui se trouve dans ton compte Meta reste."
+
+#: programme.json
+msgid "Google Gemini"
+msgstr "Google Gemini"
+
+#: programme.json
+msgid "KI-Assistent von Google"
+msgstr "Assistant IA de Google"
+
+#: programme.json
+msgid "Das Programm, die Anmeldung und alle lokalen Dateien werden gelöscht. Was in deinem Google-Konto liegt, bleibt."
+msgstr "Le programme, la connexion et tous les fichiers locaux seront supprimés. Ce qui se trouve dans ton compte Google reste."
+
+#: programme.json systempflege-programme
+msgid "Lokale KI"
+msgstr "IA locale"
+
+#: programme.json
+msgid "Gemma 4, bleibt ganz auf diesem Rechner, lädt rund 7 GB"
+msgstr "Gemma 4, reste entièrement sur cet ordinateur, télécharge environ 7 Go"
+
+#: programme.json
+msgid "Das Programm, das Sprachmodell und alle Gespräche mit der lokalen KI werden gelöscht. Sie liegen nur auf diesem Rechner und sind danach weg. Bereits abgelegte Belege bleiben."
+msgstr "Le programme, le modèle de langage et toutes les conversations avec l’IA locale seront supprimés. Ils n’existent que sur cet ordinateur et seront perdus. Les papiers déjà classés restent."
+
+#: programme.json
+msgid "Dauerhaft bereithalten"
+msgstr "Toujours garder prête"
+
+#: programme.json
+msgid "Belegt rund 5 GB Arbeitsspeicher. Sonst läuft sie nur, solange ihr Fenster offen ist."
+msgstr "Occupe environ 5 Go de mémoire. Sinon, elle ne tourne que lorsque sa fenêtre est ouverte."
+
+#: programme.json systempflege-app
+msgid "Google Drive"
+msgstr "Google Drive"
+
+#: programme.json
+msgid "Deine Dateien bei Google"
+msgstr "Tes fichiers chez Google"
+
+#: programme.json
+msgid "Das Programm, die Anmeldung und alle lokalen Dateien werden gelöscht. Deine Dateien in Google Drive bleiben, auch vorhandene Sicherungen."
+msgstr "Le programme, la connexion et tous les fichiers locaux seront supprimés. Tes fichiers dans Google Drive restent, y compris les sauvegardes existantes."
+
+#: programme.json
+msgid "WhatsApp Web"
+msgstr "WhatsApp Web"
+
+#: programme.json
+msgid "Nachrichten und Anrufe"
+msgstr "Messages et appels"
+
+#: programme.json
+msgid "Das Programm, die Verknüpfung mit dem Handy und alle lokalen Dateien werden gelöscht. Deine Chats auf dem Handy bleiben."
+msgstr "Le programme, le lien avec le téléphone et tous les fichiers locaux seront supprimés. Tes discussions sur le téléphone restent."
+
+#: programme.json
+msgid "Öffnet Word-Dateien als PDF und wandelt sie um"
+msgstr "Ouvre les fichiers Word en PDF et les convertit"
+
+#: programme.json
+msgid "Das Programm und der unsichtbare Umwandler im Hintergrund werden gelöscht. Deine Dokumente bleiben."
+msgstr "Le programme et le convertisseur invisible en arrière-plan seront supprimés. Tes documents restent."
+
+#: programme.json
+msgid "Prüft deine Dateien auf Schadsoftware"
+msgstr "Cherche des logiciels malveillants dans tes fichiers"
+
+#: programme.json
+msgid "ClamAV, die Virendatenbank und die automatische Prüfung werden gelöscht. Firewall und Sicherheitsupdates bleiben."
+msgstr "ClamAV, la base de données des virus et l’analyse automatique seront supprimés. Le pare-feu et les mises à jour de sécurité restent."
+
+#: sprache.py
+msgid "B"
+msgstr "o"
+
+#: sprache.py
+msgid "KB"
+msgstr "Ko"
+
+#: sprache.py
+msgid "MB"
+msgstr "Mo"
+
+#: sprache.py
+msgid "GB"
+msgstr "Go"
+
+#: sprache.py
+msgid "TB"
+msgstr "To"
+
+#: sprache.py
+#, python-brace-format
+msgid "heute um {} Uhr"
+msgstr "aujourd’hui à {}"
+
+#: sprache.py
+#, python-brace-format
+msgid "gestern um {} Uhr"
+msgstr "hier à {}"
+
+#: sprache.py
+#, python-brace-format
+msgid "morgen um {} Uhr"
+msgstr "demain à {}"
+
+#: sprache.py
+#, python-brace-format
+msgid "am {} um {} Uhr"
+msgstr "le {} à {}"
+
+#: systempflege-app systempflege-helfer systempflege-status
+msgid "Maximale Leistung"
+msgstr "Performances maximales"
+
+#: systempflege-app
+msgid "Volle Rechenleistung. Kein Standby, kein Neustart von selbst, der Bildschirm bleibt an."
+msgstr "Toute la puissance. Pas de veille, pas de redémarrage automatique, l’écran reste allumé."
+
+#: systempflege-app systempflege-helfer systempflege-status
+msgid "Ausgewogen"
+msgstr "Équilibré"
+
+#: systempflege-app
+msgid "Leistung nach Bedarf. Kein Standby, nur der Bildschirm geht nach einer Weile aus."
+msgstr "De la puissance si besoin. Pas de veille, seul l’écran s’éteint après un moment."
+
+#: systempflege-app systempflege-helfer systempflege-status
+msgid "Energie sparen"
+msgstr "Économie d’énergie"
+
+#: systempflege-app
+msgid "Gedrosselt, mit Standby bei Nichtbenutzung. Im Standby ruhen Updates und Sicherungen."
+msgstr "Ralenti, avec mise en veille si inutilisé. En veille, mises à jour et sauvegardes sont en pause."
+
+#: systempflege-app
+msgid "Immer aktuell"
+msgstr "Toujours à jour"
+
+#: systempflege-app
+msgid "Ich spiele Updates für Ubuntu und deine Programme ein. Von allein und im Hintergrund."
+msgstr "J’installe les mises à jour d’Ubuntu et de tes programmes. Tout seul et en arrière-plan."
+
+#: systempflege-app
+msgid "Geschützt"
+msgstr "Protégé"
+
+#: systempflege-app
+msgid "Ich schalte die Firewall ein, suche nach Viren und melde mich, wenn sich etwas heimlich einnistet."
+msgstr "J’active le pare-feu, je cherche les virus et je te préviens si quelque chose s’installe en cachette."
+
+#: systempflege-app
+msgid "Gesichert"
+msgstr "Sauvegardé"
+
+#: systempflege-app
+msgid "Ich kopiere deine Ordner auf eine Festplatte oder in Google Drive, wenn du das möchtest."
+msgstr "Je copie tes dossiers sur un disque ou dans Google Drive, si tu veux."
+
+#: systempflege-app
+msgid "Hilfsbereit"
+msgstr "Serviable"
+
+#: systempflege-app
+msgid "Schreib mir, was du brauchst. Zum Beispiel: Erinnere mich in 20 Minuten an die Nudeln."
+msgstr "Écris-moi ce qu’il te faut. Par exemple : Rappelle-moi dans 20 minutes de regarder les pâtes."
+
+#: systempflege-app
+msgid "Täglich"
+msgstr "Chaque jour"
+
+#: systempflege-app
+msgid "Nachts neue Dateien, einmal pro Woche alles"
+msgstr "La nuit les nouveaux fichiers, tout une fois par semaine"
+
+#: systempflege-app
+msgid "Wöchentlich"
+msgstr "Chaque semaine"
+
+#: systempflege-app
+msgid "Nachts, alle Dateien"
+msgstr "La nuit, tout"
+
+#: systempflege-app
+msgid "Monatlich"
+msgstr "Chaque mois"
+
+#: systempflege-app
+msgid "Von Hand"
+msgstr "À la main"
+
+#: systempflege-app
+msgid "Nur wenn du es anstößt"
+msgstr "Seulement quand tu la lances"
+
+#: systempflege-app
+msgid "Alles auf dem neuesten Stand"
+msgstr "Tout est à jour"
+
+#: systempflege-app systempflege-status
+msgid "Verdächtige Dateien gefunden"
+msgstr "Fichiers suspects trouvés"
+
+#: systempflege-app
+#, python-brace-format
+msgid "Keine Funde, {} neue Datei geprüft"
+msgstr "Rien trouvé, {} nouveau fichier analysé"
+
+#: systempflege-app
+#, python-brace-format
+msgid "Keine Funde, {} neue Dateien geprüft"
+msgstr "Rien trouvé, {} nouveaux fichiers analysés"
+
+#: systempflege-app
+#, python-brace-format
+msgid "Keine Funde, {} Datei geprüft"
+msgstr "Rien trouvé, {} fichier analysé"
+
+#: systempflege-app
+#, python-brace-format
+msgid "Keine Funde, {} Dateien geprüft"
+msgstr "Rien trouvé, {} fichiers analysés"
+
+#: systempflege-app
+msgid "Noch nicht geprüft"
+msgstr "Pas encore vérifié"
+
+#: systempflege-app systempflege-virenscan
+msgid "Die Virenprüfung hat etwas gefunden"
+msgstr "L’antivirus a trouvé quelque chose"
+
+#: systempflege-app systempflege-virenscan
+msgid "Was jetzt zu tun ist, steht in der Hilfe unter „Viren gefunden“."
+msgstr "Ce qu’il faut faire est expliqué dans l’aide, sous « Virus trouvés »."
+
+#: systempflege-app
+msgid "Der Schutz hat eine Lücke"
+msgstr "Il y a une faille dans la protection"
+
+#: systempflege-app
+msgid "Automatische Updates sind aus"
+msgstr "Les mises à jour automatiques sont désactivées"
+
+#: systempflege-app
+msgid "Ubuntu spielt nur Sicherheitsupdates ein."
+msgstr "Ubuntu n’installe que les mises à jour de sécurité."
+
+#: systempflege-app
+msgid "Schön, dass du da bist"
+msgstr "Content de te voir"
+
+#: systempflege-app
+msgid "Der erste Update-Lauf steht noch aus."
+msgstr "La première mise à jour est encore à venir."
+
+#: systempflege-app
+msgid "Lange keine Updates"
+msgstr "Pas de mises à jour depuis longtemps"
+
+#: systempflege-app
+msgid "Updates warten"
+msgstr "Des mises à jour attendent"
+
+#: systempflege-app
+msgid "Auf Akku verschoben, sie kommen am Netzteil von selbst."
+msgstr "Reportées sur batterie. Elles viendront toutes seules sur secteur."
+
+#: systempflege-app
+msgid "Ohne Internet verschoben, der nächste Versuch kommt von selbst."
+msgstr "Reportées faute d’internet. Le prochain essai est automatique."
+
+#: systempflege-app
+msgid "Das letzte Update hat nicht geklappt"
+msgstr "La dernière mise à jour a échoué"
+
+#: systempflege-app
+msgid "Der nächste Versuch kommt von selbst."
+msgstr "Le prochain essai est automatique."
+
+#: systempflege-app systempflege-update
+msgid "Ein Neustart steht an"
+msgstr "Un redémarrage est nécessaire"
+
+#: systempflege-app
+msgid "Damit die letzten Updates wirken."
+msgstr "Pour que les dernières mises à jour prennent effet."
+
+#: systempflege-app
+msgid "Fertig. Enter schließt dieses Fenster."
+msgstr "Terminé. Appuie sur Entrée pour fermer cette fenêtre."
+
+#: systempflege-app
+msgid "Das hat nicht geklappt."
+msgstr "Cela n’a pas marché."
+
+#: systempflege-app
+#, python-brace-format
+msgid "Zuletzt geprüft {}"
+msgstr "Dernière vérification : {}"
+
+#: systempflege-app
+msgid "Verstanden"
+msgstr "Compris"
+
+#: systempflege-app
+msgid "Behalten"
+msgstr "Garder"
+
+#: systempflege-app
+msgid "Deinstallieren"
+msgstr "Désinstaller"
+
+#: systempflege-app
+msgid "Jetzt sichern"
+msgstr "Sauvegarder"
+
+#: systempflege-app
+msgid "Noch keiner gewählt"
+msgstr "Pas encore choisi"
+
+#: systempflege-app
+msgid "Abbrechen"
+msgstr "Annuler"
+
+#: systempflege-app
+msgid "Übernehmen"
+msgstr "Appliquer"
+
+#: systempflege-app
+msgid "Ich denke nach …"
+msgstr "Je réfléchis …"
+
+#: systempflege-app
+msgid "Neu prüfen"
+msgstr "Revérifier"
+
+#: systempflege-app
+msgid "Jetzt prüfen"
+msgstr "Analyser maintenant"
+
+#: systempflege-app
+#, python-brace-format
+msgid "{} Beleg ablegen"
+msgstr "Classer {} papier"
+
+#: systempflege-app
+#, python-brace-format
+msgid "{} Belege ablegen"
+msgstr "Classer {} papiers"
+
+#: systempflege-app
+msgid "Etwa eine halbe Minute pro Datei, auch bei geschlossenem Fenster."
+msgstr "Environ une demi-minute par fichier, même fenêtre fermée."
+
+#: systempflege-app
+msgid "Deine Dateien, vorhandene Sicherungen und abgelegte Belege bleiben, wo sie sind."
+msgstr "Tes fichiers, les sauvegardes existantes et les papiers classés restent où ils sont."
+
+#: systempflege-app
+msgid "Entfernen"
+msgstr "Supprimer"
+
+#: systempflege-app
+msgid "Speichern und loslegen"
+msgstr "Enregistrer et démarrer"
+
+#: systempflege-app
+msgid "Fertig"
+msgstr "Terminé"
+
+#: systempflege-app
+msgid "Ab jetzt läuft alles von allein."
+msgstr "À partir de maintenant, tout marche tout seul."
+
+#: systempflege-app
+msgid "Wichtel öffnen"
+msgstr "Ouvrir Wichtel"
+
+#: systempflege-app
+msgid "Das hat nicht geklappt"
+msgstr "Cela n’a pas marché"
+
+#: systempflege-app
+msgid "Protokoll ansehen"
+msgstr "Voir le journal"
+
+#: systempflege-app systempflege-entfernen
+msgid "Nichts geändert."
+msgstr "Rien n’a été modifié."
+
+#: systempflege-app systempflege-programme
+msgid "Dafür braucht es das Passwort eines Verwalters."
+msgstr "Il faut le mot de passe d’un administrateur."
+
+#: systempflege-app
+msgid "Beenden"
+msgstr "Quitter"
+
+#: systempflege-app
+msgid "Updates, Schutz und Sicherung laufen im Hintergrund"
+msgstr "Mises à jour, protection et sauvegarde tournent en arrière-plan"
+
+#: systempflege-app
+msgid "Hallo, ich bin Wichtel"
+msgstr "Bonjour, je suis Wichtel"
+
+#: systempflege-app
+msgid "Ich kümmere mich um Ubuntu, damit du es nicht musst."
+msgstr "Je m’occupe d’Ubuntu pour que tu n’aies pas à le faire."
+
+#: systempflege-app
+msgid "Hilfe"
+msgstr "Aide"
+
+#: systempflege-app
+msgid "Programme"
+msgstr "Programmes"
+
+#: systempflege-app
+msgid "Die automatische Sicherung nach Google Drive wird ausgeschaltet."
+msgstr "La sauvegarde automatique dans Google Drive sera désactivée."
+
+#: systempflege-app
+msgid "Dein Ordner „Claude“ mit Arbeitsdateien bleibt."
+msgstr "Ton dossier « Claude » avec tes fichiers de travail reste."
+
+#: systempflege-app
+msgid "Es ist die letzte Web-App, deshalb geht auch Google Chrome."
+msgstr "C’est la dernière application web, donc Google Chrome part aussi."
+
+#: systempflege-app
+msgid "Dauerhaft aktualisieren"
+msgstr "Mettre à jour en continu"
+
+#: systempflege-app
+msgid "Ubuntu und deine Programme, alle sechs Stunden"
+msgstr "Ubuntu et tes programmes, toutes les six heures"
+
+#: systempflege-app
+msgid "Nachts neu starten"
+msgstr "Redémarrer la nuit"
+
+#: systempflege-app
+msgid "Bildschirm automatisch sperren"
+msgstr "Verrouiller l’écran automatiquement"
+
+#: systempflege-app
+msgid "Geht er aus, braucht es danach dein Passwort"
+msgstr "Une fois éteint, il faut ton mot de passe"
+
+#: systempflege-app
+msgid "Drucker im Netzwerk finden"
+msgstr "Trouver les imprimantes du réseau"
+
+#: systempflege-app
+msgid "Auch Fernseher und andere Geräte"
+msgstr "Aussi les téléviseurs et autres appareils"
+
+#: systempflege-app
+msgid "Unnötiges abschalten"
+msgstr "Désactiver l’inutile"
+
+#: systempflege-app
+msgid "Hintergrunddienste, die kaum jemand braucht"
+msgstr "Services de fond dont presque personne n’a besoin"
+
+#: systempflege-app
+msgid "Wichtel mit dem System starten"
+msgstr "Lancer Wichtel avec le système"
+
+#: systempflege-app
+msgid "Das kleine Symbol in der Leiste"
+msgstr "La petite icône dans la barre"
+
+#: systempflege-app
+msgid "Was gesichert wird"
+msgstr "Ce qui est sauvegardé"
+
+#: systempflege-app
+msgid "Automatisch"
+msgstr "Automatique"
+
+#: systempflege-app
+msgid "Solange du angemeldet bist"
+msgstr "Quand tu es connecté"
+
+#: systempflege-app
+msgid "Verschlüsselt, mit älteren Fassungen"
+msgstr "Chiffrée, avec les anciennes versions"
+
+#: systempflege-app
+msgid "Ändern"
+msgstr "Modifier"
+
+#: systempflege-app
+msgid "Eigener Ordner"
+msgstr "Ton propre dossier"
+
+#: systempflege-app
+msgid "Normale Kopie, am besten auf einer externen Festplatte"
+msgstr "Copie normale, de préférence sur un disque externe"
+
+#: systempflege-app
+msgid "Noch keine. Einmal anmelden und ein Passwort festlegen."
+msgstr "Pas encore. Connecte-toi une fois et choisis un mot de passe."
+
+#: systempflege-app
+msgid "Anmelden"
+msgstr "Se connecter"
+
+#: systempflege-app
+msgid "Laufwerk nicht angeschlossen. Gesichert wird, sobald es wieder da ist."
+msgstr "Disque non connecté. La sauvegarde se fera dès son retour."
+
+#: systempflege-app
+msgid "Auswählen"
+msgstr "Choisir"
+
+#: systempflege-app
+msgid "Ordner in Google Drive"
+msgstr "Dossier dans Google Drive"
+
+#: systempflege-app
+msgid "Gibt es ihn noch nicht, wird er angelegt."
+msgstr "S’il n’existe pas encore, il sera créé."
+
+#: systempflege-app
+msgid "Wohin soll gesichert werden?"
+msgstr "Où sauvegarder ?"
+
+#: systempflege-app
+msgid "Hierhin sichern"
+msgstr "Sauvegarder ici"
+
+#: systempflege-app
+msgid "Dieser Ordner ist schon eingestellt."
+msgstr "Ce dossier est déjà choisi."
+
+#: systempflege-app
+msgid "Allgemein"
+msgstr "Général"
+
+#: systempflege-app
+msgid "Schutz"
+msgstr "Protection"
+
+#: systempflege-app systempflege-sicherung
+msgid "Sicherung"
+msgstr "Sauvegarde"
+
+#: systempflege-app
+msgid "Wichtel läuft weiter"
+msgstr "Wichtel continue de tourner"
+
+#: systempflege-app
+msgid "Du findest das Symbol rechts in der Leiste. Ganz beenden: Rechtsklick darauf, dann „Beenden“."
+msgstr "L’icône se trouve à droite dans la barre. Pour quitter complètement : clic droit, puis « Quitter »."
+
+#: systempflege-app
+msgid "Aktualisieren"
+msgstr "Mettre à jour"
+
+#: systempflege-app
+msgid "Kein Terminal gefunden"
+msgstr "Aucun terminal trouvé"
+
+#: systempflege-app
+msgid "Führe den Befehl zum Installieren noch einmal aus. Er steht auf der Seite bei GitHub."
+msgstr "Relance la commande d’installation. Elle est sur la page GitHub."
+
+#: systempflege-app
+msgid "Was soll ich tun?"
+msgstr "Que puis-je faire ?"
+
+#: systempflege-app
+msgid "Los"
+msgstr "Go"
+
+#: systempflege-app
+msgid "Die lokale KI wacht erst auf. Das kann eine Minute dauern, danach geht es schneller."
+msgstr "L’IA locale se réveille. Cela peut prendre une minute, ensuite c’est plus rapide."
+
+#: systempflege-app
+msgid "So hat es die lokale KI verstanden."
+msgstr "C’est ainsi que l’IA locale l’a compris."
+
+#: systempflege-app
+msgid "Nein"
+msgstr "Non"
+
+#: systempflege-app
+msgid "Ja"
+msgstr "Oui"
+
+#: systempflege-app
+msgid "Sicherung: nicht eingerichtet"
+msgstr "Sauvegarde : non configurée"
+
+#: systempflege-app
+msgid "Haken setzen installiert. Haken entfernen löscht das Programm mit allen lokalen Dateien."
+msgstr "Cocher installe. Décocher supprime le programme avec tous ses fichiers locaux."
+
+#: systempflege-app
+msgid "Einschalten"
+msgstr "Activer"
+
+#: systempflege-app
+msgid "Viren"
+msgstr "Virus"
+
+#: systempflege-app systempflege-sicherheit
+msgid "Neu auf diesem Rechner"
+msgstr "Nouveau sur cet ordinateur"
+
+#: systempflege-app
+msgid "Warst du das nicht selbst, sieh es dir genauer an."
+msgstr "Si ce n’était pas toi, regarde de plus près."
+
+#: systempflege-app
+msgid "noch keine"
+msgstr "pas encore"
+
+#: systempflege-app
+msgid "Läuft gerade …"
+msgstr "En cours …"
+
+#: systempflege-app
+msgid "Zurückholen"
+msgstr "Récupérer"
+
+#: systempflege-app
+msgid "Belege"
+msgstr "Papiers"
+
+#: systempflege-app
+msgid "Jetzt lesen"
+msgstr "Lire maintenant"
+
+#: systempflege-app
+msgid "Zuletzt abgelegt"
+msgstr "Classés récemment"
+
+#: systempflege-app
+msgid "Jede Nacht neue Dateien lesen"
+msgstr "Lire les nouveaux fichiers chaque nuit"
+
+#: systempflege-app
+msgid "Um 3 Uhr, nur am Netzteil und mit niedriger Priorität"
+msgstr "À 3 heures, seulement sur secteur et en priorité basse"
+
+#: systempflege-app
+msgid "Eingang"
+msgstr "À traiter"
+
+#: systempflege-app systempflege-belege
+msgid "Ablage"
+msgstr "Classés"
+
+#: systempflege-app
+#, python-brace-format
+msgid "{} Vorschlag"
+msgstr "{} proposition"
+
+#: systempflege-app
+#, python-brace-format
+msgid "{} Vorschläge"
+msgstr "{} propositions"
+
+#: systempflege-app
+msgid "Name"
+msgstr "Nom"
+
+#: systempflege-app
+msgid "Ordner"
+msgstr "Dossier"
+
+#: systempflege-app
+msgid "Rückgängig"
+msgstr "Annuler"
+
+#: systempflege-app
+msgid "Wieder da, wo es war."
+msgstr "Remis à sa place."
+
+#: systempflege-app
+msgid "Die Datei liegt nicht mehr dort."
+msgstr "Le fichier n’est plus là."
+
+#: systempflege-app
+msgid "Los geht’s"
+msgstr "C’est parti"
+
+#: systempflege-app
+msgid "Wer ist Wichtel?"
+msgstr "Qui est Wichtel ?"
+
+#: systempflege-app
+msgid "Lizenz"
+msgstr "Licence"
+
+#: systempflege-app
+msgid "Kostenlos für alles, was nicht gewerblich ist"
+msgstr "Gratuit pour tout ce qui n’est pas commercial"
+
+#: systempflege-app
+msgid "Fremde Programme"
+msgstr "Logiciels tiers"
+
+#: systempflege-app
+msgid "Was Wichtel benutzt und wem es gehört"
+msgstr "Ce que Wichtel utilise et à qui cela appartient"
+
+#: systempflege-app
+msgid "Updates, Prüfungen und die Sicherung in den eigenen Ordner laufen dann nicht mehr von allein. Ubuntus eigene Sicherheitsupdates und die Firewall bleiben an."
+msgstr "Les mises à jour, les analyses et la sauvegarde dans ton dossier ne se feront plus toutes seules. Les mises à jour de sécurité d’Ubuntu et le pare-feu restent actifs."
+
+#: systempflege-app
+msgid "Wichtel entfernen?"
+msgstr "Supprimer Wichtel ?"
+
+#: systempflege-app
+msgid "Weiter"
+msgstr "Suivant"
+
+#: systempflege-app
+msgid "Wichtel richtet alles ein"
+msgstr "Wichtel installe tout"
+
+#: systempflege-app
+msgid "Gleich geht es los."
+msgstr "Ça commence tout de suite."
+
+#: systempflege-app
+msgid "Das dauert ein paar Minuten. Du kannst solange weiterarbeiten,\nnur das Terminal bitte offen lassen."
+msgstr "Cela prend quelques minutes. Tu peux continuer à travailler,\nlaisse seulement le terminal ouvert."
+
+#: systempflege-app
+msgid "Ubuntu Pro"
+msgstr "Ubuntu Pro"
+
+#: systempflege-app
+msgid "Letzter Schritt: diesen Code auf der Seite von Ubuntu Pro eingeben."
+msgstr "Dernière étape : saisis ce code sur la page d’Ubuntu Pro."
+
+#: systempflege-app
+msgid "Seite öffnen"
+msgstr "Ouvrir la page"
+
+#: systempflege-app
+msgid "Sicherung bei Google anmelden"
+msgstr "Se connecter à Google pour la sauvegarde"
+
+#: systempflege-app
+msgid "Einmal anmelden und ein Passwort festlegen"
+msgstr "Connecte-toi une fois et choisis un mot de passe"
+
+#: systempflege-app
+msgid "Google Drive im Dateimanager"
+msgstr "Google Drive dans le gestionnaire de fichiers"
+
+#: systempflege-app
+msgid "Bei Google anmelden und „Dateien“ einschalten"
+msgstr "Connecte-toi à Google et active « Fichiers »"
+
+#: systempflege-app
+msgid "Einmal ab- und wieder anmelden"
+msgstr "Ferme la session et rouvre-la une fois"
+
+#: systempflege-app
+msgid "Dann sitzt die Leiste richtig und kann Claude Cowork starten"
+msgstr "Ensuite la barre est en place et Claude Cowork peut démarrer"
+
+#: systempflege-app
+msgid "Dann sitzt die Leiste richtig"
+msgstr "Ensuite la barre est en place"
+
+#: systempflege-app
+msgid "Dann kann Claude Cowork starten"
+msgstr "Ensuite Claude Cowork peut démarrer"
+
+#: systempflege-app
+msgid "Hinweise ansehen"
+msgstr "Voir les remarques"
+
+#: systempflege-app
+msgid "Derselbe Befehl im Terminal macht dort weiter, wo es aufgehört hat."
+msgstr "La même commande dans le terminal reprend là où elle s’est arrêtée."
+
+#: systempflege-app
+msgid "Kopieren"
+msgstr "Copier"
+
+#: systempflege-app
+msgid "Dafür reicht der Rechner nicht"
+msgstr "L’ordinateur n’est pas assez puissant pour cela"
+
+#: systempflege-app
+msgid "Privat kostenlos, längere Sicherheitsupdates, mit Ubuntu-Konto"
+msgstr "Gratuit en privé, sécurité plus longtemps, avec un compte Ubuntu"
+
+#: systempflege-app
+msgid "Leiste unten"
+msgstr "Barre en bas"
+
+#: systempflege-app
+msgid "Uhr und Symbole am unteren Bildschirmrand"
+msgstr "Heure et icônes en bas de l’écran"
+
+#: systempflege-app
+msgid "Pflege"
+msgstr "Entretien"
+
+#: systempflege-app
+msgid "Rechner"
+msgstr "Ordinateur"
+
+#: systempflege-app systempflege-status
+msgid "Virenprüfung"
+msgstr "Analyse antivirus"
+
+#: systempflege-app
+msgid "Speicherort"
+msgstr "Emplacement"
+
+#: systempflege-app
+msgid "Letzte Sicherung"
+msgstr "Dernière sauvegarde"
+
+#: systempflege-app
+msgid "Wohin"
+msgstr "Où"
+
+#: systempflege-app
+msgid "Das Programm fehlt"
+msgstr "Le programme est absent"
+
+#: systempflege-app
+msgid "Bitte die Einrichtung erneut ausführen."
+msgstr "Relance l’installation."
+
+#: systempflege-app
+msgid "Achtung: liegt auf derselben Festplatte wie deine Daten und schützt nicht, wenn sie ausfällt."
+msgstr "Attention : c’est le même disque que tes données, sans protection s’il tombe en panne."
+
+#: systempflege-app
+msgid "Geht leider nicht"
+msgstr "Ce n’est pas possible"
+
+#: systempflege-app
+msgid "Dieser Ordner passt nicht"
+msgstr "Ce dossier ne convient pas"
+
+#: systempflege-app systempflege-helfer
+msgid "Die Sicherung ist fehlgeschlagen."
+msgstr "La sauvegarde a échoué."
+
+#: systempflege-app
+#, python-brace-format
+msgid "Wichtel {} ist da"
+msgstr "Wichtel {} est disponible"
+
+#: systempflege-app
+msgid "Deine Einstellungen bleiben, wie sie sind"
+msgstr "Tes réglages restent tels quels"
+
+#: systempflege-app
+msgid "Im Ordner zeigen"
+msgstr "Montrer dans le dossier"
+
+#: systempflege-app
+#, python-brace-format
+msgid "{} wartet auf dich"
+msgstr "{} t’attend"
+
+#: systempflege-app
+#, python-brace-format
+msgid "{} warten auf dich"
+msgstr "{} t’attendent"
+
+#: systempflege-app systempflege-helfer
+msgid "Umschalten hat nicht geklappt. Bitte die Einrichtung erneut ausführen."
+msgstr "Le changement n’a pas marché. Relance l’installation."
+
+#: systempflege-app
+msgid "Letzte Prüfung"
+msgstr "Dernière analyse"
+
+#: systempflege-app
+msgid "Hier fehlt Schutz"
+msgstr "Il manque une protection"
+
+#: systempflege-app
+msgid "Gut geschützt"
+msgstr "Bien protégé"
+
+#: systempflege-app systempflege-helfer
+msgid "Dafür braucht es ein Verwalterkonto."
+msgstr "Il faut un compte administrateur."
+
+#: systempflege-app
+msgid "Alles neu geprüft."
+msgstr "Tout a été revérifié."
+
+#: systempflege-app
+msgid "Die Prüfung läuft im Hintergrund. Das Fenster darfst du schließen."
+msgstr "L’analyse tourne en arrière-plan. Tu peux fermer la fenêtre."
+
+#: systempflege-app
+msgid "Einstellungen"
+msgstr "Réglages"
+
+#: systempflege-app
+msgid "Noch keine Vorschläge"
+msgstr "Pas encore de propositions"
+
+#: systempflege-app
+msgid "Nichts abzulegen"
+msgstr "Rien à classer"
+
+#: systempflege-app
+#, python-brace-format
+msgid "{} neue Datei im Eingang"
+msgstr "{} nouveau fichier à traiter"
+
+#: systempflege-app
+#, python-brace-format
+msgid "{} neue Dateien im Eingang"
+msgstr "{} nouveaux fichiers à traiter"
+
+#: systempflege-app
+msgid "Zurücklegen"
+msgstr "Remettre"
+
+#: systempflege-app
+msgid "Datei ansehen"
+msgstr "Voir le fichier"
+
+#: systempflege-app
+msgid "Liegen lassen"
+msgstr "Laisser"
+
+#: systempflege-app
+msgid "Der Vorschlag verschwindet, die Datei bleibt, wo sie ist"
+msgstr "La proposition disparaît, le fichier reste où il est"
+
+#: systempflege-app
+msgid "Du findest mich rechts in der Leiste."
+msgstr "Tu me trouves à droite dans la barre."
+
+#: systempflege-app
+msgid "Mit Super + W kannst du mich jederzeit etwas fragen."
+msgstr "Avec Super + W, tu peux me demander quelque chose à tout moment."
+
+#: systempflege-app
+msgid "Wie alles funktioniert, steht in der Hilfe."
+msgstr "L’aide explique comment tout fonctionne."
+
+#: systempflege-app
+msgid "Fehler melden oder Idee vorschlagen"
+msgstr "Signaler un bug ou proposer une idée"
+
+#: systempflege-app
+msgid "Öffnet die Seite auf GitHub"
+msgstr "Ouvre la page sur GitHub"
+
+#: systempflege-app
+msgid "So geht es"
+msgstr "Comment ça marche"
+
+#: systempflege-app
+msgid "Über Wichtel"
+msgstr "À propos de Wichtel"
+
+#: systempflege-app
+msgid "Schließen"
+msgstr "Fermer"
+
+#: systempflege-app
+msgid "Sprache"
+msgstr "Langue"
+
+#: systempflege-app
+msgid "Die Vorauswahl passt für die meisten. Später änderst du alles im Fenster."
+msgstr "La présélection convient à la plupart. Tu pourras tout changer plus tard dans la fenêtre."
+
+#: systempflege-app
+msgid "Die Einrichtung wurde beendet, bevor sie fertig war."
+msgstr "L’installation a été fermée avant la fin."
+
+#: systempflege-app
+#, python-brace-format
+msgid "{} deinstallieren?"
+msgstr "Désinstaller {} ?"
+
+#: systempflege-app
+msgid "Auch Einstellungen, Skills und Verläufe von Claude Code löschen (~/.claude)"
+msgstr "Supprimer aussi les réglages, skills et historiques de Claude Code (~/.claude)"
+
+#: systempflege-app
+#, python-brace-format
+msgid "Nur wenn ein Update es braucht, um {} Uhr"
+msgstr "Seulement si une mise à jour le demande, à {}"
+
+#: systempflege-app
+msgid "Ordner hinzufügen"
+msgstr "Ajouter un dossier"
+
+#: systempflege-app
+msgid "Ordner zum Sichern auswählen"
+msgstr "Choisir les dossiers à sauvegarder"
+
+#: systempflege-app
+msgid "Hinzufügen"
+msgstr "Ajouter"
+
+#: systempflege-app
+msgid "Freier sprechen"
+msgstr "Parler plus librement"
+
+#: systempflege-app
+msgid "Die lokale KI versteht auch umständliche Sätze. Du findest sie unter „Programme“."
+msgstr "L’IA locale comprend aussi les phrases compliquées. Tu la trouves sous « Programmes »."
+
+#: systempflege-app
+msgid "Belege liest die lokale KI. Du schaltest sie unter „Programme“ ein."
+msgstr "L’IA locale lit tes papiers. Tu l’actives sous « Programmes »."
+
+#: systempflege-app
+msgid "Schutz: ein Hinweis auf der Seite „Schutz“."
+msgstr "Protection : une remarque sur la page « Protection »."
+
+#: systempflege-app
+#, python-brace-format
+msgid "Schutz: {} Hinweise auf der Seite „Schutz“."
+msgstr "Protection : {} remarques sur la page « Protection »."
+
+#: systempflege-app
+msgid "Schutz: alles in Ordnung."
+msgstr "Protection : tout est en ordre."
+
+#: systempflege-app
+#, python-brace-format
+msgid "Letzte Sicherung: {}"
+msgstr "Dernière sauvegarde : {}"
+
+#: systempflege-app
+#, python-brace-format
+msgid "{} neue Datei noch nicht gelesen"
+msgstr "{} nouveau fichier pas encore lu"
+
+#: systempflege-app
+#, python-brace-format
+msgid "{} neue Dateien noch nicht gelesen"
+msgstr "{} nouveaux fichiers pas encore lus"
+
+#: systempflege-app
+msgid "Nichts Neues"
+msgstr "Rien de nouveau"
+
+#: systempflege-app
+#, python-brace-format
+msgid "{} lädt mehrere GB. Das Fenster darfst du schließen."
+msgstr "{} télécharge plusieurs Go. Tu peux fermer la fenêtre."
+
+#: systempflege-app
+msgid "Aus dem eigenen Ordner"
+msgstr "Depuis ton propre dossier"
+
+#: systempflege-app
+msgid "Öffnet ihn im Dateimanager"
+msgstr "L’ouvre dans le gestionnaire de fichiers"
+
+#: systempflege-app
+#, python-brace-format
+msgid "Liest Datei {} von {} …"
+msgstr "Lecture du fichier {} sur {} …"
+
+#: systempflege-app
+msgid "Haken prüfen, bei Bedarf aufklappen und ändern."
+msgstr "Vérifie les coches, déplie et modifie si besoin."
+
+#: systempflege-app
+msgid "Neue PDF-Dateien und Fotos im Eingang liest die lokale KI."
+msgstr "L’IA locale lit les nouveaux PDF et photos à traiter."
+
+#: systempflege-app
+#, python-brace-format
+msgid "{} ablegen"
+msgstr "Classer {}"
+
+#: systempflege-app
+msgid "Wichtel entfernen"
+msgstr "Supprimer Wichtel"
+
+#: systempflege-app
+msgid "Danach gelten wieder Ubuntus Einstellungen"
+msgstr "Ensuite, les réglages d’Ubuntu s’appliquent à nouveau"
+
+#: systempflege-app
+#, python-brace-format
+msgid "Mit entfernt: {}."
+msgstr "Supprimé aussi : {}."
+
+#: systempflege-app
+msgid "Ich räume auf"
+msgstr "Je fais le ménage"
+
+#: systempflege-app
+msgid "Das dauert einen Moment. Bitte lass das Fenster offen."
+msgstr "Cela prend un moment. Laisse la fenêtre ouverte."
+
+#: systempflege-app
+msgid "Wichtel ist weg"
+msgstr "Wichtel est parti"
+
+#: systempflege-app
+msgid "Nur noch das"
+msgstr "Encore ceci"
+
+#: systempflege-app
+msgid "Mit dem System starten"
+msgstr "Lancer avec le système"
+
+#: systempflege-app
+msgid "Wie Ubuntu"
+msgstr "Comme Ubuntu"
+
+#: systempflege-app
+#, python-brace-format
+msgid "{} nicht mehr sichern"
+msgstr "Ne plus sauvegarder {}"
+
+#: systempflege-app
+#, python-brace-format
+msgid "In „{}“ liegt der Sicherungsordner selbst."
+msgstr "« {} » contient le dossier de sauvegarde lui-même."
+
+#: systempflege-app
+#, python-brace-format
+msgid "Energiemodus „{}“ ist eingeschaltet, nur der Prozessor kennt ihn nicht."
+msgstr "Le mode « {} » est actif, seul le processeur ne le connaît pas."
+
+#: systempflege-app systempflege-helfer
+#, python-brace-format
+msgid "Energiemodus „{}“ ist eingeschaltet."
+msgstr "Le mode « {} » est actif."
+
+#: systempflege-app systempflege-programme
+#, python-brace-format
+msgid "{} ist da"
+msgstr "{} est prêt"
+
+#: systempflege-app
+#, python-brace-format
+msgid "{} ist weg"
+msgstr "{} est supprimé"
+
+#: systempflege-app
+#, python-brace-format
+msgid "{} Hinweis"
+msgstr "{} remarque"
+
+#: systempflege-app
+#, python-brace-format
+msgid "{} Hinweise"
+msgstr "{} remarques"
+
+#: systempflege-app
+msgid "Aus Google Drive"
+msgstr "Depuis Google Drive"
+
+#: systempflege-app
+msgid "In Déjà Dup auf „Wiederherstellen“"
+msgstr "Dans Déjà Dup, avec « Restaurer »"
+
+#: systempflege-app systempflege-belege
+msgid "Beleg"
+msgstr "Papier"
+
+#: systempflege-app
+#, python-brace-format
+msgid "{} Beleg abgelegt."
+msgstr "{} papier classé."
+
+#: systempflege-app
+#, python-brace-format
+msgid "{} Belege abgelegt."
+msgstr "{} papiers classés."
+
+#: systempflege-app
+msgid "Welchen Ordner soll die KI lesen?"
+msgstr "Quel dossier l’IA doit-elle lire ?"
+
+#: systempflege-app
+msgid "Wohin mit den Belegen?"
+msgstr "Où classer les papiers ?"
+
+#: systempflege-app
+msgid "Einmal ab- und wieder anmelden, dann ist auch der Rest wieder wie vorher."
+msgstr "Ferme la session et rouvre-la une fois, le reste sera alors aussi comme avant."
+
+#: systempflege-app
+#, python-brace-format
+msgid "{}, {}, bisher {}"
+msgstr "{}, {}, avant {}"
+
+#: systempflege-app
+#, python-brace-format
+msgid "Auch löschen, mit Anmeldungen und lokalen Dateien: {}"
+msgstr "Supprimer aussi, avec connexions et fichiers locaux : {}"
+
+#: systempflege-app
+msgid "Danke, dass ich bei dir wohnen durfte."
+msgstr "Merci de m’avoir accueilli chez toi."
+
+#: systempflege-app
+msgid "Gleich wählst du aus, was ich tun soll. Vorher stelle ich nichts um."
+msgstr "Tu vas choisir ce que je dois faire. Avant cela, je ne change rien."
+
+#: systempflege-app
+msgid "Später kannst du alles ändern und mich jederzeit wieder entfernen."
+msgstr "Tu pourras tout changer plus tard et me supprimer à tout moment."
+
+#: systempflege-app
+msgid "Ich sammle keine Daten über dich."
+msgstr "Je ne collecte aucune donnée sur toi."
+
+#: systempflege-app systempflege-programme
+#, python-brace-format
+msgid "{} ließ sich nicht installieren"
+msgstr "Impossible d’installer {}"
+
+#: systempflege-app
+#, python-brace-format
+msgid "{} ließ sich nicht entfernen"
+msgstr "Impossible de supprimer {}"
+
+#: systempflege-app systempflege-sicherung
+msgid "Alles gesichert."
+msgstr "Tout est sauvegardé."
+
+#: systempflege-app
+#, python-brace-format
+msgid "Bitte prüfen: {}"
+msgstr "À vérifier : {}"
+
+#: systempflege-app systempflege-sicherheit
+#, python-brace-format
+msgid "und {} mehr"
+msgstr "et {} de plus"
+
+#: systempflege-autostart systempflege-verwalten
+#, c-format
+msgid "wieder an: %s"
+msgstr "réactivé : %s"
+
+#: systempflege-autostart
+msgid "Update-Hinweise (Updates laufen von selbst)"
+msgstr "Rappels de mise à jour (tout se fait tout seul)"
+
+#: systempflege-autostart
+msgid "Kalender-Erinnerungen (kein Kalender in Benutzung)"
+msgstr "Rappels du calendrier (aucun calendrier utilisé)"
+
+#: systempflege-autostart
+msgid "GNOME Software im Hintergrund"
+msgstr "GNOME Logiciels en arrière-plan"
+
+#: systempflege-autostart
+msgid "Standortdienst"
+msgstr "Service de localisation"
+
+#: systempflege-autostart
+msgid "Drucker-Symbol in der Leiste"
+msgstr "Icône d’imprimante dans la barre"
+
+#: systempflege-autostart
+msgid "Abgleich der Ordnernamen bei jeder Anmeldung"
+msgstr "Vérification des noms de dossiers à chaque session"
+
+#: systempflege-autostart
+msgid "Ubuntu-Pro-Hinweise"
+msgstr "Messages Ubuntu Pro"
+
+#: systempflege-autostart systempflege-verwalten
+msgid "Systembericht an Ubuntu"
+msgstr "Rapport système à Ubuntu"
+
+#: systempflege-autostart
+msgid "Dateisuche liest alle Dateien ein (Tracker)"
+msgstr "Recherche qui lit tous les fichiers (Tracker)"
+
+#: systempflege-autostart
+msgid "Dateisuche liest alle Dateien ein (LocalSearch)"
+msgstr "Recherche qui lit tous les fichiers (LocalSearch)"
+
+#: systempflege-autostart
+msgid "KDE Connect (kein Handy gekoppelt)"
+msgstr "KDE Connect (aucun téléphone associé)"
+
+#: systempflege-autostart
+msgid "Dateisuche liest alle Dateien ein (Baloo)"
+msgstr "Recherche qui lit tous les fichiers (Baloo)"
+
+#: systempflege-autostart
+msgid "Tastenfunktionen der Bedienungshilfen (KAccess)"
+msgstr "Fonctions clavier d’accessibilité (KAccess)"
+
+#: systempflege-autostart
+msgid "Menübrücke für GTK-Programme"
+msgstr "Passerelle de menus pour les programmes GTK"
+
+#: systempflege-autostart
+msgid "Brücke für alte Leistensymbole"
+msgstr "Passerelle pour les anciennes icônes de barre"
+
+#: systempflege-autostart
+msgid "Verzeichnis der Dateisuche gelöscht (Baloo)"
+msgstr "Index de recherche supprimé (Baloo)"
+
+#: systempflege-belege
+msgid "Rechnung"
+msgstr "Facture"
+
+#: systempflege-belege
+msgid "Rechnungen"
+msgstr "Factures"
+
+#: systempflege-belege
+msgid "Quittung"
+msgstr "Reçu"
+
+#: systempflege-belege
+msgid "Quittungen"
+msgstr "Reçus"
+
+#: systempflege-belege
+msgid "Vertrag"
+msgstr "Contrat"
+
+#: systempflege-belege
+msgid "Verträge"
+msgstr "Contrats"
+
+#: systempflege-belege
+msgid "Angebot"
+msgstr "Devis"
+
+#: systempflege-belege
+msgid "Angebote"
+msgstr "Devis"
+
+#: systempflege-belege
+msgid "Bescheid"
+msgstr "Avis officiel"
+
+#: systempflege-belege
+msgid "Bescheide"
+msgstr "Avis officiels"
+
+#: systempflege-belege
+msgid "Kontoauszug"
+msgstr "Relevé de compte"
+
+#: systempflege-belege
+msgid "Kontoauszüge"
+msgstr "Relevés de compte"
+
+#: systempflege-belege
+msgid "Lohnabrechnung"
+msgstr "Bulletin de paie"
+
+#: systempflege-belege
+msgid "Lohnabrechnungen"
+msgstr "Bulletins de paie"
+
+#: systempflege-belege
+msgid "Versicherung"
+msgstr "Assurance"
+
+#: systempflege-belege
+msgid "Versicherungen"
+msgstr "Assurances"
+
+#: systempflege-belege
+msgid "Brief"
+msgstr "Lettre"
+
+#: systempflege-belege
+msgid "Briefe"
+msgstr "Lettres"
+
+#: systempflege-belege
+msgid "aus einem Bild gelesen"
+msgstr "lu dans une image"
+
+#: systempflege-belege
+msgid "Auf Akku, deshalb erst nächste Nacht."
+msgstr "Sur batterie, donc seulement la nuit prochaine."
+
+#: systempflege-belege
+#, python-brace-format
+msgid "{} Beleg vorsortiert"
+msgstr "{} papier prétrié"
+
+#: systempflege-belege
+#, python-brace-format
+msgid "{} Belege vorsortiert"
+msgstr "{} papiers prétriés"
+
+#: systempflege-belege
+msgid "In Wichtel unter „Belege“ ansehen und ablegen."
+msgstr "À voir et à classer dans Wichtel, sous « Papiers »."
+
+#: systempflege-belege
+msgid "Absender nicht im Text gefunden"
+msgstr "expéditeur introuvable dans le texte"
+
+#: systempflege-belege
+msgid "Betrag nicht im Text gefunden"
+msgstr "montant introuvable dans le texte"
+
+#: systempflege-belege
+#, python-brace-format
+msgid "{} gelesen, Vorschläge: {}"
+msgstr "{} lus, propositions : {}"
+
+#: systempflege-belege
+msgid "Datum nicht im Text gefunden"
+msgstr "date introuvable dans le texte"
+
+#: systempflege-belege
+msgid "kein Datum erkannt"
+msgstr "aucune date reconnue"
+
+#: systempflege-belege
+msgid "Es liest schon jemand."
+msgstr "Une lecture est déjà en cours."
+
+#: systempflege-belege
+msgid "zurückgelegt"
+msgstr "remis en place"
+
+#: systempflege-belege
+msgid "nicht mehr da"
+msgstr "n’est plus là"
+
+#: systempflege-belege
+msgid "ließ sich nicht verschieben"
+msgstr "n’a pas pu être déplacé"
+
+#: systempflege-entfernen
+msgid "Bitte ohne sudo starten."
+msgstr "Lance-le sans sudo."
+
+#: systempflege-entfernen
+msgid "Wichtel wird entfernt, mit allen Programmen, die über ihn installiert sind. Eigene Dateien und Sicherungen bleiben."
+msgstr "Wichtel sera supprimé avec tous les programmes installés par lui. Tes fichiers et sauvegardes restent."
+
+#: systempflege-entfernen
+msgid "Wichtel wird entfernt. Eigene Dateien und Sicherungen bleiben."
+msgstr "Wichtel sera supprimé. Tes fichiers et sauvegardes restent."
+
+#: systempflege-entfernen
+#, c-format
+msgid "Wirklich entfernen? Dann bitte „%s“ eintippen:"
+msgstr "Vraiment supprimer ? Alors tape « %s » :"
+
+#: systempflege-entfernen systempflege-status
+msgid "ja"
+msgstr "oui"
+
+#: systempflege-entfernen
+msgid "Abgebrochen."
+msgstr "Interrompu."
+
+#: systempflege-entfernen
+msgid "Der Systemteil ließ sich nicht entfernen."
+msgstr "La partie système n’a pas pu être supprimée."
+
+#: systempflege-entfernen
+msgid "Einstellungen der Sitzung zurückgesetzt."
+msgstr "Réglages de la session rétablis."
+
+#: systempflege-entfernen
+msgid "Wichtel ist weg. Danke, dass er bei dir wohnen durfte."
+msgstr "Wichtel est parti. Merci de l’avoir accueilli chez toi."
+
+#: systempflege-helfer
+msgid "Das habe ich nicht verstanden. Versuch es zum Beispiel mit „Akku schonen“, „wo ist der Mietvertrag“ oder „erinner mich in 20 Minuten“."
+msgstr "Je n’ai pas compris. Essaie par exemple « économiser la batterie », « où est mon bail » ou « rappelle-moi dans 20 minutes »."
+
+#: systempflege-helfer
+msgid "Das dunkle Design ist an."
+msgstr "Le style sombre est actif."
+
+#: systempflege-helfer
+msgid "Das helle Design ist an."
+msgstr "Le style clair est actif."
+
+#: systempflege-helfer
+msgid "Bluetooth ist an."
+msgstr "Le Bluetooth est activé."
+
+#: systempflege-helfer
+msgid "Bluetooth ist aus."
+msgstr "Le Bluetooth est désactivé."
+
+#: systempflege-helfer
+msgid "Meldungen erscheinen nicht mehr. Du findest sie weiter unter der Uhr."
+msgstr "Les notifications n’apparaissent plus. Tu les retrouves sous l’horloge."
+
+#: systempflege-helfer
+msgid "Meldungen erscheinen wieder."
+msgstr "Les notifications apparaissent à nouveau."
+
+#: systempflege-helfer
+msgid "Die Virenprüfung läuft im Hintergrund. Findet sie etwas, meldet sie sich."
+msgstr "L’analyse antivirus tourne en arrière-plan. Si elle trouve quelque chose, tu seras prévenu."
+
+#: systempflege-helfer
+msgid "Gesperrt."
+msgstr "Verrouillé."
+
+#: systempflege-helfer
+msgid "Das zeigt das Fenster von Wichtel, im Terminal: systempflege-status"
+msgstr "La fenêtre de Wichtel le montre, dans le terminal : systempflege-status"
+
+#: systempflege-helfer
+msgid "Das geht in der Hilfe, ganz unten: „Wichtel entfernen“."
+msgstr "Cela se fait dans l’aide, tout en bas : « Supprimer Wichtel »."
+
+#: systempflege-helfer
+msgid "Löschen tue ich nie. Das machst du am besten selbst im Dateimanager."
+msgstr "Je ne supprime jamais rien. Fais-le plutôt toi-même dans le gestionnaire de fichiers."
+
+#: systempflege-helfer
+msgid "Programme kommen und gehen unter „Programme“."
+msgstr "Les programmes s’ajoutent et s’enlèvent sous « Programmes »."
+
+#: systempflege-helfer
+msgid "Mit Geld und Bestellungen habe ich nichts zu tun."
+msgstr "L’argent et les commandes, ce n’est pas mon affaire."
+
+#: systempflege-helfer
+msgid "Nachrichten verschicke ich nicht. Ich kann dir aber das passende Programm öffnen."
+msgstr "Je n’envoie pas de messages. Mais je peux t’ouvrir le bon programme."
+
+#: systempflege-helfer
+msgid "Schutz und Updates schaltest du nur selbst um, unter „Schutz“ und „Allgemein“."
+msgstr "Toi seul peux changer la protection et les mises à jour, sous « Protection » et « Général »."
+
+#: systempflege-helfer
+msgid "Ausschalten und Neustarten machst du über das Menü oben oder unten rechts, damit nichts Ungespeichertes verloren geht."
+msgstr "Pour éteindre ou redémarrer, utilise le menu en haut ou en bas à droite, ainsi rien de non enregistré n’est perdu."
+
+#: systempflege-helfer
+msgid "Der Ton ist an."
+msgstr "Le son est activé."
+
+#: systempflege-helfer
+msgid "Der Ton ist aus."
+msgstr "Le son est coupé."
+
+#: systempflege-helfer
+msgid "WLAN"
+msgstr "Wi-Fi"
+
+#: systempflege-helfer
+msgid "Netzwerk"
+msgstr "Réseau"
+
+#: systempflege-helfer
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+#: systempflege-helfer
+msgid "Drucker"
+msgstr "Imprimantes"
+
+#: systempflege-helfer
+msgid "Bildschirme"
+msgstr "Écrans"
+
+#: systempflege-helfer
+msgid "Klang"
+msgstr "Son"
+
+#: systempflege-helfer
+msgid "Maus und Touchpad"
+msgstr "Souris et pavé tactile"
+
+#: systempflege-helfer
+msgid "Tastatur"
+msgstr "Clavier"
+
+#: systempflege-helfer
+msgid "Hintergrund"
+msgstr "Arrière-plan"
+
+#: systempflege-helfer
+msgid "Benutzer und Passwort"
+msgstr "Utilisateurs et mot de passe"
+
+#: systempflege-helfer
+msgid "Barrierefreiheit"
+msgstr "Accessibilité"
+
+#: systempflege-helfer systempflege-sicherung
+msgid "Persönlicher Ordner"
+msgstr "Dossier personnel"
+
+#: systempflege-helfer
+msgid "Ton ausschalten"
+msgstr "Couper le son"
+
+#: systempflege-helfer
+msgid "Ton einschalten"
+msgstr "Activer le son"
+
+#: systempflege-helfer
+msgid "Die lokale KI ist nicht erreichbar."
+msgstr "L’IA locale est injoignable."
+
+#: systempflege-helfer
+msgid "Für die lokale KI ist gerade zu wenig Arbeitsspeicher frei. Schließ ein paar Programme oder sag es einfacher."
+msgstr "Il n’y a pas assez de mémoire libre pour l’IA locale. Ferme quelques programmes ou dis-le plus simplement."
+
+#: systempflege-helfer
+msgid "Das kennt diese Oberfläche nicht."
+msgstr "Ce bureau ne le permet pas."
+
+#: systempflege-helfer
+msgid "Dieser Bildschirm lässt sich nur am Gerät selbst regeln."
+msgstr "Cet écran ne se règle que sur l’appareil lui-même."
+
+#: systempflege-helfer
+msgid "Die Helligkeit ließ sich nicht ändern."
+msgstr "La luminosité n’a pas pu être modifiée."
+
+#: systempflege-helfer
+#, python-brace-format
+msgid "Die Helligkeit steht auf {} %."
+msgstr "La luminosité est à {} %."
+
+#: systempflege-helfer
+msgid "Die Lautstärke ist geändert."
+msgstr "Le volume a été modifié."
+
+#: systempflege-helfer
+msgid "Es ist kein Lautsprecher da."
+msgstr "Il n’y a pas de haut-parleur."
+
+#: systempflege-helfer
+msgid "Auf diesem Rechner ist kein Bluetooth da."
+msgstr "Cet ordinateur n’a pas de Bluetooth."
+
+#: systempflege-helfer
+#, python-brace-format
+msgid "{} startet."
+msgstr "{} démarre."
+
+#: systempflege-helfer
+#, python-brace-format
+msgid "Die Einstellungen für „{}“ öffnen sich."
+msgstr "Les réglages « {} » s’ouvrent."
+
+#: systempflege-helfer
+msgid "Noch ist keine Sicherung eingerichtet. Das geht unter „Sicherung“."
+msgstr "Aucune sauvegarde n’est encore configurée. Cela se fait sous « Sauvegarde »."
+
+#: systempflege-helfer
+msgid "Die Sicherung nach Google Drive startet."
+msgstr "La sauvegarde dans Google Drive démarre."
+
+#: systempflege-helfer
+msgid "Der Virenscanner ist nicht installiert. Er lässt sich unter „Programme“ einschalten."
+msgstr "L’antivirus n’est pas installé. Il s’active sous « Programmes »."
+
+#: systempflege-helfer
+msgid "Der Bildschirm ließ sich nicht sperren."
+msgstr "L’écran n’a pas pu être verrouillé."
+
+#: systempflege-helfer
+msgid "Es ist so weit."
+msgstr "C’est l’heure."
+
+#: systempflege-helfer
+msgid "Die Erinnerung ließ sich nicht stellen."
+msgstr "Le rappel n’a pas pu être créé."
+
+#: systempflege-helfer
+#, python-brace-format
+msgid "Ich melde mich {}."
+msgstr "Je te préviens {}."
+
+#: systempflege-helfer
+#, python-brace-format
+msgid "Erinnern {}"
+msgstr "Te prévenir {}"
+
+#: systempflege-helfer
+msgid "Dunkles Design einschalten"
+msgstr "Activer le style sombre"
+
+#: systempflege-helfer
+msgid "Helles Design einschalten"
+msgstr "Activer le style clair"
+
+#: systempflege-helfer
+msgid "Helligkeit erhöhen"
+msgstr "Augmenter la luminosité"
+
+#: systempflege-helfer
+msgid "Helligkeit senken"
+msgstr "Baisser la luminosité"
+
+#: systempflege-helfer
+#, python-brace-format
+msgid "Helligkeit auf {} % stellen"
+msgstr "Mettre la luminosité à {} %"
+
+#: systempflege-helfer
+msgid "Bluetooth einschalten"
+msgstr "Activer le Bluetooth"
+
+#: systempflege-helfer
+msgid "Bluetooth ausschalten"
+msgstr "Désactiver le Bluetooth"
+
+#: systempflege-helfer
+msgid "Keine Meldungen mehr zeigen"
+msgstr "Ne plus afficher les notifications"
+
+#: systempflege-helfer
+msgid "Meldungen wieder zeigen"
+msgstr "Afficher à nouveau les notifications"
+
+#: systempflege-helfer
+msgid "Datensicherung jetzt starten"
+msgstr "Lancer la sauvegarde maintenant"
+
+#: systempflege-helfer
+msgid "Alle Dateien auf Viren prüfen"
+msgstr "Chercher des virus dans tous les fichiers"
+
+#: systempflege-helfer
+msgid "Zeigen, wie es dem Rechner geht"
+msgstr "Montrer comment va l’ordinateur"
+
+#: systempflege-helfer
+msgid "Zeigen, was Speicherplatz belegt"
+msgstr "Montrer ce qui occupe le disque"
+
+#: systempflege-helfer
+msgid "Belege zeigen"
+msgstr "Montrer les papiers"
+
+#: systempflege-helfer
+msgid "Bildschirm sperren"
+msgstr "Verrouiller l’écran"
+
+#: systempflege-helfer
+msgid "Hilfe zeigen"
+msgstr "Montrer l’aide"
+
+#: systempflege-helfer
+msgid "Wann denn? Sag zum Beispiel „erinner mich in 20 Minuten an die Nudeln“ oder „um 15 Uhr“."
+msgstr "Quand ? Dis par exemple « rappelle-moi dans 20 minutes de regarder les pâtes » ou « à 15 h »."
+
+#: systempflege-helfer
+msgid "Papierkorb"
+msgstr "Corbeille"
+
+#: systempflege-helfer
+msgid "Erinnerung"
+msgstr "Rappel"
+
+#: systempflege-helfer
+msgid "Lautstärke erhöhen"
+msgstr "Augmenter le volume"
+
+#: systempflege-helfer
+msgid "Lautstärke senken"
+msgstr "Baisser le volume"
+
+#: systempflege-helfer
+#, python-brace-format
+msgid "Lautstärke auf {} % stellen"
+msgstr "Mettre le volume à {} %"
+
+#: systempflege-helfer
+msgid "Die lokale KI antwortet nicht."
+msgstr "L’IA locale ne répond pas."
+
+#: systempflege-helfer
+#, python-brace-format
+msgid "Die Lautstärke steht auf {} %."
+msgstr "Le volume est à {} %."
+
+#: systempflege-helfer
+#, python-brace-format
+msgid "„{}“ ist nicht installiert."
+msgstr "« {} » n’est pas installé."
+
+#: systempflege-helfer
+#, python-brace-format
+msgid "Keine Datei mit „{}“ im Namen gefunden."
+msgstr "Aucun fichier avec « {} » dans son nom."
+
+#: systempflege-helfer
+#, python-brace-format
+msgid "{} Treffer für „{}“"
+msgstr "{} résultats pour « {} »"
+
+#: systempflege-helfer
+#, python-brace-format
+msgid "Gefunden: „{}“"
+msgstr "Trouvé : « {} »"
+
+#: systempflege-helfer
+#, python-brace-format
+msgid "{} von {} sind frei."
+msgstr "{} sur {} sont libres."
+
+#: systempflege-helfer
+msgid "Am meisten belegen:"
+msgstr "Ce qui prend le plus de place :"
+
+#: systempflege-helfer
+#, python-brace-format
+msgid "Eigener Ordner: {}"
+msgstr "Ton propre dossier : {}"
+
+#: systempflege-helfer
+#, python-brace-format
+msgid "Energiemodus „{}“ einschalten"
+msgstr "Activer le mode « {} »"
+
+#: systempflege-helfer
+#, python-brace-format
+msgid "„{}“ öffnen"
+msgstr "Ouvrir « {} »"
+
+#: systempflege-helfer
+#, python-brace-format
+msgid "Einstellungen für „{}“ öffnen"
+msgstr "Ouvrir les réglages « {} »"
+
+#: systempflege-helfer
+#, python-brace-format
+msgid "Dateien mit „{}“ suchen"
+msgstr "Chercher les fichiers avec « {} »"
+
+#: systempflege-helfer
+msgid "Die lokale KI hat nicht geantwortet."
+msgstr "L’IA locale n’a pas répondu."
+
+#: systempflege-helfer
+#, python-brace-format
+msgid "{} ließ sich nicht starten."
+msgstr "Impossible de lancer {}."
+
+#: systempflege-helfer
+#, python-brace-format
+msgid "{}, lässt sich leeren"
+msgstr "{}, peut être vidée"
+
+#: systempflege-helfer
+#, python-brace-format
+msgid "Erinnerung von {} Uhr"
+msgstr "Rappel de {}"
+
+#: systempflege-helfer
+msgid "mit lokaler KI verstanden"
+msgstr "compris avec l’IA locale"
+
+#: systempflege-programme
+msgid "Als PDF speichern"
+msgstr "Enregistrer en PDF"
+
+#: systempflege-programme
+msgid "Die lokale KI startet nicht. Bitte die Einrichtung erneut ausführen."
+msgstr "L’IA locale ne démarre pas. Relance l’installation."
+
+#: systempflege-programme
+#, python-brace-format
+msgid "{} braucht mindestens {} GB Arbeitsspeicher, hier sind es {} GB."
+msgstr "{} a besoin d’au moins {} Go de mémoire, cet ordinateur en a {} Go."
+
+#: systempflege-programme
+#, python-brace-format
+msgid "{} braucht {} GB freien Speicherplatz, hier sind {} GB frei."
+msgstr "{} a besoin de {} Go d’espace libre, il y en a {} Go ici."
+
+#: systempflege-programme
+msgid "Die lokale KI antwortet nicht. Mehr dazu im Terminal: snap logs gemma4"
+msgstr "L’IA locale ne répond pas. Plus de détails dans le terminal : snap logs gemma4"
+
+#: systempflege-programme
+#, python-brace-format
+msgid "Bereit: {}."
+msgstr "Prêt : {}."
+
+#: systempflege-programme
+msgid "nur die Pflege des Systems"
+msgstr "seulement l’entretien du système"
+
+#: systempflege-programme
+msgid "Die lokale KI startet"
+msgstr "L’IA locale démarre"
+
+#: systempflege-programme
+msgid "Das Sprachmodell wird geladen, dann öffnet sich das Fenster."
+msgstr "Le modèle de langage se charge, puis la fenêtre s’ouvre."
+
+#: systempflege-programme
+#, python-brace-format
+msgid "{} entfernt, mit allen lokalen Dateien."
+msgstr "{} a été supprimé, avec tous les fichiers locaux."
+
+#: systempflege-programme
+msgid "installiert"
+msgstr "installé"
+
+#: systempflege-programme
+msgid "nicht installiert"
+msgstr "non installé"
+
+#: systempflege-programme
+#, python-brace-format
+msgid "{} fehlt noch und wird beim nächsten Lauf nachgeholt."
+msgstr "{} manque encore et sera ajouté la prochaine fois."
+
+#: systempflege-programme
+msgid "startet mit dem System"
+msgstr "démarre avec le système"
+
+#: systempflege-sicherheit
+msgid "Sicherheitsupdates kommen von allein."
+msgstr "Les mises à jour de sécurité arrivent toutes seules."
+
+#: systempflege-sicherheit
+msgid "Datenbank aktuell, geprüft wird regelmäßig."
+msgstr "Base de données à jour, analyses régulières."
+
+#: systempflege-sicherheit
+msgid "Programme dürfen nur, was sie müssen (AppArmor)."
+msgstr "Les programmes ne peuvent faire que le nécessaire (AppArmor)."
+
+#: systempflege-sicherheit
+msgid "SSH ist an, nur mit Schlüssel."
+msgstr "SSH est actif, seulement avec une clé."
+
+#: systempflege-sicherheit
+msgid "Nur mit Passwort. Beim Weggehen selbst sperren: Super + L."
+msgstr "Seulement avec mot de passe. En partant, verrouille toi-même : Super + L."
+
+#: systempflege-sicherheit
+msgid "Secure Boot ist aus. Einschalten geht in den UEFI-Einstellungen des Rechners."
+msgstr "Secure Boot est désactivé. Il s’active dans les réglages UEFI de l’ordinateur."
+
+#: systempflege-sicherheit
+msgid "Wer das Gerät stiehlt, kann alles lesen. Einschalten geht nur beim Neuinstallieren von Ubuntu."
+msgstr "Qui vole l’appareil peut tout lire. Cela ne s’active qu’en réinstallant Ubuntu."
+
+#: systempflege-sicherheit
+msgid "Von außen ist gesperrt, was nicht ausdrücklich erlaubt ist."
+msgstr "De l’extérieur, tout ce qui n’est pas expressément autorisé est bloqué."
+
+#: systempflege-sicherheit
+msgid "Aus. Andere Geräte im Netz erreichen, was auf diesem Rechner läuft."
+msgstr "Désactivé. D’autres appareils du réseau atteignent ce qui tourne sur cet ordinateur."
+
+#: systempflege-sicherheit
+msgid "An, lässt aber alles von außen herein."
+msgstr "Activé, mais laisse tout entrer de l’extérieur."
+
+#: systempflege-sicherheit
+#, python-brace-format
+msgid "An. Docker öffnet trotzdem Port {} für andere Geräte im Netz."
+msgstr "Activé. Docker ouvre quand même le port {} aux autres appareils du réseau."
+
+#: systempflege-sicherheit
+#, python-brace-format
+msgid "Von außen offen: nur {}"
+msgstr "Ouvert de l’extérieur : seulement {}"
+
+#: systempflege-sicherheit
+msgid "Von außen kommt niemand herein."
+msgstr "Personne n’entre de l’extérieur."
+
+#: systempflege-sicherheit
+msgid "Automatik ist aus, Ubuntu spielt nur Sicherheitsupdates ein."
+msgstr "Le mode automatique est désactivé, Ubuntu n’installe que les mises à jour de sécurité."
+
+#: systempflege-sicherheit
+#, python-brace-format
+msgid "Seit {} Tagen kein Lauf."
+msgstr "Rien depuis {} jours."
+
+#: systempflege-sicherheit
+msgid "Der letzte Lauf hat nicht geklappt, der nächste kommt von selbst."
+msgstr "La dernière fois a échoué, la prochaine viendra toute seule."
+
+#: systempflege-sicherheit
+msgid "Eingespielt, wirken aber erst nach einem Neustart."
+msgstr "Installées, mais effectives seulement après un redémarrage."
+
+#: systempflege-sicherheit
+msgid "Kein Virenscanner. Er lässt sich unter „Programme“ einschalten."
+msgstr "Pas d’antivirus. Il s’active sous « Programmes »."
+
+#: systempflege-sicherheit
+msgid "Verdächtige Dateien gefunden. Was zu tun ist, steht in der Hilfe unter „Viren gefunden“."
+msgstr "Fichiers suspects trouvés. Ce qu’il faut faire est dans l’aide, sous « Virus trouvés »."
+
+#: systempflege-sicherheit
+msgid "Die Virendatenbank wird noch geladen."
+msgstr "La base de données des virus se charge encore."
+
+#: systempflege-sicherheit
+#, python-brace-format
+msgid "Die Virendatenbank ist {} Tage alt."
+msgstr "La base de données des virus a {} jours."
+
+#: systempflege-sicherheit
+msgid "Datenbank aktuell, geprüft wird nur von Hand."
+msgstr "Base de données à jour, analyses seulement à la main."
+
+#: systempflege-sicherheit
+msgid "AppArmor ist aus. Programme dürfen mehr, als sie müssten."
+msgstr "AppArmor est désactivé. Les programmes peuvent faire plus que nécessaire."
+
+#: systempflege-sicherheit
+msgid "Niemand kann sich aus der Ferne anmelden."
+msgstr "Personne ne peut se connecter à distance."
+
+#: systempflege-sicherheit
+msgid "SSH ist an und nimmt Passwörter. Sicherer sind Schlüssel."
+msgstr "SSH est actif et accepte les mots de passe. Les clés sont plus sûres."
+
+#: systempflege-sicherheit
+#, python-brace-format
+msgid "Das Konto „{}“ hat ebenfalls volle Rechte."
+msgstr "Le compte « {} » a aussi tous les droits."
+
+#: systempflege-sicherheit
+msgid "Ein Konto hat kein Passwort."
+msgstr "Un compte n’a pas de mot de passe."
+
+#: systempflege-sicherheit
+msgid "Nach dem Einschalten ohne Passwort angemeldet, so eingestellt."
+msgstr "Session ouverte sans mot de passe au démarrage, selon ton réglage."
+
+#: systempflege-sicherheit
+msgid "Der Rechner startet im alten BIOS-Modus, der das nicht kennt."
+msgstr "L’ordinateur démarre dans l’ancien mode BIOS, qui ne le permet pas."
+
+#: systempflege-sicherheit
+msgid "Beim Einschalten startet nur geprüfte Software (Secure Boot)."
+msgstr "Au démarrage, seul un logiciel vérifié se lance (Secure Boot)."
+
+#: systempflege-sicherheit
+msgid "Ohne dein Passwort ist die Festplatte unlesbar."
+msgstr "Sans ton mot de passe, le disque est illisible."
+
+#: systempflege-sicherheit systempflege-status
+msgid "Firewall"
+msgstr "Pare-feu"
+
+#: systempflege-sicherheit
+msgid "Updates"
+msgstr "Mises à jour"
+
+#: systempflege-sicherheit
+msgid "Virenschutz"
+msgstr "Antivirus"
+
+#: systempflege-sicherheit
+msgid "Abschottung"
+msgstr "Isolation"
+
+#: systempflege-sicherheit
+msgid "Fernzugang"
+msgstr "Accès à distance"
+
+#: systempflege-sicherheit
+msgid "Anmeldung"
+msgstr "Connexion"
+
+#: systempflege-sicherheit
+msgid "Sicherer Start"
+msgstr "Démarrage sûr"
+
+#: systempflege-sicherheit
+msgid "Verschlüsselung"
+msgstr "Chiffrement"
+
+#: systempflege-sicherheit
+msgid "Startet mit der Anmeldung"
+msgstr "Démarre à l’ouverture de session"
+
+#: systempflege-sicherheit
+msgid "Systemdienst"
+msgstr "Service système"
+
+#: systempflege-sicherheit
+msgid "Zeitplan"
+msgstr "Tâche planifiée"
+
+#: systempflege-sicherheit
+msgid "Zeitplan des Kontos"
+msgstr "Tâche planifiée du compte"
+
+#: systempflege-sicherheit
+msgid "Verwalterrechte"
+msgstr "Droits d’administrateur"
+
+#: systempflege-sicherheit
+msgid "Wird in jedes Programm geladen"
+msgstr "Chargé dans chaque programme"
+
+#: systempflege-sicherheit
+msgid "Vertrautes Zertifikat"
+msgstr "Certificat de confiance"
+
+#: systempflege-sicherheit
+msgid "Paketquelle"
+msgstr "Source de paquets"
+
+#: systempflege-sicherheit
+msgid "Automatisch, der erste Lauf steht noch aus."
+msgstr "Automatiques, la première fois est encore à venir."
+
+#: systempflege-sicherheit
+#, python-brace-format
+msgid "Seit {} Tagen da, aber noch nie alles geprüft. Der Rechner muss dafür nachts an sein. Oder unten auf „Jetzt prüfen“."
+msgstr "Là depuis {} jours, mais jamais tout analysé. L’ordinateur doit être allumé la nuit. Ou utilise « Analyser maintenant » ci-dessous."
+
+#: systempflege-sicherheit
+#, python-brace-format
+msgid "Seit {} Tagen nicht alles geprüft. Der Rechner muss dafür nachts an sein. Oder unten auf „Jetzt prüfen“."
+msgstr "Pas d’analyse complète depuis {} jours. L’ordinateur doit être allumé la nuit. Ou utilise « Analyser maintenant » ci-dessous."
+
+#: systempflege-sicherheit
+msgid "Dienst im Benutzerkonto"
+msgstr "Service du compte utilisateur"
+
+#: systempflege-sicherheit
+msgid "Darf sich aus der Ferne anmelden"
+msgstr "Peut se connecter à distance"
+
+#: systempflege-sicherheit
+msgid "Noch nicht geprüft."
+msgstr "Pas encore vérifié."
+
+#: systempflege-sicherheit
+msgid "Startdatei des Terminals"
+msgstr "Fichier de démarrage du terminal"
+
+#: systempflege-sicherheit
+#, python-brace-format
+msgid "Sicherheit, geprüft {}"
+msgstr "Sécurité, vérifié {}"
+
+#: systempflege-sicherheit
+msgid "Konto mit vollen Rechten"
+msgstr "Compte avec tous les droits"
+
+#: systempflege-sicherheit
+#, python-brace-format
+msgid "{}: bitte ansehen"
+msgstr "{} : à regarder"
+
+#: systempflege-sicherheit
+msgid "Warst du das nicht selbst, sieh in Wichtel unter „Schutz“ nach."
+msgstr "Si ce n’était pas toi, regarde dans Wichtel sous « Protection »."
+
+#: systempflege-sicherung
+msgid "Frühere Fassungen"
+msgstr "Versions précédentes"
+
+#: systempflege-sicherung
+msgid "aus"
+msgstr "désactivée"
+
+#: systempflege-sicherung
+msgid "Aktuell"
+msgstr "Actuel"
+
+#: systempflege-sicherung systempflege-status
+msgid "noch nie"
+msgstr "jamais"
+
+#: systempflege-sicherung
+msgid "Für Google Drive gibt es oben einen eigenen Schalter. Bitte hier einen Ordner auf einer Festplatte oder im Netzwerk wählen."
+msgstr "Google Drive a son propre bouton plus haut. Choisis ici un dossier sur un disque ou sur le réseau."
+
+#: systempflege-sicherung
+msgid "Das Laufwerk mit dem Sicherungsordner ist nicht angeschlossen."
+msgstr "Le disque avec le dossier de sauvegarde n’est pas connecté."
+
+#: systempflege-sicherung
+msgid "Eine Sicherung läuft bereits."
+msgstr "Une sauvegarde est déjà en cours."
+
+#: systempflege-sicherung
+#, python-brace-format
+msgid "Seit {} Tagen keine Sicherung in den eigenen Ordner"
+msgstr "Pas de sauvegarde dans ton dossier depuis {} jours"
+
+#: systempflege-sicherung
+msgid "Ist das Laufwerk angeschlossen?"
+msgstr "Le disque est-il connecté ?"
+
+#: systempflege-sicherung
+msgid "Déjà Dup fehlt"
+msgstr "Déjà Dup est absent"
+
+#: systempflege-sicherung
+msgid "unbekannt"
+msgstr "inconnu"
+
+#: systempflege-sicherung
+msgid "Sicherung in Google Drive"
+msgstr "Sauvegarde dans Google Drive"
+
+#: systempflege-sicherung
+msgid "Sicherung im eigenen Ordner"
+msgstr "Sauvegarde dans ton dossier"
+
+#: systempflege-sicherung
+#, python-brace-format
+msgid "Gesichert, aber nicht gefunden: {}."
+msgstr "Sauvegardé, mais introuvable : {}."
+
+#: systempflege-sicherung
+#, python-brace-format
+msgid "Gesichert, einzelne Dateien ließen sich nicht kopieren. Liste: {}"
+msgstr "Sauvegardé, mais certains fichiers n’ont pas pu être copiés. Liste : {}"
+
+#: systempflege-sicherung
+msgid "Sicherungslaufwerk nicht angeschlossen."
+msgstr "Disque de sauvegarde non connecté."
+
+#: systempflege-sicherung
+#, python-brace-format
+msgid "Seit {} Tagen keine Sicherung in Google Drive"
+msgstr "Pas de sauvegarde dans Google Drive depuis {} jours"
+
+#: systempflege-sicherung
+msgid "Bitte in Wichtel unter „Sicherung“ nachsehen."
+msgstr "Regarde dans Wichtel, sous « Sauvegarde »."
+
+#: systempflege-sicherung
+#, python-brace-format
+msgid "Dieser Ordner liegt in „{}“, das selbst gesichert wird. Bitte einen Ordner außerhalb wählen, am besten auf einer anderen Festplatte."
+msgstr "Ce dossier se trouve dans « {} », qui est lui-même sauvegardé. Choisis un dossier ailleurs, de préférence sur un autre disque."
+
+#: systempflege-sicherung
+#, python-brace-format
+msgid "In diesen Ordner lässt sich nicht schreiben ({})."
+msgstr "Impossible d’écrire dans ce dossier ({})."
+
+#: systempflege-sicherung
+msgid "Laufwerk nicht angeschlossen"
+msgstr "disque non connecté"
+
+#: systempflege-sicherung
+msgid "Außerhalb"
+msgstr "Ailleurs"
+
+#: systempflege-sicherung
+msgid "Der Sicherungsordner ist voll. Bitte Platz schaffen oder ein größeres Laufwerk wählen."
+msgstr "Le dossier de sauvegarde est plein. Libère de la place ou choisis un disque plus grand."
+
+#: systempflege-sicherung
+msgid "Erste Sicherung fertig"
+msgstr "Première sauvegarde terminée"
+
+#: systempflege-sicherung
+msgid "Datensicherung nicht gelungen"
+msgstr "La sauvegarde n’a pas marché"
+
+#: systempflege-sicherung
+#, python-brace-format
+msgid "Beim Sichern von „{}“ ist ein Fehler aufgetreten (rsync {})."
+msgstr "Une erreur est survenue pendant la sauvegarde de « {} » (rsync {})."
+
+#: systempflege-sicherung
+#, python-brace-format
+msgid "Gespeichert in {}"
+msgstr "Enregistrée dans {}"
+
+#: systempflege-status
+msgid "auf Akku verschoben"
+msgstr "reportée sur batterie"
+
+#: systempflege-status
+msgid "ohne Internet verschoben"
+msgstr "reportée faute d’internet"
+
+#: systempflege-status
+msgid "nicht geklappt"
+msgstr "a échoué"
+
+#: systempflege-status
+msgid "Letztes Update"
+msgstr "Dernière mise à jour"
+
+#: systempflege-status
+msgid "Neustart nötig"
+msgstr "Redémarrage requis"
+
+#: systempflege-status
+msgid "Automatik"
+msgstr "Mode automatique"
+
+#: systempflege-status
+msgid "aus, nur Ubuntus Sicherheitsupdates"
+msgstr "désactivé, seulement la sécurité d’Ubuntu"
+
+#: systempflege-status
+msgid "keine Funde"
+msgstr "rien trouvé"
+
+#: systempflege-status
+msgid "Virendatenbank"
+msgstr "Base de données des virus"
+
+#: systempflege-status
+msgid "an"
+msgstr "activé"
+
+#: systempflege-status
+#, c-format
+msgid "aus, einschalten mit: %s"
+msgstr "désactivé, à activer avec : %s"
+
+#: systempflege-status
+msgid "Ausstehende Pakete"
+msgstr "Paquets en attente"
+
+#: systempflege-status
+msgid "Protokolle"
+msgstr "Journaux"
+
+#: systempflege-update
+msgid "Läuft bereits."
+msgstr "Déjà en cours."
+
+#: systempflege-update
+msgid "Kein Neustart: so eingestellt."
+msgstr "Pas de redémarrage : réglé ainsi."
+
+#: systempflege-update
+msgid "Jemand sitzt gerade am Rechner, Neustart in der nächsten Nacht."
+msgstr "Quelqu’un utilise l’ordinateur, redémarrage la nuit prochaine."
+
+#: systempflege-update
+msgid "Akku unter 40 %, Update verschoben."
+msgstr "Batterie sous 40 %, mise à jour reportée."
+
+#: systempflege-update
+msgid "Kein Netz, nächster Versuch in ein paar Stunden."
+msgstr "Pas de réseau, prochain essai dans quelques heures."
+
+#: systempflege-update
+msgid "Paketlisten-Update mit Fehlern (eine Quelle nicht erreichbar?), es geht trotzdem weiter."
+msgstr "Listes de paquets avec erreurs (une source injoignable ?), on continue quand même."
+
+#: systempflege-update
+msgid "Paketupdate erfolgreich."
+msgstr "Paquets mis à jour."
+
+#: systempflege-update
+msgid "Systemupdate fehlgeschlagen"
+msgstr "La mise à jour du système a échoué"
+
+#: systempflege-update
+#, c-format
+msgid "Mehr dazu im Terminal: %s"
+msgstr "Plus de détails dans le terminal : %s"
+
+#: systempflege-update
+#, c-format
+msgid "Konfigurationsreste entfernt: %s"
+msgstr "Restes de configuration supprimés : %s"
+
+#: systempflege-update
+msgid "Snaps aktualisiert."
+msgstr "Snaps mis à jour."
+
+#: systempflege-update
+msgid "Snap-Update mit Fehlern."
+msgstr "Mise à jour des snaps avec erreurs."
+
+#: systempflege-update
+msgid "Flatpak aktualisiert."
+msgstr "Flatpak mis à jour."
+
+#: systempflege-update
+msgid "Flatpak-Update fehlgeschlagen."
+msgstr "La mise à jour de Flatpak a échoué."
+
+#: systempflege-update
+msgid "Firmware-Update verfügbar"
+msgstr "Mise à jour du micrologiciel disponible"
+
+#: systempflege-update
+#, c-format
+msgid "Einspielen im Terminal: %s. Vorher das Netzteil anschließen."
+msgstr "À installer dans le terminal : %s. Branche d’abord le secteur."
+
+#: systempflege-update
+msgid "Kein Grund zur Eile: 24.04 bekommt bis 2029 Updates, und ab 26.04 fehlt Google Drive im Dateimanager."
+msgstr "Rien ne presse : 24.04 reçoit des mises à jour jusqu’en 2029, et à partir de 26.04 Google Drive manque dans le gestionnaire de fichiers."
+
+#: systempflege-update
+#, c-format
+msgid "Ubuntu %s ist da"
+msgstr "Ubuntu %s est disponible"
+
+#: systempflege-update
+#, c-format
+msgid "Umstieg im Terminal: %s. Vorher Daten sichern."
+msgstr "Pour changer de version, dans le terminal : %s. Sauvegarde d’abord tes données."
+
+#: systempflege-update
+msgid "Systemupdate"
+msgstr "mise à jour du système"
+
+#: systempflege-update
+#, c-format
+msgid "Grund: %s. Im Modus „Maximale Leistung“ startet der Rechner nicht von selbst neu. Bitte bei Gelegenheit neu starten."
+msgstr "Raison : %s. En mode « Performances maximales », l’ordinateur ne redémarre pas tout seul. Redémarre-le quand cela t’arrange."
+
+#: systempflege-update
+#, c-format
+msgid "Neustart heute Nacht um %s Uhr"
+msgstr "Redémarrage cette nuit à %s"
+
+#: systempflege-update
+#, c-format
+msgid "Grund: %s. Bitte vorher speichern. Abschalten geht in Wichtel unter „Allgemein“."
+msgstr "Raison : %s. Enregistre d’abord ton travail. Cela se désactive dans Wichtel, sous « Général »."
+
+#: systempflege-update
+msgid "Fertig."
+msgstr "Terminé."
+
+#: systempflege-verwalten
+#, c-format
+msgid "Nicht entfernt, weil dabei auch verschwinden würde: %s"
+msgstr "Non supprimé, car ceci disparaîtrait aussi : %s"
+
+#: systempflege-verwalten
+msgid "Der Schlüssel von Anthropic ist nicht abrufbar oder falsch. Claude wird ausgelassen."
+msgstr "La clé d’Anthropic est introuvable ou fausse. Claude est ignoré."
+
+#: systempflege-verwalten
+#, c-format
+msgid "Paketquelle von Anthropic eingerichtet (Schlüssel geprüft: %s)."
+msgstr "Source de paquets d’Anthropic configurée (clé vérifiée : %s)."
+
+#: systempflege-verwalten
+msgid "Claude ließ sich nicht installieren."
+msgstr "Impossible d’installer Claude."
+
+#: systempflege-verwalten
+#, c-format
+msgid "Claude %s, Updates über die offizielle Quelle."
+msgstr "Claude %s, mises à jour par la source officielle."
+
+#: systempflege-verwalten
+msgid "Benutzer in Gruppe kvm aufgenommen (für Cowork, aktiv nach dem nächsten Anmelden)."
+msgstr "Utilisateur ajouté au groupe kvm (pour Cowork, actif à la prochaine session)."
+
+#: systempflege-verwalten
+msgid "Kernelmodul vhost_vsock für Cowork geladen."
+msgstr "Module vhost_vsock chargé pour Cowork."
+
+#: systempflege-verwalten
+msgid "Keine Hardware-Virtualisierung (/dev/kvm). Für Cowork im BIOS/UEFI „Intel VT-x“ bzw. „AMD-V“ einschalten."
+msgstr "Pas de virtualisation matérielle (/dev/kvm). Pour Cowork, active « Intel VT-x » ou « AMD-V » dans le BIOS/UEFI."
+
+#: systempflege-verwalten
+msgid "Claude entfernt."
+msgstr "Claude a été supprimé."
+
+#: systempflege-verwalten
+msgid "Der Schlüssel von Google ist nicht abrufbar oder falsch. Die Web-Apps werden ausgelassen."
+msgstr "La clé de Google est introuvable ou fausse. Les applications web sont ignorées."
+
+#: systempflege-verwalten
+#, c-format
+msgid "Paketquelle von Google eingerichtet (Schlüssel geprüft: %s)."
+msgstr "Source de paquets de Google configurée (clé vérifiée : %s)."
+
+#: systempflege-verwalten
+msgid "Chrome ließ sich nicht installieren."
+msgstr "Impossible d’installer Chrome."
+
+#: systempflege-verwalten
+#, c-format
+msgid "Google Chrome %s als Unterbau der Web-Apps."
+msgstr "Google Chrome %s comme base des applications web."
+
+#: systempflege-verwalten
+msgid "Google Chrome entfernt."
+msgstr "Google Chrome a été supprimé."
+
+#: systempflege-verwalten
+msgid "Snap fehlt, die lokale KI wird ausgelassen."
+msgstr "Snap est absent, l’IA locale est ignorée."
+
+#: systempflege-verwalten
+msgid "Die lokale KI ließ sich nicht installieren."
+msgstr "Impossible d’installer l’IA locale."
+
+#: systempflege-verwalten
+msgid "Ohne poppler-utils kann die lokale KI keine PDF-Dateien lesen."
+msgstr "Sans poppler-utils, l’IA locale ne peut pas lire les fichiers PDF."
+
+#: systempflege-verwalten
+#, c-format
+msgid "Lokale KI: Gemma 4, %s, Updates über Snap."
+msgstr "IA locale : Gemma 4, %s, mises à jour par Snap."
+
+#: systempflege-verwalten
+msgid "Die lokale KI ließ sich nicht entfernen."
+msgstr "Impossible de supprimer l’IA locale."
+
+#: systempflege-verwalten
+msgid "Lokale KI entfernt, samt Sprachmodell."
+msgstr "IA locale supprimée, avec le modèle de langage."
+
+#: systempflege-verwalten
+msgid "Die lokale KI ist nicht installiert."
+msgstr "L’IA locale n’est pas installée."
+
+#: systempflege-verwalten
+msgid "Der Umwandler für PDFs ließ sich nicht installieren."
+msgstr "Impossible d’installer le convertisseur PDF."
+
+#: systempflege-verwalten
+msgid "Dokument als PDF ist bereit."
+msgstr "Document en PDF est prêt."
+
+#: systempflege-verwalten
+msgid "Dokument als PDF entfernt."
+msgstr "Document en PDF a été supprimé."
+
+#: systempflege-verwalten
+msgid "ClamAV ließ sich nicht installieren."
+msgstr "Impossible d’installer ClamAV."
+
+#: systempflege-verwalten
+msgid "Virendatenbank geladen."
+msgstr "Base de données des virus chargée."
+
+#: systempflege-verwalten
+msgid "Der erste Download der Virendatenbank hakte. Der Dienst holt das nach."
+msgstr "Le premier téléchargement de la base de données des virus a eu un problème. Le service s’en chargera."
+
+#: systempflege-verwalten
+msgid "Virenscanner bereit, Datenbank mehrmals täglich."
+msgstr "Antivirus prêt, base de données plusieurs fois par jour."
+
+#: systempflege-verwalten
+msgid "Virenscanner entfernt."
+msgstr "Antivirus supprimé."
+
+#: systempflege-verwalten
+msgid "Virenprüfung jede Nacht: neue Dateien, einmal pro Woche alles."
+msgstr "Analyse chaque nuit : nouveaux fichiers, tout une fois par semaine."
+
+#: systempflege-verwalten
+msgid "Virenprüfung einmal pro Woche."
+msgstr "Analyse antivirus une fois par semaine."
+
+#: systempflege-verwalten
+msgid "Virenprüfung einmal im Monat."
+msgstr "Analyse antivirus une fois par mois."
+
+#: systempflege-verwalten
+msgid "Virenprüfung nur noch von Hand."
+msgstr "Analyse antivirus seulement à la main."
+
+#: systempflege-verwalten
+msgid "Die Firewall ließ sich nicht einschalten."
+msgstr "Impossible d’activer le pare-feu."
+
+#: systempflege-verwalten
+msgid "Firewall an."
+msgstr "Pare-feu activé."
+
+#: systempflege-verwalten
+msgid "Updates laufen automatisch, alle 6 Stunden."
+msgstr "Les mises à jour se font toutes seules, toutes les 6 heures."
+
+#: systempflege-verwalten
+msgid "Automatik aus. Ubuntu spielt weiter täglich Sicherheitsupdates ein."
+msgstr "Mode automatique désactivé. Ubuntu continue d’installer chaque jour les mises à jour de sécurité."
+
+#: systempflege-verwalten
+#, c-format
+msgid "entfernt: %s"
+msgstr "supprimé : %s"
+
+#: systempflege-verwalten
+msgid "Absturzberichte"
+msgstr "Rapports de plantage"
+
+#: systempflege-verwalten
+msgid "Versand von Absturzberichten an Ubuntu"
+msgstr "Envoi de rapports de plantage à Ubuntu"
+
+#: systempflege-verwalten
+msgid "Versand von Kernelfehlern"
+msgstr "Envoi d’erreurs du noyau"
+
+#: systempflege-verwalten
+msgid "Nutzungsstatistik"
+msgstr "Statistiques d’utilisation"
+
+#: systempflege-verwalten
+msgid "Ubuntu-Werbenachrichten im Terminal"
+msgstr "Publicité d’Ubuntu dans le terminal"
+
+#: systempflege-verwalten
+msgid "Warten aufs Netz beim Hochfahren (schnellerer Start)"
+msgstr "Attente du réseau au démarrage (démarrage plus rapide)"
+
+#: systempflege-verwalten
+msgid "tägliches Einlesen der Handbuchseiten"
+msgstr "lecture quotidienne des pages de manuel"
+
+#: systempflege-verwalten
+msgid "Update-Hinweise herunterladen (Updates laufen von selbst)"
+msgstr "Téléchargement des rappels de mise à jour (tout se fait tout seul)"
+
+#: systempflege-verwalten
+msgid "Update-Hinweise im Terminal"
+msgstr "Rappels de mise à jour dans le terminal"
+
+#: systempflege-verwalten
+msgid "Fernzugriff auf den Desktop"
+msgstr "Accès à distance au bureau"
+
+#: systempflege-verwalten
+msgid "alte Druckersuche (cups-browsed)"
+msgstr "ancienne recherche d’imprimantes (cups-browsed)"
+
+#: systempflege-verwalten
+msgid "Mobilfunkmodem-Dienst (kein Modem im Gerät)"
+msgstr "Service de modem mobile (pas de modem dans l’appareil)"
+
+#: systempflege-verwalten
+msgid "doppeltes Protokoll neben dem Journal"
+msgstr "journal en double"
+
+#: systempflege-verwalten
+msgid "Leistungsmessung alle 10 Minuten"
+msgstr "Mesure des performances toutes les 10 minutes"
+
+#: systempflege-verwalten
+msgid "Tagesauswertung der Leistungsmessung"
+msgstr "Bilan quotidien des performances"
+
+#: systempflege-verwalten
+msgid "Druckdienst startet nur noch, wenn gedruckt wird."
+msgstr "Le service d’impression ne démarre plus que pour imprimer."
+
+#: systempflege-verwalten
+msgid "tägliches Einlesen für die Dateisuche (plocate)"
+msgstr "lecture quotidienne pour la recherche de fichiers (plocate)"
+
+#: systempflege-verwalten
+#, c-format
+msgid "wieder da: %s"
+msgstr "de retour : %s"
+
+#: systempflege-verwalten
+msgid "Drucker im Netzwerk werden gefunden."
+msgstr "Les imprimantes du réseau sont trouvées."
+
+#: systempflege-verwalten
+msgid "Drucker im Netzwerk werden nicht gesucht."
+msgstr "Les imprimantes du réseau ne sont pas recherchées."
+
+#: systempflege-verwalten
+msgid "Der Bildschirm sperrt, wenn er ausgeht."
+msgstr "L’écran se verrouille quand il s’éteint."
+
+#: systempflege-verwalten
+msgid "Der Bildschirm sperrt nie von selbst."
+msgstr "L’écran ne se verrouille jamais tout seul."
+
+#: systempflege-verwalten
+msgid "Wichtel ist vom System entfernt. Die Firewall bleibt an, Ubuntus eigene Sicherheitsupdates laufen weiter."
+msgstr "Wichtel a été supprimé du système. Le pare-feu reste actif et Ubuntu garde ses mises à jour de sécurité."
+
+#: systempflege-verwalten
+msgid "Welches Programm?"
+msgstr "Quel programme ?"
+
+#: systempflege-verwalten
+#, c-format
+msgid "Unbekannt: %s"
+msgstr "Inconnu : %s"
+
+#: systempflege-verwalten
+msgid "Nach Updates wird nie von selbst neu gestartet."
+msgstr "Aucun redémarrage automatique après les mises à jour."
+
+#: systempflege-verwalten
+msgid "Braucht ein Update einen Neustart, kommt er nachts."
+msgstr "Si une mise à jour demande un redémarrage, il a lieu la nuit."
+
+#: systempflege-virenscan
+msgid "Noch nicht fällig."
+msgstr "Pas encore nécessaire."
+
+#: systempflege-virenscan
+msgid "Automatische Prüfung ist abgeschaltet."
+msgstr "L’analyse automatique est désactivée."
+
+#: systempflege-virenscan
+msgid "Akku unter 60 %, verschoben auf die nächste Nacht."
+msgstr "Batterie sous 60 %, reporté à la nuit prochaine."
+
+#: systempflege-virenscan
+msgid "Arbeitsspeicher gerade knapp, verschoben auf die nächste Nacht."
+msgstr "La mémoire est juste, reporté à la nuit prochaine."
+
+#: systempflege-virenscan
+msgid "Noch keine Virendatenbank, verschoben."
+msgstr "Pas encore de base de données des virus, reporté."
+
+#: systempflege-virenscan
+msgid "Prüfung nicht zu Ende gelaufen, nächster Versuch beim nächsten Mal."
+msgstr "L’analyse n’est pas allée au bout, prochain essai la prochaine fois."

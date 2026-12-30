@@ -6,6 +6,9 @@ Actions=alsPdfSpeichern;
 X-KDE-Priority=TopLevel
 
 [Desktop Action alsPdfSpeichern]
-Name=Als PDF speichern
+Name=Save as PDF
+Name[de]=Als PDF speichern
+Name[es]=Guardar como PDF
+Name[fr]=Enregistrer en PDF
 Icon=application-pdf
 Exec=dokument-als-pdf --speichern %F

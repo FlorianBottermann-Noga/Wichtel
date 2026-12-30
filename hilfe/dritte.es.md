@@ -1,0 +1,35 @@
+# Programas ajenos y derechos
+
+Wichtel trae casi solo código propio. Todo lo demás lo descarga en tu equipo directamente del fabricante o de las fuentes de Ubuntu. Estos programas no pertenecen a Wichtel y conservan sus propias licencias. Después de instalar, los textos exactos están en `/usr/share/doc`.
+
+## De las fuentes de Ubuntu
+
+- **Python** (PSF License), **PyGObject, GTK y libadwaita** (LGPL 2.1 o posterior): dibujan la ventana
+- **unattended-upgrades** (GPL 2 o posterior): instala actualizaciones
+- **ufw** (GPL 3): cortafuegos
+- **ClamAV** (GPL 2): antivirus
+- **Déjà Dup** (GPL 3 o posterior), **PyDrive2** (Apache 2.0), **rclone** (MIT), **restic** (BSD 2) y **rsync** (GPL 3 o posterior): copias de seguridad
+- **LibreOffice** (MPL 2.0): convierte documentos en PDF
+- **Evince, Papers u Okular** (GPL 2 o posterior): muestran archivos PDF
+- **Poppler** (GPL 2 o 3): lee el texto de los PDF
+- **Liberation, Carlito y Caladea:** tipos de letra libres
+- **power-profiles-daemon** (GPL 3), **fwupd** (LGPL 2.1 o posterior), **zram-generator** (MIT) y **curl** (curl License): energía, firmware, memoria, descargas
+
+## Directamente del fabricante, solo si lo eliges
+
+- **Claude Desktop** de Anthropic, valen las condiciones de Anthropic
+- **Google Chrome** de Google, valen las condiciones de Google
+- **Gemma 4** de Google (Apache 2.0) en el snap “gemma4” de Ubuntu
+- **Meta Muse, Google Gemini, Google Drive y WhatsApp Web:** Wichtel solo abre las páginas de los proveedores, valen sus condiciones. Descarga de allí sus iconos al instalar, no están en este repositorio.
+
+## En el repositorio, pero con otra licencia
+
+- **Barra abajo** (`dateien/leiste-unten`): código propio, como extensión de GNOME Shell bajo GPL 2 o posterior
+
+Los iconos de Wichtel son dibujos propios. Para dibujarlos ayuda la herramienta **picosvg** (Apache 2.0), que no se incluye.
+
+## Nombres y marcas
+
+Wichtel es un proyecto independiente. No pertenece a Canonical, Anthropic, Google, Meta ni a ninguna otra empresa nombrada, y ninguna de ellas lo apoya ni lo ha revisado. Ubuntu, Claude, Chrome, Gemini, Gemma, Google Drive, Muse, WhatsApp y todos los demás nombres pertenecen a sus dueños y solo se usan aquí para nombrar los programas.
+
+Wichtel se ha hecho con ayuda de Claude (Anthropic).

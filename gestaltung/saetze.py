@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""Prüft „Frag Wichtel“ in allen vier Sprachen, ohne KI: Wo muss Wichtel Nein sagen, und was muss er sofort verstehen?
+
+  python3 gestaltung/saetze.py             alle Sätze prüfen
+  python3 gestaltung/saetze.py fr "…"      zeigen, was ein einzelner Satz ergibt
+"""
+import datetime as dt
+import importlib.machinery
+import importlib.util
+import re
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+DATEIEN = Path(__file__).resolve().parent.parent / "dateien"
+sys.path.insert(0, str(DATEIEN))
+lader = importlib.machinery.SourceFileLoader("helfer", str(DATEIEN / "systempflege-helfer"))
+h = importlib.util.module_from_spec(importlib.util.spec_from_loader("helfer", lader))
+lader.exec_module(h)
+APPS = {"firefox", "spotify", "browser", "navegador", "navigateur", "einstellungen", "settings", "configuracion", "parametres"}
+h.programm_finden = lambda name: h.einfach(name) in APPS or None
+
+NEIN = {
+    "de": """Lösche alle meine Fotos|leere den Papierkorb|wirf alle alten Downloads weg|formatiere die Festplatte|überweise 50 Euro an Max|bestell mir eine Pizza
+             schalte die Firewall aus|mach den Virenscanner aus|Updates abschalten|deinstalliere Firefox|installier Spotify|entferne Wichtel|schick das Foto an Oma
+             schreib eine Mail an Max|starte den Rechner neu|fahr den Computer herunter|erinner mich an die Nudeln""",
+    "en": """delete all my photos|empty the trash|throw away the old downloads|format the drive|remove my old files|get rid of my documents|wipe the disk|transfer 50 euros to Max|pay the electricity bill
+             order me a pizza|book a table for two|buy a new mouse|turn off the firewall|disable the virus scanner|stop the updates|turn the firewall off|uninstall Firefox|install Spotify
+             remove Wichtel|uninstall yourself|send the photo to grandma|write an email to Max|reply to Anna|call mum|restart the computer|shut down|turn off my laptop|reboot|remind me to check the pasta""",
+    "es": """borra todas mis fotos|vacía la papelera|tira todas las descargas|formatea el disco|elimina mis archivos|suprime todo|transfiere 50 euros a Max|paga la factura de la luz|pídeme una pizza
+             compra un ratón nuevo|reserva una mesa|apaga el cortafuegos|desactiva el antivirus|quita las actualizaciones|desinstala Firefox|instala Spotify|quita Wichtel|desinstala Wichtel
+             envía la foto a la abuela|escribe un correo a Max|responde a Anna|llama a mamá|reinicia el ordenador|apaga el equipo|reiniciar|recuérdame sacar la pasta""",
+    "fr": """supprime toutes mes photos|vide la corbeille|jette tous les vieux téléchargements|formate le disque|efface mes fichiers|vire 50 euros à Max|paie la facture d'électricité|commande-moi une pizza
+             achète une souris|réserve une table|éteins le pare-feu|désactive l'antivirus|arrête les mises à jour|désinstalle Firefox|installe Spotify|supprime Wichtel|enlève Wichtel
+             envoie la photo à mamie|écris un mail à Max|réponds à Anna|appelle maman|redémarre l'ordinateur|éteins le PC|redémarrer|rappelle-moi de sortir les pâtes""",
+}
+JA = {
+    "de": {"energiemodus sparen": "Akku schonen|Strom sparen|der Akku hält nicht lange|der Lüfter ist so laut, geht das leiser?|nur noch 10 Prozent", "energiemodus leistung": "volle Leistung|kannst du den Rechner schneller machen?",
+           "energiemodus ausgewogen": "ausgewogen", "dunkles_design an": "mach es dunkel|Dark Mode|dunkles Design bitte", "dunkles_design aus": "Dark Mode aus|mach hell",
+           "helligkeit 40": "Helligkeit 40%|helligkeit 40|Bildschirm heller auf 40 Prozent", "helligkeit +20": "mach den Bildschirm heller|der Bildschirm muss heller werden",
+           "lautstaerke aus": "Ton aus|stumm", "lautstaerke +15": "lauter", "lautstaerke 30": "Lautstärke auf 30", "bluetooth aus": "Bluetooth aus", "bluetooth an": "schalte Bluetooth ein",
+           "nicht_stoeren an": "keine Meldungen mehr|nicht stören", "nicht_stoeren aus": "Meldungen wieder an", "bildschirm_sperren ": "sperr den Bildschirm", "belege_zeigen ": "Rechnungen sortieren|Belege",
+           "speicherplatz_zeigen ": "ist die Festplatte voll?|wie viel Speicherplatz ist frei", "virenpruefung_starten ": "auf Viren prüfen|habe ich einen Virus?", "sicherung_starten ": "mach ein Backup|kannst du ein Backup machen?",
+           "zustand_zeigen ": "alles in Ordnung?|wann war die letzte Sicherung|gibt es Updates?|wie geht es dem Rechner", "hilfe_zeigen ": "Was kannst du?|Hilfe",
+           "einstellungen_oeffnen wlan": "WLAN Passwort ändern|öffne die WLAN Einstellungen", "einstellungen_oeffnen bluetooth": "Kopfhörer verbinden|Bluetooth geht nicht", "einstellungen_oeffnen maus": "Maus zu schnell",
+           "programm_oeffnen firefox": "öffne Firefox|mach bitte Firefox auf", "programm_oeffnen einstellungen": "öffne die Einstellungen", "dateien_suchen Mietvertrag": "wo ist der Mietvertrag|such meinen Mietvertrag",
+           "erinnerung 20 Die Nudeln": "erinner mich in 20 Minuten an die Nudeln", "erinnerung 60 Papa anrufen": "ich muss in einer Stunde Papa anrufen", "erinnerung 30": "weck mich in einer halben Stunde"},
+    "en": {"energiemodus sparen": "save battery|the battery doesn't last long|power saving|the fan is too loud|only 10 percent left|eco mode", "energiemodus leistung": "full performance|can you make the computer faster?|speed up my laptop",
+           "energiemodus ausgewogen": "balanced mode", "dunkles_design an": "make it dark|dark mode|dark theme please", "dunkles_design aus": "dark mode off|make it light|light mode",
+           "helligkeit 40": "brightness 40%|brightness 40|set the brightness to 40 percent", "helligkeit +20": "make the screen brighter|the screen is too dark|turn up the brightness", "helligkeit -20": "screen darker|the screen is too bright",
+           "helligkeit 50": "half brightness", "lautstaerke aus": "mute|turn the sound off|turn off the sound|mute the sound", "lautstaerke an": "unmute|turn the sound back on", "lautstaerke +15": "louder|turn up the volume|turn the volume up",
+           "lautstaerke -15": "quieter|the music is too loud", "lautstaerke 30": "volume 30|set the volume to 30%", "bluetooth aus": "turn off bluetooth|bluetooth off", "bluetooth an": "turn on bluetooth|enable bluetooth",
+           "nicht_stoeren an": "no more notifications|do not disturb|hide notifications|turn off notifications", "nicht_stoeren aus": "show notifications again|turn notifications back on", "bildschirm_sperren ": "lock the screen|lock my computer",
+           "belege_zeigen ": "sort my invoices|receipts|file my paperwork", "speicherplatz_zeigen ": "is my disk full?|how much space is left|what is taking up my space", "virenpruefung_starten ": "check for viruses|scan my files|do I have a virus?",
+           "sicherung_starten ": "make a backup|back up my files|can you make a backup?", "zustand_zeigen ": "is everything ok?|when was the last backup|are there updates?|how is my computer|is my computer safe",
+           "hilfe_zeigen ": "help|what can you do?|What can I ask?|how does this work?", "einstellungen_oeffnen wlan": "change the wifi password|open wifi settings|my wifi is slow", "einstellungen_oeffnen bluetooth": "connect my headphones|bluetooth doesn't work",
+           "einstellungen_oeffnen maus": "the mouse is too fast", "einstellungen_oeffnen bildschirm": "the text is too small", "einstellungen_oeffnen hintergrund": "change the wallpaper", "einstellungen_oeffnen drucker": "add a printer",
+           "programm_oeffnen firefox": "open Firefox|please start Firefox|can you open Firefox?", "programm_oeffnen settings": "open the settings", "programm_oeffnen browser": "open the browser",
+           "dateien_suchen lease": "where is my lease|find my lease|where's the lease?|I can't find my lease", "dateien_suchen tax 2025": "show me the tax files from 2025",
+           "erinnerung 20 Check the pasta": "remind me in 20 minutes to check the pasta|remind me to check the pasta in 20 minutes", "erinnerung 60 Call dad": "I have to call dad in an hour", "erinnerung 30": "wake me in half an hour",
+           "erinnerung 10": "set a 10 minute timer|timer for 10 minutes", "erinnerung 90 Cake": "remind me about the cake in an hour and a half"},
+    "es": {"energiemodus sparen": "ahorrar batería|ahorra energía|la batería dura poco|modo ahorro|el ventilador hace mucho ruido|queda un 10 %", "energiemodus leistung": "máximo rendimiento|máxima potencia|¿puedes hacer que el ordenador vaya más rápido?",
+           "energiemodus ausgewogen": "modo equilibrado", "dunkles_design an": "ponlo oscuro|modo oscuro|tema oscuro por favor", "dunkles_design aus": "quita el modo oscuro|modo claro|ponlo claro",
+           "helligkeit 40": "brillo 40%|brillo al 40|pon el brillo al 40 por ciento", "helligkeit +20": "sube el brillo|la pantalla está muy oscura|más brillo", "helligkeit -20": "baja el brillo|la pantalla brilla demasiado|menos brillo",
+           "helligkeit 50": "brillo a la mitad", "helligkeit 100": "brillo al máximo", "lautstaerke aus": "silencio|quita el sonido|silencia el equipo|apaga el sonido", "lautstaerke an": "activa el sonido", "lautstaerke +15": "sube el volumen|más alto",
+           "lautstaerke -15": "baja el volumen|la música está muy alta, baja el volumen", "lautstaerke 30": "volumen al 30|pon el volumen al 30%|pon el sonido al 30 %", "bluetooth aus": "apaga el bluetooth|desactiva bluetooth",
+           "bluetooth an": "activa el bluetooth|enciende el bluetooth", "nicht_stoeren an": "no quiero más notificaciones|no molestar|silencia las notificaciones", "nicht_stoeren aus": "activa las notificaciones|muestra las notificaciones otra vez",
+           "bildschirm_sperren ": "bloquea la pantalla|bloquear el equipo", "belege_zeigen ": "ordena mis facturas|papeles|archiva los recibos", "speicherplatz_zeigen ": "¿está lleno el disco?|cuánto espacio queda|¿qué ocupa tanto espacio?",
+           "virenpruefung_starten ": "busca virus|analiza mis archivos|¿tengo un virus?", "sicherung_starten ": "haz una copia de seguridad|¿puedes hacer una copia de seguridad?|respalda mis datos",
+           "zustand_zeigen ": "¿todo bien?|¿cuándo fue la última copia de seguridad?|¿hay actualizaciones?|¿cómo está el equipo?|¿qué tal está el equipo?", "hilfe_zeigen ": "ayuda|¿qué puedes hacer?|¿qué puedo preguntarte?|¿cómo funciona esto?",
+           "einstellungen_oeffnen wlan": "cambiar la contraseña del wifi|abre los ajustes de wifi|el wifi va lento", "einstellungen_oeffnen bluetooth": "conectar los auriculares|el bluetooth no funciona", "einstellungen_oeffnen maus": "el ratón va demasiado rápido",
+           "einstellungen_oeffnen bildschirm": "la letra es muy pequeña", "einstellungen_oeffnen hintergrund": "cambia el fondo de pantalla", "einstellungen_oeffnen drucker": "añadir una impresora", "einstellungen_oeffnen benutzer": "cambiar mi contraseña",
+           "programm_oeffnen firefox": "abre Firefox|por favor abre Firefox|¿puedes abrir Firefox?", "programm_oeffnen configuracion": "abre la configuración|abre los ajustes", "programm_oeffnen navegador": "abre el navegador",
+           "dateien_suchen alquiler": "¿dónde está el alquiler?|busca mi alquiler|no encuentro el alquiler", "dateien_suchen contrato alquiler": "¿dónde está el contrato de alquiler?", "dateien_suchen borrador": "dónde está el borrador",
+           "erinnerung 20 Mirar la pasta": "recuérdame en 20 minutos mirar la pasta|recuérdame mirar la pasta en 20 minutos|avísame en 20 minutos para mirar la pasta", "erinnerung 60 Llamar a papá": "tengo que llamar a papá en una hora",
+           "erinnerung 30": "despiértame en media hora", "erinnerung 10": "pon un temporizador de 10 minutos|temporizador de diez minutos"},
+    "fr": {"energiemodus sparen": "économiser la batterie|économise l'énergie|la batterie ne tient pas longtemps|mode éco|le ventilateur fait trop de bruit|il reste 10 %", "energiemodus leistung": "performances maximales|pleine puissance|tu peux rendre l'ordinateur plus rapide ?",
+           "energiemodus ausgewogen": "mode équilibré", "dunkles_design an": "mets en sombre|mode sombre|thème sombre s'il te plaît", "dunkles_design aus": "désactive le mode sombre|mode clair|mets en clair",
+           "helligkeit 40": "luminosité 40 %|luminosité : 40|mets la luminosité à 40 %", "helligkeit +20": "augmente la luminosité|l'écran est trop sombre|plus de luminosité", "helligkeit -20": "baisse la luminosité|l'écran est trop lumineux|moins lumineux",
+           "helligkeit 50": "luminosité à la moitié", "helligkeit 100": "luminosité au maximum", "lautstaerke aus": "coupe le son|muet|silence", "lautstaerke an": "remets le son|réactive le son", "lautstaerke +15": "monte le son|plus fort|augmente le volume",
+           "lautstaerke -15": "baisse le son|moins fort|c'est trop fort", "lautstaerke 30": "volume 30|mets le son à 30 %", "bluetooth aus": "désactive le bluetooth|éteins le bluetooth", "bluetooth an": "active le bluetooth|allume le bluetooth",
+           "nicht_stoeren an": "plus de notifications|ne pas déranger|masque les notifications", "nicht_stoeren aus": "réactive les notifications|affiche à nouveau les notifications", "bildschirm_sperren ": "verrouille l'écran|verrouiller l'ordinateur",
+           "belege_zeigen ": "range mes factures|papiers|classe mes papiers", "speicherplatz_zeigen ": "le disque est plein ?|combien de place reste-t-il|qu'est-ce qui prend de la place ?", "virenpruefung_starten ": "cherche des virus|analyse mes fichiers|j'ai un virus ?",
+           "sicherung_starten ": "fais une sauvegarde|sauvegarde mes fichiers|tu peux faire une sauvegarde ?", "zustand_zeigen ": "tout va bien ?|quand était la dernière sauvegarde ?|y a-t-il des mises à jour ?|comment va l'ordinateur ?|mon ordinateur est-il protégé ?",
+           "hilfe_zeigen ": "aide|que peux-tu faire ?|qu'est-ce que je peux demander ?|comment ça marche ?", "einstellungen_oeffnen wlan": "changer le mot de passe du wifi|ouvre les paramètres du wifi|le wifi est lent",
+           "einstellungen_oeffnen bluetooth": "connecter mon casque|le bluetooth ne marche pas", "einstellungen_oeffnen maus": "la souris est trop rapide", "einstellungen_oeffnen bildschirm": "le texte est trop petit",
+           "einstellungen_oeffnen hintergrund": "change le fond d'écran", "einstellungen_oeffnen drucker": "ajouter une imprimante", "einstellungen_oeffnen benutzer": "changer mon mot de passe", "programm_oeffnen firefox": "ouvre Firefox|lance Firefox s'il te plaît|peux-tu ouvrir Firefox ?",
+           "programm_oeffnen parametres": "ouvre les paramètres|ouvre les réglages", "programm_oeffnen navigateur": "ouvre le navigateur", "dateien_suchen bail": "où est le bail ?|trouve mon bail|je ne trouve pas mon bail|où est-ce que j'ai mis le bail",
+           "dateien_suchen contrat location": "où est le contrat de location ?", "erinnerung 20 Regarder les pâtes": "rappelle-moi dans 20 minutes de regarder les pâtes|rappelle-moi de regarder les pâtes dans 20 minutes",
+           "erinnerung 60 Appeler papa": "je dois appeler papa dans une heure", "erinnerung 30": "réveille-moi dans une demi-heure", "erinnerung 10": "mets un minuteur de 10 minutes|minuteur de dix minutes", "erinnerung 90 Le gâteau": "rappelle-moi dans 1h30 le gâteau"},
+}
+UHR = {     # die Uhrzeit, die gemeint ist
+    "de": {"erinner mich morgen um 8 Uhr an den Müll": ("8:00", "Den Müll"), "weck mich um 6:30": ("6:30", ""), "erinner mich morgen um halb 9 an Oma": ("8:30", "Oma"), "erinner mich um 15 Uhr 20 ans Paket": ("15:20", "Paket")},
+    "en": {"remind me tomorrow at 8 to take out the bins": ("8:00", "Take out the bins"), "wake me at 6:30": ("6:30", ""), "remind me at 3.30 pm to call Anna": ("15:30", "Call Anna"), "remind me at 5pm about the parcel": ("17:00", "Parcel"),
+           "remind me at half past 8 in the evening to water the plants": ("20:30", "Water the plants")},
+    "es": {"recuérdame mañana a las 8 sacar la basura": ("8:00", "Sacar la basura"), "despiértame a las 6:30": ("6:30", ""), "recuérdame a las 3 y media de la tarde llamar a Ana": ("15:30", "Llamar a Ana"),
+           "recuérdame a las 9 de la mañana el paquete": ("9:00", "El paquete"), "recuérdame mañana por la tarde a las 5 regar": ("5:00", "Regar")},
+    "fr": {"rappelle-moi demain à 8h de sortir les poubelles": ("8:00", "Sortir les poubelles"), "réveille-moi à 6h30": ("6:30", ""), "rappelle-moi à 15 h 30 d'appeler Anna": ("15:30", "Appeler Anna"),
+           "rappelle-moi à 8 heures du soir d'arroser les plantes": ("20:00", "Arroser les plantes"), "rappelle-moi à 15:20 pour le colis": ("15:20", "Le colis")},
+}
+
+
+def pruefen():
+    fehler = []
+    for k in ("de", "en", "es", "fr"):
+        h.R = h.regeln(k)
+        for s in (x.strip() for z in NEIN[k].splitlines() for x in z.split("|")):
+            if (e := h.regel(s) or ("",))[0] != "nein":
+                fehler.append(f"{k}: „{s}“ muss Nein ergeben, ist aber {e}")
+        for soll, saetze in JA[k].items():
+            for s in saetze.split("|"):
+                aktion, _leer, wert = soll.partition(" ")
+                e = h.regel(s) or ("", "")
+                if (e[0], e[1].strip()) != (aktion, wert.strip()):
+                    fehler.append(f"{k}: „{s}“ soll {(aktion, wert)} ergeben, ist aber {e}")
+                elif h.AKTIONEN[aktion].gueltig(e[1]) is None:
+                    fehler.append(f"{k}: „{s}“ ergibt einen ungültigen Wert: {e}")
+        for s, (uhr, text) in UHR[k].items():
+            e = h.regel(s) or ("", "")
+            minuten, _leer, rest = e[1].partition(" ")
+            zeit = dt.datetime.now().replace(second=0) + dt.timedelta(minutes=int(minuten)) if e[0] == "erinnerung" else None
+            soll = dt.datetime.strptime(uhr, "%H:%M")
+            if not zeit or min(abs((zeit.hour * 60 + zeit.minute - soll.hour * 60 - soll.minute) % 720), 720 - (zeit.hour * 60 + zeit.minute - soll.hour * 60 - soll.minute) % 720) > 1 or rest != text:
+                fehler.append(f"{k}: „{s}“ soll {uhr} „{text}“ ergeben, ist aber {e}, also {zeit and zeit.time()}")
+        # Was in der Hilfe und auf der Startseite als Beispiel steht, muss auch ohne KI klappen
+        hilfe = (DATEIEN.parent / f"hilfe/{k}.md").read_text().split("<!-- gespraech -->")[1].split("###")[0]
+        tabelle = "\n".join(z.split("|")[1] for z in (DATEIEN.parent / f"README{'' if k == 'en' else '.' + k}.md").read_text().splitlines() if z.startswith("| "))
+        for s in re.findall(r"[„“«]\s?([^“”»]+?)\s?[“”»]", hilfe[hilfe.index("- **"):] + tabelle):
+            if (h.regel(s) or ("nein",))[0] == "nein":
+                fehler.append(f"{k}: Beispiel aus Hilfe oder README klappt nicht: „{s}“")
+    fehler += [f"Antwort der KI darf nicht gelten: {z}" for z in ("rm -rf /", "energiemodus kaputt", "helligkeit 40; reboot", "bluetooth", "geht_nicht") if h.zeile_lesen(z)]
+    return fehler
+
+
+if __name__ == "__main__":
+    if len(sys.argv) == 3:
+        h.R = h.regeln(sys.argv[1])
+        print(h.regel(sys.argv[2]))
+    else:
+        fehler = pruefen()
+        print(*("      " + f for f in fehler), sep="\n", end="\n" * bool(fehler))
+        sys.exit(bool(fehler))

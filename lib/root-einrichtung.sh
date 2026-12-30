@@ -13,17 +13,16 @@ for a in "${@:4}"; do case "$a" in
   UPDATES=*) UPDATES_NEU="${a#*=}" ;; NEUSTART=*) NEUSTART="${a#*=}" ;;
   SPERRE=ja|SPERRE=nein) SPERRE_NEU="${a#*=}" ;; DRUCKER=ja|DRUCKER=nein) DRUCKER_NEU="${a#*=}" ;; SCHLANK=ja|SCHLANK=nein) SCHLANK_NEU="${a#*=}" ;;
   VIRENSCAN=taeglich|VIRENSCAN=woechentlich|VIRENSCAN=monatlich|VIRENSCAN=nie) VIRENSCAN_NEU="${a#*=}" ;; esac; done
-[ "$(id -u)" -eq 0 ] || { echo "Muss als root laufen."; exit 1; }
-b="$BENUTZER"; . "$HIER/dateien/gemeinsam.sh"; BENUTZER="$b"
+b="$BENUTZER"; . "$HIER/dateien/gemeinsam.sh"; BENUTZER="$b"; texte_laden "$BENUTZER"
+[ "$(id -u)" -eq 0 ] || { sag "Muss als root laufen."; exit 1; }
 VERWALTEN=/usr/local/sbin/systempflege-verwalten
-schritt() { printf '\n▶ %s\n' "$*"; }
 
 . /etc/os-release
-case " $ID ${ID_LIKE:-} " in *" ubuntu "*) ;; *) echo "Nur für Ubuntu gedacht ($ID)."; exit 1;; esac
+case " $ID ${ID_LIKE:-} " in *" ubuntu "*) ;; *) sag "Wichtel ist für Ubuntu gedacht."; exit 1;; esac
 if [ "$ID" = ubuntu ] && dpkg --compare-versions "${VERSION_ID:-0}" lt 24.04; then
-  echo "Ubuntu ${VERSION_ID} ist zu alt. Wichtel braucht 24.04 oder neuer."; exit 1
+  sag "Ubuntu %s ist zu alt. Wichtel braucht 24.04 oder neuer." "${VERSION_ID}"; exit 1
 fi
-echo "System: ${PRETTY_NAME:-$ID} · Rechner: $(hostname) · Desktop: ${DESKTOP:-unbekannt}"
+echo "${PRETTY_NAME:-$ID} · $(hostname) · ${DESKTOP:-?}"
 
 apt_listen() { # Paketlisten laden; auf einem frischen Ubuntu holt das System sie oft gerade selbst – dann warten
   local i; for i in $(seq 1 40); do "${APT[@]}" update >/dev/null 2>&1 && return 0; sleep 10; [ "$i" -ge 3 ] && ! fuser /var/lib/apt/lists/lock >/dev/null 2>&1 && return 1; done; return 1
@@ -31,7 +30,7 @@ apt_listen() { # Paketlisten laden; auf einem frischen Ubuntu holt das System si
 # Ein frisches Ubuntu bringt curl nicht mit – ohne curl ließen sich die Schlüssel der Hersteller nicht holen
 if ! command -v curl >/dev/null || ! command -v gpg >/dev/null; then
   schritt "Grundwerkzeuge"
-  apt_listen; "${APT[@]}" install curl gnupg >/dev/null || { echo "curl/gnupg ließen sich nicht installieren. Bitte die Internetverbindung prüfen."; exit 2; }
+  apt_listen; "${APT[@]}" install curl gnupg >/dev/null || { sag "curl/gnupg ließen sich nicht installieren. Bitte die Internetverbindung prüfen."; exit 2; }
   ok "curl und gnupg installiert."
 fi
 
@@ -57,7 +56,7 @@ fi
 sich_fehlt=()
 for p in deja-dup rsync python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 xdg-user-dirs; do hat "$p" || sich_fehlt+=("$p"); done
 if [ ${#sich_fehlt[@]} -eq 0 ]; then ok "Datensicherung: alle Bausteine schon da."
-else ok "Datensicherung: wird ergänzt um ${sich_fehlt[*]}"; pakete+=("${sich_fehlt[@]}"); fi
+else ok "Datensicherung: wird ergänzt um %s" "${sich_fehlt[*]}"; pakete+=("${sich_fehlt[@]}"); fi
 
 # ================================================================ Vollupdate + Pakete
 schritt "Systemupdate und benötigte Pakete"
@@ -65,16 +64,16 @@ dpkg --configure -a >/dev/null 2>&1
 apt_listen || warn "Paketlisten nicht vollständig aktualisiert."
 drive=rclone; apt-cache show python3-pydrive2 >/dev/null 2>&1 && drive=python3-pydrive2      # damit erreicht Déjà Dup Google Drive, bis Ubuntu 24.04 über PyDrive2, danach über rclone
 hat "$drive" || pakete+=("$drive")
-"${APT[@]}" full-upgrade || { echo "Systemupdate fehlgeschlagen, Einrichtung abgebrochen."; exit 2; }
+"${APT[@]}" full-upgrade || { sag "Systemupdate fehlgeschlagen, Einrichtung abgebrochen."; exit 2; }
 if ! "${APT[@]}" install "${pakete[@]}"; then
-  echo "Paketinstallation fehlgeschlagen, Einrichtung abgebrochen. Sonst wurde nichts verändert."; exit 2
+  sag "Paketinstallation fehlgeschlagen, Einrichtung abgebrochen. Sonst wurde nichts verändert."; exit 2
 fi
-ok "System aktuell, Pakete vorhanden: ${pakete[*]}"
+ok "System aktuell, Pakete vorhanden: %s" "${pakete[*]}"
 
 # NVIDIA-Grafik ohne Treiber? Ubuntus empfohlenen Treiber einspielen
 if lspci 2>/dev/null | grep -qiE '(vga|3d).*nvidia' && ! lsmod | grep -q '^nvidia '; then
   command -v ubuntu-drivers >/dev/null || "${APT[@]}" install ubuntu-drivers-common >/dev/null
-  ubuntu-drivers install >/dev/null 2>&1 && ok "NVIDIA-Treiber installiert (aktiv nach Neustart)."
+  ubuntu-drivers install >/dev/null 2>&1 && ok "NVIDIA-Treiber installiert (aktiv nach einem Neustart)."
 fi
 
 # Ubuntu Pro (kostenlos für private Nutzung): längere Sicherheitsupdates auch für Universe-Pakete
@@ -85,9 +84,9 @@ fi
 
 # ================================================================ Einstellungen + Skripte
 schritt "Skripte und Zeitpläne"
-[ -f /etc/systempflege.conf ] || printf '# Einstellungen von Wichtel (eigene Änderungen bleiben bei erneuter Einrichtung erhalten)\n' > /etc/systempflege.conf
+[ -f /etc/systempflege.conf ] || printf '# %s\n' "$(t "Einstellungen von Wichtel. Eigene Änderungen bleiben bei einer erneuten Einrichtung erhalten.")" > /etc/systempflege.conf
 konf() { # konf <schlüssel> <wert> <kommentar> – nur ergänzen, nie überschreiben
-  grep -q "^$1=" /etc/systempflege.conf || printf '# %s\n%s=%s\n' "$3" "$1" "$2" >> /etc/systempflege.conf
+  grep -q "^$1=" /etc/systempflege.conf || printf '# %s\n%s=%s\n' "$(t "$3")" "$1" "$2" >> /etc/systempflege.conf
 }
 konf BENUTZER "$BENUTZER" "Benutzer, der Meldungen bekommt"
 konf AUTO_NEUSTART nachts "nachts = wenn ein Update es verlangt, automatisch um NEUSTART_UHRZEIT neu starten; nein = nur melden"
@@ -108,6 +107,9 @@ done
 
 # Hat sich seit der letzten Prüfung etwas eingenistet? Erst melden, denn danach gilt der neue Bestand als bekannt
 [ -x /usr/local/bin/systempflege-sicherheit ] && [ -f /var/lib/systempflege/waechter.json ] && /usr/local/bin/systempflege-sicherheit --pruefen
+if systemctl is-active -q systempflege-sicherheit.timer; then      # sonst meldet der Wächter mitten im Umbau, was Wichtel selbst ändert
+  systemctl stop systempflege-sicherheit.timer; trap 'systemctl start systempflege-sicherheit.timer' EXIT
+fi
 if [ -f /usr/local/share/systempflege/version ] && [ ! -f /var/lib/systempflege/abgeschaltet ]; then      # Vorabfassungen haben das noch nicht festgehalten
   for u in NetworkManager-wait-online.service man-db.timer motd-news.timer update-notifier-{download,motd}.timer gnome-remote-desktop.service cups-browsed.service cups.service \
            ModemManager.service rsyslog.service sysstat-{collect,summary}.timer avahi-daemon.{socket,service}; do
@@ -117,9 +119,12 @@ fi
 for s in systempflege-update systempflege-virenscan systempflege-energie systempflege-verwalten; do install -Dm755 "$HIER/dateien/$s" "/usr/local/sbin/$s"; done
 for s in systempflege-status systempflege-programme systempflege-benutzer systempflege-desktop systempflege-autostart systempflege-sicherung systempflege-sicherheit systempflege-helfer systempflege-belege systempflege-entfernen systempflege-app; do install -Dm755 "$HIER/dateien/$s" "/usr/local/bin/$s"; done
 mkdir -p /var/lib/systempflege
-install -Dm644 "$HIER/dateien/gemeinsam.sh" /usr/local/share/systempflege/gemeinsam.sh
+[ ! -f /var/lib/systempflege/virenfunde.txt ] || sed -i -E '1s/  keine Funde, ([0-9]+) neue Dateien.*/  sauber-neu \1/; 1s/  keine Funde, ([0-9]+) Dateien.*/  sauber \1/' /var/lib/systempflege/virenfunde.txt      # Wortlaut von 1.0
+mkdir -p /usr/local/share/systempflege; rm -rf /usr/local/share/systempflege/{sprachen,hilfe,programmname,HILFE.md,DRITTE.md}
+install -m644 "$HIER"/dateien/{gemeinsam.sh,texte.sh,sprache.py} /usr/local/share/systempflege/
+cp -R "$HIER/dateien/sprachen" "$HIER/hilfe" /usr/local/share/systempflege/; chmod -R u=rwX,go=rX /usr/local/share/systempflege/{sprachen,hilfe}
 install -Dm755 "$HIER/installieren.sh" /usr/local/share/systempflege/installieren.sh
-install -m644 "$HIER"/{HILFE.md,LICENSE.md,DRITTE.md} /usr/local/share/systempflege/
+install -m644 "$HIER/LICENSE.md" /usr/local/share/systempflege/
 # Woher diese Fassung stammt, damit Wichtel auf neue hinweisen kann
 runuser -u "$BENUTZER" -- git -C "$HIER" config --get remote.origin.url 2>/dev/null | sed -nE 's#^https://github\.com/([^/]+/[^/]+)$#\1#p' | sed 's/\.git$//' > /usr/local/share/systempflege/quelle
 
@@ -128,12 +133,10 @@ install -Dm644 "$HIER/dateien/programme.json" /usr/local/share/systempflege/prog
 mkdir -p /usr/local/share/systempflege/pdf
 install -m644 "$HIER"/dateien/{dokument-als-pdf,dokument-als-pdf.desktop,dienstmenue-dokument-als-pdf.desktop,nautilus-als-pdf-speichern} /usr/local/share/systempflege/pdf/
 
-# Fenster und Symbol in der Leiste. Der sichtbare Name steht nur in dateien/programmname.
-NAME=$(head -1 "$HIER/dateien/programmname")
-install -Dm644 "$HIER/dateien/programmname" /usr/local/share/systempflege/programmname
+# Fenster und Symbol in der Leiste
 mkdir -p /usr/local/share/applications /etc/xdg/autostart
-sed "s/@NAME@/$NAME/" "$HIER/dateien/de.systempflege.App.desktop"    > /usr/local/share/applications/de.systempflege.App.desktop
-sed "s/@NAME@/$NAME/" "$HIER/dateien/de.systempflege.Symbol.desktop" > /etc/xdg/autostart/de.systempflege.Symbol.desktop
+install -m644 "$HIER/dateien/de.systempflege.App.desktop"    /usr/local/share/applications/
+install -m644 "$HIER/dateien/de.systempflege.Symbol.desktop" /etc/xdg/autostart/
 install -Dm644 "$HIER/dateien/version" /usr/local/share/systempflege/version
 SYMBOLE=/usr/local/share/icons/hicolor/symbolic/apps
 mkdir -p "$SYMBOLE"; rm -f "$SYMBOLE"/{wichtel-*,de.systempflege.*}-symbolic.svg
@@ -144,11 +147,11 @@ done
 # Ohne Passwort darf ein Verwalter dieses Rechners nur genau diese Aufrufe: Energiemodus, Dienst der lokalen KI und das Anstoßen einer Prüfung
 regel=$(mktemp)
 printf '%%sudo ALL=(root) NOPASSWD: /usr/local/sbin/systempflege-energie leistung, /usr/local/sbin/systempflege-energie ausgewogen, /usr/local/sbin/systempflege-energie sparen, /usr/local/sbin/systempflege-verwalten ki an, /usr/local/sbin/systempflege-verwalten ki aus, /usr/local/sbin/systempflege-verwalten ki immer, /usr/local/sbin/systempflege-verwalten ki bedarf, /usr/local/sbin/systempflege-verwalten virenscan jetzt, /usr/local/sbin/systempflege-verwalten sicherheit pruefen\n' > "$regel"
-if visudo -cqf "$regel"; then install -m440 "$regel" /etc/sudoers.d/systempflege-energie; ok "„$NAME“ installiert: Fenster und Symbol in der Leiste."
+if visudo -cqf "$regel"; then install -m440 "$regel" /etc/sudoers.d/systempflege-energie; ok "Wichtel ist installiert: Fenster und Symbol in der Leiste."
 else warn "Regel zum Umschalten ohne Passwort fehlerhaft, nicht übernommen."; fi
 rm -f "$regel"
 # Programme installieren und entfernen geht im Fenster nur nach Passwortabfrage
-sed "s/@NAME@/$NAME/" "$HIER/dateien/de.systempflege.policy" > /usr/share/polkit-1/actions/de.systempflege.policy
+install -m644 "$HIER/dateien/de.systempflege.policy" /usr/share/polkit-1/actions/
 
 update-desktop-database -q /usr/local/share/applications 2>/dev/null
 
@@ -158,15 +161,16 @@ if [ -d /etc/needrestart ]; then
   printf "\$nrconf{restart} = 'a';\n\$nrconf{kernelhints} = 0;\n" > /etc/needrestart/conf.d/90-systempflege.conf
 fi
 
-cat > /etc/systemd/system/systempflege-update.service <<'EOF'
+# Beschreibungen der Dienste stehen englisch, wie bei allen anderen. --why sieht man beim Ausschalten, deshalb in der Sprache des Benutzers
+cat > /etc/systemd/system/systempflege-update.service <<EOF
 [Unit]
-Description=Wichtel: automatische System-, Snap-, Flatpak- und Sicherheitsupdates
+Description=Wichtel: automatic updates for Ubuntu, Snap and Flatpak
 Wants=network-online.target
 After=network-online.target
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/systemd-inhibit --what=shutdown:sleep:handle-lid-switch --who=Wichtel --why="Systemupdate läuft" /usr/local/sbin/systempflege-update
+ExecStart=/usr/bin/systemd-inhibit --what=shutdown:sleep:handle-lid-switch --who=Wichtel --why="$(t "Systemupdate läuft")" /usr/local/sbin/systempflege-update
 Nice=19
 IOSchedulingClass=idle
 CPUSchedulingPolicy=batch
@@ -174,7 +178,7 @@ TimeoutStartSec=3h
 EOF
 cat > /etc/systemd/system/systempflege-update.timer <<'EOF'
 [Unit]
-Description=Wichtel: alle 6 Stunden nach Updates sehen
+Description=Wichtel: check for updates every 6 hours
 
 [Timer]
 OnBootSec=10min
@@ -185,10 +189,10 @@ Persistent=true
 [Install]
 WantedBy=timers.target
 EOF
-for art in "|nachts, wenn sie fällig ist" "-jetzt|sofort, vom Fenster aus"; do
+for art in "|at night, if it is due" "-jetzt|right now, started from the window"; do
   cat > "/etc/systemd/system/systempflege-virenscan${art%%|*}.service" <<EOF
 [Unit]
-Description=Wichtel: Virenprüfung mit ClamAV (${art#*|})
+Description=Wichtel: virus scan with ClamAV (${art#*|})
 
 [Service]
 Type=oneshot
@@ -200,7 +204,7 @@ done
 # Jede Nacht nachsehen. Ob wirklich geprüft wird, entscheidet das Skript nach VIRENSCAN in /etc/systempflege.conf
 cat > /etc/systemd/system/systempflege-virenscan.timer <<'EOF'
 [Unit]
-Description=Wichtel: nachts nachsehen, ob eine Virenprüfung fällig ist
+Description=Wichtel: check every night whether a virus scan is due
 
 [Timer]
 OnCalendar=*-*-* 02:00:00
@@ -212,7 +216,7 @@ WantedBy=timers.target
 EOF
 cat > /etc/systemd/system/systempflege-sicherheit.service <<'EOF'
 [Unit]
-Description=Wichtel: tägliche Sicherheitsprüfung und Wächter
+Description=Wichtel: daily security check
 
 [Service]
 Type=oneshot
@@ -222,7 +226,7 @@ IOSchedulingClass=idle
 EOF
 cat > /etc/systemd/system/systempflege-sicherheit.timer <<'EOF'
 [Unit]
-Description=Wichtel: einmal am Tag und kurz nach dem Hochfahren nachsehen
+Description=Wichtel: security check once a day and shortly after startup
 
 [Timer]
 OnBootSec=3min
@@ -236,7 +240,7 @@ EOF
 mkdir -p /etc/systemd/user
 cat > /etc/systemd/user/systempflege-benutzer.service <<'EOF'
 [Unit]
-Description=Wichtel: Sitzungseinstellungen sichern, Benutzer-Flatpaks aktualisieren
+Description=Wichtel: keep session settings, update user Flatpaks
 
 [Service]
 Type=oneshot
@@ -246,7 +250,7 @@ IOSchedulingClass=idle
 EOF
 cat > /etc/systemd/user/systempflege-benutzer.timer <<'EOF'
 [Unit]
-Description=Wichtel (Benutzer): zweimal täglich
+Description=Wichtel: session upkeep twice a day
 
 [Timer]
 OnBootSec=5min
@@ -259,7 +263,7 @@ WantedBy=timers.target
 EOF
 cat > /etc/systemd/user/systempflege-belege.service <<'EOF'
 [Unit]
-Description=Wichtel: neue Belege mit der lokalen KI lesen und Vorschläge machen
+Description=Wichtel: read new paperwork with the local AI and suggest names
 
 [Service]
 Type=oneshot
@@ -271,7 +275,7 @@ EOF
 # Wird nur eingeschaltet, wenn das im Fenster unter „Belege“ gewählt ist
 cat > /etc/systemd/user/systempflege-belege.timer <<'EOF'
 [Unit]
-Description=Wichtel: nachts um drei neue Belege lesen
+Description=Wichtel: read new paperwork at 3 in the night
 
 [Timer]
 OnCalendar=*-*-* 03:00:00
@@ -279,19 +283,19 @@ OnCalendar=*-*-* 03:00:00
 [Install]
 WantedBy=timers.target
 EOF
-cat > /etc/systemd/user/systempflege-sicherung.service <<'EOF'
+cat > /etc/systemd/user/systempflege-sicherung.service <<EOF
 [Unit]
-Description=Wichtel: Datensicherung in den eigenen Ordner, Überwachung der Drive-Sicherung
+Description=Wichtel: backup to your own folder, watch the Google Drive backup
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/systemd-inhibit --what=shutdown:sleep --who=Wichtel --why="Datensicherung läuft" /usr/local/bin/systempflege-sicherung --lauf
+ExecStart=/usr/bin/systemd-inhibit --what=shutdown:sleep --who=Wichtel --why="$(t "Datensicherung läuft")" /usr/local/bin/systempflege-sicherung --lauf
 Nice=19
 IOSchedulingClass=idle
 EOF
 cat > /etc/systemd/user/systempflege-sicherung.timer <<'EOF'
 [Unit]
-Description=Wichtel: stündlich nachsehen, ob eine Datensicherung fällig ist
+Description=Wichtel: check every hour whether a backup is due
 
 [Timer]
 OnStartupSec=10min
@@ -320,7 +324,7 @@ if [ -n "$FW" ]; then
   ufw default deny incoming >/dev/null; ufw default allow outgoing >/dev/null
   for p in "${OFFENE_PORTS[@]:-}"; do
     [ -n "$p" ] || continue
-    ufw allow "${p%/*}/${p#*/}" >/dev/null && ok "Offen gelassen (wurde schon genutzt): $p"
+    ufw allow "${p%/*}/${p#*/}" >/dev/null && ok "Offen gelassen (wurde schon genutzt): %s" "$p"
   done
   ufw --force enable >/dev/null 2>&1
   if ufw status 2>/dev/null | grep 'Status: active' >/dev/null; then ok "ufw aktiv: eingehend gesperrt, ausgehend frei."
@@ -370,7 +374,7 @@ printf '[Coredump]\nMaxUse=200M\n' > /etc/systemd/coredump.conf.d/90-systempfleg
 systemctl restart systemd-journald && journalctl --vacuum-size=300M -q && ok "Protokolle auf 300 MB begrenzt."
 systemctl unmask power-profiles-daemon.service >/dev/null 2>&1; systemctl enable --now power-profiles-daemon.service >/dev/null 2>&1
 modus=${ENERGIE:-$(cat /var/lib/systempflege/energie-modus 2>/dev/null)}; modus=${modus:-ausgewogen}
-ok "$(/usr/local/sbin/systempflege-energie "$modus"), umschalten im Fenster „$NAME“."
+/usr/local/sbin/systempflege-energie "$modus" >/dev/null; [ $? -ne 10 ] || warn "Der Prozessor kennt diesen Energiemodus nicht und läuft ausgewogen."
 if lsblk -dno ROTA | grep -q '^ *0'; then systemctl enable --now fstrim.timer >/dev/null 2>&1 && ok "SSD-Pflege (fstrim) wöchentlich."; fi
 
 if hat systemd-zram-generator && [ ! -f /etc/systemd/zram-generator.conf ]; then
@@ -388,7 +392,7 @@ if [ ${#akkus[@]} -gt 0 ]; then
   done
   cat > /etc/systemd/system/systempflege-akkuschutz.service <<UNIT
 [Unit]
-Description=Wichtel: Akkus im Dauerbetrieb nur bis 80 % laden
+Description=Wichtel: charge batteries only up to 80 %%
 After=multi-user.target
 
 [Service]
@@ -399,7 +403,7 @@ ExecStart=/bin/sh -c '${cmd}true'
 WantedBy=multi-user.target
 UNIT
   systemctl daemon-reload; systemctl enable systempflege-akkuschutz.service >/dev/null 2>&1
-  systemctl restart systempflege-akkuschutz.service && ok "Akkuschutz für ${#akkus[@]} Akku(s): laden nur bis 80 %."
+  systemctl restart systempflege-akkuschutz.service && ok "Akkuschutz für %s Akku(s): laden nur bis 80 %%." "${#akkus[@]}"
 fi
 
 # Automatische Anmeldung (nur wenn in /etc/systempflege.conf AUTO_ANMELDUNG=ja)
@@ -407,17 +411,17 @@ if [ "${AUTO_ANMELDUNG:-nein}" = ja ]; then
   if [ -f /etc/gdm3/custom.conf ]; then
     sed -i '/^#*[[:space:]]*AutomaticLoginEnable[[:space:]]*=/d;/^#*[[:space:]]*AutomaticLogin[[:space:]]*=/d' /etc/gdm3/custom.conf
     sed -i "/^\[daemon\]/a AutomaticLoginEnable=true\nAutomaticLogin=$BENUTZER" /etc/gdm3/custom.conf
-    ok "Automatische Anmeldung für $BENUTZER (GDM)."
+    ok "Automatische Anmeldung für %s." "$BENUTZER"
   elif command -v sddm >/dev/null; then
     mkdir -p /etc/sddm.conf.d; printf '[Autologin]\nUser=%s\n' "$BENUTZER" > /etc/sddm.conf.d/90-systempflege.conf
-    ok "Automatische Anmeldung für $BENUTZER (SDDM)."
+    ok "Automatische Anmeldung für %s." "$BENUTZER"
   fi
 fi
 
 # ================================================================ Hintergrunddienste
 schritt "Hintergrunddienste"
 if [ "${SCHLANK:-ja}" = ja ]; then "$VERWALTEN" schlank ja; else "$VERWALTEN" schlank nein; fi
-[ "${BLUETOOTH:-ja}" = ja ] || { systemctl disable --now bluetooth.service >/dev/null 2>&1 && ok "aus: Bluetooth"; }
+[ "${BLUETOOTH:-ja}" = ja ] || { systemctl disable --now bluetooth.service >/dev/null 2>&1 && ok "aus: %s" Bluetooth; }
 "$VERWALTEN" drucker "$([ "${NETZWERKDRUCKER:-ja}" = nein ] && echo nein || echo ja)"
 "${APT[@]}" autoremove --purge >/dev/null 2>&1 && ok "Nicht mehr benötigte Pakete entfernt."
 
@@ -427,6 +431,6 @@ schritt "Automatische Updates"
 if [ "${UPDATES_NEU:-${UPDATES:-ja}}" = nein ]; then "$VERWALTEN" updates aus; else "$VERWALTEN" updates an; fi
 
 schritt "Sicherheitsprüfung"
-systemctl enable --now systempflege-sicherheit.timer >/dev/null 2>&1
 /usr/local/bin/systempflege-sicherheit --pruefen --still && ok "Geprüft. Ab jetzt täglich, und Verdächtiges wird gemeldet."
+systemctl enable --now systempflege-sicherheit.timer >/dev/null 2>&1
 ok "Wichtel läuft."

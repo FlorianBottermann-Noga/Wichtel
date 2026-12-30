@@ -21,6 +21,9 @@ import time
 from datetime import datetime
 from pathlib import Path
 
+sys.path.append("/usr/local/share/systempflege")          # dort liegt sprache.py nach der Installation
+from sprache import N_, _, datum, paar, satz
+
 STAND = Path("/var/lib/systempflege")
 ERGEBNIS, GEMERKT = STAND / "sicherheit.json", STAND / "waechter.json"
 GUT, HINWEIS, SCHLECHT = "gut", "hinweis", "schlecht"
@@ -59,107 +62,121 @@ def ergebnis():
         return {}
 
 
-# ------------------------------------------------------------------ Die einzelnen Prüfungen: (Stand, ein Satz, was Wichtel tun kann)
+# ------------------------------------------------------------------ Die einzelnen Prüfungen
+# Jede ergibt einen Satz mit seinen Werten und was Wichtel tun kann. Gespeichert wird er deutsch, übersetzt erst beim Anzeigen.
+def gut(text, *werte):
+    return GUT, text, werte, ""
+
+
+def hinweis(text, *werte, beheben=""):
+    return HINWEIS, text, werte, beheben
+
+
+def schlecht(text, *werte, beheben=""):
+    return SCHLECHT, text, werte, beheben
+
+
 def firewall():
     if laeuft("firewalld"):
-        return GUT, "Von außen ist gesperrt, was nicht ausdrücklich erlaubt ist.", ""
+        return gut("Von außen ist gesperrt, was nicht ausdrücklich erlaubt ist.")
     text = ausgabe("ufw", "status", "verbose")
     if "Status: active" not in text:
-        return SCHLECHT, "Aus. Andere Geräte im Netz erreichen, was auf diesem Rechner läuft.", "firewall"
+        return schlecht("Aus. Andere Geräte im Netz erreichen, was auf diesem Rechner läuft.", beheben="firewall")
     if "deny (incoming)" not in text and "reject (incoming)" not in text:
-        return SCHLECHT, "An, lässt aber alles von außen herein.", "firewall"
+        return schlecht("An, lässt aber alles von außen herein.", beheben="firewall")
     offen = sorted({m[1] for m in re.finditer(r"^(\S+)(?: \(v6\))?\s+(?:ALLOW|LIMIT) IN\s+Anywhere", text, re.M)})
     # Docker trägt seine Regeln an der Firewall vorbei ein
     docker = {z.split()[3].rsplit(":", 1)[-1] for z in ausgabe("ss", "-tlnpH").splitlines()
               if "docker-proxy" in z and not z.split()[3].startswith(("127.", "[::1]"))}
     if docker:
-        return HINWEIS, f"An. Docker öffnet trotzdem Port {', '.join(sorted(docker, key=int))} für andere Geräte im Netz.", ""
-    return GUT, f"Von außen offen: nur {', '.join(offen)}" if offen else "Von außen kommt niemand herein.", ""
+        return hinweis("An. Docker öffnet trotzdem Port {} für andere Geräte im Netz.", ', '.join(sorted(docker, key=int)))
+    return gut("Von außen offen: nur {}", ", ".join(offen)) if offen else gut("Von außen kommt niemand herein.")
 
 
 def updates():
     if konf().get("UPDATES") == "nein":
-        return HINWEIS, "Automatik ist aus, Ubuntu spielt nur Sicherheitsupdates ein.", "updates"
+        return hinweis("Automatik ist aus, Ubuntu spielt nur Sicherheitsupdates ein.", beheben="updates")
     lauf = lesen(STAND / "letzter-lauf")
     try:
         alter = (datetime.now() - datetime.strptime(lauf[:19], "%Y-%m-%d %H:%M:%S")).days
     except ValueError:
-        return GUT, "Automatisch, der erste Lauf steht noch aus.", ""
+        return gut("Automatisch, der erste Lauf steht noch aus.")
     if alter > 3:
-        return HINWEIS, f"Seit {alter} Tagen kein Lauf.", ""
+        return hinweis("Seit {} Tagen kein Lauf.", alter)
     if "pakete=nein" in lauf:
-        return HINWEIS, "Der letzte Lauf hat nicht geklappt, der nächste kommt von selbst.", ""
+        return hinweis("Der letzte Lauf hat nicht geklappt, der nächste kommt von selbst.")
     if (STAND / "neustart-noetig").exists():
-        return HINWEIS, "Eingespielt, wirken aber erst nach einem Neustart.", ""
-    return GUT, "Sicherheitsupdates kommen von allein.", ""
+        return hinweis("Eingespielt, wirken aber erst nach einem Neustart.")
+    return gut("Sicherheitsupdates kommen von allein.")
 
 
 def viren():
     if not Path("/usr/bin/clamscan").exists():
-        return HINWEIS, "Kein Virenscanner. Er lässt sich unter „Programme“ einschalten.", ""
+        return hinweis("Kein Virenscanner. Er lässt sich unter „Programme“ einschalten.")
     if "FUNDE" in lesen(STAND / "virenfunde.txt").split("\n")[0]:
-        return SCHLECHT, f"Verdächtige Dateien gefunden, die Liste steht in {STAND}/virenfunde.txt", ""
+        return schlecht("Verdächtige Dateien gefunden. Was zu tun ist, steht in der Hilfe unter „Viren gefunden“.")
     daten = [os.stat(p).st_mtime for p in glob.glob("/var/lib/clamav/daily.c[lv]d")]
     if not daten:
-        return HINWEIS, "Die Virendatenbank wird noch geladen.", ""
+        return hinweis("Die Virendatenbank wird noch geladen.")
     if time.time() - max(daten) > 5 * 86400:
-        return HINWEIS, f"Die Virendatenbank ist {int((time.time() - max(daten)) / 86400)} Tage alt.", ""
+        return hinweis("Die Virendatenbank ist {} Tage alt.", int((time.time() - max(daten)) / 86400))
     takt = konf().get("VIRENSCAN")
     if takt == "nie":
-        return HINWEIS, "Datenbank aktuell, geprüft wird nur von Hand.", ""
+        return hinweis("Datenbank aktuell, geprüft wird nur von Hand.")
     try:
-        seit, zuletzt = os.stat(STAND / "virenscan-voll").st_mtime, "Seit {} Tagen nicht alles geprüft."
+        seit, nie = os.stat(STAND / "virenscan-voll").st_mtime, False
     except OSError:             # noch nie: dann zählt, seit wann der Scanner da ist
-        seit, zuletzt = os.stat("/usr/bin/clamscan").st_ctime, "Seit {} Tagen da, aber noch nie alles geprüft."
+        seit, nie = os.stat("/usr/bin/clamscan").st_ctime, True
     if (tage := int((time.time() - seit) / 86400)) > (45 if takt == "monatlich" else 16):
-        return HINWEIS, zuletzt.format(tage) + " Der Rechner muss dafür nachts an sein. Oder unten auf „Jetzt prüfen“.", ""
-    return GUT, "Datenbank aktuell, geprüft wird regelmäßig.", ""
+        return (hinweis("Seit {} Tagen da, aber noch nie alles geprüft. Der Rechner muss dafür nachts an sein. Oder unten auf „Jetzt prüfen“.", tage) if nie
+                else hinweis("Seit {} Tagen nicht alles geprüft. Der Rechner muss dafür nachts an sein. Oder unten auf „Jetzt prüfen“.", tage))
+    return gut("Datenbank aktuell, geprüft wird regelmäßig.")
 
 
 def abschottung():
     if lesen("/sys/module/apparmor/parameters/enabled").strip() != "Y":
-        return SCHLECHT, "AppArmor ist aus. Programme dürfen mehr, als sie müssten.", ""
-    return GUT, "Programme dürfen nur, was sie müssen (AppArmor).", ""
+        return schlecht("AppArmor ist aus. Programme dürfen mehr, als sie müssten.")
+    return gut("Programme dürfen nur, was sie müssen (AppArmor).")
 
 
 def fernzugang():
     if not (laeuft("ssh.service") or laeuft("ssh.socket")):
-        return GUT, "Niemand kann sich aus der Ferne anmelden.", ""
+        return gut("Niemand kann sich aus der Ferne anmelden.")
     if re.search(r"^passwordauthentication yes", ausgabe("sshd", "-T"), re.M):
-        return HINWEIS, "SSH ist an und nimmt Passwörter. Sicherer sind Schlüssel.", ""
-    return GUT, "SSH ist an, nur mit Schlüssel.", ""
+        return hinweis("SSH ist an und nimmt Passwörter. Sicherer sind Schlüssel.")
+    return gut("SSH ist an, nur mit Schlüssel.")
 
 
 def anmeldung():
     andere = [z.split(":")[0] for z in lesen("/etc/passwd").splitlines() if z.count(":") >= 6 and z.split(":")[2] == "0" and not z.startswith("root:")]
     if andere:
-        return SCHLECHT, f"Das Konto „{andere[0]}“ hat ebenfalls volle Rechte.", ""
+        return schlecht("Das Konto „{}“ hat ebenfalls volle Rechte.", andere[0])
     if any(z.split(":")[1] == "" for z in lesen("/etc/shadow").splitlines() if ":" in z):
-        return SCHLECHT, "Ein Konto hat kein Passwort.", ""
+        return schlecht("Ein Konto hat kein Passwort.")
     if konf().get("AUTO_ANMELDUNG") == "ja":
-        return HINWEIS, "Nach dem Einschalten ohne Passwort angemeldet, so eingestellt.", ""
-    return GUT, "Nur mit Passwort. Beim Weggehen selbst sperren: Super + L.", ""
+        return hinweis("Nach dem Einschalten ohne Passwort angemeldet, so eingestellt.")
+    return gut("Nur mit Passwort. Beim Weggehen selbst sperren: Super + L.")
 
 
 def sicherer_start():
     if not Path("/sys/firmware/efi").is_dir():
-        return HINWEIS, "Der Rechner startet im alten BIOS-Modus, der das nicht kennt.", ""
+        return hinweis("Der Rechner startet im alten BIOS-Modus, der das nicht kennt.")
     wert = lesen("/sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c", binaer=True)
     if wert[-1:] == b"\x01":
-        return GUT, "Beim Einschalten startet nur geprüfte Software (Secure Boot).", ""
-    return HINWEIS, "Secure Boot ist aus. Einschalten geht in den UEFI-Einstellungen des Rechners.", ""
+        return gut("Beim Einschalten startet nur geprüfte Software (Secure Boot).")
+    return hinweis("Secure Boot ist aus. Einschalten geht in den UEFI-Einstellungen des Rechners.")
 
 
 def verschluesselung():
     quelle = ausgabe("findmnt", "-no", "SOURCE", "/").strip().split("[")[0]
     if "crypt" in ausgabe("lsblk", "-sno", "TYPE", quelle).split():
-        return GUT, "Ohne dein Passwort ist die Festplatte unlesbar.", ""
-    return HINWEIS, "Wer das Gerät stiehlt, kann alles lesen. Einschalten geht nur beim Neuinstallieren von Ubuntu.", ""
+        return gut("Ohne dein Passwort ist die Festplatte unlesbar.")
+    return hinweis("Wer das Gerät stiehlt, kann alles lesen. Einschalten geht nur beim Neuinstallieren von Ubuntu.")
 
 
-PRUEFUNGEN = [("firewall", "Firewall", firewall), ("updates", "Updates", updates), ("viren", "Virenschutz", viren),
-              ("abschottung", "Abschottung", abschottung), ("fernzugang", "Fernzugang", fernzugang), ("anmeldung", "Anmeldung", anmeldung),
-              ("start", "Sicherer Start", sicherer_start), ("platte", "Verschlüsselung", verschluesselung)]
+PRUEFUNGEN = [("firewall", N_("Firewall"), firewall), ("updates", N_("Updates"), updates), ("viren", N_("Virenschutz"), viren),
+              ("abschottung", N_("Abschottung"), abschottung), ("fernzugang", N_("Fernzugang"), fernzugang), ("anmeldung", N_("Anmeldung"), anmeldung),
+              ("start", N_("Sicherer Start"), sicherer_start), ("platte", N_("Verschlüsselung"), verschluesselung)]
 
 
 # ------------------------------------------------------------------ Wächter
@@ -177,11 +194,13 @@ def vertraut(p, text):
         return str(p).startswith("/etc/")
     if p.name.startswith("wichtel-") or p.name == "claude-desktop.desktop":
         return bool(re.search(r'^Exec="?(/usr/bin/google-chrome-stable|/usr/local/bin/systempflege-programme|/usr/lib/claude-desktop/claude-desktop)"? ', text, re.M))
+    if p == Path("/etc/xdg/autostart/de.systempflege.Symbol.desktop"):
+        return re.findall(r"^Exec\s*=\s*(.*)$", text, re.M) == ["/usr/local/bin/systempflege-app --symbol"]
     return p.name in ("90-systempflege-aus.conf", "docker")
 
 
 def beobachtet():
-    """Alles, womit sich ein Programm dauerhaft einnisten kann. Ergibt {Schlüssel: Beschreibung}. Ändert sich der Inhalt, ist es ein neuer Schlüssel."""
+    """Alles, womit sich ein Programm dauerhaft einnisten kann. Ergibt {Schlüssel: „Art: Name“}. Ändert sich der Inhalt, ist es ein neuer Schlüssel."""
     da = {}
 
     def dateien(muster, was, pakete=False):
@@ -192,26 +211,26 @@ def beobachtet():
                 da[f"{name}#{hashlib.sha256(lesen(p, binaer=True)).hexdigest()[:16]}"] = f"{was}: {p.name}"
 
     for heim in {Path(p.pw_dir) for p in pwd.getpwall() if p.pw_uid == 0 or 1000 <= p.pw_uid < 60000}:
-        dateien(heim / ".config/autostart/*.desktop", "Startet mit der Anmeldung")
-        dateien(heim / ".config/systemd/user/*.service", "Dienst im Benutzerkonto")
-        dateien(heim / ".config/systemd/user/*.d/*.conf", "Dienst im Benutzerkonto")
-        dateien(heim / ".ssh/authorized_keys", "Darf sich aus der Ferne anmelden")
+        dateien(heim / ".config/autostart/*.desktop", N_("Startet mit der Anmeldung"))
+        dateien(heim / ".config/systemd/user/*.service", N_("Dienst im Benutzerkonto"))
+        dateien(heim / ".config/systemd/user/*.d/*.conf", N_("Dienst im Benutzerkonto"))
+        dateien(heim / ".ssh/authorized_keys", N_("Darf sich aus der Ferne anmelden"))
         for start in (".bashrc", ".profile", ".bash_profile", ".zshrc"):
-            dateien(heim / start, "Startdatei des Terminals")
-    dateien("/etc/xdg/autostart/*.desktop", "Startet mit der Anmeldung", pakete=True)
-    dateien("/etc/systemd/system/*.service", "Systemdienst", pakete=True)
-    dateien("/etc/systemd/system/*.timer", "Zeitplan", pakete=True)
+            dateien(heim / start, N_("Startdatei des Terminals"))
+    dateien("/etc/xdg/autostart/*.desktop", N_("Startet mit der Anmeldung"), pakete=True)
+    dateien("/etc/systemd/system/*.service", N_("Systemdienst"), pakete=True)
+    dateien("/etc/systemd/system/*.timer", N_("Zeitplan"), pakete=True)
     for ordner in ("cron.d", "cron.hourly", "cron.daily", "cron.weekly", "cron.monthly"):
-        dateien(f"/etc/{ordner}/*", "Zeitplan", pakete=True)
-    dateien("/var/spool/cron/crontabs/*", "Zeitplan des Kontos")
-    dateien("/etc/sudoers.d/*", "Verwalterrechte", pakete=True)
-    dateien("/etc/ld.so.preload", "Wird in jedes Programm geladen")
-    dateien("/usr/local/share/ca-certificates/**/*.crt", "Vertrautes Zertifikat")
-    dateien("/etc/apt/sources.list.d/*", "Paketquelle")
+        dateien(f"/etc/{ordner}/*", N_("Zeitplan"), pakete=True)
+    dateien("/var/spool/cron/crontabs/*", N_("Zeitplan des Kontos"))
+    dateien("/etc/sudoers.d/*", N_("Verwalterrechte"), pakete=True)
+    dateien("/etc/ld.so.preload", N_("Wird in jedes Programm geladen"))
+    dateien("/usr/local/share/ca-certificates/**/*.crt", N_("Vertrautes Zertifikat"))
+    dateien("/etc/apt/sources.list.d/*", N_("Paketquelle"))
     for zeile in lesen("/etc/group").splitlines():
         gruppe, *_, namen = zeile.split(":")
         if gruppe in ("sudo", "docker", "lxd"):
-            da.update({f"gruppe:{gruppe}:{n}": f"Konto mit vollen Rechten: {n} ({gruppe})" for n in namen.split(",") if n})
+            da.update({f"gruppe:{gruppe}:{n}": N_("Konto mit vollen Rechten") + f": {n} ({gruppe})" for n in namen.split(",") if n})
     return da
 
 
@@ -237,6 +256,12 @@ def schreiben(pfad, daten, rechte):
     neu.replace(pfad)
 
 
+def was_neu(text):
+    """„Systemdienst: name“ in der Sprache des Benutzers"""
+    art, trenner, name = text.partition(": ")
+    return paar(_(art), name) if trenner else _(text)
+
+
 def melden(titel, text):
     name = konf().get("BENUTZER", "")
     try:
@@ -244,41 +269,41 @@ def melden(titel, text):
     except KeyError:
         return
     if Path(f"/run/user/{uid}/bus").exists():
-        programm = lesen("/usr/local/share/systempflege/programmname").strip() or "Wichtel"
-        subprocess.run(["runuser", "-u", name, "--", "env", f"DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{uid}/bus", "notify-send", "-a", programm,
+        subprocess.run(["runuser", "-u", name, "--", "env", f"DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{uid}/bus", "notify-send", "-a", "Wichtel",
                         "-i", "de.systempflege.Zeichen-symbolic", titel, text], check=False, timeout=20)
 
 
 def pruefen(still=False):
     if os.getuid():
-        sys.exit("Muss als root laufen.")
+        sys.exit(_("Muss als root laufen."))
     STAND.mkdir(parents=True, exist_ok=True)
     vorher = ergebnis()
     punkte = []
     for nr, titel, tat in PRUEFUNGEN:
-        stand, text, beheben = tat()
-        punkte.append({"id": nr, "titel": titel, "stand": stand, "text": text, "beheben": beheben})
+        stand, text, werte, beheben = tat()
+        punkte.append({"id": nr, "titel": titel, "stand": stand, "text": text, "werte": werte, "beheben": beheben})
     neues, frisch = waechter(vorher.get("neues", []), still)
     schreiben(ERGEBNIS, {"zeit": datetime.now().strftime("%Y-%m-%d %H:%M:%S"), "punkte": punkte, "neues": neues}, 0o644)
     war_schlecht = {p["id"] for p in vorher.get("punkte", []) if p["stand"] == SCHLECHT}
     for p in punkte:
         if p["stand"] == SCHLECHT and p["id"] not in war_schlecht and p["id"] != "viren":       # Funde meldet schon die Virenprüfung
-            melden(f"{p['titel']}: bitte ansehen", p["text"])
+            melden(_("{}: bitte ansehen").format(_(p["titel"])), satz(p["text"], *p["werte"]))
     if frisch:
-        melden("Neu auf diesem Rechner", "\n".join(frisch[:4]) + (f"\nund {len(frisch) - 4} mehr" if len(frisch) > 4 else "")
-               + "\nWarst du das nicht selbst, sieh in Wichtel unter „Schutz“ nach.")
+        melden(_("Neu auf diesem Rechner"), "\n".join([was_neu(t) for t in frisch[:4]] + [_("und {} mehr").format(len(frisch) - 4)] * (len(frisch) > 4)
+                                                      + [_("Warst du das nicht selbst, sieh in Wichtel unter „Schutz“ nach.")]))
 
 
 def zeigen():
     e = ergebnis()
     if not e:
-        print("Noch nicht geprüft.")
+        print(_("Noch nicht geprüft."))
         return
-    print(f"Sicherheit, geprüft {e['zeit']}")
+    print(_("Sicherheit, geprüft {}").format(e["zeit"]))
     for p in e["punkte"]:
-        print(f"  {({GUT: '✓', HINWEIS: '·'}).get(p['stand'], '!')} {p['titel'] + ':':<17}{p['text']}")
+        print(f"  {({GUT: '✓', HINWEIS: '·'}).get(p['stand'], '!')} {_(p['titel']):<26}{satz(p['text'], *p.get('werte', []))}")
     for n in e["neues"]:
-        print(f"  + {datetime.fromtimestamp(n['zeit']):%d.%m. %H:%M}  {n['text']}  {n.get('ort', '')}")
+        z = datetime.fromtimestamp(n["zeit"])
+        print(f"  + {datum(z)} {z:%H:%M}  {was_neu(n['text'])}  {n.get('ort', '')}")
 
 
 if __name__ == "__main__":

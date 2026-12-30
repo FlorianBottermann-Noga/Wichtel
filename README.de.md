@@ -1,0 +1,87 @@
+<p align="center"><img src="bilder/de/wichtel.png" width="960" alt="Drei Fenster von Wichtel: die Begrüßung, die Übersicht und die Seite Schutz im dunklen Design"></p>
+
+<p align="center"><a href="README.md">English</a> · <b>Deutsch</b> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a></p>
+
+# Wichtel
+
+**Der gute Geist für deinen Ubuntu-Rechner.** Er spielt Updates ein, schützt, sichert und hilft, wenn du etwas brauchst. Du richtest ihn einmal ein und vergisst ihn dann.
+
+- **Aktuell:** Ubuntu, Snaps, Flatpaks, Claude und Chrome auf dem neuesten Stand, ohne einen Klick
+- **Geschützt:** Firewall, Virenprüfung, acht tägliche Prüfungen und ein Wächter, der meldet, wenn sich etwas heimlich einnistet
+- **Gesichert:** deine Ordner auf einer externen Festplatte oder verschlüsselt in Google Drive, mit älteren Fassungen
+- **Hilfsbereit:** Super + W drücken und in normalen Worten schreiben, was du möchtest
+
+Kein Konto, keine Statistik, kein Terminal-Wissen nötig. Kostenlos für alles, was nicht gewerblich ist. Spricht Deutsch, Englisch, Spanisch und Französisch.
+
+## Installieren
+
+Du brauchst Ubuntu 24.04 oder neuer. Öffne ein Terminal (Strg + Alt + T), füge diese Zeile ein und drücke Enter:
+
+```bash
+bash <(wget -qO- https://raw.githubusercontent.com/florianbottermann-noga/systempflege_ubuntu/main/installieren.sh)
+```
+
+Das Terminal fragt einmal nach deinem Passwort. Danach öffnet sich ein Fenster. Dort wählst du aus, was Wichtel tun soll. Erst wenn du auf „Speichern und loslegen“ klickst, wird etwas umgestellt.
+
+Du willst vorher wissen, was passiert? Das steht in der Hilfe unter [Was Wichtel an Ubuntu ändert](hilfe/de.md#was-wichtel-an-ubuntu-ändert). Der ganze Code liegt hier offen.
+
+**Aktualisieren:** Wichtel sagt Bescheid, wenn es eine neue Fassung gibt. Ein Klick genügt. Derselbe Befehl von oben geht auch.
+
+**Entfernen:** In der Hilfe ganz unten auf „Wichtel entfernen“ klicken. Danach gelten wieder die Einstellungen von Ubuntu.
+
+## Frag Wichtel
+
+![Frag Wichtel: tippen, bestätigen, fertig](bilder/de/frag-wichtel.gif)
+
+| Du schreibst | Wichtel macht |
+|---|---|
+| „Akku schonen“ | schaltet auf Energie sparen |
+| „mach dunkel“, „Helligkeit 40 %“, „Ton aus“ | stellt es ein |
+| „wo ist der Mietvertrag“ | findet die Datei |
+| „erinner mich in 20 Minuten an die Nudeln“ | meldet sich rechtzeitig |
+| „Backup starten“, „auf Viren prüfen“ | legt los |
+| „ist alles in Ordnung?“ | zeigt, wie es dem Rechner geht |
+
+Bevor sich etwas ändert, fragt er nach. Löschen, installieren, bezahlen, Nachrichten schicken und den Schutz abschalten kann er auf diesem Weg nicht.
+
+## Lokale KI, wenn du willst
+
+Mit einem Haken holst du dir Gemma 4 dazu, ein Sprachmodell, das ganz auf deinem Rechner läuft. Wichtel versteht damit auch umständliche Sätze und liest Rechnungen, Verträge und Briefe. Aus `scan_0042.pdf` wird der Vorschlag `2026-03-14 Stadtwerke Musterstadt Rechnung 84,81 EUR.pdf` im passenden Ordner. Abgelegt wird erst, wenn du zustimmst.
+
+![Vorschläge für Namen und Ordner, mit Haken zum Bestätigen](bilder/de/belege.png)
+
+## Was sonst noch drin ist
+
+- **Programme mit einem Haken** installieren und restlos löschen: Claude, Meta Muse, Google Gemini, Google Drive, WhatsApp Web, Virenscanner
+- **Drei Energiemodi:** volle Leistung, ausgewogen, sparen
+- **Word-Dateien** mit einem Doppelklick als PDF öffnen
+- **Akku schonen:** lädt nur bis 80 %, wenn der Laptop es kann
+- **Schlank:** Wichtel arbeitet nur, wenn es etwas zu tun gibt. Kein Virenwächter, der dauernd mitläuft und bremst
+
+Alles ist in der [Hilfe](hilfe/de.md) erklärt, kurz und in einfachen Worten.
+
+## Kann ich ihm vertrauen?
+
+- **Offen:** Du kannst jede Zeile nachlesen. Es sind Skripte in Bash und Python, nichts ist vorgefertigt oder versteckt.
+- **Nur geprüfte Quellen:** Programme kommen aus Ubuntu oder direkt vom Hersteller, mit geprüftem Schlüssel.
+- **Wenig Rechte:** Alles Wichtige braucht dein Passwort. Das Fenster darf nur einen einzigen Verwaltungsbefehl starten, und der kennt nur feste Wörter.
+- **Keine Daten:** Wichtel hat keinen eigenen Server. Womit er sich verbindet, steht unter [Deine Daten](hilfe/de.md#deine-daten).
+- **Umkehrbar:** Beim Entfernen nimmt er seine Änderungen zurück.
+
+Eine Sicherheitslücke gefunden? Bitte so melden: [SECURITY.md](SECURITY.md)
+
+## Gut zu wissen
+
+- **Getestet** mit Ubuntu 24.04 und 26.04 mit der normalen GNOME-Oberfläche. Die lokale KI ist bisher nur mit 24.04 getestet. Kubuntu und andere Varianten sind vorgesehen, aber noch nicht geprüft.
+- **Sprachen:** Befehle und Einstellungsdateien behalten ihre deutschen Namen. Die englischen, spanischen und französischen Texte hat noch niemand geprüft, der die Sprache von klein auf spricht. Korrekturen sind sehr willkommen, siehe [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Eigene Sicherung:** Kein Programm ersetzt eine Kopie deiner wichtigsten Dateien an einem zweiten Ort.
+
+## Mitmachen
+
+[Fehler und Ideen](https://github.com/florianbottermann-noga/systempflege_ubuntu/issues) sind willkommen, Code auch. Wie das geht, steht in [CONTRIBUTING.md](CONTRIBUTING.md). Was sich geändert hat, steht in [CHANGELOG.md](CHANGELOG.md).
+
+## Lizenz
+
+Wichtel steht unter der [PolyForm Noncommercial License 1.0.0](LICENSE.md). Privat, in Schulen, Behörden und gemeinnützigen Vereinen darfst du ihn kostenlos benutzen, verändern und weitergeben. Für gewerbliche Nutzung brauchst du eine schriftliche Erlaubnis. Fremde Programme und Marken stehen in [hilfe/dritte.de.md](hilfe/dritte.de.md).
+
+Wichtel ist ein unabhängiges Projekt und gehört nicht zu Canonical, Anthropic, Google oder Meta. Entstanden ist er mit Hilfe von Claude (Anthropic).

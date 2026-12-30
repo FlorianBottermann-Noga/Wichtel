@@ -10,28 +10,30 @@
 # den Systemteil erledigt systempflege-verwalten nach Passwortabfrage.
 set -u
 cfg="${XDG_CONFIG_HOME:-$HOME/.config}"; stand="${XDG_STATE_HOME:-$HOME/.local/state}/systempflege"; daten="${XDG_DATA_HOME:-$HOME/.local/share}/systempflege"
-ok() { printf '  ✓ %s\n' "$*"; }
+. /usr/local/share/systempflege/texte.sh
 
 haupt() { # als Funktion, weil das Skript sich am Ende selbst löscht
   local alles="" ja="" a p s k pfad ordner
   for a in "$@"; do case "$a" in --mit-programmen) alles=ja ;; --ja) ja=ja ;; *) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; return 2 ;; esac; done
-  [ "$(id -u)" -ne 0 ] || { echo "Bitte ohne sudo starten."; return 1; }
+  [ "$(id -u)" -ne 0 ] || { sag "Bitte ohne sudo starten."; return 1; }
   if [ -z "$ja" ]; then
-    echo "Wichtel wird entfernt${alles:+, mit allen Programmen, die über ihn installiert sind}. Eigene Dateien und Sicherungen bleiben."
-    read -rp "Wirklich entfernen? (ja/nein) " a; [ "$a" = ja ] || { echo "Nichts geändert."; return 3; }
+    if [ -n "$alles" ]; then sag "Wichtel wird entfernt, mit allen Programmen, die über ihn installiert sind. Eigene Dateien und Sicherungen bleiben."
+    else sag "Wichtel wird entfernt. Eigene Dateien und Sicherungen bleiben."; fi
+    k=$(t "ja"); read -rp "$(t "Wirklich entfernen? Dann bitte „%s“ eintippen:" "$k") " a; a=${a,,}      # „Ja“ und „si“ ohne Akzent gelten auch
+    [ "${a//í/i}" = "${k//í/i}" ] || { sag "Nichts geändert."; return 3; }
   fi
 
   # ---- Programme. Zuerst, denn hier fragt das System nach dem Passwort. Bricht man ab, ist noch nichts verändert
   for p in gemma pdf virenschutz ${alles:+claude muse gemini drive whatsapp}; do
     systempflege-programme --ist "$p" || continue
-    systempflege-programme entfernen "$p" || { [ $? -eq 3 ] && { echo "Nichts geändert."; return 3; }; }
+    systempflege-programme entfernen "$p" || { [ $? -eq 3 ] && { sag "Nichts geändert."; return 3; }; }
   done
   # ---- Systemteil. Was danach noch gebraucht wird, vorher beiseitelegen
-  mkdir -p "$stand"; cp /usr/local/bin/systempflege-autostart "$stand/autostart"
+  mkdir -p "$stand"; cp /usr/local/bin/systempflege-autostart "$stand/autostart"; cp -R /usr/local/share/systempflege/{texte.sh,sprache.py,sprachen} "$stand/"
   systemctl --user stop systempflege-{belege,benutzer,sicherung}.timer 'wichtel-erinnerung-*' >/dev/null 2>&1
   if [ -t 0 ]; then sudo /usr/local/sbin/systempflege-verwalten wichtel-entfernen; else pkexec /usr/local/sbin/systempflege-verwalten wichtel-entfernen; fi
-  a=$?; [ "$a" -ne 126 ] && [ "$a" -ne 127 ] || { echo "Abgebrochen."; systemctl --user start systempflege-{benutzer,sicherung}.timer; return 3; }
-  [ "$a" -eq 0 ] || { echo "  ! Der Systemteil ließ sich nicht entfernen."; return 1; }
+  a=$?; [ "$a" -ne 126 ] && [ "$a" -ne 127 ] || { sag "Abgebrochen."; systemctl --user start systempflege-{benutzer,sicherung}.timer; return 3; }
+  [ "$a" -eq 0 ] || { warn "Der Systemteil ließ sich nicht entfernen."; return 1; }
 
   # ---- Einstellungen der Sitzung
   if command -v gsettings >/dev/null; then
@@ -57,7 +59,7 @@ haupt() { # als Funktion, weil das Skript sich am Ende selbst löscht
   rm -rf "$cfg/systempflege" "$stand"
   rmdir "$daten" 2>/dev/null
   if [ -n "$ja" ]; then pkill -u "$(id -u)" -f 'systempflege-app --symbol'; else pkill -u "$(id -u)" -f systempflege-app; fi 2>/dev/null      # mit --ja ruft das Fenster selbst
-  echo; echo "Wichtel ist weg. Danke, dass er bei dir wohnen durfte."
+  echo; sag "Wichtel ist weg. Danke, dass er bei dir wohnen durfte."
 }
 austragen() { # austragen <schema> <schlüssel> <eintrag> – einen Eintrag aus einer Liste nehmen
   local liste; liste=$(gsettings get "$1" "$2" 2>/dev/null) || return 0

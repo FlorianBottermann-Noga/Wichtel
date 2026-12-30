@@ -19,14 +19,14 @@ art=voll; tempo=60%; [ "${1:-}" != --jetzt ] || tempo=100%      # höchstens so 
 if [ "${1:-}" != --jetzt ]; then
   case "$TAKT" in
     taeglich)  aelter_als "$VOLL" 9800 || art=teil ;;                                            # knapp sieben Tage
-    monatlich) aelter_als "$VOLL" 42000 || { echo "Noch nicht fällig."; exit 0; } ;;             # gut 29 Tage
-    nie)       echo "Automatische Prüfung ist abgeschaltet."; exit 0 ;;
-    *)         aelter_als "$VOLL" 9800 || { echo "Noch nicht fällig."; exit 0; } ;;
+    monatlich) aelter_als "$VOLL" 42000 || { sag "Noch nicht fällig."; exit 0; } ;;             # gut 29 Tage
+    nie)       sag "Automatische Prüfung ist abgeschaltet."; exit 0 ;;
+    *)         aelter_als "$VOLL" 9800 || { sag "Noch nicht fällig."; exit 0; } ;;
   esac
-  strom_ok 60 || { echo "Akku unter 60 %, verschoben auf die nächste Nacht."; exit 0; }
-  [ "$(awk '/^MemAvailable/{print int($2/1024)}' /proc/meminfo)" -ge 1700 ] || { echo "Arbeitsspeicher gerade knapp, verschoben auf die nächste Nacht."; exit 0; }
+  strom_ok 60 || { sag "Akku unter 60 %, verschoben auf die nächste Nacht."; exit 0; }
+  [ "$(awk '/^MemAvailable/{print int($2/1024)}' /proc/meminfo)" -ge 1700 ] || { sag "Arbeitsspeicher gerade knapp, verschoben auf die nächste Nacht."; exit 0; }
 fi
-compgen -G '/var/lib/clamav/*.c[lv]d' >/dev/null || { echo "Noch keine Virendatenbank, verschoben."; exit 0; }
+compgen -G '/var/lib/clamav/*.c[lv]d' >/dev/null || { sag "Noch keine Virendatenbank, verschoben."; exit 0; }
 
 # ---- Prüfen. Der Scanner liest fremde Dateien und bekommt deshalb nur Leserechte: kein Schreiben, kein Netz, keine weiteren Rechte.
 beginn=$(mktemp "$STAND/.beginn.XXXXXX")
@@ -55,12 +55,12 @@ fi
 zahl() { sed -n "s/^$1: *//p" "$FUNDE.neu" | tail -1; }
 gelesen=$(zahl "Scanned files"); infiziert=$(zahl "Infected files")
 if [ -z "$gelesen" ] || [ -z "$infiziert" ]; then
-  echo "Prüfung nicht zu Ende gelaufen, nächster Versuch beim nächsten Mal."; rm -f "$beginn"; exit 0
+  sag "Prüfung nicht zu Ende gelaufen, nächster Versuch beim nächsten Mal."; rm -f "$beginn"; exit 0
 elif [ "$infiziert" -gt 0 ]; then
   { echo "$(date '+%F %T')  FUNDE:"; grep 'FOUND$' "$FUNDE.neu"; } > "$FUNDE"; cat "$FUNDE"
-  melde critical "Virenprüfung: Fund!" "$infiziert verdächtige Datei(en). Liste: $FUNDE"
+  melde critical "$(t "Die Virenprüfung hat etwas gefunden")" "$(t "Was jetzt zu tun ist, steht in der Hilfe unter „Viren gefunden“.")"
 else
-  echo "$(date '+%F %T')  keine Funde, $gelesen $([ "$art" = teil ] && echo "neue ")Dateien geprüft" > "$FUNDE"; cat "$FUNDE"
+  echo "$(date '+%F %T')  sauber$([ "$art" = teil ] && echo "-neu") $gelesen" > "$FUNDE"; cat "$FUNDE"      # feste Wörter, das Fenster macht daraus einen Satz
 fi
 if [ "$art" = voll ]; then mv "$beginn" "$VOLL"; else mv "$beginn" "$TEIL"; fi
 exit 0

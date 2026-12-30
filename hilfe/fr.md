@@ -1,0 +1,306 @@
+# Aide de Wichtel
+
+Cette page se trouve aussi dans Wichtel : clique sur le point d’interrogation en haut à gauche ou appuie sur F1.
+
+## Premiers pas
+<!-- einschalten -->
+
+Wichtel est une petite icône dans la barre. Clique dessus, puis sur « Ouvrir Wichtel ». Tu le trouves aussi dans le menu des applications. Dans les contes allemands, un Wichtel est un petit lutin qui aide à la maison.
+
+- **Général :** Ici, tu vois si tout va bien et tu choisis le mode d’énergie.
+- **Programmes :** Cocher installe un programme, décocher le supprime.
+- **Protection :** Montre si l’ordinateur est bien protégé et ce qui manque encore.
+- **Sauvegarde :** Fixe quels dossiers sont copiés, et où.
+
+La croix ferme seulement la fenêtre. Les mises à jour, la protection et les sauvegardes continuent, même sans fenêtre et sans icône. L’icône disparaît avec un clic droit, puis « Quitter ». Elle revient à la prochaine ouverture de session.
+
+### Langue
+
+Wichtel parle français, allemand, anglais et espagnol. Il suit la langue d’Ubuntu. Tu peux en choisir une autre sous « Général », à la ligne « Langue ». Il comprend alors aussi tes phrases dans cette langue.
+
+### Ce que tu dois faire une fois toi-même
+
+- **Google Drive :** Si tu veux sauvegarder là, connecte-toi une fois sur la page « Sauvegarde » et choisis un mot de passe.
+- **Applications web :** Pour Gemini, Drive, Muse et WhatsApp, tu te connectes une fois dans chaque fenêtre.
+- **Barre en bas :** Si tu l’as activée, l’heure et les icônes descendent à la prochaine ouverture de session.
+
+## Demande à Wichtel
+<!-- gespraech -->
+
+Appuie sur **Super + W**. Super est la touche avec le logo Windows. Écris ce que tu veux et appuie sur Entrée. Par exemple :
+
+- **Énergie :** « économiser la batterie » ou « pleine puissance »
+- **Écran et son :** « mode sombre », « luminosité 40 % », « coupe le son »
+- **Calme :** « ne pas déranger », « verrouille l’écran »
+- **Ouvrir :** « ouvre Firefox », « ajouter une imprimante »
+- **Chercher :** « où est mon bail »
+- **Rappeler :** « rappelle-moi dans 20 minutes de regarder les pâtes », « réveille-moi à 7 h »
+- **Vérifier :** « tout va bien ? », « qu’est-ce qui prend de la place »
+- **Entretenir :** « fais une sauvegarde », « cherche des virus »
+
+Avant de changer quelque chose, Wichtel demande. Appuyer encore une fois sur Entrée veut dire oui.
+
+### Ce que Wichtel ne fait pas
+
+Il ne supprime rien, n’installe rien, n’envoie rien, ne paie rien et ne désactive pas la protection. C’est aussi vrai quand l’IA locale l’aide.
+
+### Avec l’IA locale
+
+Wichtel comprend tout de suite les phrases courantes. Pour les phrases compliquées, tu peux activer l’IA locale sous « Programmes ». Sa première réponse peut prendre une minute. Elle ne comprend pas toujours tout, c’est pourquoi Wichtel demande avant.
+
+## Mises à jour
+<!-- neu-laden -->
+
+Toutes les six heures, Wichtel regarde s’il y a du nouveau et l’installe : pour Ubuntu, pour les snaps et Flatpaks, pour Claude et pour Chrome. Sur batterie, il attend qu’elle soit chargée à 40 % au moins.
+
+- **Redémarrage :** Certaines mises à jour n’ont d’effet qu’après un redémarrage. Il a lieu la nuit à 4 h 30, et seulement si c’est nécessaire. Si quelqu’un utilise l’ordinateur ou si une sauvegarde est en cours, il attend la nuit suivante. Enregistre quand même toujours ton travail avant de partir. Cela se désactive sous « Général ».
+- **Nouvelle version d’Ubuntu :** C’est toujours toi qui lances le changement de version, par exemple de 24.04 à 26.04. Wichtel te prévient seulement. Relance ensuite la commande d’installation et tout s’accorde à nouveau.
+- **Micrologiciel :** Là aussi, tu reçois seulement un message.
+- **Wichtel lui-même :** Une fois par semaine, il regarde sur GitHub. S’il y a une nouvelle version, elle apparaît sous « Général » avec le bouton « Mettre à jour ».
+
+Si tu désactives « Mettre à jour en continu », Ubuntu continue d’installer ses mises à jour de sécurité.
+
+### Ubuntu Pro
+
+Ubuntu Pro est gratuit pour un usage privé et étend les mises à jour de sécurité à beaucoup d’autres programmes. Il te faut un compte Ubuntu. Pour l’activer plus tard, dans le terminal :
+
+```
+sudo pro attach
+```
+
+## Énergie et écran
+<!-- blitz -->
+
+### Performances maximales
+
+Le processeur tourne à pleine puissance. L’écran reste allumé, l’ordinateur ne se met jamais en veille et ne redémarre jamais tout seul.
+
+### Équilibré
+
+De la puissance si besoin. L’écran s’éteint après 10 minutes, l’ordinateur continue de tourner. Un portable fermé reste aussi allumé.
+
+### Économie d’énergie
+
+Le processeur est ralenti. L’écran s’éteint après 3 minutes. Sur batterie, l’ordinateur se met en veille après 15 minutes, sur secteur après 30. Pendant la veille, les mises à jour et les sauvegardes sont en pause. Elles sont faites plus tard.
+
+### Bon à savoir
+
+- **Verrouillage de l’écran :** Il est désactivé au début. Toute personne devant ton ordinateur peut alors l’utiliser. S’il n’est pas seulement chez toi, active le verrouillage automatique sous « Général ». À la main, tu verrouilles avec Super + L.
+- **Batterie :** Si le portable le permet, il ne charge que jusqu’à 80 %. La batterie dure ainsi plus longtemps.
+- **Batterie presque vide :** Dans chaque mode, l’ordinateur s’éteint alors proprement pour que rien ne soit perdu.
+
+## Protection
+<!-- schild -->
+
+Une fois par jour, Wichtel vérifie si l’ordinateur est bien protégé.
+
+- **Pare-feu :** Tient les autres appareils du réseau à distance. S’il est désactivé, un clic l’active.
+- **Mises à jour :** Ferment les failles connues. C’est la protection la plus importante.
+- **Antivirus :** Vérifie si la base de données des virus est à jour et si quelque chose a été trouvé.
+- **Isolation :** Ubuntu limite ce que les programmes peuvent faire. Cela devrait toujours être actif.
+- **Accès à distance :** Montre si quelqu’un peut se connecter par le réseau.
+- **Connexion :** Prévient des comptes sans mot de passe et des autres comptes avec tous les droits.
+- **Démarrage sûr :** Au démarrage, seul un logiciel vérifié se lance. Cela s’active dans les réglages UEFI de l’ordinateur.
+- **Chiffrement :** Rend le disque illisible pour les voleurs. Ce n’est possible qu’en installant Ubuntu. Pour un portable, cela vaut vraiment la peine.
+
+### Nouveau sur cet ordinateur
+
+Les logiciels malveillants veulent survivre à un redémarrage et s’inscrivent pour cela en cachette. Wichtel signale ce qui est nouveau et ne vient pas d’un paquet installé. Si tu viens d’installer quelque chose, c’est presque toujours la raison. Sinon, regarde le fichier indiqué ou demande à quelqu’un qui s’y connaît.
+
+### À quel rythme chercher les virus
+
+- **Chaque jour :** les nouveaux fichiers chaque nuit, tout une fois par semaine
+- **Chaque semaine :** tout une fois par semaine, la nuit
+- **Chaque mois :** tout une fois par mois, la nuit
+- **À la main :** seulement avec « Analyser maintenant »
+
+L’analyse tourne en arrière-plan et ne prend que ce qui reste. S’il manque de la mémoire ou de la batterie, elle attend la nuit suivante.
+
+## Virus trouvés
+<!-- achtung -->
+
+Pas de panique. Wichtel ne supprime rien de lui-même, car c’est parfois une fausse alerte. Sous Linux, ce sont souvent des virus Windows dans de vieilles pièces jointes ou des téléchargements, qui ne fonctionnent même pas ici.
+
+1. Regarde de quel fichier il s’agit :
+
+```
+cat /var/lib/systempflege/virenfunde.txt
+```
+
+2. N’ouvre pas le fichier.
+3. Si tu n’en as pas besoin, supprime-le et vide la corbeille.
+4. Si tu le crois inoffensif, envoie-le sur [VirusTotal](https://www.virustotal.com/). Beaucoup d’antivirus l’y vérifient en même temps. N’envoie rien de privé, d’autres peuvent le voir.
+5. Clique ensuite sur « Analyser maintenant » sur la page « Protection ».
+
+## Sauvegarde
+<!-- archiv -->
+
+Une bonne sauvegarde n’est pas sur le même disque que tes fichiers. Wichtel peut faire les deux :
+
+- **Google Drive :** Chiffrée, avec les anciennes versions d’au moins 90 jours. Wichtel utilise pour cela Déjà Dup, le programme de sauvegarde d’Ubuntu.
+- **Ton propre dossier :** Une copie normale, de préférence sur un disque externe. Ce que tu modifies ou supprimes reste 90 jours sous « Versions précédentes ».
+
+**Note le mot de passe de la sauvegarde Google.** Sans lui, personne ne peut plus ouvrir la sauvegarde, toi non plus. Wichtel ne le connaît pas.
+
+Si le disque externe n’est pas connecté, il ne se passe rien. Quand tu le branches, Wichtel rattrape la sauvegarde due dans l’heure. Si la dernière sauvegarde a plus d’une semaine de retard, il te prévient.
+
+### Récupérer des fichiers
+
+- **Depuis ton propre dossier :** Sous « Récupérer », le dossier s’ouvre dans le gestionnaire de fichiers. Copie ce dont tu as besoin.
+- **Depuis Google Drive :** Sous « Récupérer », Déjà Dup s’ouvre. Clique là sur « Restaurer ».
+- **Nouvel ordinateur :** Récupère d’abord tes fichiers et active la sauvegarde seulement après.
+
+## Programmes
+<!-- programme -->
+
+- **Cocher :** Le programme est installé et configuré.
+- **Décocher :** Wichtel demande d’abord. Ensuite, le programme, la connexion et tous les fichiers locaux ont disparu. Ce qui se trouve dans ton compte chez le fournisseur reste.
+- **Déplier une ligne :** Là, tu fixes si un programme démarre avec le système.
+
+Quand quelque chose est installé ou supprimé, Ubuntu demande ton mot de passe.
+
+### Applications web
+
+Pour Muse, Gemini, Drive et WhatsApp, il n’existe pas de programmes officiels pour Linux. Wichtel ouvre donc les vraies pages des fournisseurs dans une fenêtre à part de Google Chrome. Chaque application web a sa propre connexion et ne voit rien des autres ni de ton navigateur.
+
+### Claude
+
+Vient directement de la source de paquets d’Anthropic. Ton dossier « Claude » avec tes fichiers de travail reste toujours quand tu le supprimes.
+
+## IA locale
+<!-- prozessor -->
+
+C’est Gemma 4 de Google, comme paquet prêt à l’emploi d’Ubuntu. Elle tourne entièrement sur ton ordinateur. Tes questions ne vont pas sur internet.
+
+- **Ce qu’il te faut :** au moins 8 Go de mémoire, mieux 16, et 15 Go d’espace libre. Le téléchargement fait environ 7 Go.
+- **Vitesse :** Sans bonne carte graphique, elle écrit lentement. Cela va plus vite si tu désactives « Thinking on » dans la discussion.
+- **Seulement si besoin :** Elle démarre avec sa fenêtre et s’arrête quand plus personne n’en a besoin. Avec « Toujours garder prête », elle tourne en permanence et occupe environ 5 Go de mémoire.
+- **Langue :** Les textes de la page sont en anglais. Les réponses viennent dans la langue où tu écris.
+
+Une IA peut se tromper. Vérifie les réponses importantes.
+
+## Papiers
+<!-- dokument -->
+
+Avec l’IA locale, Wichtel lit les factures, reçus, contrats et lettres et propose des noms et des dossiers adaptés. Par exemple, « scan_0042.pdf » devient « 2026-03-14 Eaux de Villemodèle Facture 84,81 EUR.pdf ». Les papiers peuvent être dans n’importe quelle langue.
+
+1. Sous « Général », ouvre la ligne « Papiers ».
+2. Clique sur « Lire maintenant ». Cela prend environ une demi-minute par fichier.
+3. Regarde les propositions. Déplie une ligne pour changer le nom ou le dossier.
+4. Clique sur « Classer … papiers ».
+
+Seul ce qui est coché est déplacé, et rien n’est jamais écrasé. Avec « Remettre », un fichier revient à sa place. Si tu vois « À vérifier », Wichtel n’était pas sûr.
+
+Normalement, il lit le dossier « Téléchargements » et classe sous « Documents », dans « Classés ». Les deux se changent en bas de la fenêtre. Là, tu peux aussi activer la lecture des nouveaux fichiers chaque nuit.
+
+## Fichiers Word en PDF
+<!-- dokument -->
+
+- **Double-clic :** Ouvre un fichier Word en PDF. Tu l’enregistres là avec « Enregistrer sous ».
+- **Clic droit, puis « Scripts » et « Enregistrer en PDF » :** Place le PDF à côté de l’original. Cela marche aussi avec Excel et PowerPoint.
+
+L’original ne change pas.
+
+## Si quelque chose coince
+<!-- lupe -->
+
+### Quelque chose ne marche pas bien
+
+Relance la commande d’installation. Elle vérifie tout et répare ce qui manque. Tes réglages restent. Tu la trouves sur la page de Wichtel sur GitHub.
+
+### Aperçu dans le terminal
+
+```
+systempflege-status
+```
+
+### Ce qui s’est passé à la dernière mise à jour
+
+```
+journalctl -u systempflege-update -n 100
+```
+
+### L’icône manque dans la barre
+
+Ouvre Wichtel une fois depuis le menu des applications. Sous « Général », « Lancer Wichtel avec le système » doit être activé.
+
+### Une imprimante est introuvable
+
+Active « Trouver les imprimantes du réseau » sous « Général ».
+
+### Un appareil de la maison n’atteint plus cet ordinateur
+
+C’est alors le pare-feu qui bloque. Pour les dossiers partagés, cette commande ouvre la porte :
+
+```
+sudo ufw allow samba
+```
+
+### Revoir la sélection du début
+
+```
+bash /usr/local/share/systempflege/installieren.sh --auswahl
+```
+
+### Signaler un bug
+
+Décris brièvement ce que tu as fait et ce qui s’est passé. La page pour cela s’ouvre sous « Aide ». Les journaux dans `~/.local/state/systempflege` contiennent ton nom d’utilisateur et le nom de ton ordinateur. Efface ces informations avant de publier quoi que ce soit.
+
+## Réglages avancés
+<!-- zahnrad -->
+
+Presque tout se règle dans la fenêtre. Le reste est dans le fichier `/etc/systempflege.conf`. Les mots y sont allemands : `ja` veut dire oui, `nein` veut dire non. Après une modification, relance la commande d’installation.
+
+- `NEUSTART_UHRZEIT` : l’heure du redémarrage de nuit, normalement `04:30`
+- `BILDSCHIRM_AUS` : après combien de minutes l’écran s’éteint, normalement `10`, avec `0` jamais
+- `AUTO_ANMELDUNG` : avec `ja`, ta session s’ouvre sans mot de passe au démarrage, mais pour toute autre personne aussi
+- `BLUETOOTH` : avec `nein`, le service Bluetooth est désactivé
+- `ZUSATZ_QUELLEN` : autres sources de paquets tierces à mettre à jour automatiquement
+
+## Ce que Wichtel change dans Ubuntu
+<!-- zeilen -->
+
+Si tu supprimes Wichtel, il annule tout cela. Seul le pare-feu reste actif.
+
+- **Mises à jour :** Wichtel reprend l’horaire d’Ubuntu pour que rien ne se fasse deux fois. C’est le programme d’Ubuntu `unattended-upgrades` qui installe.
+- **Pare-feu :** Bloqué de l’extérieur. Ce qui était déjà utilisé à l’installation reste ouvert.
+- **Noyau et réseau :** renforcement modéré, protocoles réseau rares bloqués.
+- **SSH, s’il existe :** pas de connexion en tant que root, quatre essais au maximum.
+- **Journaux :** 300 Mo au maximum.
+- **Rapports à Ubuntu :** les rapports de plantage, les statistiques d’utilisation et la publicité dans le terminal sont désactivés.
+- **Mémoire :** Sans fichier d’échange, Wichtel prépare une mémoire compressée.
+- **Permis sans mot de passe :** seulement changer le mode d’énergie, activer et désactiver l’IA locale et lancer une analyse. Tout le reste demande ton mot de passe.
+
+### Désactiver l’inutile
+
+Si ce bouton est activé, sont au repos : l’attente du réseau au démarrage, l’index de recherche des manuels et des fichiers, les rappels de mise à jour d’Ubuntu, l’accès à distance au bureau, la mesure des performances, les journaux en double et le réseau mobile s’il n’y a pas de modem. Dans ta session, la gestion des logiciels et la localisation sont aussi au repos. Tu trouves toujours les fichiers par leur nom, mais plus par leur contenu. Les rappels du calendrier restent si tu l’utilises. Si tu désactives ce bouton, tout tourne à nouveau comme Ubuntu le livre.
+
+## Tes données
+<!-- schloss -->
+
+Wichtel ne collecte rien sur toi. Il n’y a ni compte, ni statistiques, ni serveur à lui.
+
+Il ne se connecte à l’extérieur que pour ceci :
+
+- **Mises à jour** d’Ubuntu, Snap, Flatpak, Anthropic et Google
+- **Base de données des virus** de ClamAV
+- **GitHub**, une fois par semaine, pour voir s’il y a une nouvelle version
+- **Google Drive**, si tu y sauvegardes
+- **Icônes des applications web**, une fois à l’installation, de Google et des fournisseurs
+
+Pour Claude, Gemini, Muse, Drive et WhatsApp, les règles des fournisseurs s’appliquent.
+
+## Supprimer Wichtel
+<!-- papierkorb -->
+
+Dans l’aide, clique tout en bas sur « Supprimer Wichtel ». Ou dans le terminal :
+
+```
+systempflege-entfernen
+```
+
+- **Reste :** tes fichiers, les sauvegardes existantes, les papiers classés, le pare-feu et les mises à jour de sécurité d’Ubuntu
+- **Continue :** la sauvegarde dans Google Drive, si elle est activée. Elle se désactive dans Déjà Dup
+- **Part aussi :** l’antivirus, l’IA locale et le programme pour les fichiers Word
+- **Reste également :** quelques petits éléments d’Ubuntu comme Déjà Dup et git. Ils ne font rien d’eux-mêmes
+- **À toi de choisir :** Claude et les applications web. Dans le terminal, ils partent avec `--mit-programmen`

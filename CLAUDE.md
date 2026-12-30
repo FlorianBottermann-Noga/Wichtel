@@ -1,6 +1,6 @@
 # Regeln für dieses Repository
 
-Dieses Repository ist **öffentlich**. Alles hier ist auf Deutsch.
+Dieses Repository ist **öffentlich**. Code, Kommentare, Commits und diese Regeln sind deutsch. Was Benutzer sehen, gibt es immer in vier Sprachen.
 
 - **Keine privaten Daten:** keine Namen, E-Mail-Adressen, Rechnernamen, IP-Adressen, Zugangsdaten, Token, Protokolle oder Diagnoseberichte – weder in Dateien noch in Commit-Texten. Ausgenommen sind nur die Adresse des Repositorys und der Name des Urhebers in Lizenz- und Rechtehinweisen.
 - **Vor jedem Commit und Push:** `bash pruefen.sh` muss ohne Fund durchlaufen.
@@ -14,9 +14,10 @@ Dieses Repository ist **öffentlich**. Alles hier ist auf Deutsch.
 - **Symbole** nur in `gestaltung/symbole.py` zeichnen, nie einzeln und nie aus fremden Sätzen. **Fenster:** jede Änderung hell und dunkel sowie in 340, 680 und 1100 Punkten Breite ansehen.
 - **Programme** stehen nur in `dateien/programme.json`. Was root braucht, macht allein `systempflege-verwalten` mit festen Wörtern, alles im Benutzerkonto `systempflege-programme`. Jedes Programm muss sich restlos entfernen lassen, und vor dem Löschen wird gefragt.
 - **Schutz:** `systempflege-sicherheit` liest nur und ändert nichts. Eine Prüfung, die nicht zu Ende lief, darf nie als „alles gut“ erscheinen.
-- **Frag Wichtel:** Aktionen stehen nur in `AKTIONEN` in `systempflege-helfer`. Befehle entstehen nie aus Text oder aus einer Antwort der KI, jeder Wert wird geprüft, und was etwas verändert, wird erst bestätigt. Löschen, Installieren, Geld, Nachrichten und das Abschalten des Schutzes kommen nicht dazu.
+- **Frag Wichtel:** Aktionen stehen nur in `AKTIONEN` in `systempflege-helfer`, der Wortschatz je Sprache in `dateien/sprachen/regeln_*.py`. Jede Regel bekommt Beispiele in `gestaltung/saetze.py`, in allen Sprachen. Befehle entstehen nie aus Text oder aus einer Antwort der KI, jeder Wert wird geprüft, und was etwas verändert, wird erst bestätigt. Löschen, Installieren, Geld, Nachrichten und das Abschalten des Schutzes kommen nicht dazu.
 - **Belege:** Die KI bekommt nur Text oder Bild und liefert Angaben, nie Zugriff auf Dateien. Verschoben wird erst nach Bestätigung, nie überschrieben, und alles lässt sich zurücknehmen.
 - **Rückweg:** Was Wichtel am System ändert, nimmt `systempflege-entfernen` wieder zurück. Jede neue Änderung gehört in beide Richtungen.
-- **Texte:** kurz, in einfacher Sprache, ohne Gedankenstriche. Hilfe, Lizenz und fremde Programme stehen nur in `HILFE.md`, `LICENSE.md` und `DRITTE.md`, das Fenster zeigt dieselben Dateien.
-- **Lizenz:** PolyForm Noncommercial 1.0.0. Nur `dateien/leiste-unten` steht als GNOME-Erweiterung unter GPL 2 oder später. Fremder Code kommt nicht ins Repository, neue fremde Programme gehören in `DRITTE.md`.
+- **Texte:** kurz, in einfacher Sprache, ohne Gedankenstriche, per Du. Hilfe, fremde Programme und Lizenz stehen nur in `hilfe/` und `LICENSE.md`, das Fenster zeigt dieselben Dateien.
+- **Sprachen:** Deutsch, Englisch, Spanisch, Französisch. Im Code steht der deutsche Text in `_("…{}…").format(wert)` (Python) oder `t`, `ok`, `warn`, `sag`, `schritt "…%s…" "$wert"` (Bash), nie mit Variablen im Text. Danach `python3 gestaltung/texte.py` und alle drei `.po`-Dateien füllen. Gespeichert werden Kennungen oder der deutsche Text mit seinen Werten, übersetzt wird erst beim Anzeigen. Ändert sich eine Hilfe- oder README-Datei, dann alle vier.
+- **Lizenz:** PolyForm Noncommercial 1.0.0. Nur `dateien/leiste-unten` steht als GNOME-Erweiterung unter GPL 2 oder später. Fremder Code kommt nicht ins Repository, neue fremde Programme gehören in `hilfe/dritte.*.md`.
 - **Neue Version:** `dateien/version` erhöhen, in `CHANGELOG.md` eintragen, nach dem Push nach `main` ein Release mit derselben Nummer anlegen.

@@ -19,8 +19,8 @@
 # Was dabei neu installiert wird, steht in /var/lib/systempflege/pakete/. Nur das wird später auch wieder entfernt.
 set -u
 PATH=/usr/sbin:/usr/bin:/sbin:/bin
-[ "$(id -u)" -eq 0 ] || { echo "Muss als root laufen."; exit 1; }
 . /usr/local/share/systempflege/gemeinsam.sh
+[ "$(id -u)" -eq 0 ] || { sag "Muss als root laufen."; exit 1; }
 PAKETE=$STAND/pakete; AUS=$STAND/abgeschaltet      # AUS: welche Dienste und Pakete Wichtel abgeschaltet hat, für den Rückweg
 mkdir -p "$PAKETE"
 
@@ -48,7 +48,7 @@ entferne() { # entferne <paket> … – mit allem, was nur dafür da war, aber n
   [ ${#da[@]} -eq 0 ] && return 0
   fremd=$("${APT[@]}" -s purge "${da[@]}" 2>/dev/null | awk '/^(Purg|Remv) /{print $2}' | grep -vxF "$(printf '%s\n' "${da[@]}")" \
           | grep -xF "$(apt-mark showmanual; echo ubuntu-desktop; echo ubuntu-desktop-minimal; echo ubuntu-session; echo gnome-shell)")
-  [ -z "$fremd" ] || { warn "Nicht entfernt, weil dabei auch verschwinden würde: $(echo $fremd)"; return 1; }
+  [ -z "$fremd" ] || { warn "Nicht entfernt, weil dabei auch verschwinden würde: %s" "$(echo $fremd)"; return 1; }
   "${APT[@]}" purge "${da[@]}" || return 1
   "${APT[@]}" autoremove --purge || true
 }
@@ -62,12 +62,12 @@ claude_installieren() {
     quelle_pruefen https://downloads.claude.ai/claude-desktop/key.asc "$CLAUDE_FPR" "$CLAUDE_KEY" \
       || { warn "Der Schlüssel von Anthropic ist nicht abrufbar oder falsch. Claude wird ausgelassen."; return 1; }
     echo "deb [arch=amd64,arm64 signed-by=$CLAUDE_KEY] https://downloads.claude.ai/claude-desktop/apt/stable stable main" > "$CLAUDE_LISTE"
-    ok "Paketquelle von Anthropic eingerichtet (Schlüssel geprüft: $CLAUDE_FPR)."
+    ok "Paketquelle von Anthropic eingerichtet (Schlüssel geprüft: %s)." "$CLAUDE_FPR"
   fi
   if ! hat claude-desktop; then
     "${APT[@]}" update >/dev/null 2>&1; installiere claude claude-desktop || { warn "Claude ließ sich nicht installieren."; return 1; }
   fi
-  ok "Claude $(dpkg-query -W -f='${Version}' claude-desktop), Updates über die offizielle Quelle."
+  ok "Claude %s, Updates über die offizielle Quelle." "$(dpkg-query -W -f='${Version}' claude-desktop)"
   # Voraussetzungen für Cowork
   if [ -n "$BENUTZER" ] && ! id -nG "$BENUTZER" | tr ' ' '\n' | grep -qx kvm; then
     usermod -aG kvm "$BENUTZER" && touch "$PAKETE/claude-gruppe-kvm" && ok "Benutzer in Gruppe kvm aufgenommen (für Cowork, aktiv nach dem nächsten Anmelden)."
@@ -95,10 +95,10 @@ chrome_installieren() {
       || { warn "Der Schlüssel von Google ist nicht abrufbar oder falsch. Die Web-Apps werden ausgelassen."; return 1; }
     printf 'Types: deb\nURIs: https://dl.google.com/linux/chrome-stable/deb/\nSuites: stable\nComponents: main\nArchitectures: %s\nSigned-By: %s\n' \
       "$(dpkg --print-architecture)" "$CHROME_KEY" > /etc/apt/sources.list.d/google-chrome.sources
-    ok "Paketquelle von Google eingerichtet (Schlüssel geprüft: $CHROME_FPR)."
+    ok "Paketquelle von Google eingerichtet (Schlüssel geprüft: %s)." "$CHROME_FPR"
     "${APT[@]}" update >/dev/null 2>&1; installiere chrome google-chrome-stable || { warn "Chrome ließ sich nicht installieren."; return 1; }
   fi
-  ok "Google Chrome $(dpkg-query -W -f='${Version}' google-chrome-stable) als Unterbau der Web-Apps."
+  ok "Google Chrome %s als Unterbau der Web-Apps." "$(dpkg-query -W -f='${Version}' google-chrome-stable)"
 }
 chrome_entfernen() {
   # Nur, wenn Wichtel Chrome selbst mitgebracht hat
@@ -123,7 +123,7 @@ gemma_installieren() {
   install -Dm644 /dev/stdin /etc/systemd/system/snap.gemma4.server.service.d/90-systempflege.conf <<<$'[Service]\nNice=10\nCPUWeight=20\nIOWeight=20'
   systemctl daemon-reload
   installiere gemma-pdf poppler-utils || warn "Ohne poppler-utils kann die lokale KI keine PDF-Dateien lesen."
-  ok "Lokale KI: Gemma 4, $(snap list gemma4 | awk 'NR==2{print $2}'), Updates über Snap."
+  ok "Lokale KI: Gemma 4, %s, Updates über Snap." "$(snap list gemma4 | awk 'NR==2{print $2}')"
 }
 gemma_entfernen() {
   local s; gemma_da || return 0
@@ -248,20 +248,21 @@ merke() { kennt "$*" || echo "$*" >> "$AUS"; }      # einmal abgeschaltet: Wer e
 dienst_aus() { # dienst_aus <unit> <beschreibung>
   case "$(systemctl is-enabled "$1" 2>/dev/null)" in enabled*) ;; *) return 0 ;; esac
   kennt dienst "$1" && return 0
-  systemctl disable --now "$1" >/dev/null 2>&1 && merke dienst "$1" && ok "aus: $2"
+  systemctl disable --now "$1" >/dev/null 2>&1 && merke dienst "$1" && ok "aus: %s" "$(t "$2")"
 }
 paket_weg() { # paket_weg <paket> <beschreibung> – nur entfernen, wenn dabei nichts anderes mitgeht
   hat "$1" || return 0
   kennt paket "$1" && return 0
   [ "$("${APT[@]}" -s purge "$1" 2>/dev/null | grep -cE '^(Purg|Remv) ')" -eq 1 ] && "${APT[@]}" purge "$1" >/dev/null 2>&1 \
-    && merke paket "$1" && ok "entfernt: $2"
+    && merke paket "$1" && ok "entfernt: %s" "$(t "$2")"
 }
+berichte_aus() { paket_weg "$1" "$2" || dienst_aus "$1.service" "$2"; }      # berichte_aus <paket> <beschreibung>
 telemetrie_aus() { # gehört zu jeder Einrichtung, unabhängig von „schlank“
-  local t
-  for t in "apport:Absturzberichte" "whoopsie:Versand von Absturzberichten an Ubuntu" "kerneloops:Versand von Kernelfehlern" \
-           "popularity-contest:Nutzungsstatistik" "ubuntu-report:Systembericht an Ubuntu"; do
-    paket_weg "${t%%:*}" "${t#*:}" || dienst_aus "${t%%:*}.service" "${t#*:}"
-  done
+  berichte_aus apport "Absturzberichte"
+  berichte_aus whoopsie "Versand von Absturzberichten an Ubuntu"
+  berichte_aus kerneloops "Versand von Kernelfehlern"
+  berichte_aus popularity-contest "Nutzungsstatistik"
+  berichte_aus ubuntu-report "Systembericht an Ubuntu"
   [ ! -f /etc/default/apport ] || sed -i 's/^enabled=1/enabled=0/' /etc/default/apport
   dienst_aus motd-news.timer "Ubuntu-Werbenachrichten im Terminal"
   return 0
@@ -269,7 +270,7 @@ telemetrie_aus() { # gehört zu jeder Einrichtung, unabhängig von „schlank“
 schlank_ja() {
   setze SCHLANK ja
   dienst_aus NetworkManager-wait-online.service "Warten aufs Netz beim Hochfahren (schnellerer Start)"
-  dienst_aus man-db.timer                       "tägliche Neuindizierung der Handbuchseiten"
+  dienst_aus man-db.timer                       "tägliches Einlesen der Handbuchseiten"
   dienst_aus update-notifier-download.timer     "Update-Hinweise herunterladen (Updates laufen von selbst)"
   dienst_aus update-notifier-motd.timer         "Update-Hinweise im Terminal"
   dienst_aus gnome-remote-desktop.service       "Fernzugriff auf den Desktop"
@@ -282,17 +283,17 @@ schlank_ja() {
     systemctl disable --now cups.service >/dev/null 2>&1; systemctl enable --now cups.socket >/dev/null 2>&1
     merke dienst cups.service; ok "Druckdienst startet nur noch, wenn gedruckt wird."
   fi
-  paket_weg plocate "tägliche Dateisuche-Indizierung (plocate)" || dienst_aus plocate-updatedb.timer "tägliche Dateisuche-Indizierung (plocate)"
+  paket_weg plocate "tägliches Einlesen für die Dateisuche (plocate)" || dienst_aus plocate-updatedb.timer "tägliches Einlesen für die Dateisuche (plocate)"
 }
 zurueckholen() { # zurueckholen <dienst|paket> – was Wichtel abgeschaltet hat, wieder so, wie Ubuntu es ausliefert
   local art name
   [ -s "$AUS" ] || return 0
   while read -r art name; do
     [ "$art" = "$1" ] || continue
-    if [ "$art" = paket ]; then "${APT[@]}" install "$name" >/dev/null 2>&1 && ok "wieder da: $name"
+    if [ "$art" = paket ]; then "${APT[@]}" install "$name" >/dev/null 2>&1 && ok "wieder da: %s" "$name"
     else
       systemctl unmask "$name" >/dev/null 2>&1; systemctl preset "$name" >/dev/null 2>&1
-      systemctl is-enabled -q "$name" 2>/dev/null && systemctl start --no-block "$name" 2>/dev/null; ok "wieder an: $name"
+      systemctl is-enabled -q "$name" 2>/dev/null && systemctl start --no-block "$name" 2>/dev/null; ok "wieder an: %s" "$name"
     fi
   done < <(cat "$AUS")
   sed -i "/^$1 /d" "$AUS"
@@ -350,8 +351,8 @@ tat="${1:-}"; [ $# -gt 0 ] && shift
 rc=0
 case "$tat" in
   installieren|entfernen)
-    [ $# -gt 0 ] || { echo "Welches Programm?"; exit 2; }
-    for p in "$@"; do case "$p" in claude|chrome|gemma|pdf|virenschutz) ;; *) echo "Unbekannt: $p"; exit 2 ;; esac; done
+    [ $# -gt 0 ] || { sag "Welches Programm?"; exit 2; }
+    for p in "$@"; do case "$p" in claude|chrome|gemma|pdf|virenschutz) ;; *) sag "Unbekannt: %s" "$p"; exit 2 ;; esac; done
     # Der Wächter soll nur melden, was nicht von hier kommt: vorher nachsehen, danach den neuen Bestand merken
     waechter=/usr/local/bin/systempflege-sicherheit; [ -x "$waechter" ] && [ -f "$STAND/waechter.json" ] || waechter=true
     "$waechter" --pruefen
@@ -359,7 +360,7 @@ case "$tat" in
     "$waechter" --pruefen --still ;;
   ki)       case "${1:-}" in an|aus|immer|bedarf) ki "$1" || rc=1 ;; *) echo "ki an | aus | immer | bedarf"; exit 2 ;; esac ;;
   updates)  case "${1:-}" in an) updates_an ;; aus) updates_aus ;; *) echo "updates an | aus"; exit 2 ;; esac ;;
-  neustart) case "${1:-}" in nachts|nein) setze AUTO_NEUSTART "$1"; [ "$1" = nein ] && systemctl stop systempflege-neustart.timer 2>/dev/null; ok "Neustart nach Updates: $1" ;;
+  neustart) case "${1:-}" in nachts|nein) setze AUTO_NEUSTART "$1"; [ "$1" = nein ] && systemctl stop systempflege-neustart.timer 2>/dev/null; if [ "$1" = nein ]; then ok "Nach Updates wird nie von selbst neu gestartet."; else ok "Braucht ein Update einen Neustart, kommt er nachts."; fi ;;
                              *) echo "neustart nachts | nein"; exit 2 ;; esac ;;
   firewall) case "${1:-}" in an) firewall_an || rc=1 ;; *) echo "firewall an"; exit 2 ;; esac ;;
   virenscan) case "${1:-}" in taeglich|woechentlich|monatlich|nie) virenscan "$1" ;;

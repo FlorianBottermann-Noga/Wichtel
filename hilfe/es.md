@@ -1,0 +1,306 @@
+# Ayuda de Wichtel
+
+Esta página también está en el propio Wichtel: haz clic en el signo de interrogación de arriba a la izquierda o pulsa F1.
+
+## Primeros pasos
+<!-- einschalten -->
+
+Wichtel es un pequeño icono en la barra. Haz clic en él y luego en “Abrir Wichtel”. También lo encuentras en el menú de aplicaciones. En los cuentos alemanes, un Wichtel es un duende pequeño que ayuda en casa.
+
+- **General:** Aquí ves si todo está bien y eliges el modo de energía.
+- **Programas:** Marcar instala un programa, desmarcar lo borra.
+- **Protección:** Muestra lo protegido que está el equipo y lo que falta.
+- **Copias:** Decide qué carpetas se copian y a dónde.
+
+La X solo cierra la ventana. Las actualizaciones, la protección y las copias siguen, también sin ventana y sin icono. El icono desaparece con un clic derecho y “Salir”. Vuelve en el próximo inicio de sesión.
+
+### Idioma
+
+Wichtel habla español, alemán, inglés y francés. Sigue el idioma de Ubuntu. Puedes elegir otro en “General”, en la fila “Idioma”. Después también entiende tus frases en ese idioma.
+
+### Lo que tienes que hacer tú una vez
+
+- **Google Drive:** Si quieres copiar ahí, inicia sesión una vez en la página “Copias” y pon una contraseña.
+- **Aplicaciones web:** En Gemini, Drive, Muse y WhatsApp inicias sesión una vez en cada ventana.
+- **Barra abajo:** Si la has activado, el reloj y los iconos bajan en el próximo inicio de sesión.
+
+## Pregunta a Wichtel
+<!-- gespraech -->
+
+Pulsa **Super + W**. Super es la tecla con el logotipo de Windows. Escribe lo que quieres y pulsa Intro. Por ejemplo:
+
+- **Energía:** “ahorrar batería” o “máximo rendimiento”
+- **Pantalla y sonido:** “modo oscuro”, “brillo al 40 %”, “silencio”
+- **Tranquilidad:** “no molestar”, “bloquea la pantalla”
+- **Abrir:** “abre Firefox”, “añadir una impresora”
+- **Buscar:** “dónde está el contrato de alquiler”
+- **Recordar:** “recuérdame en 20 minutos mirar la pasta”, “despiértame a las 7”
+- **Comprobar:** “¿todo bien?”, “qué ocupa tanto espacio”
+- **Cuidar:** “haz una copia de seguridad”, “busca virus”
+
+Antes de cambiar algo, Wichtel pregunta. Pulsar Intro otra vez significa sí.
+
+### Lo que Wichtel no hace
+
+No borra nada, no instala nada, no envía nada, no paga nada y no desactiva la protección. Tampoco cuando ayuda la IA local.
+
+### Con la IA local
+
+Wichtel entiende al momento las frases habituales. Para frases complicadas puedes activar la IA local en “Programas”. Su primera respuesta puede tardar un minuto. No siempre lo entiende todo bien, por eso Wichtel pregunta antes.
+
+## Actualizaciones
+<!-- neu-laden -->
+
+Cada seis horas Wichtel mira si hay novedades y las instala: para Ubuntu, para snaps y Flatpaks, para Claude y para Chrome. Con batería espera hasta que haya al menos un 40 %.
+
+- **Reinicio:** Algunas actualizaciones solo tienen efecto después de reiniciar. Se hace a las 4:30 de la noche y solo si hace falta. Si alguien usa el equipo o hay una copia en curso, espera a la noche siguiente. Guarda siempre tu trabajo antes de irte. Se desactiva en “General”.
+- **Nueva versión de Ubuntu:** El cambio de versión, por ejemplo de 24.04 a 26.04, siempre lo inicias tú. Wichtel solo avisa. Después ejecuta otra vez la orden de instalación y todo vuelve a encajar.
+- **Firmware:** También aquí recibes solo un aviso.
+- **El propio Wichtel:** Una vez por semana mira en GitHub. Si hay una versión nueva, aparece en “General” con el botón “Actualizar”.
+
+Si desactivas “Actualizar siempre”, Ubuntu sigue instalando sus actualizaciones de seguridad.
+
+### Ubuntu Pro
+
+Ubuntu Pro es gratis para uso privado y amplía las actualizaciones de seguridad a muchos programas más. Necesitas una cuenta de Ubuntu. Para activarlo más tarde, usa el terminal:
+
+```
+sudo pro attach
+```
+
+## Energía y pantalla
+<!-- blitz -->
+
+### Máximo rendimiento
+
+El procesador trabaja a plena potencia. La pantalla sigue encendida, el equipo nunca se suspende y nunca se reinicia solo.
+
+### Equilibrado
+
+Potencia cuando hace falta. La pantalla se apaga a los 10 minutos, el equipo sigue en marcha. Un portátil cerrado también sigue encendido.
+
+### Ahorrar energía
+
+El procesador va más lento. La pantalla se apaga a los 3 minutos. Con batería el equipo se suspende a los 15 minutos, con el cargador a los 30. Mientras está suspendido, las actualizaciones y las copias se pausan. Se hacen más tarde.
+
+### Conviene saber
+
+- **Bloqueo de pantalla:** Al principio está desactivado. Quien llegue a tu equipo puede usarlo. Si no está solo en tu casa, activa el bloqueo automático en “General”. A mano se bloquea con Super + L.
+- **Batería:** Si el portátil lo permite, solo carga hasta el 80 %. Así dura más años.
+- **Batería casi vacía:** En cualquier modo el equipo se apaga de forma ordenada para que no se pierda nada.
+
+## Protección
+<!-- schild -->
+
+Una vez al día Wichtel revisa lo protegido que está el equipo.
+
+- **Cortafuegos:** Deja fuera a otros dispositivos de la red. Si está desactivado, se activa con un clic.
+- **Actualizaciones:** Cierran fallos conocidos. Es la protección más importante de todas.
+- **Antivirus:** Revisa si la base de datos de virus está al día y si se ha encontrado algo.
+- **Aislamiento:** Ubuntu limita lo que pueden hacer los programas. Debería estar siempre activo.
+- **Acceso remoto:** Muestra si alguien puede entrar por la red.
+- **Inicio de sesión:** Avisa de cuentas sin contraseña y de otras cuentas con todos los permisos.
+- **Arranque seguro:** Al encender solo arranca software verificado. Se activa en los ajustes UEFI del equipo.
+- **Cifrado:** Hace que el disco sea ilegible para los ladrones. Solo se puede activar al instalar Ubuntu. En portátiles merece mucho la pena.
+
+### Nuevo en este equipo
+
+Los programas dañinos quieren sobrevivir a un reinicio y para eso se apuntan a escondidas. Wichtel avisa de lo nuevo que no viene de un paquete instalado. Si acabas de instalar algo, casi siempre es por eso. Si no, mira el archivo indicado o pregunta a alguien que entienda.
+
+### Con qué frecuencia se buscan virus
+
+- **Cada día:** archivos nuevos cada noche, todo una vez por semana
+- **Cada semana:** todo una vez por semana, de noche
+- **Cada mes:** todo una vez al mes, de noche
+- **A mano:** solo con “Revisar ahora”
+
+La revisión funciona en segundo plano y solo usa lo que sobra. Si falta memoria o batería, espera a la noche siguiente.
+
+## Virus encontrados
+<!-- achtung -->
+
+Tranquilidad. Wichtel no borra nada por su cuenta, porque a veces es una falsa alarma. En Linux suelen ser virus de Windows en adjuntos o descargas antiguas, que aquí ni siquiera funcionan.
+
+1. Mira de qué archivo se trata:
+
+```
+cat /var/lib/systempflege/virenfunde.txt
+```
+
+2. No abras el archivo.
+3. Si no lo necesitas, bórralo y vacía la papelera.
+4. Si crees que es inofensivo, súbelo a [VirusTotal](https://www.virustotal.com/). Allí lo revisan muchos antivirus a la vez. No subas nada privado, otros pueden verlo.
+5. Después haz clic en “Revisar ahora” en la página “Protección”.
+
+## Copia de seguridad
+<!-- archiv -->
+
+Una buena copia no está en el mismo disco que tus archivos. Wichtel puede hacer las dos cosas:
+
+- **Google Drive:** Cifrada, con versiones anteriores de al menos 90 días. Para eso Wichtel usa Déjà Dup, el programa de copias de Ubuntu.
+- **Carpeta propia:** Una copia normal, mejor en un disco externo. Lo que cambies o borres se conserva 90 días en “Versiones anteriores”.
+
+**Apunta la contraseña de la copia en Google.** Sin ella nadie puede abrir la copia, tú tampoco. Wichtel no la conoce.
+
+Si el disco externo no está conectado, no pasa nada. Cuando lo conectas, Wichtel hace la copia pendiente en menos de una hora. Si la última copia lleva más de una semana de retraso, te avisa.
+
+### Recuperar archivos
+
+- **De la carpeta propia:** En “Recuperar” se abre la carpeta en el gestor de archivos. Copia de ahí lo que necesites.
+- **De Google Drive:** En “Recuperar” se abre Déjà Dup. Haz clic allí en “Restaurar”.
+- **Equipo nuevo:** Recupera primero tus archivos y activa la copia después.
+
+## Programas
+<!-- programme -->
+
+- **Marcar:** El programa se instala y se prepara.
+- **Desmarcar:** Wichtel pregunta antes. Después desaparecen el programa, la sesión y todos los archivos locales. Lo que hay en tu cuenta del proveedor se conserva.
+- **Desplegar una fila:** Ahí decides si un programa se inicia con el sistema.
+
+Cuando se instala o se borra algo, Ubuntu pide tu contraseña.
+
+### Aplicaciones web
+
+Para Muse, Gemini, Drive y WhatsApp no hay programas oficiales para Linux. Por eso Wichtel abre las páginas auténticas de los proveedores en una ventana propia de Google Chrome. Cada aplicación web tiene su propia sesión y no ve nada de las otras ni de tu navegador.
+
+### Claude
+
+Viene directamente de la fuente de paquetes de Anthropic. Tu carpeta “Claude” con archivos de trabajo siempre se conserva al quitarlo.
+
+## IA local
+<!-- prozessor -->
+
+Es Gemma 4 de Google como paquete listo de Ubuntu. Funciona por completo en tu equipo. Tus preguntas no van a internet.
+
+- **Lo que necesitas:** al menos 8 GB de memoria, mejor 16, y 15 GB de espacio libre. Se descargan unos 7 GB.
+- **Velocidad:** Sin una buena tarjeta gráfica escribe despacio. Va más rápido si en el chat desactivas “Thinking on”.
+- **Solo cuando hace falta:** Arranca con su ventana y termina cuando nadie la necesita. Con “Mantener siempre lista” funciona siempre y ocupa unos 5 GB de memoria.
+- **Idioma:** Los textos de la página del chat están en inglés. Las respuestas llegan en el idioma en el que escribes.
+
+Una IA puede equivocarse. Comprueba las respuestas importantes.
+
+## Papeles
+<!-- dokument -->
+
+Con la IA local, Wichtel lee facturas, recibos, contratos y cartas y propone nombres y carpetas adecuados. Por ejemplo, “scan_0042.pdf” pasa a ser “2026-03-14 Aguas de Villaejemplo Factura 84,81 EUR.pdf”. Los papeles pueden estar en cualquier idioma.
+
+1. En “General”, abre la fila “Papeles”.
+2. Haz clic en “Leer ahora”. Tarda alrededor de medio minuto por archivo.
+3. Mira las propuestas. Despliega una fila para cambiar el nombre o la carpeta.
+4. Haz clic en “Archivar … papeles”.
+
+Solo se mueve lo que está marcado, y nunca se sobrescribe nada. Con “Devolver” un archivo vuelve a su sitio. Si pone “Compruébalo”, Wichtel no estaba seguro.
+
+Normalmente lee la carpeta “Descargas” y archiva en “Documentos”, en “Archivados”. Las dos se cambian abajo en la ventana. Ahí también activas que lea archivos nuevos cada noche.
+
+## Archivos de Word como PDF
+<!-- dokument -->
+
+- **Doble clic:** Abre un archivo de Word como PDF. Se guarda allí con “Guardar como”.
+- **Clic derecho, luego “Scripts” y “Guardar como PDF”:** Deja el PDF junto al original. También funciona con Excel y PowerPoint.
+
+El original no cambia.
+
+## Si algo falla
+<!-- lupe -->
+
+### Algo no funciona bien
+
+Ejecuta otra vez la orden de instalación. Lo revisa todo y repara lo que falta. Tus ajustes se conservan. La encuentras en la página de Wichtel en GitHub.
+
+### Resumen en el terminal
+
+```
+systempflege-status
+```
+
+### Qué pasó en la última actualización
+
+```
+journalctl -u systempflege-update -n 100
+```
+
+### Falta el icono en la barra
+
+Abre Wichtel una vez desde el menú de aplicaciones. En “General” debe estar activado “Iniciar Wichtel con el sistema”.
+
+### No se encuentra una impresora
+
+Activa “Buscar impresoras en la red” en “General”.
+
+### Un dispositivo de casa ya no llega a este equipo
+
+Entonces lo bloquea el cortafuegos. Para carpetas compartidas, esta orden abre la puerta:
+
+```
+sudo ufw allow samba
+```
+
+### Ver otra vez la selección del principio
+
+```
+bash /usr/local/share/systempflege/installieren.sh --auswahl
+```
+
+### Avisar de un error
+
+Describe en pocas palabras lo que has hecho y lo que ha pasado. La página para eso se abre en “Ayuda”. Los registros en `~/.local/state/systempflege` contienen tu nombre de usuario y el nombre de tu equipo. Borra esos datos antes de publicar algo.
+
+## Ajustes avanzados
+<!-- zahnrad -->
+
+Casi todo se ajusta en la ventana. El resto está en el archivo `/etc/systempflege.conf`. Las palabras que contiene son alemanas: `ja` significa sí, `nein` significa no. Después de un cambio, ejecuta otra vez la orden de instalación.
+
+- `NEUSTART_UHRZEIT`: a qué hora se reinicia de noche, normalmente `04:30`
+- `BILDSCHIRM_AUS`: a los cuántos minutos se apaga la pantalla, normalmente `10`, con `0` nunca
+- `AUTO_ANMELDUNG`: con `ja` entras sin contraseña al encender, pero también cualquier otra persona
+- `BLUETOOTH`: con `nein` el servicio Bluetooth está desactivado
+- `ZUSATZ_QUELLEN`: otras fuentes de paquetes ajenas que deben actualizarse solas
+
+## Lo que Wichtel cambia en Ubuntu
+<!-- zeilen -->
+
+Si quitas Wichtel, deshace todo esto. Solo el cortafuegos sigue activo.
+
+- **Actualizaciones:** Wichtel se encarga del horario de Ubuntu para que nada se haga dos veces. Las instala el propio programa de Ubuntu, `unattended-upgrades`.
+- **Cortafuegos:** Bloqueado desde fuera. Lo que ya se usaba al instalar sigue abierto.
+- **Núcleo y red:** refuerzo moderado, protocolos de red poco usados bloqueados.
+- **SSH, si existe:** sin acceso como root, cuatro intentos como máximo.
+- **Registros:** 300 MB como máximo.
+- **Informes a Ubuntu:** los informes de fallos, las estadísticas de uso y la publicidad en el terminal están desactivados.
+- **Memoria:** Si no hay archivo de intercambio, Wichtel prepara una memoria comprimida.
+- **Permitido sin contraseña:** solo cambiar el modo de energía, encender y apagar la IA local e iniciar una revisión. Todo lo demás necesita tu contraseña.
+
+### Desactivar lo innecesario
+
+Si está activado, descansan: la espera a la red al arrancar, el índice de búsqueda de manuales y archivos, los avisos de actualización de Ubuntu, el acceso remoto al escritorio, la medición del rendimiento, los registros dobles y la red móvil si no hay módem. En tu sesión descansan también la gestión de software y la ubicación. Seguirás encontrando los archivos por su nombre, pero no por su contenido. Los avisos del calendario se quedan si usas el calendario. Si lo desactivas, todo vuelve a funcionar como viene en Ubuntu.
+
+## Tus datos
+<!-- schloss -->
+
+Wichtel no recopila nada sobre ti. No hay cuenta, ni estadísticas, ni servidor propio.
+
+Solo se conecta hacia fuera para esto:
+
+- **Actualizaciones** de Ubuntu, Snap, Flatpak, Anthropic y Google
+- **Base de datos de virus** de ClamAV
+- **GitHub**, una vez por semana, para ver si hay una versión nueva
+- **Google Drive**, si haces ahí tus copias
+- **Iconos de las aplicaciones web**, una vez al instalar, de Google y los proveedores
+
+Para Claude, Gemini, Muse, Drive y WhatsApp valen las reglas de sus proveedores.
+
+## Quitar Wichtel
+<!-- papierkorb -->
+
+En la ayuda, haz clic abajo del todo en “Quitar Wichtel”. O en el terminal:
+
+```
+systempflege-entfernen
+```
+
+- **Se conserva:** tus archivos, las copias existentes, los papeles archivados, el cortafuegos y las actualizaciones de seguridad de Ubuntu
+- **Sigue funcionando:** la copia en Google Drive, si está activada. Se desactiva en Déjà Dup
+- **También se quita:** el antivirus, la IA local y el programa para archivos de Word
+- **También se queda:** algunas piezas pequeñas de Ubuntu como Déjà Dup y git. Por sí solas no hacen nada
+- **Tú eliges:** Claude y las aplicaciones web. En el terminal se quitan con `--mit-programmen`

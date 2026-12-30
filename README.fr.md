@@ -1,0 +1,87 @@
+<p align="center"><img src="bilder/fr/wichtel.png" width="960" alt="Trois fenêtres de Wichtel : l'accueil, l'aperçu et la page Protection en style sombre"></p>
+
+<p align="center"><a href="README.md">English</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <b>Français</b></p>
+
+# Wichtel
+
+**Le bon lutin pour ton ordinateur Ubuntu.** Il installe les mises à jour, protège, sauvegarde et aide quand tu as besoin de quelque chose. Tu l’installes une fois, puis tu l’oublies. Dans les contes allemands, un Wichtel est un petit lutin qui aide à la maison.
+
+- **À jour :** Ubuntu, snaps, Flatpaks, Claude et Chrome dans leur dernière version, sans un clic
+- **Protégé :** pare-feu, antivirus, huit vérifications par jour et un gardien qui prévient si quelque chose s’installe en cachette
+- **Sauvegardé :** tes dossiers sur un disque externe ou chiffrés dans Google Drive, avec les anciennes versions
+- **Serviable :** appuie sur Super + W et écris avec des mots simples ce que tu veux
+
+Pas de compte, pas de statistiques, aucune connaissance du terminal. Gratuit pour tout ce qui n’est pas commercial. Parle français, anglais, allemand et espagnol.
+
+## Installer
+
+Il te faut Ubuntu 24.04 ou plus récent. Ouvre un terminal (Ctrl + Alt + T), colle cette ligne et appuie sur Entrée :
+
+```bash
+bash <(wget -qO- https://raw.githubusercontent.com/florianbottermann-noga/systempflege_ubuntu/main/installieren.sh)
+```
+
+Le terminal demande une fois ton mot de passe. Ensuite, une fenêtre s’ouvre où tu choisis ce que Wichtel doit faire. Rien n’est modifié tant que tu n’as pas cliqué sur « Enregistrer et démarrer ».
+
+Tu veux savoir avant ce qui se passe ? Lis [Ce que Wichtel change dans Ubuntu](hilfe/fr.md#ce-que-wichtel-change-dans-ubuntu). Tout le code est ouvert ici.
+
+**Mettre à jour :** Wichtel te prévient quand il y a une nouvelle version. Un clic suffit. La même commande que ci-dessus marche aussi.
+
+**Supprimer :** Clique sur « Supprimer Wichtel », tout en bas de l’aide. Ensuite, les réglages d’Ubuntu s’appliquent à nouveau.
+
+## Demande à Wichtel
+
+![Demande à Wichtel : écrire, confirmer, terminé](bilder/fr/frag-wichtel.gif)
+
+| Tu écris | Wichtel fait |
+|---|---|
+| « économiser la batterie » | passe en économie d’énergie |
+| « mode sombre », « luminosité 40 % », « coupe le son » | le règle |
+| « où est mon bail » | trouve le fichier |
+| « rappelle-moi dans 20 minutes de regarder les pâtes » | te prévient à temps |
+| « fais une sauvegarde », « cherche des virus » | s’y met |
+| « tout va bien ? » | montre comment va l’ordinateur |
+
+Avant de changer quelque chose, il demande. Par ce moyen, il ne peut pas supprimer, installer, payer, envoyer des messages ni désactiver la protection.
+
+## IA locale, si tu veux
+
+Avec une coche, tu ajoutes Gemma 4, un modèle de langage qui tourne entièrement sur ton ordinateur. Wichtel comprend alors aussi les phrases compliquées et lit les factures, contrats et lettres. `scan_0042.pdf` devient la proposition `2026-03-14 Eaux de Villemodèle Facture 84,81 EUR.pdf` dans le bon dossier. Rien n’est classé sans ton accord.
+
+![Propositions de noms et de dossiers, avec des coches pour confirmer](bilder/fr/belege.png)
+
+## Ce qu’il y a d’autre
+
+- **Des programmes en une coche**, à installer et à supprimer sans restes : Claude, Meta Muse, Google Gemini, Google Drive, WhatsApp Web, antivirus
+- **Trois modes d’énergie :** performances maximales, équilibré, économie d’énergie
+- **Les fichiers Word** s’ouvrent en PDF avec un double-clic
+- **Batterie ménagée :** charge seulement jusqu’à 80 % si le portable le permet
+- **Léger :** Wichtel ne travaille que s’il y a quelque chose à faire. Pas d’antivirus qui tourne en permanence et ralentit tout
+
+Tout est expliqué dans l’[aide](hilfe/fr.md), brièvement et avec des mots simples.
+
+## Puis-je lui faire confiance ?
+
+- **Ouvert :** Tu peux lire chaque ligne. Ce sont des scripts en Bash et Python, rien n’est précompilé ou caché. Les commentaires dans le code sont en allemand.
+- **Seulement des sources vérifiées :** Les programmes viennent d’Ubuntu ou directement de l’éditeur, avec une clé vérifiée.
+- **Peu de droits :** Tout ce qui est important demande ton mot de passe. La fenêtre ne peut lancer qu’une seule commande d’administration, et celle-ci ne connaît que des mots fixes.
+- **Pas de données :** Wichtel n’a pas de serveur à lui. À quoi il se connecte est indiqué sous [Tes données](hilfe/fr.md#tes-données).
+- **Réversible :** Quand tu le supprimes, il annule ses modifications.
+
+Tu as trouvé une faille de sécurité ? Signale-la ainsi : [SECURITY.md](SECURITY.md)
+
+## Bon à savoir
+
+- **Testé** avec Ubuntu 24.04 et 26.04 et le bureau GNOME normal. L’IA locale n’a été testée que sur 24.04 pour l’instant. Kubuntu et d’autres variantes sont prévues, mais pas encore vérifiées.
+- **Langues :** Les commandes et les fichiers de réglages gardent leurs noms allemands. Les textes français, anglais et espagnols n’ont pas encore été relus par des personnes dont c’est la langue maternelle. Les corrections sont les bienvenues, voir [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Ta propre sauvegarde :** Aucun programme ne remplace une copie de tes fichiers les plus importants à un deuxième endroit.
+
+## Participer
+
+Les [bugs et les idées](https://github.com/florianbottermann-noga/systempflege_ubuntu/issues) sont les bienvenus, le code aussi. La marche à suivre est dans [CONTRIBUTING.md](CONTRIBUTING.md). Ce qui a changé est dans [CHANGELOG.md](CHANGELOG.md).
+
+## Licence
+
+Wichtel est sous la [PolyForm Noncommercial License 1.0.0](LICENSE.md). En privé, dans les écoles, les administrations et les associations à but non lucratif, tu peux l’utiliser, le modifier et le partager gratuitement. Pour un usage commercial, il te faut une autorisation écrite. Les logiciels tiers et les marques se trouvent dans [hilfe/dritte.fr.md](hilfe/dritte.fr.md).
+
+Wichtel est un projet indépendant et n’appartient pas à Canonical, Anthropic, Google ou Meta. Il a été créé avec l’aide de Claude (Anthropic).

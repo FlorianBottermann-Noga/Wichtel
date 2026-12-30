@@ -1,0 +1,306 @@
+# Help for Wichtel
+
+You will find this page in Wichtel, too: click the question mark at the top left or press F1.
+
+## First steps
+<!-- einschalten -->
+
+Wichtel sits as a small icon in the panel. Click it, then click “Open Wichtel”. You will also find him in the app menu. A Wichtel is a small, helpful house gnome in German tales.
+
+- **General:** Shows whether everything is fine. This is also where you set the energy mode.
+- **Apps:** Ticking a box installs an app, unticking it deletes the app.
+- **Protection:** Shows how well the computer is protected and what is still missing.
+- **Backup:** Sets which folders are copied and where to.
+
+The X only closes the window. Updates, protection and backups keep running, even without window and icon. To remove the icon, right-click it and choose “Quit”. It is back after your next login.
+
+### Language
+
+Wichtel speaks English, German, Spanish and French. He follows the language of Ubuntu. You can choose another one under “General” in the row “Language”. After that he also understands your sentences in that language.
+
+### What you have to do yourself once
+
+- **Google Drive:** If you want to back up there, log in once on the page “Backup” and set a password.
+- **Web apps:** For Gemini, Drive, Muse and WhatsApp you log in once in each window.
+- **Panel at the bottom:** If you turned it on, clock and icons only move down after your next login.
+
+## Ask Wichtel
+<!-- gespraech -->
+
+Press **Super + W**. Super is the key with the Windows logo. Type what you want and press Enter. For example:
+
+- **Energy:** “save battery” or “full power”
+- **Screen and sound:** “make it dark”, “brightness 40%”, “mute”
+- **Quiet:** “do not disturb”, “lock the screen”
+- **Open:** “open Firefox”, “add a printer”
+- **Find:** “where is my lease”
+- **Remind:** “remind me in 20 minutes to check the pasta”, “wake me at 7”
+- **Check:** “is everything ok?”, “what is taking up my space”
+- **Care:** “make a backup”, “check for viruses”
+
+Wichtel asks before anything changes. Pressing Enter again means yes.
+
+### What Wichtel does not do
+
+He deletes nothing, installs nothing, sends nothing, pays for nothing and never turns off the protection. That is also true when the local AI helps.
+
+### With the local AI
+
+Wichtel understands common sentences right away. For complicated ones you can turn on the local AI under “Apps”. Its first answer can take a minute. It does not always get everything right, that is why Wichtel asks back.
+
+## Updates
+<!-- neu-laden -->
+
+Every six hours Wichtel checks for new versions and installs them: for Ubuntu, for snaps and Flatpaks, for Claude and for Chrome. On battery he waits until it is at least 40% full.
+
+- **Restart:** Some updates only take effect after a restart. It happens at 4:30 at night, and only if it is needed. If someone is using the computer or a backup is running, he waits until the next night. Always save your work before you leave anyway. You can turn this off under “General”.
+- **New Ubuntu version:** You always start the upgrade yourself, for example from 24.04 to 26.04. Wichtel only tells you. Run the install command once more afterwards, then everything fits together again.
+- **Firmware:** Here, too, you only get a message.
+- **Wichtel himself:** Once a week he looks on GitHub. If there is a new version, you will see it under “General” with the button “Update”.
+
+If you turn off “Update all the time”, Ubuntu still installs its security updates.
+
+### Ubuntu Pro
+
+Ubuntu Pro is free for private use and extends the security updates to many more programs. You need an Ubuntu account for it. To turn it on later, use the terminal:
+
+```
+sudo pro attach
+```
+
+## Energy and screen
+<!-- blitz -->
+
+### Full power
+
+The processor runs at full strength. The screen stays on, the computer never falls asleep and never restarts by itself.
+
+### Balanced
+
+Power when needed. The screen turns off after 10 minutes, the computer keeps running. A closed laptop stays on as well.
+
+### Save energy
+
+The processor is slowed down. The screen turns off after 3 minutes. On battery the computer falls asleep after 15 minutes, plugged in after 30. While it sleeps, updates and backups pause. They are done later.
+
+### Good to know
+
+- **Screen lock:** It is off at first. Anyone who gets to your computer can then use it. If it is not only at your home, turn on automatic locking under “General”. You can always lock by hand with Super + L.
+- **Battery:** If the laptop can do it, it only charges up to 80%. That makes the battery last longer.
+- **Battery almost empty:** In every mode the computer then shuts down cleanly, so that nothing gets lost.
+
+## Protection
+<!-- schild -->
+
+Once a day Wichtel checks how well the computer is protected.
+
+- **Firewall:** Keeps other devices on the network out. If it is off, one click turns it on.
+- **Updates:** Close known gaps. This is the most important protection of all.
+- **Virus protection:** Checks whether the virus database is up to date and whether something was found.
+- **App isolation:** Ubuntu limits what apps may do. This should always be on.
+- **Remote access:** Shows whether someone can log in over the network.
+- **Login:** Warns about accounts without a password and about other accounts with full rights.
+- **Safe startup:** Only verified software starts when you turn the computer on. You turn this on in the UEFI settings of the computer.
+- **Encryption:** Makes the disk unreadable for thieves. This only works when installing Ubuntu. For laptops it is well worth it.
+
+### New on this computer
+
+Malware wants to survive a restart and secretly signs itself in for that. Wichtel reports what is new and does not come from an installed package. If you have just installed something yourself, that is usually the reason. If not, look at the file or ask someone who knows about computers.
+
+### How often to look for viruses
+
+- **Every day:** new files every night, everything once a week
+- **Every week:** everything once a week at night
+- **Every month:** everything once a month at night
+- **By hand:** only with “Scan now”
+
+The scan runs in the background and only takes what is left over. If memory or battery are short, it waits for the next night.
+
+## Viruses found
+<!-- achtung -->
+
+Don’t panic. Wichtel deletes nothing by himself, because sometimes it is a false alarm. On Linux it is often Windows viruses in old attachments or downloads, which cannot even run here.
+
+1. Look which file is meant:
+
+```
+cat /var/lib/systempflege/virenfunde.txt
+```
+
+2. Do not open the file.
+3. If you do not need it, delete it and empty the trash.
+4. If you think it is harmless, upload it to [VirusTotal](https://www.virustotal.com/). Many scanners check it there at once. Never upload anything private, others can see it.
+5. Then click “Scan now” on the page “Protection”.
+
+## Backup
+<!-- archiv -->
+
+A good backup is not on the same disk as your files. Wichtel can do both:
+
+- **Google Drive:** Encrypted, with older versions going back at least 90 days. Wichtel uses Déjà Dup for this, the backup app of Ubuntu.
+- **Your own folder:** A normal copy, best on an external disk. Whatever you change or delete stays for 90 days under “Earlier versions”.
+
+**Write down the password for the Google backup.** Without it nobody can get to the backup, not even you. Wichtel does not know it.
+
+If the external disk is not connected, nothing happens. When you plug it in, Wichtel makes up for a due backup within an hour. If the last backup is more than a week overdue, he tells you.
+
+### Getting files back
+
+- **From your own folder:** Under “Restore” the folder opens in the file manager. Copy out what you need.
+- **From Google Drive:** Under “Restore” Déjà Dup opens. Click “Restore” there.
+- **New computer:** Get your files back first and only then turn on the backup.
+
+## Apps
+<!-- programme -->
+
+- **Tick a box:** The app is installed and set up.
+- **Untick a box:** Wichtel asks first. After that the app, the login and all local files are gone. Whatever is in your account with the provider stays.
+- **Unfold a row:** There you set whether an app starts with the system.
+
+Wherever something is installed or deleted, Ubuntu asks for your password.
+
+### Web apps
+
+There are no official Linux apps for Muse, Gemini, Drive and WhatsApp. That is why Wichtel opens the real pages of the providers in a window of Google Chrome. Every web app has its own login and sees nothing of the others or of your browser.
+
+### Claude
+
+Comes directly from the package source of Anthropic. Your folder “Claude” with work files always stays when you remove the app.
+
+## Local AI
+<!-- prozessor -->
+
+This is Gemma 4 by Google as a ready-made package from Ubuntu. It runs entirely on your computer. Your questions do not go to the internet.
+
+- **What you need:** at least 8 GB of memory, better 16, and 15 GB of free disk space. The download is about 7 GB.
+- **Speed:** Without a strong graphics card it writes slowly. It gets faster if you turn off “Thinking on” in the chat.
+- **Only when needed:** It starts with its window and stops when nobody needs it any more. With “Always keep ready” it runs all the time and uses about 5 GB of memory.
+- **Language:** The labels on the chat page are English. You get answers in the language you write in.
+
+An AI can be wrong. Double-check important answers.
+
+## Paperwork
+<!-- dokument -->
+
+With the local AI, Wichtel reads invoices, receipts, contracts and letters and suggests fitting names and folders. For example, “scan_0042.pdf” becomes “2026-03-14 Sample City Power Invoice 84.81 EUR.pdf”. The papers can be in any language.
+
+1. Under “General”, open the row “Paperwork”.
+2. Click “Read now”. This takes about half a minute per file.
+3. Look at the suggestions. Unfold a row to change the name or the folder.
+4. Click “File … documents”.
+
+Only ticked files are moved, and nothing is ever overwritten. “Put back” returns a file to its old place. If you see “Please check”, Wichtel was not sure.
+
+Normally he reads the folder “Downloads” and files under “Documents” in “Filed”. You can change both at the bottom of the window. There you can also have him read new files every night.
+
+## Word files as PDF
+<!-- dokument -->
+
+- **Double-click:** Opens a Word file as PDF. Save it there with “Save As”.
+- **Right-click, then “Scripts” and “Save as PDF”:** Puts the PDF next to the original. This also works with Excel and PowerPoint.
+
+The original stays unchanged.
+
+## If something is stuck
+<!-- lupe -->
+
+### Something does not work properly
+
+Run the install command once more. It checks everything and repairs what is missing. Your settings stay. You will find it on the GitHub page of Wichtel.
+
+### Overview in the terminal
+
+```
+systempflege-status
+```
+
+### What happened during the last update
+
+```
+journalctl -u systempflege-update -n 100
+```
+
+### The icon in the panel is missing
+
+Open Wichtel once from the app menu. Under “General”, “Start Wichtel with the system” has to be on.
+
+### A printer is not found
+
+Turn on “Find printers on the network” under “General”.
+
+### A device in the house can no longer reach this computer
+
+Then the firewall is blocking it. For shared folders this command opens the door:
+
+```
+sudo ufw allow samba
+```
+
+### See the selection from the beginning again
+
+```
+bash /usr/local/share/systempflege/installieren.sh --auswahl
+```
+
+### Report a bug
+
+Describe briefly what you did and what happened. You open the page for that under “Help”. The logs in `~/.local/state/systempflege` contain your user name and the name of your computer. Delete such details before you publish anything.
+
+## Settings for advanced users
+<!-- zahnrad -->
+
+You set almost everything in the window. The rest is in the file `/etc/systempflege.conf`. The words in it are German: `ja` means yes, `nein` means no. Run the install command once more after a change.
+
+- `NEUSTART_UHRZEIT`: when to restart at night, normally `04:30`
+- `BILDSCHIRM_AUS`: after how many minutes the screen turns off, normally `10`, with `0` never
+- `AUTO_ANMELDUNG`: with `ja` you are logged in without a password after startup, but so is everyone else
+- `BLUETOOTH`: with `nein` the Bluetooth service is off
+- `ZUSATZ_QUELLEN`: more third-party package sources to update automatically
+
+## What Wichtel changes in Ubuntu
+<!-- zeilen -->
+
+If you remove Wichtel, he takes all of this back. Only the firewall stays on.
+
+- **Updates:** Wichtel takes over the schedule of Ubuntu, so that nothing runs twice. Ubuntu’s own program `unattended-upgrades` does the installing.
+- **Firewall:** Blocked from outside. What was already in use during setup stays open.
+- **Kernel and network:** moderate hardening, rare network protocols blocked.
+- **SSH, if present:** no login as root, four attempts at most.
+- **Logs:** 300 MB at most.
+- **Reports to Ubuntu:** crash reports, usage statistics and ads in the terminal are off.
+- **Memory:** If there is no swap file, Wichtel sets up a compressed buffer.
+- **Allowed without a password:** only switching the energy mode, turning the local AI on and off and starting a scan. Everything else needs your password.
+
+### Turn off what is not needed
+
+If this switch is on, the following rests: waiting for the network at startup, search index for manuals and files, update reminders of Ubuntu, remote access to the desktop, performance measuring, double logs and the support for mobile networks if there is no modem. In your session, software management and location rest as well. You will still find files by their name, but no longer by their content. Calendar reminders stay if you use the calendar. If you turn the switch off, everything runs again as Ubuntu ships it.
+
+## Your data
+<!-- schloss -->
+
+Wichtel collects nothing about you. There is no account, no statistics and no server of his own.
+
+He only connects to the outside for this:
+
+- **Updates** from Ubuntu, Snap, Flatpak, Anthropic and Google
+- **Virus database** of ClamAV
+- **GitHub**, once a week, to look for a new version
+- **Google Drive**, if you back up there
+- **Icons of the web apps**, once during setup, from Google and the providers
+
+For Claude, Gemini, Muse, Drive and WhatsApp the rules of the providers apply.
+
+## Remove Wichtel
+<!-- papierkorb -->
+
+In the help, click “Remove Wichtel” at the very bottom. Or in the terminal:
+
+```
+systempflege-entfernen
+```
+
+- **Stays:** your files, existing backups, filed paperwork, the firewall and the security updates of Ubuntu
+- **Keeps running:** the backup to Google Drive, if turned on. You can turn it off in Déjà Dup
+- **Goes as well:** virus scanner, local AI and the app for Word files
+- **Also stays:** a few small parts from Ubuntu such as Déjà Dup and git. They do nothing by themselves
+- **Your choice:** Claude and the web apps. In the terminal they go with `--mit-programmen`

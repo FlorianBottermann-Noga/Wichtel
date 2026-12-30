@@ -3,8 +3,14 @@
 <policyconfig>
   <!-- Erlaubt dem Fenster nur den einen Verwaltungsbefehl, und nur nach Passwortabfrage -->
   <action id="de.systempflege.verwalten">
-    <description>Programme und Updates verwalten</description>
-    <message>@NAME@ möchte Programme oder Updates auf diesem Rechner ändern</message>
+    <description>Manage apps and updates</description>
+    <description xml:lang="de">Programme und Updates verwalten</description>
+    <description xml:lang="es">Gestionar programas y actualizaciones</description>
+    <description xml:lang="fr">Gérer les programmes et les mises à jour</description>
+    <message>Wichtel wants to change apps or updates on this computer</message>
+    <message xml:lang="de">Wichtel möchte Programme oder Updates auf diesem Rechner ändern</message>
+    <message xml:lang="es">Wichtel quiere cambiar programas o actualizaciones en este equipo</message>
+    <message xml:lang="fr">Wichtel veut modifier des programmes ou des mises à jour sur cet ordinateur</message>
     <icon_name>de.systempflege.Zeichen-symbolic</icon_name>
     <defaults>
       <allow_any>auth_admin</allow_any>

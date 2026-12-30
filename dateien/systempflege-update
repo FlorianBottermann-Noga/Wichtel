@@ -10,10 +10,10 @@ NEUSTART_UHRZEIT="${NEUSTART_UHRZEIT:-04:30}"
 mkdir -p "$STAND"
 
 exec 9>/run/systempflege-update.lock
-flock -n 9 || { echo "Läuft bereits."; exit 0; }
+flock -n 9 || { sag "Läuft bereits."; exit 0; }
 
-log()    { echo "[$(date '+%F %T')] $*"; }
-status() { printf '%s  %s\n' "$(date '+%F %T')" "$*" > "$STAND/letzter-lauf"; }
+log()    { echo "[$(date '+%F %T')] $(t "$@")"; }
+status() { printf '%s  %s\n' "$(date '+%F %T')" "$*" > "$STAND/letzter-lauf"; }      # feste Wörter, das Fenster macht daraus einen Satz
 
 # --- Geplanter Neustart (systempflege-update --neustart, nachts um NEUSTART_UHRZEIT) ---------------------------
 untaetig() { # sitzt niemand davor? Letzte Eingabe vor mehr als 15 Minuten. Weiß die Oberfläche es nicht, gilt ja
@@ -28,12 +28,12 @@ if [ "${1:-}" = --neustart ]; then
   exec systemctl reboot --check-inhibitors=yes      # nicht mitten in einer Sicherung, dann eben in der nächsten Nacht
 fi
 
-strom_ok 40 || { log "Akku unter 40 %, Update verschoben."; status "verschoben (Akku unter 40 %)"; exit 0; }
+strom_ok 40 || { log "Akku unter 40 %, Update verschoben."; status "verschoben akku"; exit 0; }
 
 # --- Netz abwarten ---------------------------------------------------------
 for _ in $(seq 1 30); do curl -s -m 5 -o /dev/null https://changelogs.ubuntu.com && break; sleep 10; done
 if ! curl -s -m 10 -o /dev/null https://changelogs.ubuntu.com; then
-  log "Kein Netz, nächster Versuch in ein paar Stunden."; status "übersprungen (kein Netz)"; exit 0
+  log "Kein Netz, nächster Versuch in ein paar Stunden."; status "verschoben netz"; exit 0
 fi
 
 # --- Pakete ------------------------------------------------------------------
@@ -46,7 +46,7 @@ if unattended-upgrade -v; then
   log "Paketupdate erfolgreich."
 else
   pakete_ok=nein
-  melde critical "Systemupdate fehlgeschlagen" "Details: journalctl -u systempflege-update -n 80"
+  melde critical "$(t "Systemupdate fehlgeschlagen")" "$(t "Mehr dazu im Terminal: %s" "journalctl -u systempflege-update -n 80")"
 fi
 
 # --- Aufräumen (keine Altlasten) -------------------------------------------
@@ -55,7 +55,7 @@ if [ "$pakete_ok" = ja ]; then
   "${APT[@]}" autoclean >/dev/null 2>&1
   # Reste deinstallierter Pakete (Status rc) vollständig entfernen
   rc=$(dpkg -l | awk '/^rc/{print $2}')
-  [ -n "$rc" ] && { "${APT[@]}" purge $rc >/dev/null 2>&1 && log "Konfigurationsreste entfernt: $(echo $rc)"; }
+  [ -n "$rc" ] && { "${APT[@]}" purge $rc >/dev/null 2>&1 && log "Konfigurationsreste entfernt: %s" "$(echo $rc)"; }
 fi
 
 # --- Snaps (Firefox u. a.) sofort statt irgendwann --------------------------
@@ -80,7 +80,7 @@ fi
 if command -v fwupdmgr >/dev/null; then
   fwupdmgr refresh --force >/dev/null 2>&1 || true
   if fwupdmgr get-updates --json 2>/dev/null | grep -q '"Releases"'; then
-    melde normal "Firmware-Update verfügbar" "Einspielen mit: fwupdmgr update (Netzteil anschließen)"
+    melde normal "$(t "Firmware-Update verfügbar")" "$(t "Einspielen im Terminal: %s. Vorher das Netzteil anschließen." "fwupdmgr update")"
   fi
 fi
 
@@ -90,26 +90,26 @@ if command -v do-release-upgrade >/dev/null && [ -z "$(find "$STAND/release-chec
   neu=$(do-release-upgrade -c 2>/dev/null | grep -oE "[0-9]{2}\.[0-9]{2}(\.[0-9])?( LTS)?" | head -1)
   if [ -n "$neu" ] && [ "$(cat "$STAND/release-gemeldet" 2>/dev/null)" != "$neu" ]; then
     echo "$neu" > "$STAND/release-gemeldet"
-    dazu=""; [ "$(. /etc/os-release; echo "$VERSION_ID")" = 24.04 ] && dazu="Kein Grund zur Eile: 24.04 bekommt bis 2029 Updates, und ab 26.04 fehlt Google Drive im Dateimanager. "
-    melde normal "Ubuntu $neu verfügbar" "${dazu}Umstieg im Terminal: sudo do-release-upgrade. Vorher Daten sichern."
+    dazu=""; [ "$(. /etc/os-release; echo "$VERSION_ID")" = 24.04 ] && dazu="$(t "Kein Grund zur Eile: 24.04 bekommt bis 2029 Updates, und ab 26.04 fehlt Google Drive im Dateimanager.") "
+    melde normal "$(t "Ubuntu %s ist da" "$neu")" "$dazu$(t "Umstieg im Terminal: %s. Vorher Daten sichern." "sudo do-release-upgrade")"
   fi
 fi
 
 # --- Neustart nötig? ---------------------------------------------------------
 if [ -f /var/run/reboot-required ]; then
   grund=$(sort -u /var/run/reboot-required.pkgs 2>/dev/null | head -4 | paste -sd' ')
-  echo "${grund:-Systemkern/Bibliotheken}" > "$STAND/neustart-noetig"
+  echo "${grund:-ja}" > "$STAND/neustart-noetig"; grund="${grund:-$(t "Systemupdate")}"
   if [ "$(cat "$STAND/energie-modus" 2>/dev/null)" = leistung ]; then
     # Maximale Leistung heißt: nie von selbst neu starten. Einmal am Tag daran erinnern.
     if [ -z "$(find "$STAND/neustart-erinnert" -mmin -1380 2>/dev/null)" ]; then
       touch "$STAND/neustart-erinnert"
-      melde normal "Neustart steht aus" "Grund: ${grund:-Systemupdate}. Im Modus „Maximale Leistung“ startet der Rechner nicht von selbst neu, bitte bei Gelegenheit selbst neu starten."
+      melde normal "$(t "Ein Neustart steht an")" "$(t "Grund: %s. Im Modus „Maximale Leistung“ startet der Rechner nicht von selbst neu. Bitte bei Gelegenheit neu starten." "$grund")"
     fi
   elif [ "$AUTO_NEUSTART" = nachts ] && ! systemctl is-active -q systempflege-neustart.timer; then
     systemd-run --quiet --unit=systempflege-neustart --on-calendar="*-*-* ${NEUSTART_UHRZEIT}:00" \
       --timer-property=AccuracySec=1min /usr/local/sbin/systempflege-update --neustart
-    melde normal "Neustart heute Nacht um $NEUSTART_UHRZEIT" \
-      "Grund: ${grund:-Systemupdate}. Bitte vorher speichern. Abschalten: in Wichtel unter „Allgemein“."
+    melde normal "$(t "Neustart heute Nacht um %s Uhr" "$NEUSTART_UHRZEIT")" \
+      "$(t "Grund: %s. Bitte vorher speichern. Abschalten geht in Wichtel unter „Allgemein“." "$grund")"
   fi
 else
   rm -f "$STAND/neustart-noetig"

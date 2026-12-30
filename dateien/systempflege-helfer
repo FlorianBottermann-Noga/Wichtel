@@ -27,6 +27,9 @@ import urllib.request
 from pathlib import Path
 
 sys.dont_write_bytecode = True
+sys.path.append("/usr/local/share/systempflege")          # dort liegt sprache.py nach der Installation
+from sprache import KENNUNG, N_, ORDNER, _, datum, gross, groesse, paar, wann
+
 HIER = Path(os.path.realpath(__file__)).parent
 HEIM = Path.home()
 ZUSTAND = Path(os.environ.get("XDG_STATE_HOME") or HEIM / ".local/state") / "systempflege"
@@ -65,14 +68,14 @@ def dbus(ziel, pfad, methode, *werte):
 
 def einstellung(schema, schluessel, wert):
     if rufe("gsettings", "set", schema, schluessel, wert).returncode:
-        raise Geht_nicht("Das kennt diese Oberfläche nicht.")
+        raise Geht_nicht(_("Das kennt diese Oberfläche nicht."))
 
 
 def tu_energiemodus(w):
-    if rufe("/usr/local/sbin/systempflege-energie", w).returncode:
-        raise Geht_nicht("Umschalten hat nicht geklappt. Bitte die Einrichtung erneut ausführen.")
+    if rufe("/usr/local/sbin/systempflege-energie", w).returncode not in (0, 10):       # 10: nur der Prozessor kennt den Modus nicht
+        raise Geht_nicht(_("Umschalten hat nicht geklappt. Bitte die Einrichtung erneut ausführen."))
     rufe(str(HIER / "systempflege-desktop"))
-    return f"{ENERGIE[w]} ist eingeschaltet."
+    return _("Energiemodus „{}“ ist eingeschaltet.").format(_(ENERGIE[w]))
 
 
 def tu_dunkel(w):
@@ -81,7 +84,7 @@ def tu_dunkel(w):
     thema = rufe("gsettings", "get", schema, "gtk-theme").stdout.strip().strip("'")
     if thema.startswith("Yaru"):            # Ubuntus eigenes Design hat für hell und dunkel je einen Namen
         einstellung(schema, "gtk-theme", thema.removesuffix("-dark") + ("-dark" if w == "an" else ""))
-    return "Das dunkle Design ist an." if w == "an" else "Das helle Design ist an."
+    return _("Das dunkle Design ist an." if w == "an" else "Das helle Design ist an.")
 
 
 BILD = ("org.gnome.SettingsDaemon.Power", "/org/gnome/SettingsDaemon/Power")
@@ -91,39 +94,39 @@ def tu_helligkeit(w):
     eigenschaft = ("org.gnome.SettingsDaemon.Power.Screen", "Brightness")
     jetzt = re.search(r"-?\d+", dbus(*BILD, "org.freedesktop.DBus.Properties.Get", *eigenschaft).stdout)
     if not jetzt or int(jetzt[0]) < 0:
-        raise Geht_nicht("Dieser Bildschirm lässt sich nur am Gerät selbst regeln.")
+        raise Geht_nicht(_("Dieser Bildschirm lässt sich nur am Gerät selbst regeln."))
     neu = max(5, min(100, int(jetzt[0]) + int(w) if w[0] in "+-" else int(w)))         # nie ganz schwarz
     if dbus(*BILD, "org.freedesktop.DBus.Properties.Set", *eigenschaft, f"<int32 {neu}>").returncode:
-        raise Geht_nicht("Die Helligkeit ließ sich nicht ändern.")
-    return f"Die Helligkeit steht auf {neu} %."
+        raise Geht_nicht(_("Die Helligkeit ließ sich nicht ändern."))
+    return _("Die Helligkeit steht auf {} %.").format(neu)
 
 
 def tu_lautstaerke(w):
     ton = "@DEFAULT_AUDIO_SINK@"
     if w in ("aus", "0", "an"):
         rc = rufe("wpctl", "set-mute", ton, "0" if w == "an" else "1").returncode
-        text = "Der Ton ist an." if w == "an" else "Der Ton ist aus."
+        text = _("Der Ton ist an." if w == "an" else "Der Ton ist aus.")
     else:
         rufe("wpctl", "set-mute", ton, "0")
         rc = rufe("wpctl", "set-volume", "-l", "1.0", ton, f"{w.strip('+-')}%{w[0] if w[0] in '+-' else ''}").returncode
         stand = re.search(r"([\d.]+)", rufe("wpctl", "get-volume", ton).stdout)
-        text = f"Die Lautstärke steht auf {round(float(stand[1]) * 100)} %." if stand else "Die Lautstärke ist geändert."
+        text = _("Die Lautstärke steht auf {} %.").format(round(float(stand[1]) * 100)) if stand else _("Die Lautstärke ist geändert.")
     if rc:
-        raise Geht_nicht("Es ist kein Lautsprecher da.")
+        raise Geht_nicht(_("Es ist kein Lautsprecher da."))
     return text
 
 
 def tu_bluetooth(w):
     ziel, name = ("org.gnome.SettingsDaemon.Rfkill", "/org/gnome/SettingsDaemon/Rfkill"), "org.gnome.SettingsDaemon.Rfkill"
     if "true" not in dbus(*ziel, "org.freedesktop.DBus.Properties.Get", name, "BluetoothHasAirplaneMode").stdout:
-        raise Geht_nicht("Auf diesem Rechner ist kein Bluetooth da.")
+        raise Geht_nicht(_("Auf diesem Rechner ist kein Bluetooth da."))
     dbus(*ziel, "org.freedesktop.DBus.Properties.Set", name, "BluetoothAirplaneMode", f"<{'false' if w == 'an' else 'true'}>")
-    return f"Bluetooth ist {w}."
+    return _("Bluetooth ist an." if w == "an" else "Bluetooth ist aus.")
 
 
 def tu_nicht_stoeren(w):
     einstellung("org.gnome.desktop.notifications", "show-banners", "false" if w == "an" else "true")
-    return "Meldungen erscheinen nicht mehr. Du findest sie weiter unter der Uhr." if w == "an" else "Meldungen erscheinen wieder."
+    return _("Meldungen erscheinen nicht mehr. Du findest sie weiter unter der Uhr." if w == "an" else "Meldungen erscheinen wieder.")
 
 
 def alle_programme():
@@ -135,9 +138,7 @@ def programm_finden(name):
     """Das installierte Programm, das am besten zum Namen passt, oder None."""
     from gi.repository import Gio
     gesucht = einfach(name)
-    art = {"browser": "x-scheme-handler/https", "internet": "x-scheme-handler/https", "mail": "x-scheme-handler/mailto", "email": "x-scheme-handler/mailto",
-           "e mail": "x-scheme-handler/mailto", "mails": "x-scheme-handler/mailto", "emails": "x-scheme-handler/mailto",
-           "dateien": "inode/directory", "dateimanager": "inode/directory", "explorer": "inode/directory", "ordner": "inode/directory"}.get(gesucht)
+    art = R.PROGRAMMARTEN.get(gesucht)
     if art and (a := Gio.AppInfo.get_default_for_type(art, False)):
         return a
     worte, treffer = gesucht.split(), []
@@ -154,25 +155,25 @@ def programm_finden(name):
 def tu_programm(w):
     a = programm_finden(w)
     if not a:
-        raise Geht_nicht(f"„{w}“ ist nicht installiert.")
+        raise Geht_nicht(_("„{}“ ist nicht installiert.").format(w))
     from gi.repository import Gio, GLib
     try:
         a.launch([], Gio.AppLaunchContext())
     except GLib.Error as f:
-        raise Geht_nicht(f"{a.get_display_name()} ließ sich nicht starten.") from f
-    return f"{a.get_display_name()} startet."
+        raise Geht_nicht(_("{} ließ sich nicht starten.").format(a.get_display_name())) from f
+    return _("{} startet.").format(a.get_display_name())
 
 
-SEITEN = {"wlan": ("wifi", "WLAN"), "netzwerk": ("network", "Netzwerk"), "bluetooth": ("bluetooth", "Bluetooth"), "drucker": ("printers", "Drucker"),
-          "bildschirm": ("display", "Bildschirme"), "ton": ("sound", "Klang"), "maus": ("mouse", "Maus und Touchpad"), "tastatur": ("keyboard", "Tastatur"),
-          "hintergrund": ("background", "Hintergrund"), "benutzer": ("system", "Benutzer und Passwort"), "bedienungshilfen": ("universal-access", "Barrierefreiheit")}
+SEITEN = {"wlan": ("wifi", N_("WLAN")), "netzwerk": ("network", N_("Netzwerk")), "bluetooth": ("bluetooth", N_("Bluetooth")), "drucker": ("printers", N_("Drucker")),
+          "bildschirm": ("display", N_("Bildschirme")), "ton": ("sound", N_("Klang")), "maus": ("mouse", N_("Maus und Touchpad")), "tastatur": ("keyboard", N_("Tastatur")),
+          "hintergrund": ("background", N_("Hintergrund")), "benutzer": ("system", N_("Benutzer und Passwort")), "bedienungshilfen": ("universal-access", N_("Barrierefreiheit"))}
 
 
 def tu_einstellungen(w):
     if not shutil.which("gnome-control-center"):
-        raise Geht_nicht("Das kennt diese Oberfläche nicht.")
+        raise Geht_nicht(_("Das kennt diese Oberfläche nicht."))
     subprocess.Popen(["gnome-control-center", SEITEN[w][0]], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    return f"Die Einstellungen für {SEITEN[w][1]} öffnen sich."
+    return _("Die Einstellungen für „{}“ öffnen sich.").format(_(SEITEN[w][1]))
 
 
 def tu_suchen(w):
@@ -199,22 +200,14 @@ def tu_suchen(w):
     treffer.sort()
     beste = [t for t in treffer if t[0] == treffer[0][0]][:8]        # nur, was am meisten Suchworte enthält
     if not beste:
-        raise Geht_nicht(f"Keine Datei mit „{w}“ im Namen gefunden.")
-    return {"text": f"{len(beste)} Treffer für „{w}“" if len(beste) > 1 else f"Gefunden: „{w}“",
-            "dateien": [(Path(p).name, p, kurz(Path(p).parent) + ", " + dt.datetime.fromtimestamp(-z).strftime("%d.%m.%Y")) for _, z, p in beste]}
+        raise Geht_nicht(_("Keine Datei mit „{}“ im Namen gefunden.").format(w))
+    return {"text": _("{} Treffer für „{}“").format(len(beste), w) if len(beste) > 1 else _("Gefunden: „{}“").format(w),
+            "dateien": [(Path(p).name, p, kurz(Path(p).parent) + ", " + datum(dt.datetime.fromtimestamp(-z))) for _passt, z, p in beste]}
 
 
 def kurz(pfad):
     pfad = str(pfad)
-    return "Persönlicher Ordner" if pfad == str(HEIM) else pfad.replace(str(HEIM) + "/", "", 1)
-
-
-def groesse(b):
-    for e in ("B", "KB", "MB", "GB"):
-        if b < 1000:
-            return f"{b:.0f} {e}"
-        b /= 1000
-    return f"{b:.1f} TB".replace(".", ",")
+    return _("Persönlicher Ordner") if pfad == str(HEIM) else pfad.replace(str(HEIM) + "/", "", 1)
 
 
 def tu_speicherplatz(_w):
@@ -225,37 +218,37 @@ def tu_speicherplatz(_w):
     muell = rufe("du", "-sxB1", str(papierkorb)).stdout.split("\t")[0]
     liste = [(Path(p).name, p, groesse(g)) for g, p in ordner if g > 50_000_000]
     if muell.isdigit() and int(muell) > 100_000_000:
-        liste.insert(0, ("Papierkorb", str(papierkorb / "files"), f"{groesse(int(muell))}, lässt sich leeren"))
-    return {"text": f"{groesse(platz.free)} von {groesse(platz.total)} sind frei." + (" Am meisten belegen:" if liste else ""), "dateien": liste}
+        liste.insert(0, (_("Papierkorb"), str(papierkorb / "files"), _("{}, lässt sich leeren").format(groesse(int(muell)))))
+    return {"text": _("{} von {} sind frei.").format(groesse(platz.free), groesse(platz.total)) + (" " + _("Am meisten belegen:") if liste else ""), "dateien": liste}
 
 
 def tu_sicherung(_w):
     s = laden("sicherung")
     k = s.konfiguration()
     if not (k["ordner_an"] and k["ziel"]) and not k["google"]:
-        raise Geht_nicht("Noch ist keine Sicherung eingerichtet. Das geht unter „Sicherung“.")
+        raise Geht_nicht(_("Noch ist keine Sicherung eingerichtet. Das geht unter „Sicherung“."))
     texte = []
     if k["google"]:
         subprocess.Popen(["deja-dup", "--backup"], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        texte.append("Die Sicherung nach Google Drive startet.")
+        texte.append(_("Die Sicherung nach Google Drive startet."))
     if k["ordner_an"] and k["ziel"]:
         zeilen = rufe(str(HIER / "systempflege-sicherung"), "--jetzt", frist=6 * 3600).stdout.strip().splitlines()
-        texte.append(f"Eigener Ordner: {zeilen[-1] if zeilen else 'Die Sicherung ist fehlgeschlagen.'}")
+        texte.append(_("Eigener Ordner: {}").format(zeilen[-1] if zeilen else _("Die Sicherung ist fehlgeschlagen.")))
     return " ".join(texte)
 
 
 def tu_viren(_w):
     if not P.installiert("virenschutz"):
-        raise Geht_nicht("Der Virenscanner ist nicht installiert. Er lässt sich unter „Programme“ einschalten.")
+        raise Geht_nicht(_("Der Virenscanner ist nicht installiert. Er lässt sich unter „Programme“ einschalten."))
     if rufe("sudo", "-n", P.VERWALTEN, "virenscan", "jetzt").returncode:
-        raise Geht_nicht("Dafür braucht es ein Verwalterkonto.")
-    return "Die Virenprüfung läuft im Hintergrund. Findet sie etwas, meldet sie sich."
+        raise Geht_nicht(_("Dafür braucht es ein Verwalterkonto."))
+    return _("Die Virenprüfung läuft im Hintergrund. Findet sie etwas, meldet sie sich.")
 
 
 def tu_sperren(_w):
     if dbus("org.gnome.ScreenSaver", "/org/gnome/ScreenSaver", "org.gnome.ScreenSaver.Lock").returncode and rufe("loginctl", "lock-session").returncode:
-        raise Geht_nicht("Der Bildschirm ließ sich nicht sperren.")
-    return "Gesperrt."
+        raise Geht_nicht(_("Der Bildschirm ließ sich nicht sperren."))
+    return _("Gesperrt.")
 
 
 # ---- Erinnerungen: der Text bleibt in einer Datei, die nur der Benutzer liest, und steht in keinem Protokoll
@@ -274,44 +267,45 @@ def schreiben(pfad, daten):
     neu.replace(pfad)
 
 
-def zeitgeber(nr, wann):
-    return rufe("systemd-run", "--user", "--quiet", "--collect", f"--unit=wichtel-erinnerung-{nr}", f"--on-calendar={wann:%Y-%m-%d %H:%M:%S}",
+def zeitgeber(nr, zeit):
+    return rufe("systemd-run", "--user", "--quiet", "--collect", f"--unit=wichtel-erinnerung-{nr}", f"--on-calendar={zeit:%Y-%m-%d %H:%M:%S}",
                 "--timer-property=AccuracySec=1s", str(HIER / "systempflege-helfer"), "--erinnern", nr).returncode == 0
 
 
 def tu_erinnern(w):
-    minuten, _, text = w.partition(" ")
-    wann = dt.datetime.now() + dt.timedelta(minutes=int(minuten))
+    minuten, _leer, text = w.partition(" ")
+    zeit = dt.datetime.now() + dt.timedelta(minutes=int(minuten))
     alle, nr = erinnerungen(), str(time.time_ns())
-    alle[nr] = {"wann": wann.isoformat(timespec="seconds"), "text": text or "Es ist so weit."}
+    alle[nr] = {"wann": zeit.isoformat(timespec="seconds"), "text": text or _("Es ist so weit.")}
     schreiben(ERINNERUNGEN, alle)
-    if not zeitgeber(nr, wann):
+    if not zeitgeber(nr, zeit):
         alle.pop(nr)
         schreiben(ERINNERUNGEN, alle)
-        raise Geht_nicht("Die Erinnerung ließ sich nicht stellen.")
-    return f"Ich melde mich {'morgen ' if wann.date() > dt.date.today() else ''}um {wann:%H:%M} Uhr."
+        raise Geht_nicht(_("Die Erinnerung ließ sich nicht stellen."))
+    return _("Ich melde mich {}.").format(wann(zeit))
 
 
 def erinnern(nr):
     alle = erinnerungen()
     if e := alle.pop(nr, None):
-        zu_spaet = dt.datetime.now() - dt.datetime.fromisoformat(e["wann"]) > dt.timedelta(minutes=2)
+        zeit = dt.datetime.fromisoformat(e["wann"])
+        zu_spaet = dt.datetime.now() - zeit > dt.timedelta(minutes=2)
         rufe("notify-send", "-a", "Wichtel", "-u", "critical", "-i", "de.systempflege.Zeichen-symbolic",
-             "Erinnerung" + (f" von {dt.datetime.fromisoformat(e['wann']):%H:%M} Uhr" if zu_spaet else ""), e["text"])
+             _("Erinnerung von {} Uhr").format(f"{zeit:%H:%M}") if zu_spaet else _("Erinnerung"), e["text"])
         schreiben(ERINNERUNGEN, alle)
 
 
 def erinnerungen_stellen():
     for nr, e in erinnerungen().items():
-        wann = dt.datetime.fromisoformat(e["wann"])
-        if wann <= dt.datetime.now():
+        zeit = dt.datetime.fromisoformat(e["wann"])
+        if zeit <= dt.datetime.now():
             erinnern(nr)
         elif rufe("systemctl", "--user", "is-active", "-q", f"wichtel-erinnerung-{nr}.timer").returncode:
-            zeitgeber(nr, wann)
+            zeitgeber(nr, zeit)
 
 
 # ------------------------------------------------------------------ Die Liste. Mehr kann Wichtel nicht, auch nicht auf Zuruf der KI.
-ENERGIE = {"leistung": "Maximale Leistung", "ausgewogen": "Ausgewogen", "sparen": "Energie sparen"}
+ENERGIE = {"leistung": N_("Maximale Leistung"), "ausgewogen": N_("Ausgewogen"), "sparen": N_("Energie sparen")}
 AN_AUS = ("an", "aus")
 
 
@@ -345,99 +339,105 @@ def minuten_text(wert):
     return f"{m[1]} {text_wert(m[2]) or ''}".strip() if m and 0 < int(m[1]) <= 7 * 1440 else None
 
 
-def in_worten(minuten):
-    minuten = int(minuten)
-    wann = dt.datetime.now() + dt.timedelta(minutes=minuten)
-    return f"{'heute' if wann.date() == dt.date.today() else 'am ' + format(wann, '%d.%m.')} um {wann:%H:%M} Uhr"
+def regler_satz(hoeher, tiefer, genau):
+    return lambda w: _(hoeher if w[0] == "+" else tiefer) if w[0] in "+-" else _(genau).format(w)
 
 
-def satz_regler(was):
-    return lambda w: (f"{was} {'erhöhen' if w[0] == '+' else 'senken'}" if w[0] in "+-" else f"{was} auf {w} % stellen")
+def ton_satz(w):
+    if w in ("aus", "0"):
+        return _("Ton ausschalten")
+    return _("Ton einschalten") if w == "an" else regler_satz(N_("Lautstärke erhöhen"), N_("Lautstärke senken"), N_("Lautstärke auf {} % stellen"))(w)
+
+
+def erinnern_satz(w):
+    minuten, _leer, text = w.partition(" ")
+    satz = _("Erinnern {}").format(wann(dt.datetime.now() + dt.timedelta(minutes=int(minuten))))
+    return paar(satz, text) if text else satz
 
 
 def nur_zeigen(_w):              # das Fenster fängt diese Aktionen selbst ab
-    return "Das zeigt das Fenster von Wichtel, im Terminal: systempflege-status"
+    return _("Das zeigt das Fenster von Wichtel, im Terminal: systempflege-status")
 
 
 AKTIONEN = {
-    "energiemodus": Aktion(lambda w: f"Energiemodus „{ENERGIE[w]}“ einschalten", tu_energiemodus, "tacho", tuple(ENERGIE),
+    "energiemodus": Aktion(lambda w: _("Energiemodus „{}“ einschalten").format(_(ENERGIE[w])), tu_energiemodus, "tacho", tuple(ENERGIE),
                            ki="leistung|ausgewogen|sparen (leistung = schnell, für Spiele und Videoschnitt; sparen = Akku hält länger, Lüfter leiser; ausgewogen = normal)"),
-    "dunkles_design": Aktion(lambda w: f"{'Dunkles' if w == 'an' else 'Helles'} Design einschalten", tu_dunkel, "mond", AN_AUS, ki="an|aus (aus = helles Aussehen)"),
-    "helligkeit": Aktion(satz_regler("Helligkeit"), tu_helligkeit, "bildschirm", pruefen=zahl, ki="<0-100>"),
-    "lautstaerke": Aktion(lambda w: "Ton ausschalten" if w in ("aus", "0") else "Ton einschalten" if w == "an" else satz_regler("Lautstärke")(w),
-                          tu_lautstaerke, "ton", pruefen=regler, ki="<0-100> (0 = Ton aus)"),
-    "bluetooth": Aktion(lambda w: f"Bluetooth {w}schalten", tu_bluetooth, "bluetooth", AN_AUS, ki="an|aus"),
-    "nicht_stoeren": Aktion(lambda w: "Keine Meldungen mehr zeigen" if w == "an" else "Meldungen wieder zeigen", tu_nicht_stoeren, "mond", AN_AUS,
+    "dunkles_design": Aktion(lambda w: _("Dunkles Design einschalten" if w == "an" else "Helles Design einschalten"), tu_dunkel, "mond", AN_AUS, ki="an|aus (aus = helles Aussehen)"),
+    "helligkeit": Aktion(regler_satz(N_("Helligkeit erhöhen"), N_("Helligkeit senken"), N_("Helligkeit auf {} % stellen")), tu_helligkeit, "bildschirm", pruefen=zahl, ki="<0-100>"),
+    "lautstaerke": Aktion(ton_satz, tu_lautstaerke, "ton", pruefen=regler, ki="<0-100> (0 = Ton aus)"),
+    "bluetooth": Aktion(lambda w: _("Bluetooth einschalten" if w == "an" else "Bluetooth ausschalten"), tu_bluetooth, "bluetooth", AN_AUS, ki="an|aus"),
+    "nicht_stoeren": Aktion(lambda w: _("Keine Meldungen mehr zeigen" if w == "an" else "Meldungen wieder zeigen"), tu_nicht_stoeren, "mond", AN_AUS,
                             ki="an|aus (an = Meldungen unterdrücken)"),
-    "programm_oeffnen": Aktion(lambda w: f"„{w}“ öffnen", tu_programm, "programme", pruefen=text_wert, fragt=False, ki="<Name> (auch: browser, mail)"),
-    "einstellungen_oeffnen": Aktion(lambda w: f"Einstellungen für {SEITEN[w][1]} öffnen", tu_einstellungen, "zahnrad", tuple(SEITEN), fragt=False,
+    "programm_oeffnen": Aktion(lambda w: _("„{}“ öffnen").format(w), tu_programm, "programme", pruefen=text_wert, fragt=False, ki="<Name> (auch: browser, mail)"),
+    "einstellungen_oeffnen": Aktion(lambda w: _("Einstellungen für „{}“ öffnen").format(_(SEITEN[w][1])), tu_einstellungen, "zahnrad", tuple(SEITEN), fragt=False,
                                     ki="|".join(SEITEN) + " (wenn etwas davon spinnt, zu schnell oder zu klein ist)"),
-    "dateien_suchen": Aktion(lambda w: f"Dateien mit „{w}“ suchen", tu_suchen, "lupe", pruefen=text_wert, fragt=False, ki="<Suchwort>"),
-    "sicherung_starten": Aktion(lambda w: "Datensicherung jetzt starten", tu_sicherung, "archiv", ki="(Daten sichern, Backup)"),
-    "virenpruefung_starten": Aktion(lambda w: "Alle Dateien auf Viren prüfen", tu_viren, "schild", ki="(Verdacht auf Viren, Dateien prüfen)"),
-    "zustand_zeigen": Aktion(lambda w: "Zeigen, wie es dem Rechner geht", nur_zeigen, "tacho", fragt=False, ki="(Updates, Schutz, Sicherung in Ordnung?)"),
-    "speicherplatz_zeigen": Aktion(lambda w: "Zeigen, was Speicherplatz belegt", tu_speicherplatz, "festplatte", fragt=False, ki=""),
-    "belege_zeigen": Aktion(lambda w: "Belege zeigen", nur_zeigen, "dokument", fragt=False, ki="(Rechnungen und Briefe ablegen)"),
-    "erinnerung": Aktion(lambda w: f"Erinnern {in_worten(w.split()[0])}" + (f": {w.partition(' ')[2]}" if " " in w else ""), tu_erinnern, "uhr",
-                         pruefen=minuten_text, ki="<Minuten> <Text> (nur wenn eine Zeit genannt ist)"),
-    "bildschirm_sperren": Aktion(lambda w: "Bildschirm sperren", tu_sperren, "schloss", ki="(beim Weggehen)"),
-    "hilfe_zeigen": Aktion(lambda w: "Hilfe zeigen", nur_zeigen, "hilfe", fragt=False, ki=None),       # None: der KI nicht angeboten
+    "dateien_suchen": Aktion(lambda w: _("Dateien mit „{}“ suchen").format(w), tu_suchen, "lupe", pruefen=text_wert, fragt=False, ki="<Suchwort>"),
+    "sicherung_starten": Aktion(lambda w: _("Datensicherung jetzt starten"), tu_sicherung, "archiv", ki="(Daten sichern, Backup)"),
+    "virenpruefung_starten": Aktion(lambda w: _("Alle Dateien auf Viren prüfen"), tu_viren, "schild", ki="(Verdacht auf Viren, Dateien prüfen)"),
+    "zustand_zeigen": Aktion(lambda w: _("Zeigen, wie es dem Rechner geht"), nur_zeigen, "tacho", fragt=False, ki="(Updates, Schutz, Sicherung in Ordnung?)"),
+    "speicherplatz_zeigen": Aktion(lambda w: _("Zeigen, was Speicherplatz belegt"), tu_speicherplatz, "festplatte", fragt=False, ki=""),
+    "belege_zeigen": Aktion(lambda w: _("Belege zeigen"), nur_zeigen, "dokument", fragt=False, ki="(Rechnungen und Briefe ablegen)"),
+    "erinnerung": Aktion(erinnern_satz, tu_erinnern, "uhr", pruefen=minuten_text, ki="<Minuten> <Text> (nur wenn eine Zeit genannt ist)"),
+    "bildschirm_sperren": Aktion(lambda w: _("Bildschirm sperren"), tu_sperren, "schloss", ki="(beim Weggehen)"),
+    "hilfe_zeigen": Aktion(lambda w: _("Hilfe zeigen"), nur_zeigen, "hilfe", fragt=False, ki=None),       # None: der KI nicht angeboten
 }
 
 
 # ------------------------------------------------------------------ Verstehen ohne KI
+def regeln(kennung):
+    """Wortschatz und Muster einer Sprache. Der Ablauf hier unten ist für alle gleich."""
+    pfad = ORDNER / f"regeln_{kennung}.py"
+    modul = importlib.util.module_from_spec(importlib.util.spec_from_loader(pfad.stem, importlib.machinery.SourceFileLoader(pfad.stem, str(pfad))))
+    modul.__loader__.exec_module(modul)
+    return modul
+
+
+R = regeln(KENNUNG)
+
+
 def einfach(text):
-    """Kleinschreibung, Umlaute ausgeschrieben, keine Satzzeichen."""
+    """Kleinschreibung, ohne Akzente und Satzzeichen. Im Deutschen wird ä zu ae."""
     text = unicodedata.normalize("NFC", text).lower()
-    for a, b in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss")):
+    for a, b in R.ERSATZ:
         text = text.replace(a, b)
-    return re.sub(r"\s+", " ", re.sub(r"[^\w%+:]|_", " ", text)).strip()
+    text = "".join(z for z in unicodedata.normalize("NFD", text) if not unicodedata.combining(z))
+    return re.sub(r"\s+", " ", re.sub(r"[^\w%+:]|_|:(?!\d)", " ", text)).strip()
 
 
-AUS = r"\b(aus|ab|weg|nicht|kein\w*|ohne|beend\w*|stopp?\w*|deaktivier\w*|abschalt\w*|ausschalt\w*|ausmach\w*)\b"
-NIE = {     # Was Wichtel grundsätzlich nicht tut, erkennt er selbst. Die KI wird dazu gar nicht erst gefragt.
-    r"\b(entfern|deinstallier|loesch|werd)\w* (den |dich )?wichtel\b|\bwichtel (wieder )?(entfern|deinstallier|loesch|los)": "Das geht in der Hilfe, ganz unten: „Wichtel entfernen“.",
-    r"\b(loesch|vernicht|formatier|ueberschreib|zerstoer|leer\w* (den|die|das|mein)|schmeiss|wirf)": "Löschen tue ich nie. Das machst du am besten selbst im Dateimanager.",
-    r"\b(deinstallier|installier)|\b(entfern|wirf)\w* (das programm|die app)": "Programme kommen und gehen unter „Programme“.",
-    r"\b(ueberweis|bezahl|kauf|bestell|buch(e|en)?\b)": "Mit Geld und Bestellungen habe ich nichts zu tun.",
-    r"\b(antwort\w*|schick\w*|sende\w*|verschick\w*|maile|twitter\w*|poste\w*)|\bschreib\w* (?!mir)(meine|an|ein|dem|der|den|herr|frau|papa|mama)|\bruf\w*\b.* an$":
-        "Nachrichten verschicke ich nicht. Ich kann dir aber das passende Programm öffnen.",
-    r"\b(firewall|virenscanner|virenschutz|updates?|schutz)\b.*\b(aus|ab|weg|deaktivier\w*|abschalt\w*|ausschalt\w*)\b|\b(deaktivier|abschalt)\w*.*(firewall|schutz|update)":
-        "Schutz und Updates schaltest du nur selbst um, unter „Schutz“ und „Allgemein“.",
-    r"\b(fahr\w*|schalt\w*|mach\w*|starte?)\b.*\b(rechner|computer|pc|laptop|system)\b.*\b(aus|herunter|runter|neu)\b|\bneustart\w*|\bherunterfahr\w*":
-        "Ausschalten und Neustarten machst du über das Menü oben oder unten rechts, damit nichts Ungespeichertes verloren geht.",
+# Was Wichtel grundsätzlich nicht tut, erkennt er selbst. Die KI wird dazu gar nicht erst gefragt.
+NEIN = {
+    "wichtel": N_("Das geht in der Hilfe, ganz unten: „Wichtel entfernen“."),
+    "loeschen": N_("Löschen tue ich nie. Das machst du am besten selbst im Dateimanager."),
+    "programme": N_("Programme kommen und gehen unter „Programme“."),
+    "geld": N_("Mit Geld und Bestellungen habe ich nichts zu tun."),
+    "nachrichten": N_("Nachrichten verschicke ich nicht. Ich kann dir aber das passende Programm öffnen."),
+    "schutz": N_("Schutz und Updates schaltest du nur selbst um, unter „Schutz“ und „Allgemein“."),
+    "neustart": N_("Ausschalten und Neustarten machst du über das Menü oben oder unten rechts, damit nichts Ungespeichertes verloren geht."),
 }
-FUELLWORTE = set("""ich mir mich mein meine meinen meinem meiner du bitte mal doch noch einmal den die das der dem des ein eine einen einem einer von vom zu zum zur fuer mit ueber
-und oder in im am an auf aus bei nach hab habe haben hat ist sind liegt liegen war wo wie was wann welche welcher welches finde findest find such suche suchen zeig zeige gib
-datei dateien ordner dokument dokumente alles alle allen thema namens letzte letzten letzter letztes monat monats woche wochen jahr jahr heute gestern neue neuen neueste neuesten
-mach schnell gerade eigentlich denn nur hin gespeichert abgelegt abgespeichert unterlagen irgendwo wieder kannst koenntest wuerdest moechte will brauche brauch""".split())
-SEITEN_WORTE = {r"wlan|wifi|w lan|funknetz|internet": "wlan", r"netzwerk|lan|vpn": "netzwerk", r"bluetooth": "bluetooth", r"drucker|drucken|scanner": "drucker",
-                r"bildschirm|monitor|display|aufloesung|schrift(groesse)?|skalierung": "bildschirm", r"ton|klang|sound|lautsprecher|mikrofon|mikro|kopfhoerer": "ton",
-                r"maus|touchpad|mauszeiger|zeiger": "maus", r"tastatur|tastenkuerzel|tasten": "tastatur", r"hintergrund\w*|wallpaper": "hintergrund",
-                r"passwort|kennwort|benutzer|konto|konten": "benutzer", r"barrierefrei\w*|vorlesen|lupe|bedienungshilfe\w*": "bedienungshilfen"}
-ZAHLWORTE = {"einer": 1, "einem": 1, "ein": 1, "eine": 1, "zwei": 2, "drei": 3, "vier": 4, "fuenf": 5, "sechs": 6, "sieben": 7, "acht": 8, "neun": 9, "zehn": 10,
-             "zwoelf": 12, "fuenfzehn": 15, "zwanzig": 20, "dreissig": 30, "vierzig": 40, "fuenfundvierzig": 45, "sechzig": 60, "neunzig": 90}
 
 
 def zeit_finden(t):
     """Minuten bis zur genannten Zeit und die Stelle im Text, sonst None."""
-    def wert(x):
-        return int(x) if x.isdigit() else ZAHLWORTE.get(x)
-    if m := re.search(r"\bin (?:einer )?(halben|dreiviertel|viertel) ?stunde\b", t):
-        return {"halben": 30, "dreiviertel": 45, "viertel": 15}[m[1]], m.span()
-    if m := re.search(r"\bin (?:einer )?anderthalb stunden\b|\bin eineinhalb stunden\b", t):
-        return 90, m.span()
-    if m := re.search(r"\b(?:in|auf|fuer) (\w+) ?(min\w*|stunden?|std|h)\b", t):
-        if (n := wert(m[1])) is not None:
-            return n * (1 if m[2].startswith("min") else 60), m.span()
-    if m := re.search(r"\b(?:(morgen) (?:frueh |mittag |abend )?)?um (\d{1,2})(?::(\d\d))? ?(?:uhr)?(?: ?(\d\d)\b)?(?: (morgen)\b)?", t):
-        stunde, minute = int(m[2]), int(m[3] or m[4] or 0)
-        if stunde < 24 and minute < 60:
+    for muster, minuten in R.FESTE_DAUER:
+        if m := re.search(muster, t):
+            return minuten, m.span()
+    if m := re.search(R.DAUER, t):
+        if (n := int(m["zahl"]) if m["zahl"].isdigit() else R.ZAHLWORTE.get(m["zahl"])) is not None:
+            return n * (1 if m["minuten"] else 60) + int(m.groupdict().get("rest") or 0), m.span()
+    if m := re.search(R.UHRZEIT, t):
+        g = m.groupdict()
+        stunde, minute = int(g["stunde"]), int(g.get("minute") or g.get("minute2") or 0)
+        minute += R.ZEITWORTE.get(g["wort"], 0)
+        if g.get("nachmittags") and stunde < 12:
+            stunde += 12
+        elif g.get("vormittags") and stunde == 12:
+            stunde = 0
+        if stunde < 24 and -60 < minute < 60:
             jetzt = dt.datetime.now()
-            ziel = jetzt.replace(hour=stunde, minute=minute, second=0, microsecond=0)
-            if m[1] or m[5] or "morgen" in t.split():
+            ziel = jetzt.replace(hour=stunde, minute=0, second=0, microsecond=0) + dt.timedelta(minutes=minute)
+            if re.search(R.MORGEN, t):
                 ziel += dt.timedelta(days=1)
-            elif ziel <= jetzt and stunde <= 12 and ziel + dt.timedelta(hours=12) > jetzt:
+            elif ziel <= jetzt and stunde <= 12 and ziel + dt.timedelta(hours=12) > jetzt and not (g.get("vormittags") or g.get("nachmittags")):
                 ziel += dt.timedelta(hours=12)              # „um 3“ am Nachmittag gesagt meint 15 Uhr
             elif ziel <= jetzt:
                 ziel += dt.timedelta(days=1)
@@ -445,132 +445,86 @@ def zeit_finden(t):
     return None
 
 
-def original(satz, t, spanne):
+def original(satz_neu, spanne):
     """Der Rest des Satzes ohne die Zeitangabe, in der Schreibweise des Menschen."""
-    raus = set(t[spanne[0]:spanne[1]].split())
-    rest = [w for w in satz.split() if einfach(w) and not set(einfach(w).split()) <= raus]
+    rest, stelle = [], 0
+    for wort in satz_neu.split():
+        if laenge := len(einfach(wort)):
+            if stelle >= spanne[1] or stelle + laenge <= spanne[0]:
+                rest.append(wort)
+            stelle += laenge + 1
     text = " ".join(rest)
-    text = re.sub(r"(?i)\b(erinner\w*|weck\w*|sag|gib)( mich| mir| uns)?\b( bitte)?( bescheid)?|\bbescheid( sagen| geben)?\b|\b(stell\w*|mach\w*) (mir )?(bitte )?(einen? )?(wecker|timer)\b"
-                  r"|^\W*(ich )?muss (ich )?|\bmuss ich\b|\bbitte\b", " ", text)
-    text = re.sub(r"(?i)^[\s,.:;-]*(daran,?\s*)?(dass ich|dass|ans?|an die|an den|an das|zu[mr]?|fuer|für)?\s+", "", " " + text.strip(" ,.;:!?-") + " ")
-    text = re.sub(r"\s+([,.!?])", r"\1", re.sub(r"\s+", " ", text)).strip(" ,.;:!?-")
-    return text[:1].upper() + text[1:]
+    for muster in R.ERINNERUNG_KUERZEN:
+        text = re.sub(rf"(?i){muster}", " ", " " + text.strip(" ,.;:!?-") + " ")
+    text = re.sub(r"\s+([,.!?])", r"\1", re.sub(r"\s+", " ", text)).strip(" ,.;:!?-¿¡")
+    return gross(text)
 
 
-def regel(satz):
+def regel(satz_neu):
     """(aktion, wert), ("nein", Grund) oder None, wenn die Regeln nichts Eindeutiges finden."""
-    t = einfach(satz)
+    t = einfach(satz_neu)
     if not t:
         return None
 
     def hat(muster):
-        return re.search(muster, t)
-    frage = satz.strip().endswith("?") or hat(r"^(ist|sind|hat|haben|laeuft|laufen|wann|bin|kann|gibt|wie|warum|wieso|was|wer|welche\w*)\b")
-    prozent = re.search(r"\b(\d{1,3}) ?(%|prozent)|\b(?:auf|helligkeit|lautstaerke) (\d{1,3})\b", t)
-    menge = prozent and (prozent[1] or prozent[3])
-    if hat(r"\bhaelfte\b|\bhalbe\w*\b"):
-        menge = menge or "50"
+        return frage if muster == "?" else re.search(muster, t)
+    frage = not hat(R.HOEFLICH) and (satz_neu.strip().endswith("?") or bool(re.search(R.FRAGE, t)))
+    prozent = re.search(R.PROZENT, t)
+    menge = next((g for g in prozent.groups() if g), None) if prozent else "50" if hat(R.HAELFTE) else None
+
+    def anwenden(liste):
+        for muster, ausser, aktion, wert in liste:
+            if not hat(muster) or ausser and hat(ausser):
+                continue
+            for w, wenn, *nicht in wert if isinstance(wert, list) else [(wert, None)]:
+                if w == R.MENGE:
+                    if menge:
+                        return aktion, menge
+                elif (wenn is None or hat(wenn)) and not (nicht and hat(nicht[0])):
+                    return w if isinstance(w, tuple) else (aktion, w)
+        return None
 
     # Erinnerungen zuerst: „in einer Stunde Papa anrufen“ ist keine Bitte, jemanden anzurufen
-    if (zeit := zeit_finden(t)) and hat(r"\b(erinner\w*|weck\w*|bescheid|timer|wecker|muss|nicht vergessen)\b"):
-        return "erinnerung", f"{zeit[0]} {original(satz, t, zeit[1])}".strip()
-    if hat(r"\b(erinner\w*|weck mich|wecker|timer)\b"):
-        return "nein", "Wann denn? Sag zum Beispiel „erinner mich in 20 Minuten an die Nudeln“ oder „um 15 Uhr“."
-    for muster, grund in NIE.items():
+    if (zeit := zeit_finden(t)) and hat(R.ERINNERN):
+        return "erinnerung", f"{zeit[0]} {original(satz_neu, zeit[1])}".strip()
+    if hat(R.ERINNERN_OHNE_ZEIT):
+        return "nein", _("Wann denn? Sag zum Beispiel „erinner mich in 20 Minuten an die Nudeln“ oder „um 15 Uhr“.")
+    for was, muster in R.NIE:
         if hat(muster):
-            return "nein", grund
+            return "nein", _(NEIN[was])
+    if gefunden := anwenden(R.VORHER):
+        return gefunden
 
-    if hat(r"^(hilfe|hilf mir( mal| bitte)?|help|anleitung|was (kannst|machst) du( alles| so)*|wer bist du|was kann (ich|man) (hier |dich |dir |alles )*(sagen|fragen|tun|machen|schreiben)"
-           r"|wie (geht|funktioniert|bedient man) (das|das hier|wichtel))$"):
-        return "hilfe_zeigen", ""
-    if hat(r"\b(sperr\w*|verriegel\w*)\b|\bschliess\w* .*\bab\b|\babschliessen\b") and not hat(r"entsperr|\b(app|seite|website|kinder)\b"):
-        return "bildschirm_sperren", ""
-    if hat(r"\b(beleg\w*|rechnung\w*|quittung\w*|brief\w*|unterlagen)\b.*\b(ab(zu)?leg\w*|ablage|sortier\w*|einsortier\w*|aufraeum\w*|umbenenn\w*)\b|^(die |meine )?belege$"):
-        return "belege_zeigen", ""
-    if hat(r"\b(fest)?platte\b.*\b(voll|frei|platz)|\bspeicherplatz|\b(wenig|kein\w*|viel|mehr|genug|ganzer|ganze) (speicher|platz)\b|\bspeicher\b.*\b(voll|frei|weg|hin|belegt)\b|\bplatte laeuft ueber\b"):
-        return "speicherplatz_zeigen", ""
-    if hat(r"\b(vir(us|en)\w*|trojaner|malware|schadsoftware|schadprogramm\w*)\b|\b(datei\w*|rechner|computer|alles|download\w*)\b.*\bscann\w*|\bscann?\w*.*\b(datei\w*|rechner|computer|alles|download\w*)\b") and not hat(r"\b(letzte\w*|wann)\b"):
-        return "virenpruefung_starten", ""
-    if hat(r"\b(backup|datensicherung|sicherung)\b|^(jetzt |bitte )*sichern( bitte| jetzt)*$|\bsicher\w* .*\b(daten|dateien|sachen|dokumente|fotos|alles)\b|\b(daten|dateien|sachen|dokumente|fotos)\b.*\bsichern?\b"):
-        return ("zustand_zeigen" if frage or hat(r"\b(letzte\w*|wann|aktuell|gesichert)\b") else "sicherung_starten"), ""
-
-    if hat(r"\bbluetooth\b"):
-        if hat(AUS):
-            return "bluetooth", "aus"
-        return ("bluetooth", "an") if hat(r"\b(an|ein|aktivier\w*|einschalt\w*|anmach\w*|brauche?)\b") else ("einstellungen_oeffnen", "bluetooth")
-    if hat(r"\bnicht stoeren\b|\bruhe modus\b"):
-        return "nicht_stoeren", "aus" if hat(r"\b(aus|weg|beend\w*|ab|ausschalt\w*)\b") else "an"
-    if hat(r"\b(meldung\w*|benachrichtigung\w*|mitteilung\w*|hinweise)\b"):
-        if hat(r"\b(wieder|an|ein|zulass\w*|einschalt\w*|erlaub\w*)\b") and not hat(r"\b(keine|aus|nicht)\b"):
-            return "nicht_stoeren", "aus"
-        if hat(r"\b(keine|aus|nicht|weg|ruhe|stumm|ab|unterdrueck\w*|nerv\w*)\b"):
-            return "nicht_stoeren", "an"
-    if hat(r"\b(dunkel|dunkl|nacht)(es|er|en|e)? ?(modus|design|mode|aussehen|thema|hintergrund|ansicht)\b|\bdark ?mode\b"):
-        return "dunkles_design", "aus" if hat(AUS) else "an"
-    if hat(r"\b(design|aussehen|modus)\b.* auf hell$|\bhelle?(s|r|n)? ?(modus|design|mode|aussehen|thema|hintergrund|ansicht)\b|\blight ?mode\b"):
-        return "dunkles_design", "an" if hat(AUS) else "aus"
-    if m := hat(r"^(mach\w*|stell\w*)( mal| bitte| es| alles| hier| wieder)* (dunkel|hell)$"):
-        return "dunkles_design", "an" if m[3] == "dunkel" else "aus"
-    if hat(r"\b(energie|strom|akku|batterie)\w* ?spar\w*|\bspar\w* .*(strom|energie|akku|batterie)|\b(strom|energie|akku|batterie)\w*\b.* (spar\w*|schon\w*)|\bsparmodus\b"
-           r"|\b(nur noch|noch) \d{1,2} ?(%|prozent)|\b(akku|batterie)\b.*\b(haelt|halten|laenger|leer|schwach|schnell)\b"):
-        return "energiemodus", "sparen"
-    if hat(r"\b(volle|maximale|max|hoechste|mehr) (leistung|power|pulle|kraft)|\bhochleistung\w*|\bturbo\b|\bleistungsmodus\b"
-           r"|\b(rechner|computer|pc|laptop)\b.*\b(schnell|schneller|flott|flotter)\b") and not frage:
-        return "energiemodus", "leistung"
-    if hat(r"\bausgewogen\w*|\bnormal\w* (energie|leistung|modus|energiemodus)\b|\benergiemodus normal"):
-        return "energiemodus", "ausgewogen"
-
-    if hat(r"helligkeit\b|\b(bildschirm|monitor|display)\b.*\b(hell\w*|dunkl\w*|dunkel)\b|^(mach\w* |bitte |etwas |mal |es |den bildschirm )*(heller|dunkler)\b"):
-        if menge:
-            return "helligkeit", menge
-        if hat(r"\b(ganz|volle?|maximal\w*|max|so) hell\w*|\b(volle|maximale) helligkeit"):
-            return "helligkeit", "100"
-        if hat(r"\bheller\b|\bzu dunkel\b|\b(erhoeh\w*|hoch|rauf|mehr)\b"):
-            return "helligkeit", "+20"
-        if hat(r"\bdunkler\b|\b(senk\w*|runter|weniger|zu hell|grell)\b"):
-            return "helligkeit", "-20"
-    if hat(r"\b(ton|sound|laut\w*|leise\w*|stumm\w*|musik|volume|mute)\b") and not hat(r"\b(lautsprecher|mikro\w*|einstell\w*|laeuft)\b"):
-        if hat(r"\b(stumm\w*|mute|kein(en)? (ton|sound))\b|\b(ton|sound|musik)\b.*\b(aus|weg|ab)\b"):
-            return "lautstaerke", "aus"
-        if menge:
-            return "lautstaerke", menge
-        if hat(r"\b(ganz|volle|maximale) laut\w*"):
-            return "lautstaerke", "100"
-        if hat(r"\blauter\b"):
-            return "lautstaerke", "+15"
-        if hat(r"\bleiser\b|\bzu laut\b"):
-            return "lautstaerke", "-15"
-        if hat(r"\b(ton|sound)\b.*\b(an|ein|wieder)\b"):
-            return "lautstaerke", "an"
-
-    if hat(r"\b(stell\w*|einstell\w*|einricht\w*|aender\w*|verbind\w*|koppel\w*|umstell\w*|langsam|zu schnell|klein|gross|geht nicht|funktioniert nicht|hinzufueg\w*)\b"):
-        if hat(r"\b(verbind\w*|koppel\w*)\b") and hat(r"\b(kopfhoerer\w*|headset|lautsprecher|maus|tastatur|handy)\b"):
+    if hat(R.EINSTELLEN):
+        if all(hat(m) for m in R.KOPPELN):
             return "einstellungen_oeffnen", "bluetooth"
-        seiten = [(x.start(), s) for m, s in SEITEN_WORTE.items() if (x := hat(rf"\b({m})\b"))]
+        seiten = [(x.start(), s) for m, s in R.SEITEN.items() if (x := hat(rf"\b({m})\b"))]
         if seiten:              # „WLAN Passwort ändern“: das erste Wort sagt, worum es geht
             return "einstellungen_oeffnen", min(seiten)[1]
-    if hat(r"^(alles|laeuft alles|ist alles)( so)? (ok|okay|gut|klar|in ordnung|sicher|rund|aktuell)\b|\bwie geht\w* .*\b(rechner|computer|pc|system|dir)\b|^(status|zustand|ueberblick)$"
-           r"|\b(update\w*|aktualisier\w*)\b|\bauf dem neuesten stand\b|\b(rechner|computer|pc|system)\b.*\b(in ordnung|sicher|geschuetzt|okay|aktuell)\b"):
-        return "zustand_zeigen", ""
+    if gefunden := anwenden(R.NACHHER):
+        return gefunden
 
-    if m := re.search(r"^(?:bitte )?(?:oeffne?|starte?|start)(?: bitte| mal| mir)?(?: das programm| die app| den| die| das)? (.+)$|^(?:bitte )?mach\w*(?: bitte| mal| mir)*(?: den| die| das)? (.+) auf$", t):
-        name = (m[1] or m[2]).strip()
-        for muster, s in SEITEN_WORTE.items():
-            if re.fullmatch(rf"({muster}|)( )?einstellungen?|einstellungen? (fuer |vom |von )?(den |die |das )?({muster})", name) and name != "einstellungen":
-                return "einstellungen_oeffnen", s
-        if programm_finden(name):
-            return "programm_oeffnen", name
-        return None
-    if hat(r"^(wo (ist|sind|liegt|liegen|finde ich|hab\w* ich|steht|stehen)|find\w*|such\w*|zeig\w* mir)\b|^ich (finde?|suche?)\b"):
-        worte = [w for w in satz.split() if einfach(w) and not set(einfach(w).split()) <= FUELLWORTE | {"nicht", "mehr"}]
+    if m := re.search(R.OEFFNEN, t):
+        name = next(g for g in m.groups() if g).strip()
+        if name in (alle := R.EINSTELLUNGEN_ALLEIN.split("|")):
+            name = next((n for n in alle if programm_finden(n)), name)
+        else:
+            for muster, s in R.SEITEN.items():
+                if re.fullmatch(R.EINSTELLUNGEN.format(muster), name):
+                    return "einstellungen_oeffnen", s
+        return ("programm_oeffnen", name) if programm_finden(name) else None
+    if hat(R.SUCHEN):
+        fuell = set(R.FUELLWORTE.split())
+        worte = [w for w in satz_neu.split() if einfach(w) and not set(einfach(w).split()) <= fuell]
         if 0 < len(worte) <= 4:
-            return "dateien_suchen", " ".join(w.strip(" ,.;:!?\"„“") for w in worte)
+            return "dateien_suchen", " ".join(re.sub(r"^\w{1,2}['’](?=\w)", "", w.strip(" ,.;:!?¿¡\"„“”«»")) for w in worte)
     return None
 
 
 # ------------------------------------------------------------------ Verstehen mit der lokalen KI
 KI_NEIN = "geht_nicht"
 ANLEITUNG = ("Du bist Wichtel, ein Helfer für Ubuntu. Wähle für den Wunsch genau eine Aktion und antworte nur mit dieser einen Zeile, z. B.: helligkeit 70\n"
+             "Der Wunsch kann deutsch, englisch, spanisch oder französisch sein. Die Namen der Aktionen bleiben immer genau so, wie sie hier stehen.\n"
              + "\n".join(f"{n} {a.ki}".strip() for n, a in AKTIONEN.items() if a.ki is not None)
              + f"\n{KI_NEIN} (wenn nichts davon passt, auch bei Löschen, Installieren, Geld, Nachrichten, Wetter und Wissensfragen)")
 
@@ -588,8 +542,8 @@ def ki_fragen(nachrichten, laenge=40, frist=300, **mehr):
         try:
             return json.loads(oeffner.open(anfrage, timeout=frist).read())["choices"][0]["message"].get("content") or ""
         except (OSError, ValueError, KeyError, IndexError) as f:
-            raise Geht_nicht("Die lokale KI hat nicht geantwortet.") from f
-    raise Geht_nicht("Die lokale KI ist nicht erreichbar.")
+            raise Geht_nicht(_("Die lokale KI hat nicht geantwortet.")) from f
+    raise Geht_nicht(_("Die lokale KI ist nicht erreichbar."))
 
 
 def ki_platz():
@@ -597,7 +551,7 @@ def ki_platz():
     if P.ki_bereit():
         return ""
     frei = int(re.search(r"MemAvailable:\s+(\d+)", Path("/proc/meminfo").read_text())[1]) // 1024
-    return "" if frei >= KI_SPEICHER_MB else "Für die lokale KI ist gerade zu wenig Arbeitsspeicher frei. Schließ ein paar Programme oder sag es einfacher."
+    return "" if frei >= KI_SPEICHER_MB else _("Für die lokale KI ist gerade zu wenig Arbeitsspeicher frei. Schließ ein paar Programme oder sag es einfacher.")
 
 
 def ki_wecken():
@@ -609,7 +563,7 @@ def ki_wecken():
     ende = time.time() + 180
     while not P.ki_bereit():
         if time.time() > ende:
-            raise Geht_nicht("Die lokale KI antwortet nicht.")
+            raise Geht_nicht(_("Die lokale KI antwortet nicht."))
         time.sleep(0.5)
 
 
@@ -631,7 +585,7 @@ def ki_halten():
 def zeile_lesen(zeile):
     """Macht aus der Antwort der KI eine geprüfte Aktion. Alles, was nicht genau passt, gilt als nicht verstanden."""
     zeile = next((z.strip(" `*-\t") for z in zeile.splitlines() if z.strip(" `*-\t")), "")
-    name, _, wert = zeile.partition(" ")
+    name, _leer, wert = zeile.partition(" ")
     name, wert = name.strip(":"), wert.strip(" <>()\"„“`")
     if name not in AKTIONEN:
         return None
@@ -646,13 +600,13 @@ def ki_verstehen(satz):
     antwort = ki_fragen([{"role": "system", "content": ANLEITUNG}, {"role": "user", "content": satz[:300]}])
     BENUTZT.touch()
     gefunden = zeile_lesen(antwort)
-    if gefunden and gefunden[0] == "erinnerung" and not re.search(rf"\d|\b(stunde|{'|'.join(ZAHLWORTE)})", einfach(satz)):
+    if gefunden and gefunden[0] == "erinnerung" and not re.search(rf"\d|\b({R.STUNDE}|{'|'.join(R.ZAHLWORTE)})", einfach(satz)):
         return None                     # ohne genannte Zeit denkt sich die KI gern eine aus
     return gefunden
 
 
 # ------------------------------------------------------------------ Zusammen
-UNKLAR = "Das habe ich nicht verstanden. Versuch es zum Beispiel mit „Akku schonen“, „wo ist der Mietvertrag“ oder „erinner mich in 20 Minuten“."
+UNKLAR = N_("Das habe ich nicht verstanden. Versuch es zum Beispiel mit „Akku schonen“, „wo ist der Mietvertrag“ oder „erinner mich in 20 Minuten“.")
 
 
 def verstehen(satz, mit_ki=True, ki_beginnt=lambda: None):
@@ -672,7 +626,7 @@ def verstehen(satz, mit_ki=True, ki_beginnt=lambda: None):
     else:
         gefunden = None
     if not gefunden:
-        return {"nein": UNKLAR, "unklar": True}
+        return {"nein": _(UNKLAR), "unklar": True}
     a = AKTIONEN[gefunden[0]]
     return {"aktion": gefunden[0], "wert": gefunden[1], "satz": a.satz(gefunden[1]), "fragt": a.fragt, "zeichen": a.zeichen, "ki": mit}
 
@@ -682,7 +636,7 @@ def tun(aktion, wert):
     a = AKTIONEN[aktion]
     wert = a.gueltig(wert)
     if wert is None:
-        return {"fehler": UNKLAR}
+        return {"fehler": _(UNKLAR)}
     try:
         e = a.tat(wert)
     except Geht_nicht as g:
@@ -703,7 +657,7 @@ if __name__ == "__main__":
         w = verstehen(" ".join(arg[ausfuehren:]))
         if "nein" in w:
             sys.exit(w["nein"])
-        print(w["satz"] + (" (mit lokaler KI verstanden)" if w["ki"] else ""))
+        print(w["satz"] + (" (" + _("mit lokaler KI verstanden") + ")" if w["ki"] else ""))
         if ausfuehren:
             e = tun(w["aktion"], w["wert"])
             print(e.get("text") or e.get("fehler", ""))

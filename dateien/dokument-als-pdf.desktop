@@ -1,8 +1,17 @@
 [Desktop Entry]
 Type=Application
-Name=Dokument als PDF
-GenericName=Office-Dokumente als PDF öffnen
-Comment=Öffnet Word- und andere Office-Dokumente als PDF. Speichern über „Speichern unter“
+Name=Document as PDF
+Name[de]=Dokument als PDF
+Name[es]=Documento como PDF
+Name[fr]=Document en PDF
+GenericName=Open office documents as PDF
+GenericName[de]=Office-Dokumente als PDF öffnen
+GenericName[es]=Abrir documentos de oficina como PDF
+GenericName[fr]=Ouvrir des documents bureautiques en PDF
+Comment=Opens Word and other office documents as PDF
+Comment[de]=Öffnet Word- und andere Office-Dokumente als PDF
+Comment[es]=Abre documentos de Word y otros como PDF
+Comment[fr]=Ouvre les documents Word et autres en PDF
 Exec=dokument-als-pdf %F
 Icon=application-pdf
 Terminal=false
@@ -11,5 +20,8 @@ MimeType=application/vnd.openxmlformats-officedocument.wordprocessingml.document
 Actions=speichern;
 
 [Desktop Action speichern]
-Name=Als PDF speichern (neben dem Original)
+Name=Save as PDF (next to the original)
+Name[de]=Als PDF speichern (neben dem Original)
+Name[es]=Guardar como PDF (junto al original)
+Name[fr]=Enregistrer en PDF (à côté de l’original)
 Exec=dokument-als-pdf --speichern %F

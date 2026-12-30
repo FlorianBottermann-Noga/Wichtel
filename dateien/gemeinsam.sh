@@ -7,9 +7,8 @@ export DEBIAN_FRONTEND=noninteractive
 export LC_ALL=C.UTF-8      # Programmausgaben werden ausgewertet, auf einem deutschen System wären sie übersetzt
 APT=(apt-get -y -q -o DPkg::Lock::Timeout=900 -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold)
 
-ok()   { printf '  ✓ %s\n' "$*"; }
-warn() { printf '  ! %s\n' "$*"; }
-hat()  { dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q 'install ok installed'; }      # hat <paket>
+. "$(dirname "${BASH_SOURCE[0]}")/texte.sh"      # t, ok, warn, sag, schritt
+hat() { dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q 'install ok installed'; }      # hat <paket>
 
 strom_ok() { # strom_ok <prozent> – Netzteil dran oder Akkus im Schnitt mindestens so voll
   systemd-ac-power && return 0
@@ -22,5 +21,5 @@ melde() { # melde <normal|critical> <titel> <text> – Meldung auf dem Bildschir
   local uid; uid=$(id -u "$BENUTZER" 2>/dev/null) || return 0
   [ -S "/run/user/$uid/bus" ] || return 0
   runuser -u "$BENUTZER" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
-    notify-send -a "$(cat "$GETEILT/programmname" 2>/dev/null || echo Wichtel)" -u "$1" -i de.systempflege.Zeichen-symbolic "$2" "$3" 2>/dev/null || true
+    notify-send -a Wichtel -u "$1" -i de.systempflege.Zeichen-symbolic "$2" "$3" 2>/dev/null || true
 }

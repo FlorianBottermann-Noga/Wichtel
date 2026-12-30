@@ -3,6 +3,7 @@
 # Einstellungen der Sitzung erneut setzen, Flatpaks des Benutzers aktualisieren, einmal pro Woche nach einer neuen Fassung von Wichtel sehen.
 set -u
 systempflege-desktop
+python3 -B /usr/local/share/systempflege/sprache.py --merken      # hat sich die Sprache von Ubuntu geändert? Nach ihr richten sich auch die Systemdienste
 if command -v flatpak >/dev/null; then
   flatpak update --user -y --noninteractive >/dev/null 2>&1 || true
   flatpak uninstall --user --unused -y --noninteractive >/dev/null 2>&1 || true

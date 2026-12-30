@@ -3,6 +3,39 @@ Copyright 2026 Florian Bottermann-Noga (SlowAutomatics)
 
 Required Notice: Copyright 2026 Florian Bottermann-Noga (SlowAutomatics). Wichtel, developed with Claude (Anthropic). https://github.com/florianbottermann-noga/systempflege_ubuntu
 
+**English**
+
+<!-- en -->
+Wichtel is under the PolyForm Noncommercial License 1.0.0. Its full text is further down. Here is the most important part in plain words. Legally, only the original text counts.
+
+## What you may do
+
+- Use Wichtel **privately and for free**, on as many computers as you like
+- Look at Wichtel, change it and pass it on, as long as it is not commercial. This license and the “Required Notice” from above then have to go with it
+- Use Wichtel for free as a school, university, public authority, charity, public research organisation or an organisation for health, environmental protection and public safety
+
+## What you may not do without written permission
+
+- Use Wichtel in a company or for self-employed work
+- Sell or rent out Wichtel or offer it as a paid service
+- Put the code or parts of it into a commercial product, not even in a changed form
+
+Permission for commercial use is only given on request and in writing. Open an “Issue” on the GitHub page of Wichtel for that, without confidential details.
+
+## Liability
+
+Wichtel is passed on without any warranty, as far as the law allows. Always back up important files yourself, too.
+
+## What is not under this license
+
+- The folder `dateien/leiste-unten` is an extension for GNOME Shell and is under the GNU General Public License, version 2 or later. Its text is in that folder.
+- Programs by others that Wichtel installs or uses keep their own licenses. There is a list under “Third-party software” (`hilfe/dritte.en.md`).
+
+---
+
+**Deutsch**
+
+<!-- de -->
 Wichtel steht unter der PolyForm Noncommercial License 1.0.0. Sie steht weiter unten im englischen Original. Hier das Wichtigste auf Deutsch. Rechtlich gilt allein das Original.
 
 ## Was du darfst
@@ -26,10 +59,71 @@ Wichtel wird ohne jede Gewähr weitergegeben, soweit das Gesetz es erlaubt. Sich
 ## Was nicht unter diese Lizenz fällt
 
 - Der Ordner `dateien/leiste-unten` ist eine Erweiterung für die GNOME Shell und steht unter der GNU General Public License, Version 2 oder später. Ihr Text liegt dort bei.
-- Programme anderer Hersteller, die Wichtel installiert oder benutzt, behalten ihre eigenen Lizenzen. Eine Übersicht steht in `DRITTE.md`.
+- Programme anderer Hersteller, die Wichtel installiert oder benutzt, behalten ihre eigenen Lizenzen. Eine Übersicht steht unter „Fremde Programme“ (`hilfe/dritte.de.md`).
 
 ---
 
+**Español**
+
+<!-- es -->
+Wichtel está bajo la PolyForm Noncommercial License 1.0.0. El texto completo está más abajo, en inglés. Aquí tienes lo más importante en español. Legalmente solo vale el original.
+
+## Lo que puedes hacer
+
+- Usar Wichtel **en privado y gratis**, en todos los equipos que quieras
+- Ver Wichtel, cambiarlo y compartirlo, siempre que no sea con fines comerciales. Esta licencia y el aviso “Required Notice” de arriba deben ir incluidos
+- Usar Wichtel gratis como escuela, universidad, administración pública, asociación sin ánimo de lucro, centro público de investigación u organización de salud, medio ambiente o seguridad pública
+
+## Lo que no puedes hacer sin permiso escrito
+
+- Usar Wichtel en una empresa o para un trabajo por cuenta propia
+- Vender o alquilar Wichtel u ofrecerlo como servicio de pago
+- Meter el código o partes de él en un producto comercial, tampoco modificado
+
+El permiso para uso comercial solo se da a petición y por escrito. Para eso abre un “Issue” en la página de Wichtel en GitHub, sin datos confidenciales.
+
+## Responsabilidad
+
+Wichtel se entrega sin ninguna garantía, hasta donde lo permite la ley. Haz siempre también tus propias copias de los archivos importantes.
+
+## Lo que no está bajo esta licencia
+
+- La carpeta `dateien/leiste-unten` es una extensión de GNOME Shell y está bajo la GNU General Public License, versión 2 o posterior. Su texto está en esa carpeta.
+- Los programas de otros que Wichtel instala o usa conservan sus propias licencias. Hay una lista en “Programas ajenos” (`hilfe/dritte.es.md`).
+
+---
+
+**Français**
+
+<!-- fr -->
+Wichtel est sous la PolyForm Noncommercial License 1.0.0. Le texte complet se trouve plus bas, en anglais. Voici l’essentiel en français. Juridiquement, seul l’original compte.
+
+## Ce que tu peux faire
+
+- Utiliser Wichtel **en privé et gratuitement**, sur autant d’ordinateurs que tu veux
+- Regarder Wichtel, le modifier et le partager, tant que ce n’est pas commercial. Cette licence et la mention « Required Notice » ci-dessus doivent alors l’accompagner
+- Utiliser Wichtel gratuitement comme école, université, administration, association à but non lucratif, organisme public de recherche ou organisme de santé, d’environnement ou de sécurité publique
+
+## Ce que tu ne peux pas faire sans autorisation écrite
+
+- Utiliser Wichtel dans une entreprise ou pour un travail indépendant
+- Vendre ou louer Wichtel ou le proposer comme service payant
+- Reprendre le code ou des parties dans un produit commercial, même modifiés
+
+L’autorisation pour un usage commercial se donne seulement sur demande et par écrit. Ouvre pour cela une « Issue » sur la page de Wichtel sur GitHub, sans informations confidentielles.
+
+## Responsabilité
+
+Wichtel est fourni sans aucune garantie, dans la mesure où la loi le permet. Sauvegarde toujours aussi toi-même tes fichiers importants.
+
+## Ce qui n’est pas sous cette licence
+
+- Le dossier `dateien/leiste-unten` est une extension pour GNOME Shell et se trouve sous la GNU General Public License, version 2 ou ultérieure. Son texte est dans ce dossier.
+- Les programmes d’autres éditeurs que Wichtel installe ou utilise gardent leurs propres licences. Une liste se trouve sous « Logiciels tiers » (`hilfe/dritte.fr.md`).
+
+---
+
+<!-- lizenz -->
 # PolyForm Noncommercial License 1.0.0
 
 <https://polyformproject.org/licenses/noncommercial/1.0.0>

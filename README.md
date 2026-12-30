@@ -1,85 +1,87 @@
-<p align="center"><img src="bilder/wichtel.png" width="960" alt="Drei Fenster von Wichtel: die Begrüßung, die Übersicht und die Seite Schutz im dunklen Design"></p>
+<p align="center"><img src="bilder/en/wichtel.png" width="960" alt="Three windows of Wichtel: the welcome page, the overview and the protection page in the dark style"></p>
+
+<p align="center"><b>English</b> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a></p>
 
 # Wichtel
 
-**Der gute Geist für deinen Ubuntu-Rechner.** Er spielt Updates ein, schützt, sichert und hilft, wenn du etwas brauchst. Du richtest ihn einmal ein und vergisst ihn dann.
+**The good spirit for your Ubuntu computer.** He installs updates, protects, makes backups and helps when you need something. You set him up once and then forget about him. A Wichtel (say “VIKH-tel”) is a small, helpful house gnome in German tales.
 
-- **Aktuell:** Ubuntu, Snaps, Flatpaks, Claude und Chrome auf dem neuesten Stand, ohne einen Klick
-- **Geschützt:** Firewall, Virenprüfung, acht tägliche Prüfungen und ein Wächter, der meldet, wenn sich etwas heimlich einnistet
-- **Gesichert:** deine Ordner auf einer externen Festplatte oder verschlüsselt in Google Drive, mit älteren Fassungen
-- **Hilfsbereit:** Super + W drücken und in normalen Worten schreiben, was du möchtest
+- **Up to date:** Ubuntu, snaps, Flatpaks, Claude and Chrome in their latest version, without a click
+- **Protected:** firewall, virus scan, eight daily checks and a guard that tells you when something secretly settles in
+- **Backed up:** your folders on an external disk or encrypted in Google Drive, with older versions
+- **Helpful:** press Super + W and write in plain words what you want
 
-Kein Konto, keine Statistik, kein Terminal-Wissen nötig. Kostenlos für alles, was nicht gewerblich ist.
+No account, no statistics, no terminal skills needed. Free for everything that is not commercial. Speaks English, German, Spanish and French.
 
-## Installieren
+## Install
 
-Du brauchst Ubuntu 24.04 oder neuer. Öffne ein Terminal (Strg + Alt + T), füge diese Zeile ein und drücke Enter:
+You need Ubuntu 24.04 or newer. Open a terminal (Ctrl + Alt + T), paste this line and press Enter:
 
 ```bash
 bash <(wget -qO- https://raw.githubusercontent.com/florianbottermann-noga/systempflege_ubuntu/main/installieren.sh)
 ```
 
-Das Terminal fragt einmal nach deinem Passwort. Danach öffnet sich ein Fenster. Dort wählst du aus, was Wichtel tun soll. Erst wenn du auf „Speichern und loslegen“ klickst, wird etwas umgestellt.
+The terminal asks for your password once. Then a window opens where you choose what Wichtel should do. Nothing is changed until you click “Save and start”.
 
-Du willst vorher wissen, was passiert? Das steht in der Hilfe unter [Was Wichtel an Ubuntu ändert](HILFE.md#was-wichtel-an-ubuntu-ändert). Der ganze Code liegt hier offen.
+You want to know beforehand what happens? Read [What Wichtel changes in Ubuntu](hilfe/en.md#what-wichtel-changes-in-ubuntu). All the code is open here.
 
-**Aktualisieren:** Wichtel sagt Bescheid, wenn es eine neue Fassung gibt. Ein Klick genügt. Derselbe Befehl von oben geht auch.
+**Update:** Wichtel tells you when there is a new version. One click is enough. The same command from above works, too.
 
-**Entfernen:** In der Hilfe ganz unten auf „Wichtel entfernen“ klicken. Danach gelten wieder die Einstellungen von Ubuntu.
+**Remove:** Click “Remove Wichtel” at the very bottom of the help. After that the settings of Ubuntu apply again.
 
-## Frag Wichtel
+## Ask Wichtel
 
-![Frag Wichtel: tippen, bestätigen, fertig](bilder/frag-wichtel.gif)
+![Ask Wichtel: type, confirm, done](bilder/en/frag-wichtel.gif)
 
-| Du schreibst | Wichtel macht |
+| You write | Wichtel does |
 |---|---|
-| „Akku schonen“ | schaltet auf Energie sparen |
-| „mach dunkel“, „Helligkeit 40 %“, „Ton aus“ | stellt es ein |
-| „wo ist der Mietvertrag“ | findet die Datei |
-| „erinner mich in 20 Minuten an die Nudeln“ | meldet sich rechtzeitig |
-| „Backup starten“, „auf Viren prüfen“ | legt los |
-| „ist alles in Ordnung?“ | zeigt, wie es dem Rechner geht |
+| “save battery” | switches to saving energy |
+| “make it dark”, “brightness 40%”, “mute” | sets it |
+| “where is my lease” | finds the file |
+| “remind me in 20 minutes to check the pasta” | tells you in time |
+| “make a backup”, “check for viruses” | gets going |
+| “is everything ok?” | shows how the computer is doing |
 
-Bevor sich etwas ändert, fragt er nach. Löschen, installieren, bezahlen, Nachrichten schicken und den Schutz abschalten kann er auf diesem Weg nicht.
+He asks before anything changes. He cannot delete, install, pay, send messages or turn off the protection this way.
 
-## Lokale KI, wenn du willst
+## Local AI, if you like
 
-Mit einem Haken holst du dir Gemma 4 dazu, ein Sprachmodell, das ganz auf deinem Rechner läuft. Wichtel versteht damit auch umständliche Sätze und liest Rechnungen, Verträge und Briefe. Aus `scan_0042.pdf` wird der Vorschlag `2026-03-14 Stadtwerke Musterstadt Rechnung 84,81 EUR.pdf` im passenden Ordner. Abgelegt wird erst, wenn du zustimmst.
+With one tick you add Gemma 4, a language model that runs entirely on your computer. With it, Wichtel also understands complicated sentences and reads invoices, contracts and letters. `scan_0042.pdf` turns into the suggestion `2026-03-14 Sample City Power Invoice 84.81 EUR.pdf` in the right folder. Nothing is filed until you agree.
 
-![Vorschläge für Namen und Ordner, mit Haken zum Bestätigen](bilder/belege.png)
+![Suggestions for names and folders, with ticks to confirm](bilder/en/belege.png)
 
-## Was sonst noch drin ist
+## What else is in it
 
-- **Programme mit einem Haken** installieren und restlos löschen: Claude, Meta Muse, Google Gemini, Google Drive, WhatsApp Web, Virenscanner
-- **Drei Energiemodi:** volle Leistung, ausgewogen, sparen
-- **Word-Dateien** mit einem Doppelklick als PDF öffnen
-- **Akku schonen:** lädt nur bis 80 %, wenn der Laptop es kann
-- **Schlank:** Wichtel arbeitet nur, wenn es etwas zu tun gibt. Kein Virenwächter, der dauernd mitläuft und bremst
+- **Apps with one tick**, to install and to delete without leftovers: Claude, Meta Muse, Google Gemini, Google Drive, WhatsApp Web, virus scanner
+- **Three energy modes:** full power, balanced, save energy
+- **Word files** open as PDF with a double-click
+- **Battery care:** charges only up to 80% if the laptop can do it
+- **Lean:** Wichtel only works when there is something to do. No virus guard that runs all the time and slows things down
 
-Alles ist in der [Hilfe](HILFE.md) erklärt, kurz und in einfachen Worten.
+Everything is explained in the [help](hilfe/en.md), briefly and in plain words.
 
-## Kann ich ihm vertrauen?
+## Can I trust him?
 
-- **Offen:** Du kannst jede Zeile nachlesen. Es sind Skripte in Bash und Python, nichts ist vorgefertigt oder versteckt.
-- **Nur geprüfte Quellen:** Programme kommen aus Ubuntu oder direkt vom Hersteller, mit geprüftem Schlüssel.
-- **Wenig Rechte:** Alles Wichtige braucht dein Passwort. Das Fenster darf nur einen einzigen Verwaltungsbefehl starten, und der kennt nur feste Wörter.
-- **Keine Daten:** Wichtel hat keinen eigenen Server. Womit er sich verbindet, steht unter [Deine Daten](HILFE.md#deine-daten).
-- **Umkehrbar:** Beim Entfernen nimmt er seine Änderungen zurück.
+- **Open:** You can read every line. They are scripts in Bash and Python, nothing is prebuilt or hidden. The comments in the code are in German.
+- **Only verified sources:** Programs come from Ubuntu or directly from the makers, with a verified key.
+- **Few rights:** Everything important needs your password. The window may only start a single admin command, and that one only knows fixed words.
+- **No data:** Wichtel has no server of his own. What he connects to is listed under [Your data](hilfe/en.md#your-data).
+- **Reversible:** When you remove him, he takes back his changes.
 
-Eine Sicherheitslücke gefunden? Bitte so melden: [SECURITY.md](SECURITY.md)
+Found a security hole? Please report it like this: [SECURITY.md](SECURITY.md)
 
-## Gut zu wissen
+## Good to know
 
-- **Getestet** mit Ubuntu 24.04 und 26.04 mit der normalen GNOME-Oberfläche. Die lokale KI ist bisher nur mit 24.04 getestet. Kubuntu und andere Varianten sind vorgesehen, aber noch nicht geprüft.
-- **Sprache:** Wichtel spricht nur Deutsch.
-- **Eigene Sicherung:** Kein Programm ersetzt eine Kopie deiner wichtigsten Dateien an einem zweiten Ort.
+- **Tested** with Ubuntu 24.04 and 26.04 on the normal GNOME desktop. The local AI has only been tested on 24.04 so far. Kubuntu and other flavours are planned for, but not checked yet.
+- **Languages:** Commands and settings files keep their German names. The English, Spanish and French texts have not been checked by native speakers yet. Corrections are very welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Your own backup:** No program replaces a copy of your most important files in a second place.
 
-## Mitmachen
+## Contribute
 
-[Fehler und Ideen](https://github.com/florianbottermann-noga/systempflege_ubuntu/issues) sind willkommen, Code auch. Wie das geht, steht in [CONTRIBUTING.md](CONTRIBUTING.md). Was sich geändert hat, steht in [CHANGELOG.md](CHANGELOG.md).
+[Bugs and ideas](https://github.com/florianbottermann-noga/systempflege_ubuntu/issues) are welcome, so is code. How it works is in [CONTRIBUTING.md](CONTRIBUTING.md). What has changed is in [CHANGELOG.md](CHANGELOG.md).
 
-## Lizenz
+## License
 
-Wichtel steht unter der [PolyForm Noncommercial License 1.0.0](LICENSE.md). Privat, in Schulen, Behörden und gemeinnützigen Vereinen darfst du ihn kostenlos benutzen, verändern und weitergeben. Für gewerbliche Nutzung brauchst du eine schriftliche Erlaubnis. Fremde Programme und Marken stehen in [DRITTE.md](DRITTE.md).
+Wichtel is under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). Privately, in schools, public authorities and charities you may use, change and share him for free. For commercial use you need written permission. Third-party software and trademarks are listed in [hilfe/dritte.en.md](hilfe/dritte.en.md).
 
-Wichtel ist ein unabhängiges Projekt und gehört nicht zu Canonical, Anthropic, Google oder Meta. Entstanden ist er mit Hilfe von Claude (Anthropic).
+Wichtel is an independent project and does not belong to Canonical, Anthropic, Google or Meta. He was made with the help of Claude (Anthropic).

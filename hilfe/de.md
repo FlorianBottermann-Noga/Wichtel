@@ -14,6 +14,10 @@ Wichtel sitzt als kleines Symbol in der Leiste. Klick darauf und dann auf „Wic
 
 Das X schließt nur das Fenster. Updates, Schutz und Sicherungen laufen weiter, auch ohne Fenster und ohne Symbol. Das Symbol verschwindet mit einem Rechtsklick darauf und „Beenden“. Beim nächsten Anmelden ist es wieder da.
 
+### Sprache
+
+Wichtel spricht Deutsch, Englisch, Spanisch und Französisch. Er richtet sich nach Ubuntu. Eine andere Sprache wählst du unter „Allgemein“ in der Zeile „Sprache“. Danach versteht er auch deine Sätze in dieser Sprache.
+
 ### Was du einmal selbst tun musst
 
 - **Google Drive:** Wenn du dorthin sichern willst, melde dich auf der Seite „Sicherung“ einmal an und lege ein Passwort fest.
@@ -171,14 +175,14 @@ Das ist Gemma 4 von Google als fertiges Paket von Ubuntu. Es läuft ganz auf dei
 - **Was du brauchst:** mindestens 8 GB Arbeitsspeicher, besser 16, und 15 GB freien Platz. Geladen werden rund 7 GB.
 - **Tempo:** Ohne starke Grafikkarte schreibt sie langsam. Schneller wird es, wenn du im Chat „Thinking on“ ausschaltest.
 - **Nur bei Bedarf:** Sie startet mit ihrem Fenster und endet, wenn sie niemand mehr braucht. Mit „Dauerhaft bereithalten“ läuft sie immer und belegt rund 5 GB Arbeitsspeicher.
-- **Sprache:** Die Chat-Seite ist englisch beschriftet, die Antworten kommen auf Deutsch.
+- **Sprache:** Die Chat-Seite ist englisch beschriftet. Antworten bekommst du in der Sprache, in der du schreibst.
 
 Eine KI kann sich irren. Prüfe wichtige Antworten nach.
 
 ## Belege
 <!-- dokument -->
 
-Mit der lokalen KI liest Wichtel Rechnungen, Quittungen, Verträge und Briefe und schlägt passende Namen und Ordner vor. Aus „scan_0042.pdf“ wird dann zum Beispiel „2026-03-14 Stadtwerke Musterstadt Rechnung 84,81 EUR.pdf“.
+Mit der lokalen KI liest Wichtel Rechnungen, Quittungen, Verträge und Briefe und schlägt passende Namen und Ordner vor. Aus „scan_0042.pdf“ wird dann zum Beispiel „2026-03-14 Stadtwerke Musterstadt Rechnung 84,81 EUR.pdf“. Die Schreiben dürfen in jeder Sprache sein.
 
 1. Öffne unter „Allgemein“ die Zeile „Belege“.
 2. Klicke auf „Jetzt lesen“. Pro Datei dauert das etwa eine halbe Minute.
@@ -187,7 +191,7 @@ Mit der lokalen KI liest Wichtel Rechnungen, Quittungen, Verträge und Briefe un
 
 Verschoben wird nur, was angehakt ist, und überschrieben wird nie etwas. Mit „Zurücklegen“ kommt eine Datei wieder an ihren alten Platz. Steht „Bitte prüfen“ dabei, war sich Wichtel nicht sicher.
 
-Normalerweise liest er im Ordner „Downloads“ und legt in „Ablage“ ab. Beides kannst du unten im Fenster ändern. Dort schaltest du auch ein, dass er jede Nacht neue Dateien liest.
+Normalerweise liest er im Ordner „Downloads“ und legt unter „Dokumente“ in „Ablage“ ab. Beides kannst du unten im Fenster ändern. Dort schaltest du auch ein, dass er jede Nacht neue Dateien liest.
 
 ## Word-Dateien als PDF
 <!-- dokument -->

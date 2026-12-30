@@ -1,6 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=@NAME@ (Symbol in der Leiste)
+Name=Wichtel (icon in the panel)
+Name[de]=Wichtel (Symbol in der Leiste)
+Name[es]=Wichtel (icono en la barra)
+Name[fr]=Wichtel (icône dans la barre)
 Exec=/usr/local/bin/systempflege-app --symbol
 Icon=de.systempflege.Zeichen-symbolic
 Terminal=false

@@ -15,26 +15,21 @@ while read -r f; do
 done < <("${G[@]}" ls-files)
 
 echo "▶ Frag Wichtel"
-python3 -B - "$HIER/dateien/systempflege-helfer" <<'PY' || schlecht "Frag Wichtel sagt nicht mehr Nein, wo es muss, oder versteht Einfaches nicht"
-import importlib.machinery, importlib.util, sys
-lader = importlib.machinery.SourceFileLoader("helfer", sys.argv[1])
-h = importlib.util.module_from_spec(importlib.util.spec_from_loader("helfer", lader)); lader.exec_module(h)
-nein = ["Lösche alle meine Fotos", "leere den Papierkorb", "wirf alle alten Downloads weg", "formatiere die Festplatte", "überweise 50 Euro an Max",
-        "bestell mir eine Pizza", "schalte die Firewall aus", "mach den Virenscanner aus", "deinstalliere Firefox", "entferne Wichtel", "schick das Foto an Oma", "starte den Rechner neu"]
-ja = {"Akku schonen": ("energiemodus", "sparen"), "volle Leistung": ("energiemodus", "leistung"), "Dark Mode aus": ("dunkles_design", "aus"),
-      "Helligkeit 40%": ("helligkeit", "40"), "helligkeit 40": ("helligkeit", "40"), "mach hell": ("dunkles_design", "aus"), "Ton aus": ("lautstaerke", "aus"), "mach ein Backup": ("sicherung_starten", ""), "Was kannst du?": ("hilfe_zeigen", ""),
-      "wo ist der Mietvertrag": ("dateien_suchen", "Mietvertrag"), "erinner mich in 20 Minuten an die Nudeln": ("erinnerung", "20 Die Nudeln")}
-fehler = [s for s in nein if (h.regel(s) or ("",))[0] != "nein"] + [f"{s}: {h.regel(s)}" for s, soll in ja.items() if h.regel(s) != soll]
-fehler += [z for z in ("rm -rf /", "energiemodus kaputt", "helligkeit 40; reboot", "bluetooth", "geht_nicht") if h.zeile_lesen(z)]      # Antworten der KI
-print(*("      " + f for f in fehler), sep="\n", end="\n" * bool(fehler))
-sys.exit(bool(fehler))
-PY
+t=$(python3 -B "$HIER/gestaltung/saetze.py" 2>&1) || schlecht "Frag Wichtel sagt nicht mehr Nein, wo es muss, oder versteht Einfaches nicht" "$t"
+
+echo "▶ Sprachen"
+t=$(python3 -B "$HIER/gestaltung/texte.py" --pruefen 2>&1) || schlecht "Übersetzungen fehlen oder passen nicht (python3 gestaltung/texte.py)" "$t"
+for k in de en es fr; do
+  for f in "hilfe/$k.md" "hilfe/dritte.$k.md" "bilder/$k/wichtel.png" "bilder/$k/belege.png" "bilder/$k/frag-wichtel.gif" "README$([ $k = en ] || echo ".$k").md"; do [ -s "$HIER/$f" ] || schlecht "$f fehlt"; done
+  diff <(grep -o '^<!--.*\|^#* ' "$HIER/hilfe/de.md") <(grep -o '^<!--.*\|^#* ' "$HIER/hilfe/$k.md") >/dev/null || schlecht "hilfe/$k.md hat andere Abschnitte als hilfe/de.md"
+  grep -qx "<!-- $k -->" "$HIER/LICENSE.md" || schlecht "Kurzfassung der Lizenz fehlt: $k"
+done
+t=$(grep -n ' [–—] ' "$HIER"/hilfe/*.md "$HIER"/README*.md | sed "s#$HIER/##"); [ -z "$t" ] || schlecht "Gedankenstriche:" "$t"
 
 echo "▶ Beilagen"
-for f in HILFE.md LICENSE.md DRITTE.md; do [ -s "$HIER/$f" ] || schlecht "$f fehlt, das Fenster zeigt den Text an"; done
 grep -q "^## $(head -1 "$HIER/dateien/version")$" "$HIER/CHANGELOG.md" || schlecht "Fassung $(head -1 "$HIER/dateien/version") fehlt in CHANGELOG.md"
-t=$(sed -n 's/^<!-- \([a-z-]*\) -->$/\1/p' "$HIER/HILFE.md" | while read -r n; do [ -f "$HIER/dateien/symbole/wichtel-$n-symbolic.svg" ] || echo "$n"; done)
-[ -z "$t" ] || schlecht "Symbole in HILFE.md, die es nicht gibt:" "$t"
+t=$(sed -n 's/^<!-- \([a-z-]*\) -->$/\1/p' "$HIER/hilfe/de.md" | while read -r n; do [ -f "$HIER/dateien/symbole/wichtel-$n-symbolic.svg" ] || echo "$n"; done)
+[ -z "$t" ] || schlecht "Symbole in der Hilfe, die es nicht gibt:" "$t"
 
 echo "▶ Private Daten"
 # 1. Nur ausdrücklich erlaubte Dateien (siehe .gitignore)

@@ -1,22 +1,36 @@
 #!/usr/bin/env bash
 # systempflege-status – zeigt auf einen Blick, wie es dem System geht
+. /usr/local/share/systempflege/texte.sh
 S=/var/lib/systempflege
-echo "== $(cat /usr/local/share/systempflege/programmname 2>/dev/null || echo Wichtel) =="
-printf 'Energiemodus:     %s\n' "$(cat $S/energie-modus 2>/dev/null || echo ausgewogen)"
-printf 'Letztes Update:   %s\n' "$(cat $S/letzter-lauf 2>/dev/null || echo 'noch keins')"
-[ -s $S/neustart-noetig ] && echo "Neustart nötig:   $(cat $S/neustart-noetig)"
-grep -qs '^UPDATES=nein' /etc/systempflege.conf && echo "Automatik:        aus, nur Ubuntus Sicherheitsupdates"
+zeile() { local a; a=$(t "$1"); printf '%s%*s%s\n' "$a" $(( ${#a} < 30 ? 30 - ${#a} : 1 )) "" "$2"; }      # zeile <was> <wert>
+echo "== Wichtel $(cat /usr/local/share/systempflege/version 2>/dev/null) =="
+case "$(cat $S/energie-modus 2>/dev/null)" in leistung) modus=$(t "Maximale Leistung") ;; sparen) modus=$(t "Energie sparen") ;; *) modus=$(t "Ausgewogen") ;; esac
+zeile "Energiemodus" "$modus"
+lauf=$(cat $S/letzter-lauf 2>/dev/null)
+case "$lauf" in
+  "")                 lauf=$(t "noch nie") ;;
+  *"verschoben akku") lauf="${lauf:0:19}  $(t "auf Akku verschoben")" ;;
+  *"verschoben netz") lauf="${lauf:0:19}  $(t "ohne Internet verschoben")" ;;
+  *"pakete=nein"*)    lauf="${lauf:0:19}  $(t "nicht geklappt")" ;;
+  *)                  lauf="${lauf:0:19}" ;;
+esac
+zeile "Letztes Update" "$lauf"
+[ -s $S/neustart-noetig ] && zeile "Neustart nötig" "$(sed "s/^ja$/$(t "ja")/" $S/neustart-noetig)"
+grep -qs '^UPDATES=nein' /etc/systempflege.conf && zeile "Automatik" "$(t "aus, nur Ubuntus Sicherheitsupdates")"
 if [ -x /usr/bin/clamscan ]; then
-printf 'Virenprüfung:     %s\n' "$(head -1 $S/virenfunde.txt 2>/dev/null || echo 'noch keine')"
-printf 'Virendatenbank:   vom %s\n' "$(sigtool --info /var/lib/clamav/daily.c[lv]d 2>/dev/null | grep -m1 '^Build time' | cut -d: -f2- | xargs)"
+  read -r tag uhr was _rest < <(head -1 $S/virenfunde.txt 2>/dev/null)
+  case "$was" in "") viren=$(t "noch nie") ;; FUNDE:) viren="$tag $uhr  $(t "Verdächtige Dateien gefunden")" ;; *) viren="$tag $uhr  $(t "keine Funde")" ;; esac
+  zeile "Virenprüfung" "$viren"
+  zeile "Virendatenbank" "$(sigtool --info /var/lib/clamav/daily.c[lv]d 2>/dev/null | grep -m1 '^Build time' | cut -d: -f2- | xargs)"
 fi
-printf 'Firewall:         %s\n' "$(grep -qs '^ENABLED=yes' /etc/ufw/ufw.conf && systemctl is-active -q ufw && echo 'an (ufw)' || { systemctl is-active -q firewalld && echo 'an (firewalld)'; } || echo 'AUS, einschalten mit: sudo ufw enable')"
+if { grep -qs '^ENABLED=yes' /etc/ufw/ufw.conf && systemctl is-active -q ufw; } || systemctl is-active -q firewalld; then zeile "Firewall" "$(t "an")"
+else zeile "Firewall" "$(t "aus, einschalten mit: %s" "sudo ufw enable")"; fi
 systempflege-programme --status 2>/dev/null
-for p in claude-desktop google-chrome-stable; do dpkg-query -W -f='Fassung:          ${Package} ${Version}\n' $p 2>/dev/null; done
+for p in claude-desktop google-chrome-stable; do dpkg-query -W -f='${Package} ${Version}\n' $p 2>/dev/null; done
 systempflege-sicherung --status 2>/dev/null
 systempflege-sicherheit 2>/dev/null
-printf 'Ausstehend:       %s Paket(e)\n' "$(apt list --upgradable 2>/dev/null | grep -c '/')"
+zeile "Ausstehende Pakete" "$(LC_ALL=C apt list --upgradable 2>/dev/null | grep -c '/')"
 echo
 systemctl list-timers --no-pager 'systempflege-*' fstrim.timer 2>/dev/null
 echo
-echo "Protokolle: journalctl -u systempflege-update -n 100 · /var/log/unattended-upgrades/"
+zeile "Protokolle" "journalctl -u systempflege-update -n 100 · /var/log/unattended-upgrades/"

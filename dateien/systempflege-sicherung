@@ -8,7 +8,8 @@
 
 Eingestellt wird alles im Fenster (systempflege-app). Google Drive übernimmt Déjà Dup, Ubuntus eigenes Sicherungsprogramm (verschlüsselt, mit Versionen).
 Der eigene Ordner ist eine lesbare Kopie: „Aktuell“ entspricht dem letzten Stand, geänderte und gelöschte
-Dateien bleiben 90 Tage unter „Frühere Fassungen“. Läuft als normaler Benutzer.
+Dateien bleiben 90 Tage unter „Frühere Fassungen“. Diese Ordner heißen so, wie es beim Anlegen zur Sprache passte,
+und behalten ihren Namen auch, wenn die Sprache später wechselt. Läuft als normaler Benutzer.
 """
 import datetime as dt
 import fcntl
@@ -22,17 +23,15 @@ import sys
 import uuid
 from pathlib import Path
 
+sys.path.append("/usr/local/share/systempflege")          # dort liegt sprache.py nach der Installation
+from sprache import _, in_ordner, wann
+
 HEIM = Path.home()
 KONF = Path(os.environ.get("XDG_CONFIG_HOME") or HEIM / ".config") / "systempflege/sicherung.json"
 STAND = Path(os.environ.get("XDG_STATE_HOME") or HEIM / ".local/state") / "systempflege/sicherung-stand.json"
 PROTOKOLL = STAND.with_name("sicherung.log")
 KENNUNG = ".systempflege-sicherung"
-FRUEHER = "Frühere Fassungen"
 VERSIONEN_TAGE = 90
-try:
-    NAME = Path("/usr/local/share/systempflege/programmname").read_text().strip() or "Wichtel"
-except OSError:
-    NAME = "Wichtel"
 ZEITFORMAT = "%Y-%m-%d_%H-%M-%S"
 
 
@@ -66,7 +65,7 @@ def konfiguration():
     k.update(lesen(KONF))
     if k["quellen"] is None:
         vorschlag = [xdg_ordner("DOCUMENTS", "Dokumente"), xdg_ordner("PICTURES", "Bilder"),
-                     xdg_ordner("DESKTOP", "Schreibtisch"), HEIM / "Projekte"]
+                     xdg_ordner("DESKTOP", "Schreibtisch"), *(HEIM / n for n in ("Projekte", "Projects", "Proyectos", "Projets"))]
         k["quellen"] = [str(p) for p in vorschlag if p.is_dir()]
     return k
 
@@ -78,21 +77,15 @@ def ohne_doppelte(quellen):
 
 
 def melden(titel, text, dringend=False):
-    subprocess.run(["notify-send", "-a", NAME, "-i", "de.systempflege.Zeichen-symbolic", "-u",
+    subprocess.run(["notify-send", "-a", "Wichtel", "-i", "de.systempflege.Zeichen-symbolic", "-u",
                     "critical" if dringend else "normal", titel, text], stderr=subprocess.DEVNULL, check=False)
 
 
 def zeit_text(zeitpunkt):
-    if not zeitpunkt:
-        return "noch nie"
     try:
-        z = dt.datetime.fromisoformat(zeitpunkt.replace("Z", "+00:00"))
-    except ValueError:
-        return "noch nie"
-    z = z.astimezone()
-    tage = (dt.date.today() - z.date()).days
-    tag = {0: "heute", 1: "gestern"}.get(tage, z.strftime("%d.%m.%Y"))
-    return f"{tag} um {z:%H:%M} Uhr"
+        return wann(dt.datetime.fromisoformat(zeitpunkt.replace("Z", "+00:00")).astimezone())
+    except (ValueError, AttributeError):
+        return _("noch nie")
 
 
 def alter_tage(zeitpunkt):
@@ -112,6 +105,10 @@ def dejadup(unterbereich=""):
     return Gio.Settings.new(name) if quelle and quelle.lookup(name, True) else None
 
 
+def ordner_vorgabe():
+    return _("Sicherung") + "-" + socket.gethostname()
+
+
 def google_uebernehmen(k):
     s = dejadup()
     if not s:
@@ -124,7 +121,7 @@ def google_uebernehmen(k):
             s.set_int("delete-after", VERSIONEN_TAGE)
         g = dejadup(".Google")
         if k.get("google_ordner") or g.get_string("folder") in ("", "$HOSTNAME"):
-            g.set_string("folder", k.get("google_ordner") or "Sicherung-" + socket.gethostname())
+            g.set_string("folder", k.get("google_ordner") or ordner_vorgabe())
     if k["google"] or s.get_string("backend") == "google":
         s.set_boolean("periodic", k["google"])
     from gi.repository import Gio
@@ -139,23 +136,22 @@ class Hinweis(Exception):
 def ziel_anlegen(gewaehlt, quellen):
     """Legt im gewählten Ordner einen eigenen Unterordner an. Fremde oder ältere Sicherungen bleiben unberührt."""
     if gewaehlt is None or "/gvfs/google-drive" in str(gewaehlt):
-        raise Hinweis("Für Google Drive gibt es oben einen eigenen Schalter. Bitte hier einen Ordner auf einer "
-                      "Festplatte oder im Netzwerk wählen.")
+        raise Hinweis(_("Für Google Drive gibt es oben einen eigenen Schalter. Bitte hier einen Ordner auf einer Festplatte oder im Netzwerk wählen."))
     basis = Path(gewaehlt).resolve()
-    name = "Sicherung-" + socket.gethostname()
+    name = ordner_vorgabe()
     ziel, nr = basis / name, 2
     while ziel.exists():
         ziel, nr = basis / f"{name}-{nr}", nr + 1
     for q in ohne_doppelte(quellen):
         if q.resolve() == ziel or q.resolve() in ziel.parents:
-            raise Hinweis(f"Dieser Ordner liegt in „{q.name}“, das selbst gesichert wird. Bitte einen Ordner "
-                          "außerhalb wählen, am besten auf einer anderen Festplatte.")
+            raise Hinweis(_("Dieser Ordner liegt in „{}“, das selbst gesichert wird. Bitte einen Ordner außerhalb wählen, am besten auf einer anderen Festplatte.")
+                          .format(q.name))
     kennung = uuid.uuid4().hex
     try:
         ziel.mkdir()
         (ziel / KENNUNG).write_text(kennung + "\n")
     except OSError as e:
-        raise Hinweis(f"In diesen Ordner lässt sich nicht schreiben ({e.strerror}).") from e
+        raise Hinweis(_("In diesen Ordner lässt sich nicht schreiben ({}).").format(e.strerror)) from e
     return str(ziel), kennung
 
 
@@ -165,6 +161,11 @@ def ziel_da(k):
         return bool(k["ziel"]) and (Path(k["ziel"]) / KENNUNG).read_text().strip() == k["ziel_id"]
     except OSError:
         return False
+
+
+def frueher(k):
+    """Der Ordner mit den früheren Fassungen"""
+    return in_ordner(k["ziel"], "Frühere Fassungen")
 
 
 def gleiche_platte(k):
@@ -190,22 +191,23 @@ def kann_linux_rechte(ziel):
 def ordner_sichern(k):
     """Spiegelt alle Quellen ins Ziel. Rückgabe: (gelungen, Meldung)"""
     if not ziel_da(k):
-        return False, "Das Laufwerk mit dem Sicherungsordner ist nicht angeschlossen."
+        return False, _("Das Laufwerk mit dem Sicherungsordner ist nicht angeschlossen.")
     ziel, stempel = Path(k["ziel"]), dt.datetime.now().strftime(ZEITFORMAT)
+    aktuell, alte = in_ordner(ziel, "Aktuell"), frueher(k)
     art = ["-a"] if kann_linux_rechte(ziel) else ["-rt", "--modify-window=2"]
     fehlend, unvollstaendig = [], False
     PROTOKOLL.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     with open(PROTOKOLL, "w") as log:
-        print(f"{stempel}  Ziel: {ziel}", file=log, flush=True)
+        print(f"{stempel}  {ziel}", file=log, flush=True)
         for q in ohne_doppelte(k["quellen"]):
             if not q.is_dir():              # z. B. Laufwerk nicht eingehängt: Kopie bleibt unangetastet
                 fehlend.append(q.name)
                 continue
             rel = q.relative_to(HEIM) if HEIM in q.parents else (
-                Path("Persönlicher Ordner") if q == HEIM else Path("Außerhalb") / q.relative_to("/"))
-            (ziel / "Aktuell" / rel).mkdir(parents=True, exist_ok=True)
-            befehl = ["rsync", *art, "--delete", "--backup", f"--backup-dir={ziel / FRUEHER / stempel / rel}",
-                      "--exclude=/.cache/", "--exclude=.Trash-*/", f"{q}/", f"{ziel / 'Aktuell' / rel}/"]
+                in_ordner(aktuell, "Persönlicher Ordner").name if q == HEIM else in_ordner(aktuell, "Außerhalb").name / q.relative_to("/"))
+            (aktuell / rel).mkdir(parents=True, exist_ok=True)
+            befehl = ["rsync", *art, "--delete", "--backup", f"--backup-dir={alte / stempel / rel}",
+                      "--exclude=/.cache/", "--exclude=.Trash-*/", f"{q}/", f"{aktuell / rel}/"]
             print(f"\n== {q}", file=log, flush=True)
             rc = subprocess.run(befehl, stdout=log, stderr=log, check=False,
                                 env={**os.environ, "LC_ALL": "C.UTF-8"}).returncode
@@ -216,20 +218,20 @@ def ordner_sichern(k):
             elif rc:
                 text = PROTOKOLL.read_text(errors="replace")
                 if "No space left" in text:
-                    return False, "Der Sicherungsordner ist voll. Bitte Platz schaffen oder ein größeres Laufwerk wählen."
-                return False, f"Beim Sichern von „{q.name}“ ist ein Fehler aufgetreten (rsync {rc})."
+                    return False, _("Der Sicherungsordner ist voll. Bitte Platz schaffen oder ein größeres Laufwerk wählen.")
+                return False, _("Beim Sichern von „{}“ ist ein Fehler aufgetreten (rsync {}).").format(q.name, rc)
     os.sync()
     # Alte Fassungen erst nach gelungenem Lauf aufräumen, und nur Ordner mit unserem Zeitstempel
     grenze = dt.datetime.now() - dt.timedelta(days=VERSIONEN_TAGE)
-    for alt in (ziel / FRUEHER).glob("*") if (ziel / FRUEHER).is_dir() else []:
+    for alt in alte.glob("*") if alte.is_dir() else []:
         if re.fullmatch(r"\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d", alt.name) \
                 and dt.datetime.strptime(alt.name, ZEITFORMAT) < grenze:
             shutil.rmtree(alt, ignore_errors=True)
     if fehlend:
-        return True, "Gesichert, aber nicht gefunden: " + ", ".join(fehlend) + "."
+        return True, _("Gesichert, aber nicht gefunden: {}.").format(", ".join(fehlend))
     if unvollstaendig:
-        return True, f"Gesichert, einzelne Dateien ließen sich nicht kopieren. Liste: {PROTOKOLL}"
-    return True, "Alles gesichert."
+        return True, _("Gesichert, einzelne Dateien ließen sich nicht kopieren. Liste: {}").format(PROTOKOLL)
+    return True, _("Alles gesichert.")
 
 
 def lauf(sofort=False):
@@ -239,7 +241,7 @@ def lauf(sofort=False):
     try:
         fcntl.flock(sperre, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
-        print("Eine Sicherung läuft bereits.")
+        print(_("Eine Sicherung läuft bereits."))
         return 0
     jetzt, heute, rc = dt.datetime.now().astimezone(), dt.date.today().isoformat(), 0
 
@@ -252,53 +254,52 @@ def lauf(sofort=False):
                 print(text)
                 if gut:
                     if alter is None and not sofort:
-                        melden("Erste Sicherung fertig", f"Gespeichert in {k['ziel']}")
-                    st.update(ordner_zuletzt=jetzt.isoformat(timespec="seconds"), ordner_meldung=text)
+                        melden(_("Erste Sicherung fertig"), _("Gespeichert in {}").format(k["ziel"]))
+                    st.update(ordner_zuletzt=jetzt.isoformat(timespec="seconds"), ordner_meldung="" if text == _("Alles gesichert.") else text)
                 else:
                     rc = 1
                     st["ordner_meldung"] = text
                     if not sofort and st.get("ordner_gewarnt") != heute:
                         st["ordner_gewarnt"] = heute
-                        melden("Datensicherung nicht gelungen", text, True)
+                        melden(_("Datensicherung nicht gelungen"), text, True)
             else:
-                print("Sicherungslaufwerk nicht angeschlossen.")
+                print(_("Sicherungslaufwerk nicht angeschlossen."))
 
     # Stille Ausfälle melden: höchstens einmal pro Woche je Ziel
     faelle = []
     if k["ordner_an"] and k["ziel"]:
-        faelle.append(("ordner", st.get("ordner_zuletzt"), "in den eigenen Ordner",
-                       "Ist das Laufwerk angeschlossen?"))
+        faelle.append(("ordner", st.get("ordner_zuletzt"), _("Seit {} Tagen keine Sicherung in den eigenen Ordner"), _("Ist das Laufwerk angeschlossen?")))
     if k["google"]:
         try:
             s = dejadup()
-            faelle.append(("google", s.get_string("last-backup") if s else "", "in Google Drive",
-                           f"Bitte in {NAME} unter „Sicherung“ nachsehen."))
+            faelle.append(("google", s.get_string("last-backup") if s else "", _("Seit {} Tagen keine Sicherung in Google Drive"),
+                           _("Bitte in Wichtel unter „Sicherung“ nachsehen.")))
         except ImportError:
             pass
-    for art, zuletzt, wohin, rat in faelle:
+    for art, zuletzt, titel, rat in faelle:
         st.setdefault(f"{art}_seit", jetzt.isoformat(timespec="seconds"))
         alter = alter_tage(zuletzt) if zuletzt else alter_tage(st[f"{art}_seit"])
         gewarnt = alter_tage(st.get(f"{art}_ueberfaellig"))
         if alter is not None and alter > k["tage"] + 6 and (gewarnt is None or gewarnt > 7):
             st[f"{art}_ueberfaellig"] = jetzt.isoformat(timespec="seconds")
-            melden(f"Seit {int(alter)} Tagen keine Sicherung {wohin}", rat, True)
+            melden(titel.format(int(alter)), rat, True)
     schreiben(STAND, st)
     return rc
 
 
 def status():
     k, st = konfiguration(), lesen(STAND)
+    g = o = _("aus")
     if k["google"]:
         try:
             s = dejadup()
-            g = zeit_text(s.get_string("last-backup")) if s else "Déjà Dup fehlt"
+            g = zeit_text(s.get_string("last-backup")) if s else _("Déjà Dup fehlt")
         except ImportError:
-            g = "unbekannt"
-    else:
-        g = "aus"
-    print(f"Sicherung Drive:  {g}")
-    print("Sicherung Ordner: " + (zeit_text(st.get("ordner_zuletzt")) + ("" if ziel_da(k) else " (Laufwerk nicht angeschlossen)")
-                                  if k["ordner_an"] and k["ziel"] else "aus"))
+            g = _("unbekannt")
+    if k["ordner_an"] and k["ziel"]:
+        o = zeit_text(st.get("ordner_zuletzt")) + ("" if ziel_da(k) else " (" + _("Laufwerk nicht angeschlossen") + ")")
+    print(f"{_('Sicherung in Google Drive'):<30}{g}")
+    print(f"{_('Sicherung im eigenen Ordner'):<30}{o}")
 
 
 if __name__ == "__main__":

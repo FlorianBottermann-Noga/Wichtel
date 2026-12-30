@@ -1,4 +1,20 @@
-# Änderungen
+# Changes / Änderungen
+
+## 1.1
+
+Wichtel now speaks four languages.
+
+- **English, German, Spanish and French:** window, messages, setup, help, license overview and the pages on GitHub. Wichtel follows the language of Ubuntu. You can choose another one on the welcome page or later under “General”.
+- **Ask Wichtel** understands plain sentences in all four languages.
+- **Paperwork** in any of these languages: dates, amounts and currencies are recognised in their usual forms.
+- **Polite questions** such as “Can you make a backup?” now count as a request.
+
+**Deutsch:** Wichtel spricht jetzt vier Sprachen.
+
+- **Deutsch, Englisch, Spanisch und Französisch:** Fenster, Meldungen, Einrichtung, Hilfe, Lizenzübersicht und die Seiten auf GitHub. Wichtel richtet sich nach Ubuntu. Eine andere Sprache wählst du auf der Begrüßungsseite oder später unter „Allgemein“.
+- **Frag Wichtel** versteht normale Sätze in allen vier Sprachen und jetzt auch „um halb vier“.
+- **Belege** in jeder dieser Sprachen: Datum, Betrag und Währung erkennt Wichtel in der jeweils üblichen Schreibweise.
+- **Höfliche Fragen** wie „Kannst du ein Backup machen?“ gelten jetzt als Bitte.
 
 ## 1.0
 
