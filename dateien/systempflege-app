@@ -583,9 +583,9 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
                     self.hinweis(_("Dafür reicht der Rechner nicht"), grund)
                 else:
                     self.programm_an(nr)
-            elif nr == "chrome" and P.installiert(nr) and (noch := [P.PROGRAMME[i]["name"] for i in P.web(P.PROGRAMME) if self.haken[i].get_active()]):
+            elif P.installiert(nr) and (noch := [p["name"] for i, p in P.PROGRAMME.items() if i != nr and nr in P.bausteine(i) and self.haken[i].get_active()]):
                 self.haken_setzen(nr, True)
-                self.hinweis(_("Chrome wird noch gebraucht"), _("Darin laufen: {}. Entferne zuerst diese Programme.").format(", ".join(noch)))
+                self.hinweis(_("{} wird noch gebraucht").format(P.PROGRAMME[nr]["name"]), _("Und zwar für: {}. Entferne zuerst diese Programme.").format(", ".join(noch)))
             elif P.installiert(nr):
                 self.fragen_ob_weg(nr)
             else:
@@ -1541,8 +1541,8 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
 
         # ---- Wichtel vom Rechner nehmen
         def entfernen_fragen(self):
-            geht = [P.PROGRAMME[nr]["name"] for nr in ("gemma", "pdf", "virenschutz") if P.installiert(nr)]
-            bleibt = [p["name"] for nr, p in P.PROGRAMME.items() if nr not in ("gemma", "pdf", "virenschutz") and P.installiert(nr) and P.von_wichtel(nr)]
+            geht = [P.PROGRAMME[nr]["name"] for nr in ("opencode", "gemma", "pdf", "virenschutz") if P.installiert(nr)]
+            bleibt = [p["name"] for nr, p in P.PROGRAMME.items() if nr not in ("opencode", "gemma", "pdf", "virenschutz") and P.installiert(nr) and P.von_wichtel(nr)]
             text = (_("Updates, Prüfungen und die Sicherung in den eigenen Ordner laufen dann nicht mehr von allein. Ubuntus eigene Sicherheitsupdates und die Firewall bleiben an.") + "\n\n"
                     + _("Deine Dateien, vorhandene Sicherungen und abgelegte Belege bleiben, wo sie sind."))
             if geht:
@@ -1649,9 +1649,9 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
 
         def programm_an(self, nr):
             self.weg.discard(nr)
-            if P.web([nr]) and "chrome" in self.weg:        # eben erst abgewählt, wird jetzt aber gebraucht
-                self.weg.discard("chrome")
-                self.haken_setzen("chrome", True)
+            for b in self.weg & set(P.bausteine(nr)):       # eben erst abgewählt, wird jetzt aber gebraucht
+                self.weg.discard(b)
+                self.haken_setzen(b, True)
 
         def programm_aus(self, nr, auch):
             if P.installiert(nr):

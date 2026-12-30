@@ -4,6 +4,7 @@
   systempflege-programme --status            Überblick
   systempflege-programme --ist <id>          ist es installiert? (nur als Rückgabewert)
   systempflege-programme --ki                Fenster der lokalen KI öffnen, der Dienst dahinter läuft nur so lange
+  systempflege-programme --code              Fenster von OpenCode öffnen, OpenCode und die lokale KI laufen nur so lange
   systempflege-programme hinzufuegen <id>    installieren und einrichten
   systempflege-programme entfernen <id>      deinstallieren, mit Anmeldung und allen lokalen Dateien, ohne Rückfrage
                                              (--mit-auch oder --ohne-auch: was sich Claude und ChatGPT mit ihren
@@ -45,7 +46,7 @@ VERWALTEN = "/usr/local/sbin/systempflege-verwalten"
 CHROME = "/usr/bin/google-chrome-stable"
 CLAUDE = "/usr/lib/claude-desktop/claude-desktop"
 ALIAS = "/opt/SlowAutomatics Alias/slowautomatics-alias"
-MERKMAL = {"claude": CLAUDE, "chatgpt": "/usr/lib/chatgpt/ChatGPT", "alias": ALIAS, "firefox": ("/snap/bin/firefox", "/usr/lib/firefox/firefox"), "chrome": CHROME, "gemma": "/snap/gemma4/current", "pdf": "/usr/local/bin/dokument-als-pdf",
+MERKMAL = {"claude": CLAUDE, "chatgpt": "/usr/lib/chatgpt/ChatGPT", "alias": ALIAS, "firefox": ("/snap/bin/firefox", "/usr/lib/firefox/firefox"), "chrome": CHROME, "gemma": "/snap/gemma4/current", "opencode": "/snap/bin/opencode", "pdf": "/usr/local/bin/dokument-als-pdf",
            "virenschutz": "/usr/bin/clamscan"}      # woran man erkennt, dass ein Baustein da ist. Bei mehreren genügt eines
 KI_DIENST = Path("/etc/systemd/system/multi-user.target.wants/snap.gemma4.server.service")
 ABGEBROCHEN = 3
@@ -135,6 +136,11 @@ def chrome_ueberfluessig(ohne):
     return bool(web([ohne])) and chrome_nur_unterbau() and not any(installiert(i) for i in web(PROGRAMME) if i != ohne)
 
 
+def gebraucht_von(nr):
+    """Welche installierten Programme brauchen dieses hier? Chrome trägt die Web-Apps, die lokale KI trägt OpenCode."""
+    return [i for i in PROGRAMME if i != nr and nr in bausteine(i) and installiert(i)]
+
+
 BROWSER = {"firefox": r"(org\.mozilla\.)?firefox.*", "chrome": r"(google-chrome|com\.google\.Chrome|chrome-).*"}       # so heißen ihre Einträge im Startmenü
 
 
@@ -180,9 +186,10 @@ def start_setzen(nr, an):
 
 # ------------------------------------------------------------------ Web-Apps
 def web_befehl(p, direkt=False):
-    if p.get("dazu") and not direkt:        # braucht erst einen Dienst
-        return "/usr/local/bin/systempflege-programme --ki"
-    return (f'{CHROME} "--user-data-dir={WEB / p["id"]}" --no-first-run --no-default-browser-check --app={p["adresse"]}')
+    if "ueber" in p and not direkt:         # braucht erst einen Dienst
+        return f"/usr/local/bin/systempflege-programme {p['ueber']}"
+    ohne = " --disable-features=Translate" * ("ueber" in p)       # was auf dem Rechner bleiben soll, geht auch nicht an Googles Übersetzer
+    return f'{CHROME} "--user-data-dir={WEB / p["id"]}" --no-first-run --no-default-browser-check{ohne} --app={p["adresse"]}'
 
 
 def bild_holen(p):
@@ -284,42 +291,130 @@ class KiBenutzen:
             ki_dienst("aus")
 
 
-def ki_fenster():
-    """Dienst starten, Chat-Fenster öffnen und den Dienst danach wieder anhalten."""
+def ki_startet():
+    """Beim Warten auf das Sprachmodell einmal Bescheid sagen"""
     gemeldet = []
 
     def nebenbei(sekunden):
         if sekunden > 2 and not gemeldet:
             gemeldet.append(melden(_("Die lokale KI startet"), _("Das Sprachmodell wird geladen, dann öffnet sich das Fenster.")))
+    return nebenbei
+
+
+def ki_fenster():
+    """Dienst starten, Chat-Fenster öffnen und den Dienst danach wieder anhalten."""
     with KiBenutzen() as ki:
-        if grund := ki.starten(nebenbei=nebenbei):
+        if grund := ki.starten(nebenbei=ki_startet()):
             melden(_("Lokale KI"), grund)
             return 1
         return subprocess.run(["sh", "-c", "exec " + web_befehl(PROGRAMME["gemma"], direkt=True)], check=False).returncode
 
 
-def ki_bereit():
-    """Erst wenn das Sprachmodell geladen ist: Öffnet sich die Chat-Seite vorher, zeigt sie nur eine Fehlermeldung."""
+def ki_frage(port, pfad):
     import http.client          # erst hier, damit das Symbol in der Leiste schlank bleibt
     import urllib.error
     import urllib.request
+    try:
+        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(f"http://127.0.0.1:{port}{pfad}", timeout=2) as antwort:
+            return antwort.status, antwort.read()
+    except urllib.error.HTTPError as fehler:
+        return fehler.code, b""
+    except (OSError, http.client.HTTPException):
+        return 0, b""
 
-    def frage(port, pfad):
-        try:
-            with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(f"http://127.0.0.1:{port}{pfad}", timeout=2) as antwort:
-                return antwort.status, antwort.read()
-        except urllib.error.HTTPError as fehler:
-            return fehler.code, b""
-        except (OSError, http.client.HTTPException):
-            return 0, b""
 
-    def modelle(pfad):
+def ki_modelle(basis):
+    """Geladene Sprachmodelle. Der Dienst hört auf /v3 bei Intel-Prozessoren, sonst auf /v1."""
+    try:
+        return json.loads(ki_frage(8336, basis + "/models")[1])["data"]
+    except (ValueError, KeyError, TypeError):
+        return []
+
+
+def ki_bereit():
+    """Erst wenn das Sprachmodell geladen ist: Öffnet sich die Chat-Seite vorher, zeigt sie nur eine Fehlermeldung."""
+    # Unter /v1 meldet /health mit 503, dass das Modell noch lädt
+    return ki_frage(8337, "/")[0] == 200 and bool(ki_modelle("/v3") or ki_modelle("/v1") and ki_frage(8336, "/health")[0] != 503)
+
+
+# ------------------------------------------------------------------ OpenCode: Programmieren mit der lokalen KI
+CODE_ADRESSE = PROGRAMME["opencode"]["adresse"]
+CODE_KENNWORT = KONFIG / "systempflege/opencode-kennwort"
+CODE_ANGEMELDET = WEB / "opencode/angemeldet"
+
+
+def code_vorgaben():
+    """Damit kennt OpenCode nur die lokale KI. Fremde Modelle, Websuche und das Teilen von Gesprächen sind aus. Bevor es etwas
+    ändert oder ausführt, fragt es. Die Vorgaben gelten nur für dieses Fenster, eigene Einstellungen von OpenCode bleiben unberührt."""
+    basis, modell = next((a, m) for a in ("/v3", "/v1") for m in ki_modelle(a))
+    kontext = min((modell.get("meta") or {}).get("n_ctx") or 32768, 32768)       # mehr wäre ohne Grafikkarte zu langsam
+    return {"model": f"gemma/{modell['id']}", "update": "disable", "share": "disabled", "automations": False,
+            "policies": [{"action": "provider.use", "resource": "*", "effect": "deny"}, {"action": "provider.use", "resource": "gemma", "effect": "allow"},
+                         {"action": "websearch.use", "resource": "*", "effect": "deny"}],
+            "permissions": [{"action": was, "resource": "*", "effect": "ask"} for was in ("edit", "shell", "webfetch", "external_directory")],
+            "providers": {"gemma": {
+                "name": _("Lokale KI"), "package": "aisdk:@ai-sdk/openai-compatible", "settings": {"baseURL": f"http://127.0.0.1:8336{basis}", "apiKey": "lokal"},
+                "models": {modell["id"]: {"name": "Gemma 4", "capabilities": {"tools": True, "input": ["text", "image"], "output": ["text"]},
+                                          "limit": {"context": kontext, "output": kontext // 4}}}}}}
+
+
+def code_frage(pfad, kennwort="", senden=False):
+    """Antwort von OpenCode als Text, leer, wenn es nicht läuft oder das Kennwort nicht stimmt"""
+    import base64
+    import http.client
+    import urllib.request
+    kopf = {"Authorization": "Basic " + base64.b64encode(f"opencode:{kennwort}".encode()).decode()}
+    try:
+        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(
+                urllib.request.Request(CODE_ADRESSE + pfad, headers=kopf, method="POST" if senden else "GET"), timeout=5) as antwort:
+            return antwort.read().decode()
+    except (OSError, http.client.HTTPException):
+        return ""
+
+
+def code_anmelden(kennwort):
+    """Das Fenster einmal im Monat anmelden, mit einem Link, der nur einmal gilt. So steht das Kennwort in keinem Befehl, den andere sehen."""
+    if CODE_ANGEMELDET.is_file() and time.time() - CODE_ANGEMELDET.stat().st_mtime < 25 * 86400:
+        return
+    link = CODE_ADRESSE + "auth/connect/" + json.loads(code_frage("api/pair", kennwort, senden=True))["code"]
+    try:        # „basic“: ohne Schlüsselbund, sonst bliebe Chrome hier unsichtbar an dessen Passwortfrage hängen
+        subprocess.run([CHROME, "--headless=new", "--password-store=basic", f"--user-data-dir={WEB / 'opencode'}", "--no-first-run", "--dump-dom", link],
+                       check=True, timeout=30, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        CODE_ANGEMELDET.touch()
+    except subprocess.SubprocessError:
+        pass                        # dann fragt das Fenster nach dem Kennwort
+
+
+def code_fenster():
+    import secrets
+    if not CODE_KENNWORT.is_file():
+        CODE_KENNWORT.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        CODE_KENNWORT.touch(mode=0o600)
+        CODE_KENNWORT.write_text(secrets.token_urlsafe(32))
+        CODE_ANGEMELDET.unlink(missing_ok=True)
+    kennwort, server = CODE_KENNWORT.read_text(), None
+    with KiBenutzen() as ki:
         try:
-            return bool(json.loads(frage(8336, pfad)[1])["data"])
-        except (ValueError, KeyError, TypeError):
-            return False
-    # /v3 auf Intel-Prozessoren, sonst /v1; dort meldet /health mit 503, dass das Modell noch lädt
-    return frage(8337, "/")[0] == 200 and (modelle("/v3/models") or modelle("/v1/models") and frage(8336, "/health")[0] != 503)
+            if not code_frage("api/info", kennwort):         # sonst ist schon ein Fenster offen
+                if grund := ki.starten(nebenbei=ki_startet()):
+                    melden("OpenCode", grund)
+                    return 1
+                umgebung = {**os.environ, "OPENCODE_PASSWORD": kennwort, "OPENCODE_CONFIG_CONTENT": json.dumps(code_vorgaben()), "OPENCODE_DISABLE_FREE_MODELS": "1",
+                            "OPENCODE_DISABLE_MODELS_FETCH": "1", "OPENCODE_DISABLE_CLAUDE_CODE": "1"}     # Anleitungen für Claude sind für Gemma zu lang
+                port = CODE_ADRESSE.rstrip("/").rpartition(":")[2]
+                server = subprocess.Popen([MERKMAL["opencode"], "serve", "--hostname", "127.0.0.1", "--port", port], env=umgebung, cwd=HEIM, stdout=subprocess.DEVNULL)
+                beginn = time.time()
+                while not code_frage("api/info", kennwort):
+                    if server.poll() is not None or time.time() > beginn + 60:
+                        melden("OpenCode", _("OpenCode startet nicht. Bitte die Einrichtung erneut ausführen."))
+                        return 1
+                    time.sleep(0.3)
+                code_anmelden(kennwort)
+            return subprocess.run(["sh", "-c", "exec " + web_befehl(PROGRAMME["opencode"], direkt=True)], check=False).returncode
+        finally:
+            if server:
+                server.terminate()
+                server.wait()
 
 
 # ------------------------------------------------------------------ Dokument als PDF
@@ -419,6 +514,10 @@ def lokal_loeschen(nr, auch):
         eintrag(p).unlink(missing_ok=True)
         if nr == "gemma":
             subprocess.run([str(HIER / "systempflege-belege"), "--vergessen"], check=False)
+        if nr == "opencode":
+            CODE_KENNWORT.unlink(missing_ok=True)
+            for ordner in (KONFIG, DATEN, CACHE, ZUSTAND):
+                weg(ordner / "opencode")
         for ordner in (WEB, BILDER, WEB.parent):
             if ordner.is_dir() and not any(ordner.iterdir()):
                 ordner.rmdir()
@@ -502,13 +601,14 @@ def hinzufuegen(nr):
 
 
 def entfernen(nr, auch):
+    if noch := gebraucht_von(nr):
+        print("  !", _("{} wird noch gebraucht, und zwar für: {}.").format(PROGRAMME[nr]["name"], ", ".join(PROGRAMME[i]["name"] for i in noch)), flush=True)
+        return 1
     if PROGRAMME[nr]["art"] == "web":
         letzte = chrome_ueberfluessig(nr)
-        bau = [b for b in PROGRAMME[nr].get("dazu", []) if b not in fehlend(nr)] + ["chrome"] * letzte
+        andere = {b for i in web(PROGRAMME) if i != nr and installiert(i) for b in bausteine(i)}
+        bau = [b for b in PROGRAMME[nr].get("dazu", []) if b not in fehlend(nr) and b not in andere] + ["chrome"] * letzte
         rc = verwalten("entfernen", *bau) if bau else 0
-    elif nr == "chrome" and (noch := [i for i in web(PROGRAMME) if installiert(i)]):
-        print("  !", _("Google Chrome wird noch gebraucht. Darin laufen: {}.").format(", ".join(PROGRAMME[i]["name"] for i in noch)), flush=True)
-        return 1
     else:
         rc = verwalten("entfernen", nr) if installiert(nr) else 0
     if rc == 0:
@@ -527,7 +627,7 @@ def einrichten():
         einmalig = {}
     auswahl = gewaehlt()
     for nr in einmalig.get("loeschen", []):
-        if nr in PROGRAMME and nr not in auswahl and not (nr == "chrome" and web(auswahl)):
+        if nr in PROGRAMME and nr not in auswahl and not any(nr in bausteine(i) for i in auswahl):
             lokal_loeschen(nr, nr in einmalig.get("auch", []))
             ok(_("{} entfernt, mit allen lokalen Dateien.").format(PROGRAMME[nr]["name"]))
     if web(einmalig.get("loeschen", [])) and fehlend("chrome"):       # ging als Unterbau mit der letzten Web-App
@@ -579,11 +679,13 @@ if __name__ == "__main__":
         except (OSError, ValueError):
             loeschen = []
         unterbau = web(loeschen) and chrome_nur_unterbau()
-        behalten = web(gewaehlt()) or not (unterbau or "chrome" in loeschen)
-        print(*[b for b in dict.fromkeys(b for i in loeschen for b in bausteine(i)) if b != "chrome" or not behalten])
+        behalten = {b for i in gewaehlt() for b in bausteine(i)} | ({"chrome"} if not unterbau and "chrome" not in loeschen else set())
+        print(*[b for b in dict.fromkeys(b for i in loeschen for b in bausteine(i)) if b not in behalten])
         sys.exit(0)
     if a == ["--ki"]:
         sys.exit(ki_fenster())
+    if a == ["--code"]:
+        sys.exit(code_fenster())
     if a == ["--einrichten"]:
         sys.exit(einrichten())
     if len(a) >= 2 and a[0] in ("hinzufuegen", "entfernen") and a[1] in PROGRAMME:

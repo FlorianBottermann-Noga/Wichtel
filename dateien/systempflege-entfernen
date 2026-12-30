@@ -7,7 +7,7 @@
 #   … --ja                                   ohne Rückfrage (so ruft es das Fenster auf)
 #
 # Eigene Dateien, Sicherungen und abgelegte Belege bleiben immer, die Sicherung nach Google Drive führt Déjà Dup allein
-# weiter. Lokale KI, „Dokument als PDF“ und Virenscanner gehören zu Wichtel und gehen mit. Läuft als normaler Benutzer,
+# weiter. Lokale KI, OpenCode, „Dokument als PDF“ und Virenscanner gehören zu Wichtel und gehen mit. Läuft als normaler Benutzer,
 # den Systemteil erledigt systempflege-verwalten nach Passwortabfrage.
 set -u
 cfg="${XDG_CONFIG_HOME:-$HOME/.config}"; stand="${XDG_STATE_HOME:-$HOME/.local/state}/systempflege"; daten="${XDG_DATA_HOME:-$HOME/.local/share}/systempflege"
@@ -25,7 +25,7 @@ haupt() { # als Funktion, weil das Skript sich am Ende selbst löscht
   fi
 
   # ---- Programme. Zuerst, denn hier fragt das System nach dem Passwort. Bricht man ab, ist noch nichts verändert
-  for p in gemma pdf virenschutz ${alles:+claude chatgpt alias muse gemini github drive whatsapp firefox chrome}; do
+  for p in opencode gemma pdf virenschutz ${alles:+claude chatgpt alias muse gemini github drive whatsapp firefox chrome}; do
     systempflege-programme --ist "$p" || continue
     case "$p" in firefox|chrome) [ -f "/var/lib/systempflege/pakete/$p" ] || continue ;; esac      # war schon vorher da
     systempflege-programme entfernen "$p" || { [ $? -eq 3 ] && { sag "Nichts geändert."; return 3; }; }

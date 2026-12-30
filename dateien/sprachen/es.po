@@ -309,6 +309,10 @@ msgstr "Google Chrome"
 msgid "Lokale KI, lädt rund 7 GB"
 msgstr "IA local, descarga unos 7 GB"
 
+#: lib/root-einrichtung.sh programme.json
+msgid "OpenCode"
+msgstr "OpenCode"
+
 #: dokument-als-pdf lib/root-einrichtung.sh programme.json
 msgid "Dokument als PDF"
 msgstr "Documento como PDF"
@@ -513,6 +517,14 @@ msgstr "Mantener siempre lista"
 #: programme.json
 msgid "Belegt rund 5 GB Arbeitsspeicher. Sonst läuft sie nur, solange ihr Fenster offen ist."
 msgstr "Ocupa unos 5 GB de memoria. Si no, solo funciona mientras su ventana está abierta."
+
+#: programme.json
+msgid "Programmieren mit der lokalen KI, dein Code bleibt auf diesem Rechner, lädt rund 7 GB"
+msgstr "Programar con la IA local, tu código se queda en este equipo, descarga unos 7 GB"
+
+#: programme.json
+msgid "Das Programm, alle Gespräche und alle Einstellungen von OpenCode werden gelöscht. Deine Projekte bleiben. Das Sprachmodell bleibt nur, wenn auch „Lokale KI“ ausgewählt ist."
+msgstr "Se borran el programa, todas las conversaciones y todos los ajustes de OpenCode. Tus proyectos se quedan. El modelo de lenguaje solo se queda si “IA local” también está marcada."
 
 #: programme.json
 msgid "Alias"
@@ -1324,10 +1336,6 @@ msgid "Dafür reicht der Rechner nicht"
 msgstr "El equipo no es bastante potente para eso"
 
 #: systempflege-app
-msgid "Chrome wird noch gebraucht"
-msgstr "Chrome todavía hace falta"
-
-#: systempflege-app
 msgid "Privat kostenlos, längere Sicherheitsupdates, mit Ubuntu-Konto"
 msgstr "Gratis para uso privado, más años de seguridad, con cuenta de Ubuntu"
 
@@ -1661,8 +1669,13 @@ msgstr "Iniciar con el sistema"
 
 #: systempflege-app
 #, python-brace-format
-msgid "Darin laufen: {}. Entferne zuerst diese Programme."
-msgstr "En él funcionan: {}. Quita primero estos programas."
+msgid "{} wird noch gebraucht"
+msgstr "{} todavía hace falta"
+
+#: systempflege-app
+#, python-brace-format
+msgid "Und zwar für: {}. Entferne zuerst diese Programme."
+msgstr "Para estos programas: {}. Quítalos primero."
 
 #: systempflege-app
 msgid "Wie Ubuntu"
@@ -2464,8 +2477,8 @@ msgstr "Se carga el modelo de lenguaje y luego se abre la ventana."
 
 #: systempflege-programme
 #, python-brace-format
-msgid "Google Chrome wird noch gebraucht. Darin laufen: {}."
-msgstr "Google Chrome todavía hace falta. En él funcionan: {}."
+msgid "{} wird noch gebraucht, und zwar für: {}."
+msgstr "{} todavía hace falta para estos programas: {}."
 
 #: systempflege-programme
 #, python-brace-format
@@ -2479,6 +2492,10 @@ msgstr "instalado"
 #: systempflege-programme
 msgid "nicht installiert"
 msgstr "no instalado"
+
+#: systempflege-programme
+msgid "OpenCode startet nicht. Bitte die Einrichtung erneut ausführen."
+msgstr "OpenCode no arranca. Vuelve a ejecutar la instalación."
 
 #: systempflege-programme
 #, python-brace-format
@@ -3156,6 +3173,23 @@ msgstr "IA local quitada, con el modelo de lenguaje."
 #: systempflege-verwalten
 msgid "Die lokale KI ist nicht installiert."
 msgstr "La IA local no está instalada."
+
+#: systempflege-verwalten
+msgid "OpenCode ließ sich nicht installieren."
+msgstr "No se pudo instalar OpenCode."
+
+#: systempflege-verwalten
+#, c-format
+msgid "OpenCode %s, Updates über Snap."
+msgstr "OpenCode %s, actualizaciones por Snap."
+
+#: systempflege-verwalten
+msgid "OpenCode ließ sich nicht entfernen."
+msgstr "No se pudo quitar OpenCode."
+
+#: systempflege-verwalten
+msgid "OpenCode entfernt."
+msgstr "OpenCode se ha quitado."
 
 #: systempflege-verwalten
 msgid "Der Umwandler für PDFs ließ sich nicht installieren."

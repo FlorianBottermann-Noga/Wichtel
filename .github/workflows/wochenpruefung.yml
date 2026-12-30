@@ -1,6 +1,6 @@
 name: Wochenprüfung
 
-# Wichtel holt Programme bei ihren Anbietern: Claude, ChatGPT, Firefox, Chrome und Alias. Ändert dort jemand einen Schlüssel,
+# Wichtel holt Programme bei ihren Anbietern: Claude, ChatGPT, Firefox, Chrome, OpenCode und Alias. Ändert dort jemand einen Schlüssel,
 # eine Paketquelle oder den Namen einer Datei, merkt das hier sonst niemand. Deshalb jede Woche und nach jeder Änderung
 # am Verwalter: jedes Programm auf einem frischen Ubuntu installieren und wieder entfernen, mit Wichtels eigenem Weg.
 on:
@@ -30,7 +30,8 @@ jobs:
           - { programm: claude, paket: claude-desktop }
           - { programm: chatgpt, paket: chatgpt }
           - { programm: chrome, paket: google-chrome-stable }
-          - { programm: firefox, paket: firefox }      # kommt als Snap
+          - { programm: firefox, paket: firefox }      # kommt als Snap, ebenso OpenCode
+          - { programm: opencode, paket: opencode }
     env:
       PROGRAMM: ${{ matrix.programm }}
       PAKET: ${{ matrix.paket }}
@@ -57,7 +58,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo bash dateien/systempflege-verwalten installieren "$PROGRAMM"
-          if [ "$PROGRAMM" = firefox ]; then snap list firefox; test -e /snap/bin/firefox
+          if [ "$PROGRAMM" = firefox ] || [ "$PROGRAMM" = opencode ]; then snap list "$PROGRAMM"; test -e "/snap/bin/$PROGRAMM"
           else dpkg-query -W -f='${Package} ${Version} ${Status}\n' "$PAKET" | grep 'install ok installed'; fi
       - name: Es ist die neueste Fassung von Alias
         if: matrix.programm == 'alias'

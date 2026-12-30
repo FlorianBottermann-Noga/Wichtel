@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # systempflege-verwalten – alles, was an Wichtel root braucht. Nimmt nur die festen Wörter an, die hier stehen.
 #
-#   systempflege-verwalten installieren <claude|chatgpt|alias|firefox|chrome|gemma|pdf|virenschutz> …
-#   systempflege-verwalten entfernen    <claude|chatgpt|alias|firefox|chrome|gemma|pdf|virenschutz> …
+#   systempflege-verwalten installieren <claude|chatgpt|alias|firefox|chrome|gemma|opencode|pdf|virenschutz> …
+#   systempflege-verwalten entfernen    <claude|chatgpt|alias|firefox|chrome|gemma|opencode|pdf|virenschutz> …
 #   systempflege-verwalten updates      an | aus
 #   systempflege-verwalten neustart     nachts | nein
 #   systempflege-verwalten firewall     an
@@ -54,10 +54,10 @@ entferne() { # entferne <paket> … – mit allem, was nur dafür da war, aber n
   "${APT[@]}" autoremove --purge || true
 }
 snap_da() { snap list "$1" >/dev/null 2>&1; }
-snap_installieren() { # snap_installieren <merkname> <snap> – merkt sich auch die Grundlagen, die nur dafür dazukommen
+snap_installieren() { # snap_installieren <merkname> <snap> [option …] – merkt sich auch die Grundlagen, die nur dafür dazukommen
   command -v snap >/dev/null || installiere "$1-snapd" snapd || return 1
   local vorher; vorher=$(snap list 2>/dev/null | awk 'NR>1{print $1}')
-  snap install "$2" || return 1
+  snap install "${@:2}" || return 1
   snap list | awk 'NR>1{print $1}' | grep -vxF "${vorher:--}" > "$PAKETE/$1"
 }
 snap_entfernen() { # snap_entfernen <merkname> <snap>
@@ -223,6 +223,18 @@ ki() {
     immer)  snap start --enable gemma4 ;;
     bedarf) snap stop --disable gemma4 ;;
   esac >/dev/null
+}
+
+# ---------------------------------------------------------------- OpenCode: quelloffene Programmierhilfe als Snap von Ubuntu, rechnet mit der lokalen KI
+# „classic“ heißt: Es darf an Projekte im ganzen persönlichen Ordner. Ein Dienst läuft nicht, das Fenster startet es selbst.
+opencode_installieren() {
+  snap_da opencode || snap_installieren opencode opencode --classic || { warn "OpenCode ließ sich nicht installieren."; return 1; }
+  ok "OpenCode %s, Updates über Snap." "$(snap list opencode | awk 'NR==2{print $2}')"
+}
+opencode_entfernen() {
+  pkill -f '^/snap/opencode/' 2>/dev/null; sleep 1
+  ! snap_da opencode || snap_entfernen opencode opencode || { warn "OpenCode ließ sich nicht entfernen."; return 1; }
+  ok "OpenCode entfernt."
 }
 
 # ---------------------------------------------------------------- Dokument als PDF
@@ -432,7 +444,7 @@ rc=0
 case "$tat" in
   installieren|entfernen)
     [ $# -gt 0 ] || { sag "Welches Programm?"; exit 2; }
-    for p in "$@"; do case "$p" in claude|chatgpt|alias|firefox|chrome|gemma|pdf|virenschutz) ;; *) sag "Unbekannt: %s" "$p"; exit 2 ;; esac; done
+    for p in "$@"; do case "$p" in claude|chatgpt|alias|firefox|chrome|gemma|opencode|pdf|virenschutz) ;; *) sag "Unbekannt: %s" "$p"; exit 2 ;; esac; done
     # Der Wächter soll nur melden, was nicht von hier kommt: vorher nachsehen, danach den neuen Bestand merken
     waechter=/usr/local/bin/systempflege-sicherheit; [ -x "$waechter" ] && [ -f "$STAND/waechter.json" ] || waechter=true
     "$waechter" --pruefen

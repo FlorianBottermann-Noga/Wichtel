@@ -48,11 +48,13 @@ Avant de changer quelque chose, il demande. Par ce moyen, il ne peut pas supprim
 
 Avec une coche, tu ajoutes Gemma 4, un modèle de langage qui tourne entièrement sur ton ordinateur. Wichtel comprend alors aussi les phrases compliquées et lit les factures, contrats et lettres. `scan_0042.pdf` devient la proposition `2026-03-14 Eaux de Villemodèle Facture 84,81 EUR.pdf` dans le bon dossier. Rien n’est classé sans ton accord.
 
+Une deuxième coche ajoute OpenCode, un assistant de programmation open source avec sa propre fenêtre. Il n’utilise que ce modèle, ton code reste donc sur l’ordinateur. Pour de petites tâches, cela suffit.
+
 ![Propositions de noms et de dossiers, avec des coches pour confirmer](bilder/fr/belege.png)
 
 ## Ce qu’il y a d’autre
 
-- **Des programmes en une coche**, à installer et à supprimer sans restes : Claude, ChatGPT, Google Gemini, Meta Muse, [Alias](https://github.com/FlorianBottermann-Noga/Alias), Firefox, Google Chrome, GitHub, Google Drive, WhatsApp Web, antivirus. Chacun est accompagné d’un lien vers la page officielle de son fournisseur
+- **Des programmes en une coche**, à installer et à supprimer sans restes : Claude, ChatGPT, Google Gemini, Meta Muse, [Alias](https://github.com/FlorianBottermann-Noga/Alias), Firefox, Google Chrome, GitHub, Google Drive, WhatsApp Web, OpenCode, antivirus. Chacun est accompagné d’un lien vers la page officielle de son fournisseur
 - **Trois modes d’énergie :** performances maximales, équilibré, économie d’énergie
 - **Les fichiers Word** s’ouvrent en PDF avec un double-clic
 - **Batterie ménagée :** charge seulement jusqu’à 80 % si le portable le permet
@@ -72,7 +74,7 @@ Tu as trouvé une faille de sécurité ? Signale-la ainsi : [SECURITY.md](SECU
 
 ## Bon à savoir
 
-- **Testé** avec Ubuntu 24.04 et 26.04 et le bureau GNOME normal. L’IA locale n’a été testée que sur 24.04 pour l’instant, ChatGPT et Alias seulement sans connexion. Kubuntu et d’autres variantes sont prévues, mais pas encore vérifiées.
+- **Testé** avec Ubuntu 24.04 et 26.04 et le bureau GNOME normal. L’IA locale et OpenCode n’ont été testés que sur 24.04 pour l’instant, ChatGPT et Alias seulement sans connexion. Kubuntu et d’autres variantes sont prévues, mais pas encore vérifiées.
 - **Langues :** Les commandes et les fichiers de réglages gardent leurs noms allemands. Les textes français, anglais et espagnols n’ont pas encore été relus par des personnes dont c’est la langue maternelle. Les corrections sont les bienvenues, voir [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Ta propre sauvegarde :** Aucun programme ne remplace une copie de tes fichiers les plus importants à un deuxième endroit.
 

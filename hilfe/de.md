@@ -62,7 +62,7 @@ Schaltest du „Dauerhaft aktualisieren“ ab, spielt Ubuntu weiterhin seine Sic
 
 ### Ubuntu Pro
 
-Ubuntu Pro ist privat kostenlos und verlängert die Sicherheitsupdates auf viele weitere Programme. Du brauchst dafür ein Ubuntu-Konto. Später einschalten geht im Terminal:
+Ubuntu Pro ist privat kostenlos und verlängert die Sicherheitsupdates auf viele weitere Programme. Diese zusätzlichen Updates gibt Ubuntu nur an Rechner heraus, die mit einem Ubuntu-Konto verbunden sind. Danach spielt Wichtel auch sie von allein ein. Ohne Konto bekommst du weiter alle normalen Sicherheitsupdates. Später einschalten geht im Terminal:
 
 ```
 sudo pro attach
@@ -200,6 +200,20 @@ Das ist Gemma 4 von Google als fertiges Paket von Ubuntu. Es läuft ganz auf dei
 - **Sprache:** Die Chat-Seite ist englisch beschriftet. Antworten bekommst du in der Sprache, in der du schreibst.
 
 Eine KI kann sich irren. Prüfe wichtige Antworten nach.
+
+### Programmieren mit OpenCode
+
+OpenCode ist eine quelloffene Programmierhilfe. Sie liest dein Projekt, ändert Dateien und führt Befehle aus. In Wichtel rechnet sie nur mit der lokalen KI, dein Code verlässt den Rechner nicht.
+
+1. Öffne OpenCode, klicke auf „Projekt hinzufügen“ und wähle deinen Projektordner.
+2. Klicke auf „Neue Sitzung“ und schreib, was du möchtest. Zum Beispiel: „Die Tests schlagen fehl. Finde den Fehler und behebe ihn.“
+3. Vor jeder Änderung und jedem Befehl fragt OpenCode nach. Lies nach, was es vorhat, und klicke dann auf „Einmal erlauben“.
+
+- **Was du brauchst:** 16 GB Arbeitsspeicher. Ist die lokale KI schon da, kommt nur OpenCode dazu.
+- **Wofür es reicht:** kleine, klar beschriebene Aufgaben, Erklärungen und Tests. Für große Umbauten ist das Modell zu klein.
+- **Tempo:** Ohne starke Grafikkarte dauert schon eine kleine Korrektur einige Minuten.
+- **Nur mit Fenster:** Schließt du es, endet auch die KI dahinter.
+- **Sicher ist sicher:** Arbeite in einem Ordner mit Git. Dann nimmst du jede Änderung wieder zurück.
 
 ## Belege
 <!-- dokument -->

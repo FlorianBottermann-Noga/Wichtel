@@ -62,7 +62,7 @@ If you turn off “Update all the time”, Ubuntu still installs its security up
 
 ### Ubuntu Pro
 
-Ubuntu Pro is free for private use and extends the security updates to many more programs. You need an Ubuntu account for it. To turn it on later, use the terminal:
+Ubuntu Pro is free for private use and extends the security updates to many more programs. Ubuntu only gives these extra updates to computers that are linked to an Ubuntu account. After that, Wichtel installs them by himself as well. Without an account you still get all normal security updates. To turn it on later, use the terminal:
 
 ```
 sudo pro attach
@@ -200,6 +200,20 @@ This is Gemma 4 by Google as a ready-made package from Ubuntu. It runs entirely 
 - **Language:** The labels on the chat page are English. You get answers in the language you write in.
 
 An AI can be wrong. Double-check important answers.
+
+### Coding with OpenCode
+
+OpenCode is an open-source coding assistant. It reads your project, changes files and runs commands. In Wichtel it only uses the local AI, so your code does not leave the computer.
+
+1. Open OpenCode, click “Add project” and choose your project folder.
+2. Click “New session” and write what you want. For example: “The tests fail. Find the bug and fix it.”
+3. OpenCode asks before every change and every command. Read what it wants to do, then click “Allow once”.
+
+- **What you need:** 16 GB of memory. If the local AI is already there, only OpenCode is added.
+- **What it is good for:** small, clearly described tasks, explanations and tests. The model is too small for big rebuilds.
+- **Speed:** Without a strong graphics card, even a small fix takes a few minutes.
+- **Only with its window:** When you close it, the AI behind it stops as well.
+- **Better safe than sorry:** Work in a folder with Git. Then you can undo every change.
 
 ## Paperwork
 <!-- dokument -->

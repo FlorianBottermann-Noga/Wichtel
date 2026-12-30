@@ -48,11 +48,13 @@ He asks before anything changes. He cannot delete, install, pay, send messages o
 
 With one tick you add Gemma 4, a language model that runs entirely on your computer. With it, Wichtel also understands complicated sentences and reads invoices, contracts and letters. `scan_0042.pdf` turns into the suggestion `2026-03-14 Sample City Power Invoice 84.81 EUR.pdf` in the right folder. Nothing is filed until you agree.
 
+A second tick adds OpenCode, an open-source coding assistant with its own window. It only uses this model, so your code stays on the computer. That is good enough for small tasks.
+
 ![Suggestions for names and folders, with ticks to confirm](bilder/en/belege.png)
 
 ## What else is in it
 
-- **Apps with one tick**, to install and to delete without leftovers: Claude, ChatGPT, Google Gemini, Meta Muse, [Alias](https://github.com/FlorianBottermann-Noga/Alias), Firefox, Google Chrome, GitHub, Google Drive, WhatsApp Web, virus scanner. Every app comes with a link to the official page of its provider
+- **Apps with one tick**, to install and to delete without leftovers: Claude, ChatGPT, Google Gemini, Meta Muse, [Alias](https://github.com/FlorianBottermann-Noga/Alias), Firefox, Google Chrome, GitHub, Google Drive, WhatsApp Web, OpenCode, virus scanner. Every app comes with a link to the official page of its provider
 - **Three energy modes:** full power, balanced, save energy
 - **Word files** open as PDF with a double-click
 - **Battery care:** charges only up to 80% if the laptop can do it
@@ -72,7 +74,7 @@ Found a security hole? Please report it like this: [SECURITY.md](SECURITY.md)
 
 ## Good to know
 
-- **Tested** with Ubuntu 24.04 and 26.04 on the normal GNOME desktop. The local AI has only been tested on 24.04 so far, ChatGPT and Alias only without logging in. Kubuntu and other flavours are planned for, but not checked yet.
+- **Tested** with Ubuntu 24.04 and 26.04 on the normal GNOME desktop. The local AI and OpenCode have only been tested on 24.04 so far, ChatGPT and Alias only without logging in. Kubuntu and other flavours are planned for, but not checked yet.
 - **Languages:** Commands and settings files keep their German names. The English, Spanish and French texts have not been checked by native speakers yet. Corrections are very welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Your own backup:** No program replaces a copy of your most important files in a second place.
 

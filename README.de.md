@@ -48,11 +48,13 @@ Bevor sich etwas ändert, fragt er nach. Löschen, installieren, bezahlen, Nachr
 
 Mit einem Haken holst du dir Gemma 4 dazu, ein Sprachmodell, das ganz auf deinem Rechner läuft. Wichtel versteht damit auch umständliche Sätze und liest Rechnungen, Verträge und Briefe. Aus `scan_0042.pdf` wird der Vorschlag `2026-03-14 Stadtwerke Musterstadt Rechnung 84,81 EUR.pdf` im passenden Ordner. Abgelegt wird erst, wenn du zustimmst.
 
+Mit einem zweiten Haken kommt OpenCode dazu, eine quelloffene Programmierhilfe mit eigenem Fenster. Sie nutzt nur dieses Modell, dein Code bleibt also auf dem Rechner. Für kleine Aufgaben reicht das gut.
+
 ![Vorschläge für Namen und Ordner, mit Haken zum Bestätigen](bilder/de/belege.png)
 
 ## Was sonst noch drin ist
 
-- **Programme mit einem Haken** installieren und restlos löschen: Claude, ChatGPT, Google Gemini, Meta Muse, [Alias](https://github.com/FlorianBottermann-Noga/Alias/blob/main/README.de.md), Firefox, Google Chrome, GitHub, Google Drive, WhatsApp Web, Virenscanner. Bei jedem steht ein Link zur offiziellen Seite des Anbieters
+- **Programme mit einem Haken** installieren und restlos löschen: Claude, ChatGPT, Google Gemini, Meta Muse, [Alias](https://github.com/FlorianBottermann-Noga/Alias/blob/main/README.de.md), Firefox, Google Chrome, GitHub, Google Drive, WhatsApp Web, OpenCode, Virenscanner. Bei jedem steht ein Link zur offiziellen Seite des Anbieters
 - **Drei Energiemodi:** volle Leistung, ausgewogen, sparen
 - **Word-Dateien** mit einem Doppelklick als PDF öffnen
 - **Akku schonen:** lädt nur bis 80 %, wenn der Laptop es kann
@@ -72,7 +74,7 @@ Eine Sicherheitslücke gefunden? Bitte so melden: [SECURITY.md](SECURITY.md)
 
 ## Gut zu wissen
 
-- **Getestet** mit Ubuntu 24.04 und 26.04 mit der normalen GNOME-Oberfläche. Die lokale KI ist bisher nur mit 24.04 getestet, ChatGPT und Alias nur ohne Anmeldung. Kubuntu und andere Varianten sind vorgesehen, aber noch nicht geprüft.
+- **Getestet** mit Ubuntu 24.04 und 26.04 mit der normalen GNOME-Oberfläche. Die lokale KI und OpenCode sind bisher nur mit 24.04 getestet, ChatGPT und Alias nur ohne Anmeldung. Kubuntu und andere Varianten sind vorgesehen, aber noch nicht geprüft.
 - **Sprachen:** Befehle und Einstellungsdateien behalten ihre deutschen Namen. Die englischen, spanischen und französischen Texte hat noch niemand geprüft, der die Sprache von klein auf spricht. Korrekturen sind sehr willkommen, siehe [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Eigene Sicherung:** Kein Programm ersetzt eine Kopie deiner wichtigsten Dateien an einem zweiten Ort.
 

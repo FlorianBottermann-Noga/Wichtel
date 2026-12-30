@@ -62,7 +62,7 @@ Si desactivas “Actualizar siempre”, Ubuntu sigue instalando sus actualizacio
 
 ### Ubuntu Pro
 
-Ubuntu Pro es gratis para uso privado y amplía las actualizaciones de seguridad a muchos programas más. Necesitas una cuenta de Ubuntu. Para activarlo más tarde, usa el terminal:
+Ubuntu Pro es gratis para uso privado y amplía las actualizaciones de seguridad a muchos programas más. Ubuntu solo entrega estas actualizaciones adicionales a los equipos vinculados a una cuenta de Ubuntu. Después Wichtel también las instala solo. Sin cuenta sigues recibiendo todas las actualizaciones de seguridad normales. Para activarlo más tarde, usa el terminal:
 
 ```
 sudo pro attach
@@ -200,6 +200,20 @@ Es Gemma 4 de Google como paquete listo de Ubuntu. Funciona por completo en tu e
 - **Idioma:** Los textos de la página del chat están en inglés. Las respuestas llegan en el idioma en el que escribes.
 
 Una IA puede equivocarse. Comprueba las respuestas importantes.
+
+### Programar con OpenCode
+
+OpenCode es un asistente de programación de código abierto. Lee tu proyecto, cambia archivos y ejecuta comandos. En Wichtel solo usa la IA local, así que tu código no sale del equipo.
+
+1. Abre OpenCode, haz clic en “Añadir proyecto” y elige la carpeta de tu proyecto.
+2. Haz clic en “Nueva sesión” y escribe lo que quieres. Por ejemplo: “Las pruebas fallan. Encuentra el error y corrígelo.”
+3. OpenCode pregunta antes de cada cambio y de cada comando. Lee lo que quiere hacer y haz clic en “Permitir una vez”.
+
+- **Lo que necesitas:** 16 GB de memoria. Si la IA local ya está, solo se añade OpenCode.
+- **Para qué sirve:** tareas pequeñas y bien descritas, explicaciones y pruebas. Para grandes reformas el modelo es demasiado pequeño.
+- **Velocidad:** Sin una buena tarjeta gráfica, incluso una corrección pequeña tarda unos minutos.
+- **Solo con su ventana:** Si la cierras, también termina la IA que hay detrás.
+- **Por si acaso:** Trabaja en una carpeta con Git. Así puedes deshacer cualquier cambio.
 
 ## Papeles
 <!-- dokument -->

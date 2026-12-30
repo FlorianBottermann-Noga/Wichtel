@@ -62,7 +62,7 @@ Si tu désactives « Mettre à jour en continu », Ubuntu continue d’install
 
 ### Ubuntu Pro
 
-Ubuntu Pro est gratuit pour un usage privé et étend les mises à jour de sécurité à beaucoup d’autres programmes. Il te faut un compte Ubuntu. Pour l’activer plus tard, dans le terminal :
+Ubuntu Pro est gratuit pour un usage privé et étend les mises à jour de sécurité à beaucoup d’autres programmes. Ubuntu ne donne ces mises à jour supplémentaires qu’aux ordinateurs reliés à un compte Ubuntu. Ensuite, Wichtel les installe aussi tout seul. Sans compte, tu reçois toujours toutes les mises à jour de sécurité normales. Pour l’activer plus tard, dans le terminal :
 
 ```
 sudo pro attach
@@ -200,6 +200,20 @@ C’est Gemma 4 de Google, comme paquet prêt à l’emploi d’Ubuntu. Elle tou
 - **Langue :** Les textes de la page sont en anglais. Les réponses viennent dans la langue où tu écris.
 
 Une IA peut se tromper. Vérifie les réponses importantes.
+
+### Programmer avec OpenCode
+
+OpenCode est un assistant de programmation open source. Il lit ton projet, modifie des fichiers et exécute des commandes. Dans Wichtel, il n’utilise que l’IA locale, ton code ne quitte donc pas l’ordinateur.
+
+1. Ouvre OpenCode, clique sur « Ajouter un projet » et choisis le dossier de ton projet.
+2. Clique sur « Nouvelle session » et écris ce que tu veux. Par exemple : « Les tests échouent. Trouve l’erreur et corrige-la. »
+3. OpenCode demande avant chaque modification et chaque commande. Lis ce qu’il veut faire, puis clique sur « Autoriser une fois ».
+
+- **Ce qu’il te faut :** 16 Go de mémoire. Si l’IA locale est déjà là, seul OpenCode s’ajoute.
+- **Pour quoi faire :** de petites tâches bien décrites, des explications et des tests. Pour de grandes refontes, le modèle est trop petit.
+- **Vitesse :** Sans bonne carte graphique, même une petite correction prend quelques minutes.
+- **Seulement avec sa fenêtre :** Quand tu la fermes, l’IA derrière s’arrête aussi.
+- **Par prudence :** Travaille dans un dossier avec Git. Tu peux alors annuler chaque modification.
 
 ## Papiers
 <!-- dokument -->

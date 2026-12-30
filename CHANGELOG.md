@@ -1,11 +1,21 @@
 # Changes / Änderungen
 
-## Next version
+## 1.3
 
+Browsers, GitHub and coding with the local AI.
+
+- **Firefox and Google Chrome** are now in the list. Firefox usually comes with Ubuntu, Wichtel recognises it. Chrome stays as long as a web app needs it.
+- **GitHub** is new as a web app in its own window.
+- **OpenCode** is new: an open-source coding assistant that only uses the local AI in Wichtel. Your code stays on the computer, and it asks before every change.
+- **Setup:** Apps that are already installed are now ticked from the start.
 - **Open source:** Wichtel is now under the GNU General Public License, version 3. Anyone may use, change and share him, also at work.
 
-**Deutsch:**
+**Deutsch:** Browser, GitHub und Programmieren mit der lokalen KI.
 
+- **Firefox und Google Chrome** stehen jetzt zur Auswahl. Firefox ist bei Ubuntu meist schon dabei, Wichtel erkennt ihn. Chrome bleibt, solange eine Web-App es braucht.
+- **GitHub** ist neu, als Web-App in einem eigenen Fenster.
+- **OpenCode** ist neu: eine quelloffene Programmierhilfe, die in Wichtel nur mit der lokalen KI rechnet. Dein Code bleibt auf dem Rechner, und vor jeder Änderung fragt sie nach.
+- **Einrichtung:** Programme, die schon installiert sind, haben jetzt gleich einen Haken.
 - **Open Source:** Wichtel steht jetzt unter der GNU General Public License, Version 3. Jeder darf ihn benutzen, verändern und weitergeben, auch bei der Arbeit.
 
 ## 1.2

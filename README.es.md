@@ -48,11 +48,13 @@ Antes de cambiar algo, pregunta. Por esta vía no puede borrar, instalar, pagar,
 
 Con una marca añades Gemma 4, un modelo de lenguaje que funciona por completo en tu equipo. Con él, Wichtel también entiende frases complicadas y lee facturas, contratos y cartas. `scan_0042.pdf` se convierte en la propuesta `2026-03-14 Aguas de Villaejemplo Factura 84,81 EUR.pdf` en la carpeta adecuada. No se archiva nada hasta que lo aceptas.
 
+Con una segunda marca llega OpenCode, un asistente de programación de código abierto con su propia ventana. Solo usa este modelo, así que tu código se queda en el equipo. Para tareas pequeñas basta.
+
 ![Propuestas de nombres y carpetas, con marcas para confirmar](bilder/es/belege.png)
 
 ## Qué más trae
 
-- **Programas con una marca**, para instalar y borrar sin restos: Claude, ChatGPT, Google Gemini, Meta Muse, [Alias](https://github.com/FlorianBottermann-Noga/Alias), Firefox, Google Chrome, GitHub, Google Drive, WhatsApp Web, antivirus. Cada uno lleva un enlace a la página oficial de su proveedor
+- **Programas con una marca**, para instalar y borrar sin restos: Claude, ChatGPT, Google Gemini, Meta Muse, [Alias](https://github.com/FlorianBottermann-Noga/Alias), Firefox, Google Chrome, GitHub, Google Drive, WhatsApp Web, OpenCode, antivirus. Cada uno lleva un enlace a la página oficial de su proveedor
 - **Tres modos de energía:** máximo rendimiento, equilibrado, ahorrar energía
 - **Archivos de Word** que se abren como PDF con doble clic
 - **Cuidado de la batería:** solo carga hasta el 80 % si el portátil lo permite
@@ -72,7 +74,7 @@ Todo está explicado en la [ayuda](hilfe/es.md), de forma breve y con palabras s
 
 ## Conviene saber
 
-- **Probado** con Ubuntu 24.04 y 26.04 con el escritorio GNOME normal. La IA local solo se ha probado con 24.04, ChatGPT y Alias solo sin iniciar sesión. Kubuntu y otras variantes están previstas, pero aún sin comprobar.
+- **Probado** con Ubuntu 24.04 y 26.04 con el escritorio GNOME normal. La IA local y OpenCode solo se han probado con 24.04, ChatGPT y Alias solo sin iniciar sesión. Kubuntu y otras variantes están previstas, pero aún sin comprobar.
 - **Idiomas:** Las órdenes y los archivos de ajustes conservan sus nombres en alemán. Los textos en español, inglés y francés aún no los ha revisado ningún hablante nativo. Las correcciones son muy bienvenidas, mira [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Tu propia copia:** Ningún programa sustituye una copia de tus archivos más importantes en un segundo lugar.
 
