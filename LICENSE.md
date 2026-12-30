@@ -32,7 +32,11 @@ Florian Bottermann-Noga is open to commercial use in principle, but wants to be 
 
 ## Liability
 
-Wichtel is passed on without any warranty, as far as the law allows. Always back up important files yourself, too.
+Florian Bottermann-Noga has developed, tested and optimised Wichtel to the best of his knowledge and belief, also with the help of artificial intelligence. The code may still contain errors. **You use Wichtel at your own risk.** Back up your data regularly and check important results yourself.
+
+Wichtel is provided free of charge and without warranty. Liability for damage arising from its use is excluded as far as the law allows, for example for damage caused by errors in the code, data loss, outages or wrong results.
+
+Liability is not excluded for intent and gross negligence, for injury to life, body or health, for defects that were fraudulently concealed, or under the German Product Liability Act and other mandatory law. If the language versions differ, the German one applies.
 
 ## What is not under this license
 
@@ -70,7 +74,11 @@ Florian Bottermann-Noga steht einer gewerblichen Nutzung grundsätzlich offen ge
 
 ## Haftung
 
-Wichtel wird ohne jede Gewähr weitergegeben, soweit das Gesetz es erlaubt. Sichere wichtige Dateien immer auch selbst.
+Florian Bottermann-Noga hat Wichtel nach bestem Wissen und Gewissen entwickelt, getestet und optimiert, auch mit Hilfe von künstlicher Intelligenz. Trotzdem kann der Code Fehler enthalten. **Du nutzt Wichtel auf eigenes Risiko.** Sichere deine Daten regelmäßig und prüfe wichtige Ergebnisse selbst.
+
+Wichtel wird kostenlos und ohne Gewähr bereitgestellt. Die Haftung für Schäden aus der Nutzung ist ausgeschlossen, soweit das Gesetz das zulässt, etwa für Schäden durch Fehler im Code, Datenverlust, Ausfälle oder falsche Ergebnisse.
+
+Nicht ausgeschlossen ist die Haftung bei Vorsatz und grober Fahrlässigkeit, bei Verletzung von Leben, Körper oder Gesundheit, für arglistig verschwiegene Mängel sowie nach dem Produkthaftungsgesetz und anderen zwingenden Vorschriften.
 
 ## Was nicht unter diese Lizenz fällt
 
@@ -108,7 +116,11 @@ Florian Bottermann-Noga está en principio abierto al uso comercial, pero quiere
 
 ## Responsabilidad
 
-Wichtel se entrega sin ninguna garantía, hasta donde lo permite la ley. Haz siempre también tus propias copias de los archivos importantes.
+Florian Bottermann-Noga ha desarrollado, probado y optimizado Wichtel según su leal saber y entender, también con ayuda de inteligencia artificial. Aun así, el código puede contener errores. **Usas Wichtel por tu cuenta y riesgo.** Haz copias de tus datos con regularidad y comprueba tú mismo los resultados importantes.
+
+Wichtel se ofrece gratis y sin garantía. La responsabilidad por daños derivados de su uso queda excluida hasta donde lo permite la ley, por ejemplo por daños causados por errores en el código, pérdida de datos, fallos o resultados incorrectos.
+
+No queda excluida la responsabilidad por dolo y negligencia grave, por daños a la vida, la integridad física o la salud, por defectos ocultados de mala fe, ni la que establecen la ley alemana de responsabilidad por productos y otras normas imperativas. Si las versiones difieren, vale la alemana.
 
 ## Lo que no está bajo esta licencia
 
@@ -146,7 +158,11 @@ Florian Bottermann-Noga est en principe ouvert à un usage commercial, mais souh
 
 ## Responsabilité
 
-Wichtel est fourni sans aucune garantie, dans la mesure où la loi le permet. Sauvegarde toujours aussi toi-même tes fichiers importants.
+Florian Bottermann-Noga a développé, testé et optimisé Wichtel en toute conscience et au mieux de ses connaissances, aussi avec l’aide de l’intelligence artificielle. Le code peut malgré tout contenir des erreurs. **Tu utilises Wichtel à tes propres risques.** Sauvegarde régulièrement tes données et vérifie toi-même les résultats importants.
+
+Wichtel est fourni gratuitement et sans garantie. La responsabilité pour les dommages liés à son utilisation est exclue dans la mesure où la loi le permet, par exemple pour les dommages dus à des erreurs dans le code, à une perte de données, à des pannes ou à des résultats erronés.
+
+La responsabilité n’est pas exclue en cas de faute intentionnelle ou de négligence grave, d’atteinte à la vie, au corps ou à la santé, de défauts dissimulés de mauvaise foi, ni celle prévue par la loi allemande sur la responsabilité du fait des produits et d’autres règles impératives. Si les versions diffèrent, la version allemande fait foi.
 
 ## Ce qui n’est pas sous cette licence
 

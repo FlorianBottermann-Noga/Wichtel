@@ -86,6 +86,14 @@ Wichtel steht unter der [PolyForm Noncommercial License 1.0.0](LICENSE.md). Priv
 
 Wichtel ist ein unabhängiges Projekt und gehört nicht zu Canonical, Anthropic, OpenAI, Google oder Meta. Entstanden ist er mit Hilfe von Claude (Anthropic).
 
+## Haftungsausschluss
+
+Florian Bottermann-Noga hat Wichtel nach bestem Wissen und Gewissen entwickelt, getestet und optimiert, auch mit Hilfe von künstlicher Intelligenz. Trotzdem kann der Code Fehler enthalten. **Du nutzt Wichtel auf eigenes Risiko.** Sichere deine Daten regelmäßig und prüfe wichtige Ergebnisse selbst.
+
+Wichtel wird kostenlos und ohne Gewähr bereitgestellt. Die Haftung für Schäden aus der Nutzung ist ausgeschlossen, soweit das Gesetz das zulässt, etwa für Schäden durch Fehler im Code, Datenverlust, Ausfälle oder falsche Ergebnisse.
+
+Nicht ausgeschlossen ist die Haftung bei Vorsatz und grober Fahrlässigkeit, bei Verletzung von Leben, Körper oder Gesundheit, für arglistig verschwiegene Mängel sowie nach dem Produkthaftungsgesetz und anderen zwingenden Vorschriften.
+
 ## Kontakt
 
 Florian Bottermann-Noga<br>

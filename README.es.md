@@ -86,6 +86,14 @@ Wichtel está bajo la [PolyForm Noncommercial License 1.0.0](LICENSE.md). En pri
 
 Wichtel es un proyecto independiente y no pertenece a Canonical, Anthropic, OpenAI, Google ni Meta. Se ha hecho con ayuda de Claude (Anthropic).
 
+## Exención de responsabilidad
+
+Florian Bottermann-Noga ha desarrollado, probado y optimizado Wichtel según su leal saber y entender, también con ayuda de inteligencia artificial. Aun así, el código puede contener errores. **Usas Wichtel por tu cuenta y riesgo.** Haz copias de tus datos con regularidad y comprueba tú mismo los resultados importantes.
+
+Wichtel se ofrece gratis y sin garantía. La responsabilidad por daños derivados de su uso queda excluida hasta donde lo permite la ley, por ejemplo por daños causados por errores en el código, pérdida de datos, fallos o resultados incorrectos.
+
+No queda excluida la responsabilidad por dolo y negligencia grave, por daños a la vida, la integridad física o la salud, por defectos ocultados de mala fe, ni la que establecen la ley alemana de responsabilidad por productos y otras normas imperativas. Si las versiones difieren, vale la alemana.
+
 ## Contacto
 
 Florian Bottermann-Noga<br>
