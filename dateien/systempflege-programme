@@ -346,14 +346,14 @@ CODE_ANGEMELDET = WEB / "opencode/angemeldet"
 def code_vorgaben():
     """Damit kennt OpenCode nur die lokale KI. Fremde Modelle, Websuche und das Teilen von Gesprächen sind aus. Bevor es etwas
     ändert oder ausführt, fragt es. Die Vorgaben gelten nur für dieses Fenster, eigene Einstellungen von OpenCode bleiben unberührt."""
-    basis, modell = next((a, m) for a in ("/v3", "/v1") for m in ki_modelle(a))
+    modell = ki_modelle("/v1")[0]
     kontext = min((modell.get("meta") or {}).get("n_ctx") or 32768, 32768)       # mehr wäre ohne Grafikkarte zu langsam
     return {"model": f"gemma/{modell['id']}", "update": "disable", "share": "disabled", "automations": False,
             "policies": [{"action": "provider.use", "resource": "*", "effect": "deny"}, {"action": "provider.use", "resource": "gemma", "effect": "allow"},
                          {"action": "websearch.use", "resource": "*", "effect": "deny"}],
             "permissions": [{"action": was, "resource": "*", "effect": "ask"} for was in ("edit", "shell", "webfetch", "external_directory")],
             "providers": {"gemma": {
-                "name": _("Lokale KI"), "package": "aisdk:@ai-sdk/openai-compatible", "settings": {"baseURL": f"http://127.0.0.1:8336{basis}", "apiKey": "lokal"},
+                "name": _("Lokale KI"), "package": "aisdk:@ai-sdk/openai-compatible", "settings": {"baseURL": "http://127.0.0.1:8336/v1", "apiKey": "lokal"},
                 "models": {modell["id"]: {"name": "Gemma 4", "capabilities": {"tools": True, "input": ["text", "image"], "output": ["text"]},
                                           "limit": {"context": kontext, "output": kontext // 4}}}}}}
 
@@ -398,6 +398,9 @@ def code_fenster():
             if not code_frage("api/info", kennwort):         # sonst ist schon ein Fenster offen
                 if grund := ki.starten(nebenbei=ki_startet()):
                     melden("OpenCode", grund)
+                    return 1
+                if ki_modelle("/v3"):                        # diese Variante kennt keine Werkzeuge, siehe systempflege-verwalten
+                    melden("OpenCode", _("OpenCode startet nicht. Bitte die Einrichtung erneut ausführen."))
                     return 1
                 umgebung = {**os.environ, "OPENCODE_PASSWORD": kennwort, "OPENCODE_CONFIG_CONTENT": json.dumps(code_vorgaben()), "OPENCODE_DISABLE_FREE_MODELS": "1",
                             "OPENCODE_DISABLE_MODELS_FETCH": "1", "OPENCODE_DISABLE_CLAUDE_CODE": "1"}     # Anleitungen für Claude sind für Gemma zu lang

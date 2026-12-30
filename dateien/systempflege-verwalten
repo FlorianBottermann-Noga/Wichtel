@@ -227,8 +227,16 @@ ki() {
 
 # ---------------------------------------------------------------- OpenCode: quelloffene Programmierhilfe als Snap von Ubuntu, rechnet mit der lokalen KI
 # „classic“ heißt: Es darf an Projekte im ganzen persönlichen Ordner. Ein Dienst läuft nicht, das Fenster startet es selbst.
+ki_variante() { /snap/bin/gemma4 status 2>/dev/null | awk '/^engine:/{print $2}'; }
+ki_werkzeuge() { # Auf Intel wählt das Snap OpenVINO. Damit kommen Werkzeugaufrufe nur als Text an, und OpenCode könnte nichts ändern
+  case "$(grep -s '^runtime:' "/snap/gemma4/current/engines/$(ki_variante)/engine.yaml")" in "") return 1 ;; *openvino*) ;; *) return 0 ;; esac
+  sag "Die lokale KI wird fürs Programmieren umgestellt, das lädt noch einmal rund 5 GB …"
+  /snap/bin/gemma4 use-engine cpu --assume-yes >/dev/null && [ "$(ki_variante)" = cpu ] || return 1
+  /snap/bin/gemma4 prune-cache --assume-yes >/dev/null 2>&1; ki bedarf      # das bisherige Modell braucht niemand mehr
+}
 opencode_installieren() {
   snap_da opencode || snap_installieren opencode opencode --classic || { warn "OpenCode ließ sich nicht installieren."; return 1; }
+  ! snap_da gemma4 || ki_werkzeuge || { warn "Die lokale KI ließ sich nicht fürs Programmieren umstellen."; return 1; }
   ok "OpenCode %s, Updates über Snap." "$(snap list opencode | awk 'NR==2{print $2}')"
 }
 opencode_entfernen() {

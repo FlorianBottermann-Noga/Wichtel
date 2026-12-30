@@ -2481,6 +2481,10 @@ msgid "{} wird noch gebraucht, und zwar für: {}."
 msgstr "{} est encore nécessaire pour ces programmes : {}."
 
 #: systempflege-programme
+msgid "OpenCode startet nicht. Bitte die Einrichtung erneut ausführen."
+msgstr "OpenCode ne démarre pas. Relance l’installation."
+
+#: systempflege-programme
 #, python-brace-format
 msgid "{} entfernt, mit allen lokalen Dateien."
 msgstr "{} a été supprimé, avec tous les fichiers locaux."
@@ -2492,10 +2496,6 @@ msgstr "installé"
 #: systempflege-programme
 msgid "nicht installiert"
 msgstr "non installé"
-
-#: systempflege-programme
-msgid "OpenCode startet nicht. Bitte die Einrichtung erneut ausführen."
-msgstr "OpenCode ne démarre pas. Relance l’installation."
 
 #: systempflege-programme
 #, python-brace-format
@@ -3175,8 +3175,16 @@ msgid "Die lokale KI ist nicht installiert."
 msgstr "L’IA locale n’est pas installée."
 
 #: systempflege-verwalten
+msgid "Die lokale KI wird fürs Programmieren umgestellt, das lädt noch einmal rund 5 GB …"
+msgstr "Adaptation de l’IA locale pour programmer, cela télécharge environ 5 Go de plus …"
+
+#: systempflege-verwalten
 msgid "OpenCode ließ sich nicht installieren."
 msgstr "Impossible d’installer OpenCode."
+
+#: systempflege-verwalten
+msgid "Die lokale KI ließ sich nicht fürs Programmieren umstellen."
+msgstr "L’IA locale n’a pas pu être adaptée pour programmer."
 
 #: systempflege-verwalten
 #, c-format

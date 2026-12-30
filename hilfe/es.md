@@ -209,7 +209,7 @@ OpenCode es un asistente de programación de código abierto. Lee tu proyecto, c
 2. Haz clic en “Nueva sesión” y escribe lo que quieres. Por ejemplo: “Las pruebas fallan. Encuentra el error y corrígelo.”
 3. OpenCode pregunta antes de cada cambio y de cada comando. Lee lo que quiere hacer y haz clic en “Permitir una vez”.
 
-- **Lo que necesitas:** 16 GB de memoria. Si la IA local ya está, solo se añade OpenCode.
+- **Lo que necesitas:** 16 GB de memoria. Si la IA local ya está, solo se añade OpenCode. En equipos con Intel, Wichtel la adapta y descarga una vez unos 5 GB más.
 - **Para qué sirve:** tareas pequeñas y bien descritas, explicaciones y pruebas. Para grandes reformas el modelo es demasiado pequeño.
 - **Velocidad:** Sin una buena tarjeta gráfica, incluso una corrección pequeña tarda unos minutos.
 - **Solo con su ventana:** Si la cierras, también termina la IA que hay detrás.

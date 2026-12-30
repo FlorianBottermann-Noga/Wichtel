@@ -209,7 +209,7 @@ OpenCode ist eine quelloffene Programmierhilfe. Sie liest dein Projekt, ändert 
 2. Klicke auf „Neue Sitzung“ und schreib, was du möchtest. Zum Beispiel: „Die Tests schlagen fehl. Finde den Fehler und behebe ihn.“
 3. Vor jeder Änderung und jedem Befehl fragt OpenCode nach. Lies nach, was es vorhat, und klicke dann auf „Einmal erlauben“.
 
-- **Was du brauchst:** 16 GB Arbeitsspeicher. Ist die lokale KI schon da, kommt nur OpenCode dazu.
+- **Was du brauchst:** 16 GB Arbeitsspeicher. Ist die lokale KI schon da, kommt nur OpenCode dazu. Auf Rechnern mit Intel stellt Wichtel sie um und lädt dafür einmal rund 5 GB.
 - **Wofür es reicht:** kleine, klar beschriebene Aufgaben, Erklärungen und Tests. Für große Umbauten ist das Modell zu klein.
 - **Tempo:** Ohne starke Grafikkarte dauert schon eine kleine Korrektur einige Minuten.
 - **Nur mit Fenster:** Schließt du es, endet auch die KI dahinter.
