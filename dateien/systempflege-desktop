@@ -3,12 +3,13 @@
 #   • leistung:    nie Standby, nie Abdunkeln, Bildschirm bleibt an
 #   • ausgewogen:  nie Standby, nie Abdunkeln, Bildschirm aus nach BILDSCHIRM_AUS Minuten (0 = nie)
 #   • sparen:      Abdunkeln, Bildschirm aus nach 3 Minuten, Standby nach 15 (Akku) bzw. 30 Minuten (Netzteil)
-#   • in jedem Modus: nie automatische Bildschirmsperre (manuell sperren bleibt möglich)
+#   • automatische Bildschirmsperre nur mit BILDSCHIRM_SPERRE=ja, von Hand sperren geht immer
 # Den Modus legt systempflege-energie fest. Läuft als normaler Benutzer; wird vom Fenster, von einrichten.sh
 # und von systempflege-benutzer aufgerufen.
 set -u
 KONF=/etc/systempflege.conf; [ -r "$KONF" ] && . "$KONF"
 BILDSCHIRM_AUS="${BILDSCHIRM_AUS:-10}"
+sperre=false; [ "${BILDSCHIRM_SPERRE:-nein}" = ja ] && sperre=true
 modus=$(cat /var/lib/systempflege/energie-modus 2>/dev/null)
 case "$modus" in
   leistung) sek=0;                          dimmen=false; ruhe=nothing; ruhe_nr=0; akku=0;   netz=0;    profil=performance ;;
@@ -35,7 +36,7 @@ case "$desktop" in
       "$kw" --file powerdevilrc --group "$p" --group SuspendAndShutdown --key LidAction "$ruhe_nr"
       "$kw" --file powerdevilrc --group "$p" --group Performance --key PowerProfile "$profil"
       "$kw" --file powerdevilrc --group "$p" --group Display --key DimDisplayWhenIdle "$dimmen"
-      "$kw" --file powerdevilrc --group "$p" --group Display --key LockBeforeTurnOffDisplay false
+      "$kw" --file powerdevilrc --group "$p" --group Display --key LockBeforeTurnOffDisplay "$sperre"
       if [ "$sek" -gt 0 ]; then
         "$kw" --file powerdevilrc --group "$p" --group Display --key TurnOffDisplayWhenIdle true
         "$kw" --file powerdevilrc --group "$p" --group Display --key TurnOffDisplayIdleTimeoutSec "$sek"
@@ -45,8 +46,8 @@ case "$desktop" in
     done
     # Fast leerer Akku: sauber herunterfahren statt Ruhezustand (schützt vor Datenverlust)
     "$kw" --file powerdevilrc --group BatteryManagement --key BatteryCriticalAction 8
-    "$kw" --file kscreenlockerrc --group Daemon --key Autolock false
-    "$kw" --file kscreenlockerrc --group Daemon --key LockOnResume false
+    "$kw" --file kscreenlockerrc --group Daemon --key Autolock "$sperre"
+    "$kw" --file kscreenlockerrc --group Daemon --key LockOnResume "$sperre"
     if [ "$vorher" != "$(cat "$cfg/powerdevilrc" "$cfg/kscreenlockerrc" 2>/dev/null | md5sum)" ]; then
       q=$(command -v qdbus6 || command -v qdbus)
       [ -n "$q" ] && "$q" org.kde.screensaver /ScreenSaver configure >/dev/null 2>&1
@@ -60,8 +61,8 @@ case "$desktop" in
     [ "$ruhe" = suspend ] && gsettings set $s sleep-inactive-ac-timeout "$netz" && gsettings set $s sleep-inactive-battery-timeout "$akku"
     gsettings set $s idle-dim "$dimmen"
     gsettings set $s power-saver-profile-on-low-battery "$dimmen" 2>/dev/null
-    gsettings set org.gnome.desktop.screensaver lock-enabled false
-    gsettings set org.gnome.desktop.screensaver ubuntu-lock-on-suspend false 2>/dev/null
+    gsettings set org.gnome.desktop.screensaver lock-enabled "$sperre"
+    gsettings set org.gnome.desktop.screensaver ubuntu-lock-on-suspend "$sperre" 2>/dev/null
     gsettings set org.gnome.desktop.session idle-delay "uint32 $sek"
     ;;
   *Cinnamon*)
@@ -71,19 +72,19 @@ case "$desktop" in
     gsettings set $s lid-close-ac-action "$ruhe"
     gsettings set $s lid-close-battery-action "$ruhe"
     gsettings set $s idle-dim-battery "$dimmen" 2>/dev/null
-    gsettings set org.cinnamon.desktop.screensaver lock-enabled false
+    gsettings set org.cinnamon.desktop.screensaver lock-enabled "$sperre"
     gsettings set org.cinnamon.desktop.session idle-delay "uint32 $sek"
     ;;
   *XFCE*)
     x() { xfconf-query -c "$1" -p "$2" -n -t "$3" -s "$4" 2>/dev/null; }
     x xfce4-power-manager /xfce4-power-manager/logind-handle-lid-switch bool true
-    x xfce4-power-manager /xfce4-power-manager/lock-screen-suspend-hibernate bool false
+    x xfce4-power-manager /xfce4-power-manager/lock-screen-suspend-hibernate bool "$sperre"
     x xfce4-power-manager /xfce4-power-manager/inactivity-on-ac uint "$(( netz / 60 ))"
     x xfce4-power-manager /xfce4-power-manager/inactivity-on-battery uint "$(( akku / 60 ))"
     x xfce4-power-manager /xfce4-power-manager/brightness-on-battery uint 9
-    x xfce4-screensaver /lock/enabled bool false
-    x xfce4-screensaver /saver/enabled bool false
-    x xfce4-session /shutdown/LockScreen bool false
+    x xfce4-screensaver /lock/enabled bool "$sperre"
+    x xfce4-screensaver /saver/enabled bool "$sperre"
+    x xfce4-session /shutdown/LockScreen bool "$sperre"
     ;;
 esac
 exit 0

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright 2026 Florian Bottermann-Noga (SlowAutomatics)
+//
 // Setzt Ubuntus obere Leiste an den unteren Bildschirmrand. Menüs klappen dort von selbst nach oben auf.
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';

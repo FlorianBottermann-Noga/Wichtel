@@ -1,28 +1,29 @@
 #!/usr/bin/env bash
 # Wichtel – Einrichtung für jeden eigenen Linux-Rechner mit Ubuntu 24.04 oder neuer
 #
-#   bash einrichten.sh             beim ersten Mal öffnet sich die Auswahl, danach läuft alles von allein
+#   bash einrichten.sh             beim ersten Mal öffnen sich Begrüßung und Auswahl, danach läuft alles von allein
 #   bash einrichten.sh --auswahl   die Auswahl noch einmal zeigen
 #
-# Fragt einmal nach dem sudo-Passwort. Prüft vorher, was schon da ist – ein erneuter Lauf schadet nicht.
+# Fragt einmal nach dem sudo-Passwort. Prüft vorher, was schon da ist, ein erneuter Lauf schadet nicht.
 set -u
 HIER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Protokoll und Diagnose enthalten Rechner- und Benutzernamen – sie bleiben im privaten Ordner, nie im Repository
 BERICHTE="$HOME/.local/state/systempflege"; mkdir -p "$BERICHTE"; chmod 700 "$BERICHTE"
 MASKE="$BERICHTE/maske"; LOG="$BERICHTE/einrichtung.log"; ERGEBNIS="$BERICHTE/ergebnis"      # Ergebnis: für die Fortschrittsanzeige
-rm -f "$HIER"/einrichtung.log "$HIER"/diagnose*.txt "$MASKE" "$ERGEBNIS"
+rm -f "$ERGEBNIS"
 exec > >(tee "$LOG") 2>&1
 ende() { echo; echo "=== Abgebrochen: $1 ==="; echo "$1" > "$ERGEBNIS"; exit 1; }
 [ "$(id -u)" -ne 0 ] || ende "Bitte ohne sudo starten: bash $0"
 grep -qi ubuntu /etc/os-release || ende "Diese Fassung ist für Ubuntu gedacht."
 
-echo "=== Wichtel – Einrichtung $(date '+%F %T') ==="
+echo "=== Einrichtung von Wichtel $(date '+%F %T') ==="
 echo; echo "Einmal das sudo-Passwort eingeben, danach läuft alles von allein:"
 sudo true || ende "Ohne Passwort geht es nicht."
 (while kill -0 $$ 2>/dev/null; do sudo -n true 2>/dev/null; sleep 50; done) >/dev/null 2>&1 &      # hält die Freigabe, bis das Skript fertig ist
 
 # ---------------------------------------------------------------- Auswahl vor dem ersten Lauf
 if [ ! -f "$HOME/.config/systempflege/auswahl.json" ] || [ "${1:-}" = --auswahl ]; then
+  rm -f "$MASKE"      # sonst bleibt sie liegen, bis ein Lauf gelungen ist: Nach einem Abbruch gelten die Antworten noch
   if [ -z "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ]; then
     echo; echo "Kein Bildschirm erreichbar, deshalb ohne Auswahl: Es wird alles eingerichtet. Ändern lässt es sich später im Fenster."
   else
@@ -50,33 +51,33 @@ sudo bash "$HIER/lib/root-einrichtung.sh" "$USER" "$HIER" "${XDG_CURRENT_DESKTOP
   BAUSTEINE="$(python3 -B "$HIER/dateien/systempflege-programme" --wurzel)" \
   WEG="$(python3 -B "$HIER/dateien/systempflege-programme" --wurzel-weg)" \
   ENERGIE="$(gewaehlt ENERGIE)" UPDATES="$(gewaehlt UPDATES)" NEUSTART="$(gewaehlt NEUSTART)" VIRENSCAN="$(gewaehlt VIRENSCAN)" \
+  SPERRE="$(gewaehlt SPERRE)" DRUCKER="$(gewaehlt DRUCKER)" SCHLANK="$(gewaehlt SCHLANK)" \
   || ende "Details stehen in $LOG"
 
 printf '\n▶ Deine Programme\n'
 systempflege-programme --einrichten
 
-printf '\n▶ Sitzung: Energiemodus „%s“, nie automatische Sperre\n' "$(cat /var/lib/systempflege/energie-modus 2>/dev/null)"
-/usr/local/bin/systempflege-desktop && echo "  ✓ Desktop (${XDG_CURRENT_DESKTOP:-unbekannt}) eingestellt – wird bei jeder Hintergrundpflege erneut gesetzt."
+printf '\n▶ Sitzung: Energiemodus „%s“\n' "$(cat /var/lib/systempflege/energie-modus 2>/dev/null)"
+/usr/local/bin/systempflege-desktop && echo "  ✓ Desktop (${XDG_CURRENT_DESKTOP:-unbekannt}) eingestellt."
 
-printf '\n▶ Nicht nötige Autostarts abschalten (Sitzung)\n'
-/usr/local/bin/systempflege-autostart
+printf '\n▶ Autostarts der Sitzung\n'
+if grep -qx 'SCHLANK=nein' /etc/systempflege.conf; then systempflege-autostart --zurueck; else systempflege-autostart; fi
 
 systemctl --user daemon-reload
 systemctl --user enable --now systempflege-benutzer.timer >/dev/null 2>&1 && echo "  ✓ Sitzungsteil (Einstellungen sichern, Flatpak) aktiv."
 
 NAME=$(cat /usr/local/share/systempflege/programmname)
 printf '\n▶ %s in der Leiste\n' "$NAME"
+pkill -u "$(id -u)" -f 'systempflege-app --symbol' && sleep 1      # läuft es schon, dann in der neuen Fassung weiter
 grep -qs '^Hidden=true' "$HOME/.config/autostart/de.systempflege.Symbol.desktop" || (setsid systempflege-app --symbol >/dev/null 2>&1 &)
-# Ubuntus Leiste einmalig nach unten setzen; wer sie abwählt oder im Fenster wieder nach oben schaltet, behält das
-[ "$(gewaehlt LEISTE)" != nein ] || touch "$BERICHTE/leiste-eingerichtet"
-if [[ "${XDG_CURRENT_DESKTOP:-}" == *GNOME* ]] && [ ! -f "$BERICHTE/leiste-eingerichtet" ] && command -v gsettings >/dev/null; then
-  liste=$(gsettings get org.gnome.shell enabled-extensions | sed 's/^@as //')
-  case "$liste" in
-    *leiste-unten@systempflege*) ;;
-    '[]') gsettings set org.gnome.shell enabled-extensions "['leiste-unten@systempflege']" ;;
-    *)    gsettings set org.gnome.shell enabled-extensions "${liste%]}, 'leiste-unten@systempflege']" ;;
-  esac && touch "$BERICHTE/leiste-eingerichtet" \
-    && echo "  ✓ Leiste mit Uhr und Symbolen steht nach dem nächsten Anmelden unten."
+# Ubuntus Leiste nach unten oder zurück nach oben, je nach Auswahl. Ohne Auswahl bleibt sie, wo sie ist
+if [ -n "$(gewaehlt LEISTE)" ] && [[ "${XDG_CURRENT_DESKTOP:-}" == *GNOME* ]] && command -v gsettings >/dev/null; then
+  liste=$(gsettings get org.gnome.shell enabled-extensions | sed "s/^@as //; s/'leiste-unten@systempflege'\(, \)\?//; s/, \]$/]/")
+  if [ "$(gewaehlt LEISTE)" = ja ]; then
+    if [ "$liste" = '[]' ]; then liste="['leiste-unten@systempflege']"; else liste="${liste%]}, 'leiste-unten@systempflege']"; fi
+    echo "  ✓ Leiste mit Uhr und Symbolen steht nach dem nächsten Anmelden unten."
+  fi
+  gsettings set org.gnome.shell enabled-extensions "$liste"
 fi
 # Tastenkürzel Super + W einmalig anlegen, wenn es noch frei ist. Wer es löscht oder ändert, behält das
 if [[ "${XDG_CURRENT_DESKTOP:-}" == *GNOME* ]] && [ ! -f "$BERICHTE/kuerzel-eingerichtet" ] && command -v gsettings >/dev/null; then
@@ -104,7 +105,7 @@ echo; systempflege-status
 
 if [ "$(gewaehlt PRO)" = ja ]; then
   printf '\n▶ Ubuntu Pro: den angezeigten Kurzcode auf ubuntu.com/pro/attach eingeben\n'
-  sudo pro attach || echo "  ! Nicht verbunden – später jederzeit mit: sudo pro attach"
+  sudo pro attach || echo "  ! Nicht verbunden. Später jederzeit mit: sudo pro attach"
 fi
 rm -f "$MASKE"
 echo fertig > "$ERGEBNIS"

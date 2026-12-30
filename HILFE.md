@@ -1,0 +1,302 @@
+# Hilfe zu Wichtel
+
+Diese Seite steht auch in Wichtel selbst: oben links auf das Fragezeichen klicken oder F1 drücken.
+
+## Erste Schritte
+<!-- einschalten -->
+
+Wichtel sitzt als kleines Symbol in der Leiste. Klick darauf und dann auf „Wichtel öffnen“. Du findest ihn auch im Startmenü.
+
+- **Allgemein:** Hier siehst du, ob alles in Ordnung ist, und stellst den Energiemodus ein.
+- **Programme:** Haken setzen installiert ein Programm, Haken entfernen löscht es.
+- **Schutz:** Zeigt, wie gut der Rechner geschützt ist und was noch fehlt.
+- **Sicherung:** Legt fest, welche Ordner wohin kopiert werden.
+
+Das X schließt nur das Fenster. Updates, Schutz und Sicherungen laufen weiter, auch ohne Fenster und ohne Symbol. Das Symbol verschwindet mit einem Rechtsklick darauf und „Beenden“. Beim nächsten Anmelden ist es wieder da.
+
+### Was du einmal selbst tun musst
+
+- **Google Drive:** Wenn du dorthin sichern willst, melde dich auf der Seite „Sicherung“ einmal an und lege ein Passwort fest.
+- **Web-Apps:** Bei Gemini, Drive, Muse und WhatsApp meldest du dich im jeweiligen Fenster einmal an.
+- **Leiste unten:** Hast du sie eingeschaltet, wandern Uhr und Symbole erst nach dem nächsten Anmelden nach unten.
+
+## Frag Wichtel
+<!-- gespraech -->
+
+Drücke **Super + W**. Super ist die Taste mit dem Windows-Zeichen. Schreib in die Zeile, was du möchtest, und drücke Enter. Zum Beispiel:
+
+- **Energie:** „Akku schonen“ oder „volle Leistung“
+- **Anzeige und Ton:** „mach dunkel“, „Helligkeit 40 %“, „Ton aus“
+- **Ruhe:** „nicht stören“, „bin kurz weg, sperr ab“
+- **Öffnen:** „öffne Firefox“, „neuen Drucker einrichten“
+- **Suchen:** „wo ist der Mietvertrag“
+- **Erinnern:** „erinner mich in 20 Minuten an die Nudeln“, „weck mich um 7 Uhr“
+- **Nachsehen:** „ist alles in Ordnung?“, „was braucht so viel Platz“
+- **Pflegen:** „Backup starten“, „auf Viren prüfen“
+
+Bevor sich etwas ändert, fragt Wichtel nach. Noch einmal Enter heißt Ja.
+
+### Was Wichtel nicht tut
+
+Er löscht nichts, installiert nichts, verschickt nichts, bezahlt nichts und schaltet den Schutz nicht ab. Das gilt auch, wenn die lokale KI mithilft.
+
+### Mit der lokalen KI
+
+Übliche Sätze versteht Wichtel sofort. Für umständliche Sätze kannst du unter „Programme“ die lokale KI einschalten. Ihre erste Antwort kann eine Minute dauern. Sie versteht nicht immer alles richtig, deshalb die Rückfrage.
+
+## Updates
+<!-- neu-laden -->
+
+Alle sechs Stunden sieht Wichtel nach und spielt ein, was es Neues gibt: für Ubuntu, für Snaps und Flatpaks, für Claude und für Chrome. Auf Akku wartet er, bis mindestens 40 % da sind.
+
+- **Neustart:** Manche Updates wirken erst nach einem Neustart. Er kommt nachts um 4:30 Uhr, und nur wenn er nötig ist. Sitzt gerade jemand davor oder läuft eine Sicherung, wartet er bis zur nächsten Nacht. Speichere deine Arbeit trotzdem immer, bevor du gehst. Abschalten kannst du ihn unter „Allgemein“.
+- **Neue Ubuntu-Version:** Den Umstieg, zum Beispiel von 24.04 auf 26.04, startest du immer selbst. Wichtel gibt nur Bescheid. Führe danach den Befehl zum Installieren noch einmal aus, dann passt wieder alles zusammen.
+- **Firmware:** Auch hier bekommst du nur eine Meldung.
+- **Wichtel selbst:** Einmal pro Woche sieht er auf GitHub nach. Gibt es eine neue Fassung, steht sie unter „Allgemein“ mit dem Knopf „Aktualisieren“.
+
+Schaltest du „Dauerhaft aktualisieren“ ab, spielt Ubuntu weiterhin seine Sicherheitsupdates ein.
+
+### Ubuntu Pro
+
+Ubuntu Pro ist privat kostenlos und verlängert die Sicherheitsupdates auf viele weitere Programme. Du brauchst dafür ein Ubuntu-Konto. Später einschalten geht im Terminal:
+
+```
+sudo pro attach
+```
+
+## Energie und Bildschirm
+<!-- blitz -->
+
+### Maximale Leistung
+
+Der Prozessor läuft mit voller Kraft. Der Bildschirm bleibt an, der Rechner schläft nie ein und startet nie von selbst neu.
+
+### Ausgewogen
+
+Leistung nach Bedarf. Der Bildschirm geht nach 10 Minuten aus, der Rechner läuft weiter. Auch ein zugeklappter Laptop bleibt an.
+
+### Energie sparen
+
+Der Prozessor ist gedrosselt. Der Bildschirm geht nach 3 Minuten aus. Auf Akku schläft der Rechner nach 15 Minuten ein, am Netzteil nach 30. Solange er schläft, ruhen Updates und Sicherungen. Sie werden später nachgeholt.
+
+### Gut zu wissen
+
+- **Bildschirmsperre:** Sie ist anfangs aus. Wer an deinen Rechner kommt, kann ihn dann benutzen. Steht er nicht nur bei dir zu Hause, schalte unter „Allgemein“ das automatische Sperren ein. Von Hand sperrst du mit Super + L.
+- **Akku:** Wenn der Laptop es kann, lädt er nur bis 80 %. Das verlängert die Lebensdauer.
+- **Akku fast leer:** Dann fährt der Rechner in jedem Modus sauber herunter, damit nichts verloren geht.
+
+## Schutz
+<!-- schild -->
+
+Einmal am Tag sieht Wichtel nach, wie gut der Rechner geschützt ist.
+
+- **Firewall:** Hält andere Geräte im Netz draußen. Ist sie aus, schaltest du sie mit einem Klick ein.
+- **Updates:** Schließen bekannte Lücken. Das ist der wichtigste Schutz überhaupt.
+- **Virenschutz:** Prüft, ob die Virendatenbank aktuell ist und ob etwas gefunden wurde.
+- **Abschottung:** Ubuntu begrenzt, was Programme dürfen. Das sollte immer an sein.
+- **Fernzugang:** Zeigt, ob sich jemand über das Netz anmelden kann.
+- **Anmeldung:** Warnt vor Konten ohne Passwort und vor fremden Konten mit vollen Rechten.
+- **Sicherer Start:** Beim Einschalten startet nur geprüfte Software. Du schaltest das in den UEFI-Einstellungen des Rechners ein.
+- **Verschlüsselung:** Macht die Festplatte für Diebe unlesbar. Das geht nur beim Installieren von Ubuntu. Für Laptops lohnt es sich sehr.
+
+### Neu auf diesem Rechner
+
+Schadprogramme wollen einen Neustart überleben und tragen sich dafür heimlich ein. Der Wächter meldet, was neu dazugekommen ist und nicht aus einem installierten Paket stammt. Hast du gerade selbst etwas installiert, ist das meistens der Grund. Hast du nichts installiert, sieh dir die genannte Datei an oder frag jemanden, der sich auskennt.
+
+### Wie oft nach Viren gesucht wird
+
+- **Täglich:** jede Nacht neue Dateien, einmal pro Woche alles
+- **Wöchentlich:** einmal pro Woche nachts alles
+- **Monatlich:** einmal im Monat nachts alles
+- **Von Hand:** nur mit „Jetzt prüfen“
+
+Die Prüfung läuft im Hintergrund und nimmt sich nur, was gerade übrig ist. Fehlt Arbeitsspeicher oder Akku, wartet sie auf die nächste Nacht.
+
+## Viren gefunden
+<!-- achtung -->
+
+Keine Panik. Wichtel löscht nichts von selbst, denn manchmal ist es ein Fehlalarm. Unter Linux sind es oft Windows-Viren in alten Anhängen oder Downloads, die hier gar nicht laufen.
+
+1. Sieh nach, welche Datei gemeint ist:
+
+```
+cat /var/lib/systempflege/virenfunde.txt
+```
+
+2. Öffne die Datei nicht.
+3. Brauchst du sie nicht, lösche sie und leere den Papierkorb.
+4. Hältst du sie für harmlos, lade sie auf [VirusTotal](https://www.virustotal.com/) hoch. Dort prüfen viele Scanner gleichzeitig. Lade dort nichts Privates hoch, andere können es sehen.
+5. Klicke danach auf der Seite „Schutz“ auf „Jetzt prüfen“.
+
+## Datensicherung
+<!-- archiv -->
+
+Eine gute Sicherung liegt nicht auf derselben Festplatte wie deine Dateien. Wichtel kann beides:
+
+- **Google Drive:** Verschlüsselt, mit älteren Fassungen von mindestens 90 Tagen. Dafür nutzt Wichtel Déjà Dup, das Sicherungsprogramm von Ubuntu.
+- **Eigener Ordner:** Eine normale Kopie, am besten auf einer externen Festplatte. Was du änderst oder löschst, bleibt 90 Tage unter „Frühere Fassungen“.
+
+**Schreib das Passwort für die Google-Sicherung auf.** Ohne es kommt niemand mehr an die Sicherung, auch du nicht. Wichtel kennt es nicht.
+
+Ist die externe Festplatte nicht angeschlossen, passiert nichts. Steckst du sie an, holt Wichtel eine fällige Sicherung innerhalb einer Stunde nach. Ist die letzte Sicherung mehr als eine Woche überfällig, meldet er sich.
+
+### Dateien zurückholen
+
+- **Aus dem eigenen Ordner:** Unter „Zurückholen“ öffnet sich der Ordner im Dateimanager. Kopiere heraus, was du brauchst.
+- **Aus Google Drive:** Unter „Zurückholen“ öffnet sich Déjà Dup. Klicke dort auf „Wiederherstellen“.
+- **Neuer Rechner:** Hole zuerst deine Dateien zurück und schalte erst danach die Sicherung ein.
+
+## Programme
+<!-- programme -->
+
+- **Haken setzen:** Das Programm wird installiert und eingerichtet.
+- **Haken entfernen:** Wichtel fragt nach. Danach sind das Programm, die Anmeldung und alle lokalen Dateien weg. Was in deinem Konto beim Anbieter liegt, bleibt.
+- **Zeile aufklappen:** Dort legst du fest, ob ein Programm mit dem System startet.
+
+Wo etwas installiert oder gelöscht wird, fragt Ubuntu nach deinem Passwort.
+
+### Web-Apps
+
+Für Muse, Gemini, Drive und WhatsApp gibt es keine offiziellen Programme für Linux. Wichtel öffnet deshalb die echten Seiten der Anbieter in einem eigenen Fenster von Google Chrome. Jede Web-App hat ihre eigene Anmeldung und sieht nichts von den anderen und von deinem Browser.
+
+### Claude
+
+Kommt direkt aus der Paketquelle von Anthropic. Dein Ordner „Claude“ mit Arbeitsdateien bleibt beim Entfernen immer erhalten.
+
+## Lokale KI
+<!-- prozessor -->
+
+Das ist Gemma 4 von Google als fertiges Paket von Ubuntu. Es läuft ganz auf deinem Rechner. Deine Fragen gehen nicht ins Internet.
+
+- **Was du brauchst:** mindestens 8 GB Arbeitsspeicher, besser 16, und 15 GB freien Platz. Geladen werden rund 7 GB.
+- **Tempo:** Ohne starke Grafikkarte schreibt sie langsam. Schneller wird es, wenn du im Chat „Thinking on“ ausschaltest.
+- **Nur bei Bedarf:** Sie startet mit ihrem Fenster und endet, wenn sie niemand mehr braucht. Mit „Dauerhaft bereithalten“ läuft sie immer und belegt rund 5 GB Arbeitsspeicher.
+- **Sprache:** Die Chat-Seite ist englisch beschriftet, die Antworten kommen auf Deutsch.
+
+Eine KI kann sich irren. Prüfe wichtige Antworten nach.
+
+## Belege
+<!-- dokument -->
+
+Mit der lokalen KI liest Wichtel Rechnungen, Quittungen, Verträge und Briefe und schlägt passende Namen und Ordner vor. Aus „scan_0042.pdf“ wird dann zum Beispiel „2026-03-14 Stadtwerke Musterstadt Rechnung 84,81 EUR.pdf“.
+
+1. Öffne unter „Allgemein“ die Zeile „Belege“.
+2. Klicke auf „Jetzt lesen“. Pro Datei dauert das etwa eine halbe Minute.
+3. Sieh dir die Vorschläge an. Klappe eine Zeile auf, um Namen oder Ordner zu ändern.
+4. Klicke auf „Belege ablegen“.
+
+Verschoben wird nur, was angehakt ist, und überschrieben wird nie etwas. Mit „Zurücklegen“ kommt eine Datei wieder an ihren alten Platz. Steht „Bitte prüfen“ dabei, war sich Wichtel nicht sicher.
+
+Normalerweise liest er im Ordner „Downloads“ und legt in „Ablage“ ab. Beides kannst du unten im Fenster ändern. Dort schaltest du auch ein, dass er jede Nacht neue Dateien liest.
+
+## Word-Dateien als PDF
+<!-- dokument -->
+
+- **Doppelklick:** Öffnet eine Word-Datei als PDF. Speichern geht dort mit „Speichern unter“.
+- **Rechtsklick, dann „Skripte“ und „Als PDF speichern“:** Legt die PDF neben das Original. Das geht auch mit Excel und PowerPoint.
+
+Das Original bleibt unverändert.
+
+## Wenn etwas klemmt
+<!-- lupe -->
+
+### Etwas funktioniert nicht richtig
+
+Führe den Befehl zum Installieren noch einmal aus. Er prüft alles und repariert, was fehlt. Deine Einstellungen bleiben. Du findest ihn auf der Seite von Wichtel bei GitHub.
+
+### Überblick im Terminal
+
+```
+systempflege-status
+```
+
+### Was beim letzten Update passiert ist
+
+```
+journalctl -u systempflege-update -n 100
+```
+
+### Das Symbol in der Leiste fehlt
+
+Öffne Wichtel einmal über das Startmenü. Unter „Allgemein“ muss „Wichtel mit dem System starten“ an sein.
+
+### Ein Drucker wird nicht gefunden
+
+Schalte unter „Allgemein“ den Schalter „Drucker im Netzwerk finden“ ein.
+
+### Ein Gerät im Haus erreicht diesen Rechner nicht mehr
+
+Dann blockt die Firewall. Für freigegebene Ordner öffnet dieser Befehl die Tür:
+
+```
+sudo ufw allow samba
+```
+
+### Die Auswahl vom Anfang noch einmal sehen
+
+```
+bash /usr/local/share/systempflege/installieren.sh --auswahl
+```
+
+### Einen Fehler melden
+
+Beschreibe kurz, was du gemacht hast und was passiert ist. Die Seite dafür öffnest du unter „Hilfe“. Die Protokolle in `~/.local/state/systempflege` enthalten deinen Benutzernamen und den Namen deines Rechners. Lösche solche Angaben, bevor du etwas veröffentlichst.
+
+## Einstellungen für Fortgeschrittene
+<!-- zahnrad -->
+
+Fast alles stellst du im Fenster ein. Der Rest steht in der Datei `/etc/systempflege.conf`. Führe nach einer Änderung den Befehl zum Installieren noch einmal aus.
+
+- `NEUSTART_UHRZEIT`: wann nachts neu gestartet wird, normalerweise `04:30`
+- `BILDSCHIRM_AUS`: nach wie vielen Minuten der Bildschirm ausgeht, normalerweise `10`, mit `0` nie
+- `AUTO_ANMELDUNG`: mit `ja` bist du nach dem Einschalten ohne Passwort angemeldet, dann aber auch jeder andere
+- `BLUETOOTH`: mit `nein` ist der Bluetooth-Dienst aus
+- `ZUSATZ_QUELLEN`: weitere fremde Paketquellen, deren Updates von allein kommen sollen
+
+## Was Wichtel an Ubuntu ändert
+<!-- zeilen -->
+
+Entfernst du Wichtel, nimmt er das alles wieder zurück. Nur die Firewall bleibt an.
+
+- **Updates:** Wichtel übernimmt Ubuntus Zeitplan, damit nichts doppelt läuft. Eingespielt wird mit Ubuntus eigenem Programm `unattended-upgrades`.
+- **Firewall:** Von außen gesperrt. Was beim Einrichten schon benutzt wurde, bleibt offen.
+- **Kernel und Netz:** maßvolle Härtung, seltene Netzprotokolle gesperrt.
+- **SSH, falls vorhanden:** keine Anmeldung als root, höchstens vier Versuche.
+- **Protokolle:** höchstens 300 MB.
+- **Berichte an Ubuntu:** Absturzberichte, Nutzungsstatistik und Werbung im Terminal sind aus.
+- **Arbeitsspeicher:** Ohne Auslagerungsdatei richtet Wichtel einen komprimierten Puffer ein.
+- **Ohne Passwort erlaubt:** nur den Energiemodus umschalten, die lokale KI an- und ausschalten und eine Prüfung starten. Alles andere braucht dein Passwort.
+
+### Unnötiges abschalten
+
+Ist dieser Schalter an, ruhen: Warten aufs Netz beim Start, Suchindex für Handbücher und Dateien, Update-Hinweise von Ubuntu, Fernzugriff auf den Desktop, Leistungsmessung, doppelte Protokolle und die Unterstützung für Mobilfunk, wenn kein Modem da ist. In deiner Sitzung ruhen außerdem Softwareverwaltung und Standort. Dateien findest du dann weiter über ihren Namen, aber nicht mehr über ihren Inhalt. Kalender-Erinnerungen bleiben, wenn du den Kalender benutzt. Schaltest du ihn aus, läuft alles wieder wie von Ubuntu geliefert.
+
+## Deine Daten
+<!-- schloss -->
+
+Wichtel sammelt nichts über dich. Es gibt kein Konto, keine Statistik und keinen eigenen Server.
+
+Verbindungen nach außen gibt es nur hierfür:
+
+- **Updates** von Ubuntu, Snap, Flatpak, Anthropic und Google
+- **Virendatenbank** von ClamAV
+- **GitHub**, einmal pro Woche, um nach einer neuen Fassung zu sehen
+- **Google Drive**, wenn du dorthin sicherst
+- **Symbole der Web-Apps**, einmal beim Einrichten, von Google und den Anbietern
+
+Für Claude, Gemini, Muse, Drive und WhatsApp gelten die Regeln der Anbieter.
+
+## Wichtel entfernen
+<!-- papierkorb -->
+
+Klicke in der Hilfe ganz unten auf „Wichtel entfernen“. Oder im Terminal:
+
+```
+systempflege-entfernen
+```
+
+- **Bleibt:** deine Dateien, vorhandene Sicherungen, abgelegte Belege, die Firewall und Ubuntus Sicherheitsupdates
+- **Läuft weiter:** die Sicherung nach Google Drive, falls eingeschaltet. Abschalten kannst du sie in Déjà Dup
+- **Geht mit:** Virenscanner, lokale KI und das Programm für Word-Dateien
+- **Bleibt ebenfalls:** ein paar kleine Bausteine aus Ubuntu wie Déjà Dup und git. Sie tun von allein nichts
+- **Deine Wahl:** Claude und die Web-Apps. Im Terminal gehen sie mit `--mit-programmen`

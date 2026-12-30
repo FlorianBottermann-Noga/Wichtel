@@ -392,7 +392,7 @@ def nachts():
     if not konfiguration()["nachts"] or not P.installiert("gemma"):
         return
     if subprocess.run(["systemd-ac-power"], check=False).returncode == 1:
-        print("Auf Akku – nächste Nacht.")
+        print("Auf Akku, deshalb erst nächste Nacht.")
         return
     treffer, gelesen, grund = lesen()
     print(f"{gelesen} gelesen, {treffer} Vorschläge" + (f", Abbruch: {grund}" if grund else ""))

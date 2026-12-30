@@ -1,29 +1,27 @@
 #!/usr/bin/env bash
 # Root-Teil der Einrichtung für Ubuntu 24.04 und neuer. Wird von einrichten.sh per sudo aufgerufen.
 # Aufruf: sudo bash root-einrichtung.sh <benutzer> <projektordner> <desktop> [SCHLÜSSEL=Wert …]
-#   BAUSTEINE="claude chrome …"  was installiert wird        WEG="claude …"  was entfernt wird (in der Maske bestätigt)
-#   ENERGIE=…  UPDATES=ja|nein  NEUSTART=nachts|nein  VIRENSCAN=…   nur direkt nach der Maske, sonst gilt /etc/systempflege.conf
-# Prüft jeden Teil vorher und ergänzt nur, was fehlt – ein erneuter Lauf schadet nicht.
+#   BAUSTEINE="claude chrome …"  was installiert wird        WEG="claude …"  was entfernt wird (in der Auswahl bestätigt)
+#   ENERGIE=…  UPDATES=ja|nein  NEUSTART=nachts|nein  VIRENSCAN=…  SPERRE=ja|nein  DRUCKER=ja|nein  SCHLANK=ja|nein
+#                                                            nur direkt nach der Auswahl, sonst gilt /etc/systempflege.conf
+# Prüft jeden Teil vorher und ergänzt nur, was fehlt. Ein erneuter Lauf schadet nicht.
 set -u
 BENUTZER="${1:?Benutzer fehlt}"; HIER="${2:?Ordner fehlt}"; DESKTOP="${3:-}"
-BAUSTEINE="claude chrome pdf virenschutz"; WEG=""; ENERGIE=""; UPDATES_NEU=""; NEUSTART=""; VIRENSCAN_NEU=""
+BAUSTEINE="pdf virenschutz"; WEG=""; ENERGIE=""; UPDATES_NEU=""; NEUSTART=""; VIRENSCAN_NEU=""; SPERRE_NEU=""; DRUCKER_NEU=""; SCHLANK_NEU=""
 for a in "${@:4}"; do case "$a" in
   BAUSTEINE=*) BAUSTEINE="${a#*=}" ;; WEG=*) WEG="${a#*=}" ;; ENERGIE=*) ENERGIE="${a#*=}" ;;
   UPDATES=*) UPDATES_NEU="${a#*=}" ;; NEUSTART=*) NEUSTART="${a#*=}" ;;
+  SPERRE=ja|SPERRE=nein) SPERRE_NEU="${a#*=}" ;; DRUCKER=ja|DRUCKER=nein) DRUCKER_NEU="${a#*=}" ;; SCHLANK=ja|SCHLANK=nein) SCHLANK_NEU="${a#*=}" ;;
   VIRENSCAN=taeglich|VIRENSCAN=woechentlich|VIRENSCAN=monatlich|VIRENSCAN=nie) VIRENSCAN_NEU="${a#*=}" ;; esac; done
-export DEBIAN_FRONTEND=noninteractive
-export LC_ALL=C.UTF-8      # Programmausgaben werden ausgewertet – auf einem deutschen System wären sie übersetzt
-APT=(apt-get -y -q -o DPkg::Lock::Timeout=600 -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold)
-schritt() { printf '\n▶ %s\n' "$*"; }
-ok()      { printf '  ✓ %s\n' "$*"; }
-warn()    { printf '  ! %s\n' "$*"; }
-hat()     { dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q 'install ok installed'; }
-
 [ "$(id -u)" -eq 0 ] || { echo "Muss als root laufen."; exit 1; }
+b="$BENUTZER"; . "$HIER/dateien/gemeinsam.sh"; BENUTZER="$b"
+VERWALTEN=/usr/local/sbin/systempflege-verwalten
+schritt() { printf '\n▶ %s\n' "$*"; }
+
 . /etc/os-release
 case " $ID ${ID_LIKE:-} " in *" ubuntu "*) ;; *) echo "Nur für Ubuntu gedacht ($ID)."; exit 1;; esac
 if [ "$ID" = ubuntu ] && dpkg --compare-versions "${VERSION_ID:-0}" lt 24.04; then
-  echo "Ubuntu ${VERSION_ID} ist zu alt – gedacht für 24.04 oder neuer."; exit 1
+  echo "Ubuntu ${VERSION_ID} ist zu alt. Wichtel braucht 24.04 oder neuer."; exit 1
 fi
 echo "System: ${PRETTY_NAME:-$ID} · Rechner: $(hostname) · Desktop: ${DESKTOP:-unbekannt}"
 
@@ -33,7 +31,7 @@ apt_listen() { # Paketlisten laden; auf einem frischen Ubuntu holt das System si
 # Ein frisches Ubuntu bringt curl nicht mit – ohne curl ließen sich die Schlüssel der Hersteller nicht holen
 if ! command -v curl >/dev/null || ! command -v gpg >/dev/null; then
   schritt "Grundwerkzeuge"
-  apt_listen; "${APT[@]}" install curl gnupg >/dev/null || { echo "curl/gnupg ließen sich nicht installieren – Internetverbindung prüfen."; exit 2; }
+  apt_listen; "${APT[@]}" install curl gnupg >/dev/null || { echo "curl/gnupg ließen sich nicht installieren. Bitte die Internetverbindung prüfen."; exit 2; }
   ok "curl und gnupg installiert."
 fi
 
@@ -57,17 +55,19 @@ fi
 
 # Datensicherung: Déjà Dup (Google Drive) und rsync (eigener Ordner), Fenster mit GTK – alles aus Ubuntus Quellen
 sich_fehlt=()
-for p in deja-dup python3-pydrive2 rsync python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 xdg-user-dirs; do hat "$p" || sich_fehlt+=("$p"); done
-if [ ${#sich_fehlt[@]} -eq 0 ]; then ok "Datensicherung: alle Bausteine schon installiert – alles okay."
+for p in deja-dup rsync python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 xdg-user-dirs; do hat "$p" || sich_fehlt+=("$p"); done
+if [ ${#sich_fehlt[@]} -eq 0 ]; then ok "Datensicherung: alle Bausteine schon da."
 else ok "Datensicherung: wird ergänzt um ${sich_fehlt[*]}"; pakete+=("${sich_fehlt[@]}"); fi
 
 # ================================================================ Vollupdate + Pakete
 schritt "Systemupdate und benötigte Pakete"
 dpkg --configure -a >/dev/null 2>&1
 apt_listen || warn "Paketlisten nicht vollständig aktualisiert."
-"${APT[@]}" full-upgrade || { echo "Systemupdate fehlgeschlagen – Einrichtung abgebrochen."; exit 2; }
+drive=rclone; apt-cache show python3-pydrive2 >/dev/null 2>&1 && drive=python3-pydrive2      # damit erreicht Déjà Dup Google Drive, bis Ubuntu 24.04 über PyDrive2, danach über rclone
+hat "$drive" || pakete+=("$drive")
+"${APT[@]}" full-upgrade || { echo "Systemupdate fehlgeschlagen, Einrichtung abgebrochen."; exit 2; }
 if ! "${APT[@]}" install "${pakete[@]}"; then
-  echo "Paketinstallation fehlgeschlagen – Einrichtung abgebrochen, nichts weiter verändert."; exit 2
+  echo "Paketinstallation fehlgeschlagen, Einrichtung abgebrochen. Sonst wurde nichts verändert."; exit 2
 fi
 ok "System aktuell, Pakete vorhanden: ${pakete[*]}"
 
@@ -79,35 +79,49 @@ fi
 
 # Ubuntu Pro (kostenlos für private Nutzung): längere Sicherheitsupdates auch für Universe-Pakete
 if command -v pro >/dev/null; then
-  pro status --format json 2>/dev/null | grep '"attached": *true' >/dev/null && ok "Ubuntu Pro ist aktiv – erweiterte Sicherheitsupdates (ESM) laufen mit."
+  pro status --format json 2>/dev/null | grep '"attached": *true' >/dev/null && ok "Ubuntu Pro ist aktiv, erweiterte Sicherheitsupdates (ESM) laufen mit."
   pro config set apt_news=false >/dev/null 2>&1 && ok "Keine Ubuntu-Pro-Werbung mehr in apt."
 fi
 
 # ================================================================ Einstellungen + Skripte
 schritt "Skripte und Zeitpläne"
-[ -f /etc/systempflege.conf ] || printf '# Wichtel – Einstellungen (eigene Änderungen bleiben bei erneuter Einrichtung erhalten)\n' > /etc/systempflege.conf
+[ -f /etc/systempflege.conf ] || printf '# Einstellungen von Wichtel (eigene Änderungen bleiben bei erneuter Einrichtung erhalten)\n' > /etc/systempflege.conf
 konf() { # konf <schlüssel> <wert> <kommentar> – nur ergänzen, nie überschreiben
   grep -q "^$1=" /etc/systempflege.conf || printf '# %s\n%s=%s\n' "$3" "$1" "$2" >> /etc/systempflege.conf
 }
 konf BENUTZER "$BENUTZER" "Benutzer, der Meldungen bekommt"
 konf AUTO_NEUSTART nachts "nachts = wenn ein Update es verlangt, automatisch um NEUSTART_UHRZEIT neu starten; nein = nur melden"
 konf NEUSTART_UHRZEIT 04:30 "Uhrzeit für den automatischen Neustart"
-konf BILDSCHIRM_AUS 10 "Bildschirm nach so vielen Minuten ausschalten (ohne Sperre, Rechner läuft weiter); 0 = nie"
+konf BILDSCHIRM_AUS 10 "Bildschirm nach so vielen Minuten ausschalten, der Rechner läuft weiter; 0 = nie"
+konf BILDSCHIRM_SPERRE nein "ja = geht der Bildschirm aus, braucht es danach das Passwort; nein = gesperrt wird nur von Hand mit Super + L"
 konf AUTO_ANMELDUNG nein "ja = nach dem Hochfahren ohne Passwort angemeldet (praktisch nach nächtlichem Neustart, aber jeder am Gerät ist in deiner Sitzung)"
 konf UPDATES ja "ja = alles automatisch aktualisieren, alle 6 Stunden; nein = nur Ubuntus eigene Sicherheitsupdates"
 konf VIRENSCAN woechentlich "taeglich (nachts neue Dateien, einmal pro Woche alles), woechentlich, monatlich oder nie (nur von Hand)"
-konf NETZWERKDRUCKER nein "ja = Drucker im Heimnetz automatisch finden (Avahi bleibt an); nein = abgeschaltet"
+konf NETZWERKDRUCKER ja "ja = Drucker und andere Geräte im Netzwerk finden (Avahi); nein = nicht danach suchen"
+konf SCHLANK ja "ja = nicht nötige Hintergrunddienste abschalten; nein = alles so lassen, wie Ubuntu es ausliefert"
 konf BLUETOOTH ja "nein = Bluetooth-Dienst abschalten"
 konf ZUSATZ_QUELLEN '""' "Weitere fremde Paketquellen (Rechnername), deren Updates automatisch kommen, mehrere mit Leerzeichen; Claude und Chrome sind immer dabei"
-sed -i '/^WEB_APPS=/d; /^# ja = Google Chrome sowie/d' /etc/systempflege.conf      # seit 1.1 wählt man Programme einzeln aus
-[ -z "$VIRENSCAN_NEU" ] || sed -i "s/^VIRENSCAN=.*/VIRENSCAN=$VIRENSCAN_NEU/" /etc/systempflege.conf
+for n in "VIRENSCAN=$VIRENSCAN_NEU" "BILDSCHIRM_SPERRE=$SPERRE_NEU" "NETZWERKDRUCKER=$DRUCKER_NEU" "SCHLANK=$SCHLANK_NEU"; do
+  [ -z "${n#*=}" ] || sed -i "s/^${n%%=*}=.*/$n/" /etc/systempflege.conf
+done
 . /etc/systempflege.conf
 
 # Hat sich seit der letzten Prüfung etwas eingenistet? Erst melden, denn danach gilt der neue Bestand als bekannt
 [ -x /usr/local/bin/systempflege-sicherheit ] && [ -f /var/lib/systempflege/waechter.json ] && /usr/local/bin/systempflege-sicherheit --pruefen
+if [ -f /usr/local/share/systempflege/version ] && [ ! -f /var/lib/systempflege/abgeschaltet ]; then      # Vorabfassungen haben das noch nicht festgehalten
+  for u in NetworkManager-wait-online.service man-db.timer motd-news.timer update-notifier-{download,motd}.timer gnome-remote-desktop.service cups-browsed.service cups.service \
+           ModemManager.service rsyslog.service sysstat-{collect,summary}.timer avahi-daemon.{socket,service}; do
+    case "$(systemctl is-enabled "$u" 2>/dev/null)" in disabled|masked) echo "dienst $u" ;; esac
+  done > /var/lib/systempflege/abgeschaltet
+fi
 for s in systempflege-update systempflege-virenscan systempflege-energie systempflege-verwalten; do install -Dm755 "$HIER/dateien/$s" "/usr/local/sbin/$s"; done
-for s in systempflege-status systempflege-programme systempflege-benutzer systempflege-desktop systempflege-autostart systempflege-sicherung systempflege-sicherheit systempflege-helfer systempflege-belege systempflege-app; do install -Dm755 "$HIER/dateien/$s" "/usr/local/bin/$s"; done
+for s in systempflege-status systempflege-programme systempflege-benutzer systempflege-desktop systempflege-autostart systempflege-sicherung systempflege-sicherheit systempflege-helfer systempflege-belege systempflege-entfernen systempflege-app; do install -Dm755 "$HIER/dateien/$s" "/usr/local/bin/$s"; done
 mkdir -p /var/lib/systempflege
+install -Dm644 "$HIER/dateien/gemeinsam.sh" /usr/local/share/systempflege/gemeinsam.sh
+install -Dm755 "$HIER/installieren.sh" /usr/local/share/systempflege/installieren.sh
+install -m644 "$HIER"/{HILFE.md,LICENSE.md,DRITTE.md} /usr/local/share/systempflege/
+# Woher diese Fassung stammt, damit Wichtel auf neue hinweisen kann
+runuser -u "$BENUTZER" -- git -C "$HIER" config --get remote.origin.url 2>/dev/null | sed -nE 's#^https://github\.com/([^/]+/[^/]+)$#\1#p' | sed 's/\.git$//' > /usr/local/share/systempflege/quelle
 
 # Vorlagen, aus denen einzelne Programme eingerichtet werden
 install -Dm644 "$HIER/dateien/programme.json" /usr/local/share/systempflege/programme.json
@@ -124,8 +138,6 @@ install -Dm644 "$HIER/dateien/version" /usr/local/share/systempflege/version
 SYMBOLE=/usr/local/share/icons/hicolor/symbolic/apps
 mkdir -p "$SYMBOLE"; rm -f "$SYMBOLE"/{wichtel-*,de.systempflege.*}-symbolic.svg
 install -m644 "$HIER"/dateien/symbole/*-symbolic.svg "$SYMBOLE/"
-# Reste früherer Fassungen
-rm -f /usr/local/share/applications/de.systempflege.Datensicherung.desktop /usr/local/share/icons/hicolor/scalable/apps/de.systempflege.App.svg
 for f in extension.js metadata.json; do
   install -Dm644 "$HIER/dateien/leiste-unten/$f" "/usr/share/gnome-shell/extensions/leiste-unten@systempflege/$f"
 done
@@ -133,14 +145,11 @@ done
 regel=$(mktemp)
 printf '%%sudo ALL=(root) NOPASSWD: /usr/local/sbin/systempflege-energie leistung, /usr/local/sbin/systempflege-energie ausgewogen, /usr/local/sbin/systempflege-energie sparen, /usr/local/sbin/systempflege-verwalten ki an, /usr/local/sbin/systempflege-verwalten ki aus, /usr/local/sbin/systempflege-verwalten ki immer, /usr/local/sbin/systempflege-verwalten ki bedarf, /usr/local/sbin/systempflege-verwalten virenscan jetzt, /usr/local/sbin/systempflege-verwalten sicherheit pruefen\n' > "$regel"
 if visudo -cqf "$regel"; then install -m440 "$regel" /etc/sudoers.d/systempflege-energie; ok "„$NAME“ installiert: Fenster und Symbol in der Leiste."
-else warn "Regel zum Umschalten ohne Passwort fehlerhaft – nicht übernommen."; fi
+else warn "Regel zum Umschalten ohne Passwort fehlerhaft, nicht übernommen."; fi
 rm -f "$regel"
 # Programme installieren und entfernen geht im Fenster nur nach Passwortabfrage
 sed "s/@NAME@/$NAME/" "$HIER/dateien/de.systempflege.policy" > /usr/share/polkit-1/actions/de.systempflege.policy
 
-# Web-Apps aus Fassung 1.0 galten für alle Benutzer und liefen im Browser-Profil. Jetzt richtet sie systempflege-programme je Benutzer ein.
-grep -lsZ '^X-Systempflege=WebApp' /usr/local/share/applications/*.desktop 2>/dev/null | xargs -0r rm -f
-rm -rf /usr/local/share/systempflege/symbole
 update-desktop-database -q /usr/local/share/applications 2>/dev/null
 
 # needrestart (falls vorhanden): Dienste nach Updates still neu starten statt nachzufragen
@@ -276,7 +285,7 @@ Description=Wichtel: Datensicherung in den eigenen Ordner, Überwachung der Driv
 
 [Service]
 Type=oneshot
-ExecStart=/usr/local/bin/systempflege-sicherung --lauf
+ExecStart=/usr/bin/systemd-inhibit --what=shutdown:sleep --who=Wichtel --why="Datensicherung läuft" /usr/local/bin/systempflege-sicherung --lauf
 Nice=19
 IOSchedulingClass=idle
 EOF
@@ -298,11 +307,11 @@ ok "Zeitpläne für Updates, Sitzung und Datensicherung sind bereit."
 # ================================================================ Programme nach Auswahl
 if [ -n "$WEG" ]; then
   schritt "Abgewählte Programme entfernen"
-  /usr/local/sbin/systempflege-verwalten entfernen $WEG
+  "$VERWALTEN" entfernen $WEG
 fi
 for b in $BAUSTEINE; do
   case "$b" in claude) schritt "Claude" ;; chrome) schritt "Google Chrome für die Web-Apps" ;; gemma) schritt "Lokale KI, lädt rund 7 GB" ;; pdf) schritt "Dokument als PDF" ;; virenschutz) schritt "Virenscanner" ;; *) continue ;; esac
-  /usr/local/sbin/systempflege-verwalten installieren "$b"
+  "$VERWALTEN" installieren "$b"
 done
 
 # ================================================================ Firewall
@@ -315,13 +324,13 @@ if [ -n "$FW" ]; then
   done
   ufw --force enable >/dev/null 2>&1
   if ufw status 2>/dev/null | grep 'Status: active' >/dev/null; then ok "ufw aktiv: eingehend gesperrt, ausgehend frei."
-  else warn "Die Firewall ließ sich nicht einschalten – prüfen mit: sudo ufw enable"; fi
+  else warn "Die Firewall ließ sich nicht einschalten. Prüfen mit: sudo ufw enable"; fi
 fi
 
 # ================================================================ Härtung
 schritt "Sicherheitseinstellungen"
 cat > /etc/sysctl.d/90-systempflege.conf <<'EOF'
-# Wichtel – maßvolle Kernel-Härtung (Docker-/VPN-verträglich)
+# Wichtel: maßvolle Kernel-Härtung (Docker-/VPN-verträglich)
 kernel.kptr_restrict = 2
 kernel.dmesg_restrict = 1
 kernel.yama.ptrace_scope = 1
@@ -352,7 +361,6 @@ if systemctl is-enabled -q ssh.service 2>/dev/null || systemctl is-enabled -q ss
   # Passwörter durchprobieren ausbremsen: nach sechs Verbindungen in 30 Sekunden ist die Gegenstelle gesperrt
   ufw status 2>/dev/null | grep -E '^22/tcp +ALLOW' >/dev/null && ufw limit 22/tcp >/dev/null && ok "SSH: Durchprobieren wird ausgebremst."
 fi
-[ -f /etc/default/apport ] && sed -i 's/^enabled=1/enabled=0/' /etc/default/apport
 
 # ================================================================ Dauerbetrieb, schlank
 schritt "Dauerbetrieb und schlanker Lauf"
@@ -362,7 +370,7 @@ printf '[Coredump]\nMaxUse=200M\n' > /etc/systemd/coredump.conf.d/90-systempfleg
 systemctl restart systemd-journald && journalctl --vacuum-size=300M -q && ok "Protokolle auf 300 MB begrenzt."
 systemctl unmask power-profiles-daemon.service >/dev/null 2>&1; systemctl enable --now power-profiles-daemon.service >/dev/null 2>&1
 modus=${ENERGIE:-$(cat /var/lib/systempflege/energie-modus 2>/dev/null)}; modus=${modus:-ausgewogen}
-ok "$(/usr/local/sbin/systempflege-energie "$modus") – umschalten im Fenster „$NAME“."
+ok "$(/usr/local/sbin/systempflege-energie "$modus"), umschalten im Fenster „$NAME“."
 if lsblk -dno ROTA | grep -q '^ *0'; then systemctl enable --now fstrim.timer >/dev/null 2>&1 && ok "SSD-Pflege (fstrim) wöchentlich."; fi
 
 if hat systemd-zram-generator && [ ! -f /etc/systemd/zram-generator.conf ]; then
@@ -406,59 +414,17 @@ if [ "${AUTO_ANMELDUNG:-nein}" = ja ]; then
   fi
 fi
 
-# ================================================================ Autostarts verschlanken
-schritt "Nicht nötige Autostarts abschalten (System)"
-dienst_aus() { # dienst_aus <unit> <beschreibung>
-  systemctl cat "$1" &>/dev/null || return 0
-  case "$(systemctl is-enabled "$1" 2>/dev/null)" in enabled*) ;; *) return 0 ;; esac
-  systemctl disable --now "$1" >/dev/null 2>&1 && ok "aus: $2"
-}
-paket_weg() { # paket_weg <paket> <beschreibung> – nur entfernen, wenn dabei nichts anderes mitgeht
-  hat "$1" || return 0
-  if [ "$("${APT[@]}" -s purge "$1" 2>/dev/null | grep -cE '^(Purg|Remv) ')" -eq 1 ] && "${APT[@]}" purge "$1" >/dev/null 2>&1; then
-    ok "entfernt: $2"; return 0
-  fi
-  return 1
-}
-maskieren() { # maskieren <unit> <beschreibung>
-  systemctl cat "$1" &>/dev/null || return 0
-  systemctl is-enabled "$1" 2>/dev/null | grep -q masked && return 0
-  systemctl disable --now "$1" >/dev/null 2>&1; systemctl mask "$1" >/dev/null 2>&1 && ok "aus: $2"
-}
-dienst_aus NetworkManager-wait-online.service "Warten aufs Netz beim Hochfahren (schnellerer Start)"
-dienst_aus man-db.timer                       "tägliche Neuindizierung der Handbuchseiten"
-dienst_aus motd-news.timer                    "Ubuntu-Werbenachrichten im Terminal"
-dienst_aus update-notifier-download.timer     "Update-Hinweis-Downloads (Updates laufen automatisch)"
-dienst_aus update-notifier-motd.timer         "Update-Hinweise im Terminal"
-dienst_aus gnome-remote-desktop.service       "Fernzugriff auf den Desktop"
-dienst_aus cups-browsed.service               "automatische Suche nach Netzwerkdruckern"
-compgen -G '/sys/class/net/ww*' >/dev/null || dienst_aus ModemManager.service "Mobilfunkmodem-Dienst (kein Modem im Gerät)"
-dienst_aus rsyslog.service                    "doppeltes Protokoll neben dem Journal"
-dienst_aus sysstat-collect.timer              "Leistungsmessung alle 10 Minuten (sysstat)"
-dienst_aus sysstat-summary.timer              "Tagesauswertung der Leistungsmessung"
-if systemctl is-enabled -q cups.service 2>/dev/null; then
-  systemctl disable --now cups.service >/dev/null 2>&1; systemctl enable --now cups.socket >/dev/null 2>&1
-  ok "Druckdienst startet nur noch, wenn gedruckt wird."
-fi
-[ "${BLUETOOTH:-ja}" = ja ] || dienst_aus bluetooth.service "Bluetooth"
-if [ "${NETZWERKDRUCKER:-nein}" = ja ]; then
-  systemctl unmask avahi-daemon.service avahi-daemon.socket >/dev/null 2>&1
-  systemctl enable --now avahi-daemon.socket avahi-daemon.service >/dev/null 2>&1 && ok "Drucker im Heimnetz werden gefunden (Avahi an)."
-else
-  maskieren avahi-daemon.socket  "Avahi-Anfragen"
-  maskieren avahi-daemon.service "Avahi (Geräte-Erkennung im Netz per mDNS)"
-fi
-for t in "apport:Absturzberichte (apport)" "whoopsie:Absturzbericht-Versand an Ubuntu" "kerneloops:Kernelfehler-Versand" \
-         "popularity-contest:Nutzungsstatistik" "ubuntu-report:Ubuntu-Systembericht"; do
-  paket_weg "${t%%:*}" "${t#*:}" || dienst_aus "${t%%:*}.service" "${t#*:}"
-done
-paket_weg plocate "tägliche Dateisuche-Indizierung (plocate)" || dienst_aus plocate-updatedb.timer "plocate-Index"
+# ================================================================ Hintergrunddienste
+schritt "Hintergrunddienste"
+if [ "${SCHLANK:-ja}" = ja ]; then "$VERWALTEN" schlank ja; else "$VERWALTEN" schlank nein; fi
+[ "${BLUETOOTH:-ja}" = ja ] || { systemctl disable --now bluetooth.service >/dev/null 2>&1 && ok "aus: Bluetooth"; }
+"$VERWALTEN" drucker "$([ "${NETZWERKDRUCKER:-ja}" = nein ] && echo nein || echo ja)"
 "${APT[@]}" autoremove --purge >/dev/null 2>&1 && ok "Nicht mehr benötigte Pakete entfernt."
 
 # ================================================================ Start
 schritt "Automatische Updates"
-[ -z "$NEUSTART" ] || /usr/local/sbin/systempflege-verwalten neustart "$NEUSTART"
-if [ "${UPDATES_NEU:-${UPDATES:-ja}}" = nein ]; then /usr/local/sbin/systempflege-verwalten updates aus; else /usr/local/sbin/systempflege-verwalten updates an; fi
+[ -z "$NEUSTART" ] || "$VERWALTEN" neustart "$NEUSTART"
+if [ "${UPDATES_NEU:-${UPDATES:-ja}}" = nein ]; then "$VERWALTEN" updates aus; else "$VERWALTEN" updates an; fi
 
 schritt "Sicherheitsprüfung"
 systemctl enable --now systempflege-sicherheit.timer >/dev/null 2>&1

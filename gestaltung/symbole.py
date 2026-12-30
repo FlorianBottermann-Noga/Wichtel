@@ -86,6 +86,11 @@ SYMBOLE = {
     "hinweis": kreis(12, 12, 8.5) + p("M12 11.25v4.75") + punkt(12, 8.1, 1),
     "achtung": p("M10.6 4.9 3.7 17.1a1.6 1.6 0 0 0 1.4 2.4h13.8a1.6 1.6 0 0 0 1.4-2.4L13.4 4.9a1.6 1.6 0 0 0-2.8 0Z", "M12 9.75v4") + punkt(12, 16.4, 1),
     "uhr": kreis(12, 12, 8.5) + p("M12 7.25V12l3.25 2"),
+    "hilfe": kreis(12, 12, 8.5) + p("M9.6 9.7a2.45 2.45 0 1 1 3.65 2.15c-.8.45-1.25.95-1.25 1.75") + punkt(12, 16.2, 1),
+    "drucker": p("M7.5 8.5v-3a1.5 1.5 0 0 1 1.5-1.5h6a1.5 1.5 0 0 1 1.5 1.5v3", "M7.5 16.5h-2a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2")
+    + rechteck(7.5, 13.5, 9, 6.5, 1.5) + punkt(17, 11.25, 0.95),
+    "kopieren": rechteck(8.5, 8.5, 11.5, 11.5, 2.5) + p("M15.5 8.5v-2.5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"),
+    "zeilen": p("M4.5 7h15M4.5 12h10M4.5 17h6.5"),
 }
 GROSS = ("blitz", "tacho", "blatt")       # stehen groß auf den Tasten und bekommen eine feinere Linie
 FEIN = 40                                 # rechnet vergrößert, das macht die Kanten genauer

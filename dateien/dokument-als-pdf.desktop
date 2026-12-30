@@ -2,7 +2,7 @@
 Type=Application
 Name=Dokument als PDF
 GenericName=Office-Dokumente als PDF öffnen
-Comment=Öffnet Word- und andere Office-Dokumente als PDF – speichern über Datei → Speichern unter
+Comment=Öffnet Word- und andere Office-Dokumente als PDF. Speichern über „Speichern unter“
 Exec=dokument-als-pdf %F
 Icon=application-pdf
 Terminal=false

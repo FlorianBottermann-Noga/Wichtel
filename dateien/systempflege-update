@@ -4,50 +4,43 @@
 # Pakete (Ubuntu, Sicherheit, Claude Desktop, Google Chrome) spielt Ubuntus unattended-upgrades ein; Konfiguration:
 # /etc/apt/apt.conf.d/52systempflege (schreibt die Einrichtung aus /etc/systempflege.conf).
 set -u
-KONF=/etc/systempflege.conf
-STAND=/var/lib/systempflege
-[ -r "$KONF" ] && . "$KONF"
-BENUTZER="${BENUTZER:-}"
+. /usr/local/share/systempflege/gemeinsam.sh
 AUTO_NEUSTART="${AUTO_NEUSTART:-nachts}"     # nachts | nein
 NEUSTART_UHRZEIT="${NEUSTART_UHRZEIT:-04:30}"
-export DEBIAN_FRONTEND=noninteractive
-export LC_ALL=C.UTF-8      # Programmausgaben werden ausgewertet – auf einem deutschen System wären sie übersetzt
-APT=(apt-get -y -q -o DPkg::Lock::Timeout=900 -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold)
 mkdir -p "$STAND"
 
 exec 9>/run/systempflege-update.lock
 flock -n 9 || { echo "Läuft bereits."; exit 0; }
 
-log()   { echo "[$(date '+%F %T')] $*"; }
-melde() { # melde <dringlichkeit> <titel> <text>
-  log "MELDUNG ($2): $3"
-  [ -n "$BENUTZER" ] || return 0
-  local uid; uid=$(id -u "$BENUTZER" 2>/dev/null) || return 0
-  [ -S "/run/user/$uid/bus" ] || return 0
-  sudo -u "$BENUTZER" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
-    notify-send -a "$(cat /usr/local/share/systempflege/programmname 2>/dev/null || echo Wichtel)" -u "$1" -i de.systempflege.Zeichen-symbolic "$2" "$3" 2>/dev/null || true
-}
-strom_ok() { # Netzteil dran oder Akkus im Schnitt mindestens $1 %
-  systemd-ac-power && return 0
-  local s=0 n=0 c
-  for c in /sys/class/power_supply/BAT*/capacity; do [ -r "$c" ] || continue; s=$((s+$(cat "$c"))); n=$((n+1)); done
-  [ "$n" -eq 0 ] || [ $((s/n)) -ge "$1" ]
-}
+log()    { echo "[$(date '+%F %T')] $*"; }
 status() { printf '%s  %s\n' "$(date '+%F %T')" "$*" > "$STAND/letzter-lauf"; }
 
-strom_ok 40 || { log "Akku unter 40 % – Update verschoben."; status "verschoben (Akku unter 40 %)"; exit 0; }
+# --- Geplanter Neustart (systempflege-update --neustart, nachts um NEUSTART_UHRZEIT) ---------------------------
+untaetig() { # sitzt niemand davor? Letzte Eingabe vor mehr als 15 Minuten. Weiß die Oberfläche es nicht, gilt ja
+  local uid ms; uid=$(id -u "$BENUTZER" 2>/dev/null) && [ -S "/run/user/$uid/bus" ] || return 0
+  ms=$(runuser -u "$BENUTZER" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" busctl --user --timeout=10 call org.gnome.Mutter.IdleMonitor \
+       /org/gnome/Mutter/IdleMonitor/Core org.gnome.Mutter.IdleMonitor GetIdletime 2>/dev/null | cut -d' ' -f2)
+  [ "${ms:-900000}" -ge 900000 ]
+}
+if [ "${1:-}" = --neustart ]; then
+  [ "$AUTO_NEUSTART" = nachts ] && [ "$(cat "$STAND/energie-modus" 2>/dev/null)" != leistung ] || { log "Kein Neustart: so eingestellt."; exit 0; }
+  untaetig || { log "Jemand sitzt gerade am Rechner, Neustart in der nächsten Nacht."; exit 0; }
+  exec systemctl reboot --check-inhibitors=yes      # nicht mitten in einer Sicherung, dann eben in der nächsten Nacht
+fi
+
+strom_ok 40 || { log "Akku unter 40 %, Update verschoben."; status "verschoben (Akku unter 40 %)"; exit 0; }
 
 # --- Netz abwarten ---------------------------------------------------------
 for _ in $(seq 1 30); do curl -s -m 5 -o /dev/null https://changelogs.ubuntu.com && break; sleep 10; done
 if ! curl -s -m 10 -o /dev/null https://changelogs.ubuntu.com; then
-  log "Kein Netz – nächster Versuch beim nächsten Timer."; status "übersprungen (kein Netz)"; exit 0
+  log "Kein Netz, nächster Versuch in ein paar Stunden."; status "übersprungen (kein Netz)"; exit 0
 fi
 
 # --- Pakete ------------------------------------------------------------------
 pakete_ok=ja
 dpkg --configure -a >/dev/null 2>&1          # repariert halbfertige Installationen (z. B. nach Stromausfall)
 if ! "${APT[@]}" update >/dev/null 2>&1; then
-  log "Paketlisten-Update mit Fehlern (eine Quelle nicht erreichbar?) – fahre fort."
+  log "Paketlisten-Update mit Fehlern (eine Quelle nicht erreichbar?), es geht trotzdem weiter."
 fi
 if unattended-upgrade -v; then
   log "Paketupdate erfolgreich."
@@ -97,7 +90,8 @@ if command -v do-release-upgrade >/dev/null && [ -z "$(find "$STAND/release-chec
   neu=$(do-release-upgrade -c 2>/dev/null | grep -oE "[0-9]{2}\.[0-9]{2}(\.[0-9])?( LTS)?" | head -1)
   if [ -n "$neu" ] && [ "$(cat "$STAND/release-gemeldet" 2>/dev/null)" != "$neu" ]; then
     echo "$neu" > "$STAND/release-gemeldet"
-    melde normal "Ubuntu $neu verfügbar" "Kein Grund zur Eile: 24.04 bekommt bis 2029 Updates, und ab 26.04 fehlt Google Drive im Dateimanager. Umstieg: sudo do-release-upgrade (vorher Daten sichern)"
+    dazu=""; [ "$(. /etc/os-release; echo "$VERSION_ID")" = 24.04 ] && dazu="Kein Grund zur Eile: 24.04 bekommt bis 2029 Updates, und ab 26.04 fehlt Google Drive im Dateimanager. "
+    melde normal "Ubuntu $neu verfügbar" "${dazu}Umstieg im Terminal: sudo do-release-upgrade. Vorher Daten sichern."
   fi
 fi
 
@@ -113,9 +107,9 @@ if [ -f /var/run/reboot-required ]; then
     fi
   elif [ "$AUTO_NEUSTART" = nachts ] && ! systemctl is-active -q systempflege-neustart.timer; then
     systemd-run --quiet --unit=systempflege-neustart --on-calendar="*-*-* ${NEUSTART_UHRZEIT}:00" \
-      --timer-property=AccuracySec=1min /usr/bin/systemctl reboot
+      --timer-property=AccuracySec=1min /usr/local/sbin/systempflege-update --neustart
     melde normal "Neustart heute Nacht um $NEUSTART_UHRZEIT" \
-      "Grund: ${grund:-Systemupdate}. Abbrechen: sudo systemctl stop systempflege-neustart.timer"
+      "Grund: ${grund:-Systemupdate}. Bitte vorher speichern. Abschalten: in Wichtel unter „Allgemein“."
   fi
 else
   rm -f "$STAND/neustart-noetig"

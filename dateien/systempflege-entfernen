@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# systempflege-entfernen – nimmt Wichtel wieder vom Rechner und stellt Ubuntus Einstellungen her.
+#
+#   systempflege-entfernen                   fragt vorher nach
+#   systempflege-entfernen --mit-programmen  entfernt auch Claude und die Web-Apps, mit Anmeldungen und lokalen Dateien
+#   … --ja                                   ohne Rückfrage (so ruft es das Fenster auf)
+#
+# Eigene Dateien, Sicherungen und abgelegte Belege bleiben immer, die Sicherung nach Google Drive führt Déjà Dup allein
+# weiter. Lokale KI, „Dokument als PDF“ und Virenscanner gehören zu Wichtel und gehen mit. Läuft als normaler Benutzer,
+# den Systemteil erledigt systempflege-verwalten nach Passwortabfrage.
+set -u
+cfg="${XDG_CONFIG_HOME:-$HOME/.config}"; stand="${XDG_STATE_HOME:-$HOME/.local/state}/systempflege"; daten="${XDG_DATA_HOME:-$HOME/.local/share}/systempflege"
+ok() { printf '  ✓ %s\n' "$*"; }
+
+haupt() { # als Funktion, weil das Skript sich am Ende selbst löscht
+  local alles="" ja="" a p s k pfad ordner
+  for a in "$@"; do case "$a" in --mit-programmen) alles=ja ;; --ja) ja=ja ;; *) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; return 2 ;; esac; done
+  [ "$(id -u)" -ne 0 ] || { echo "Bitte ohne sudo starten."; return 1; }
+  if [ -z "$ja" ]; then
+    echo "Wichtel wird entfernt${alles:+, mit allen Programmen, die über ihn installiert sind}. Eigene Dateien und Sicherungen bleiben."
+    read -rp "Wirklich entfernen? (ja/nein) " a; [ "$a" = ja ] || { echo "Nichts geändert."; return 3; }
+  fi
+
+  # ---- Programme. Zuerst, denn hier fragt das System nach dem Passwort. Bricht man ab, ist noch nichts verändert
+  for p in gemma pdf virenschutz ${alles:+claude muse gemini drive whatsapp}; do
+    systempflege-programme --ist "$p" || continue
+    systempflege-programme entfernen "$p" || { [ $? -eq 3 ] && { echo "Nichts geändert."; return 3; }; }
+  done
+  # ---- Systemteil. Was danach noch gebraucht wird, vorher beiseitelegen
+  mkdir -p "$stand"; cp /usr/local/bin/systempflege-autostart "$stand/autostart"
+  systemctl --user stop systempflege-{belege,benutzer,sicherung}.timer 'wichtel-erinnerung-*' >/dev/null 2>&1
+  if [ -t 0 ]; then sudo /usr/local/sbin/systempflege-verwalten wichtel-entfernen; else pkexec /usr/local/sbin/systempflege-verwalten wichtel-entfernen; fi
+  a=$?; [ "$a" -ne 126 ] && [ "$a" -ne 127 ] || { echo "Abgebrochen."; systemctl --user start systempflege-{benutzer,sicherung}.timer; return 3; }
+  [ "$a" -eq 0 ] || { echo "  ! Der Systemteil ließ sich nicht entfernen."; return 1; }
+
+  # ---- Einstellungen der Sitzung
+  if command -v gsettings >/dev/null; then
+    s=org.gnome.settings-daemon.plugins.power
+    for k in sleep-inactive-ac-type sleep-inactive-battery-type sleep-inactive-ac-timeout sleep-inactive-battery-timeout idle-dim power-saver-profile-on-low-battery; do gsettings reset $s $k 2>/dev/null; done
+    gsettings reset org.gnome.desktop.screensaver lock-enabled 2>/dev/null; gsettings reset org.gnome.desktop.screensaver ubuntu-lock-on-suspend 2>/dev/null
+    gsettings reset org.gnome.desktop.session idle-delay 2>/dev/null
+    gsettings list-schemas 2>/dev/null | grep -qx org.freedesktop.Tracker3.Miner.Files && gsettings reset-recursively org.freedesktop.Tracker3.Miner.Files 2>/dev/null
+    austragen org.gnome.shell enabled-extensions leiste-unten@systempflege
+    s=org.gnome.settings-daemon.plugins.media-keys; pfad=/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/wichtel/
+    austragen $s custom-keybindings "$pfad"; gsettings reset-recursively "$s.custom-keybinding:$pfad" 2>/dev/null
+  fi
+  bash "$stand/autostart" --zurueck 2>/dev/null
+  rm -f "$cfg"/systemd/user/timers.target.wants/systempflege-*.timer "$HOME"/.local/share/systemd/timers/stamp-systempflege-*
+  rm -f "$cfg/autostart/de.systempflege.Symbol.desktop" "$HOME/.local/share/applications/de.systempflege.Einrichtung.desktop"
+  systemctl --user daemon-reload
+  ok "Einstellungen der Sitzung zurückgesetzt."
+
+  # ---- Eigene Dateien von Wichtel und sein Ordner, wenn dort nichts Eigenes liegt
+  for ordner in "$daten/quelle" "$HOME/Projekte/Wichtel"; do
+    [ -d "$ordner/.git" ] && [ -z "$(git -C "$ordner" status --porcelain 2>/dev/null)" ] && rm -rf "$ordner"
+  done
+  rm -rf "$cfg/systempflege" "$stand"
+  rmdir "$daten" 2>/dev/null
+  if [ -n "$ja" ]; then pkill -u "$(id -u)" -f 'systempflege-app --symbol'; else pkill -u "$(id -u)" -f systempflege-app; fi 2>/dev/null      # mit --ja ruft das Fenster selbst
+  echo; echo "Wichtel ist weg. Danke, dass er bei dir wohnen durfte."
+}
+austragen() { # austragen <schema> <schlüssel> <eintrag> – einen Eintrag aus einer Liste nehmen
+  local liste; liste=$(gsettings get "$1" "$2" 2>/dev/null) || return 0
+  case "$liste" in *"'$3'"*) gsettings set "$1" "$2" "$(sed "s#'$3'##; s#, *,#,#; s#\[, *#[#; s#, *\]#]#" <<<"$liste")" ;; esac
+}
+haupt "$@"; exit $?

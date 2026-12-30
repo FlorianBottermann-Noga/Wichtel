@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Hilfe
+    url: https://github.com/florianbottermann-noga/systempflege_ubuntu/blob/main/HILFE.md
+    about: Erklärungen zu allen Funktionen und Lösungen für häufige Probleme
+  - name: Sicherheitslücke melden
+    url: https://github.com/florianbottermann-noga/systempflege_ubuntu/security/advisories/new
+    about: Bitte nicht öffentlich

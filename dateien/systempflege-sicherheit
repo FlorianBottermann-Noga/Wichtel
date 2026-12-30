@@ -104,8 +104,15 @@ def viren():
         return HINWEIS, "Die Virendatenbank wird noch geladen.", ""
     if time.time() - max(daten) > 5 * 86400:
         return HINWEIS, f"Die Virendatenbank ist {int((time.time() - max(daten)) / 86400)} Tage alt.", ""
-    if konf().get("VIRENSCAN") == "nie":
+    takt = konf().get("VIRENSCAN")
+    if takt == "nie":
         return HINWEIS, "Datenbank aktuell, geprüft wird nur von Hand.", ""
+    try:
+        seit, zuletzt = os.stat(STAND / "virenscan-voll").st_mtime, "Seit {} Tagen nicht alles geprüft."
+    except OSError:             # noch nie: dann zählt, seit wann der Scanner da ist
+        seit, zuletzt = os.stat("/usr/bin/clamscan").st_ctime, "Seit {} Tagen da, aber noch nie alles geprüft."
+    if (tage := int((time.time() - seit) / 86400)) > (45 if takt == "monatlich" else 16):
+        return HINWEIS, zuletzt.format(tage) + " Der Rechner muss dafür nachts an sein. Oder unten auf „Jetzt prüfen“.", ""
     return GUT, "Datenbank aktuell, geprüft wird regelmäßig.", ""
 
 
@@ -255,7 +262,7 @@ def pruefen(still=False):
     schreiben(ERGEBNIS, {"zeit": datetime.now().strftime("%Y-%m-%d %H:%M:%S"), "punkte": punkte, "neues": neues}, 0o644)
     war_schlecht = {p["id"] for p in vorher.get("punkte", []) if p["stand"] == SCHLECHT}
     for p in punkte:
-        if p["stand"] == SCHLECHT and p["id"] not in war_schlecht and p["id"] != "viren":       # Funde meldet schon der Virenscan
+        if p["stand"] == SCHLECHT and p["id"] not in war_schlecht and p["id"] != "viren":       # Funde meldet schon die Virenprüfung
             melden(f"{p['titel']}: bitte ansehen", p["text"])
     if frisch:
         melden("Neu auf diesem Rechner", "\n".join(frisch[:4]) + (f"\nund {len(frisch) - 4} mehr" if len(frisch) > 4 else "")

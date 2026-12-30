@@ -1,0 +1,20 @@
+name: Prüfen
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  pruefen:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Skripte, „Frag Wichtel“ und private Daten
+        run: bash pruefen.sh
+      - name: ShellCheck
+        run: shellcheck -S warning -e SC2046,SC1090,SC1091,SC1111 installieren.sh einrichten.sh diagnose.sh pruefen.sh lib/*.sh $(grep -lE '^#!.*bash' dateien/*)
+      - name: Python
+        run: pipx run pyflakes $(grep -lE '^#!.*python3' dateien/*) gestaltung/symbole.py

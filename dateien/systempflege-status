@@ -8,11 +8,11 @@ printf 'Letztes Update:   %s\n' "$(cat $S/letzter-lauf 2>/dev/null || echo 'noch
 grep -qs '^UPDATES=nein' /etc/systempflege.conf && echo "Automatik:        aus, nur Ubuntus Sicherheitsupdates"
 if [ -x /usr/bin/clamscan ]; then
 printf 'Virenprüfung:     %s\n' "$(head -1 $S/virenfunde.txt 2>/dev/null || echo 'noch keine')"
-printf 'Virendatenbank:   %s\n' "$(systemctl is-active clamav-freshclam.service 2>/dev/null) – $(sigtool --info /var/lib/clamav/daily.c[lv]d 2>/dev/null | grep -m1 '^Build time' | cut -d: -f2- | xargs)"
+printf 'Virendatenbank:   vom %s\n' "$(sigtool --info /var/lib/clamav/daily.c[lv]d 2>/dev/null | grep -m1 '^Build time' | cut -d: -f2- | xargs)"
 fi
-printf 'Firewall:         %s\n' "$(grep -qs '^ENABLED=yes' /etc/ufw/ufw.conf && systemctl is-active -q ufw && echo 'an (ufw)' || { systemctl is-active -q firewalld && echo 'an (firewalld)'; } || echo 'AUS – prüfen mit: sudo ufw status')"
+printf 'Firewall:         %s\n' "$(grep -qs '^ENABLED=yes' /etc/ufw/ufw.conf && systemctl is-active -q ufw && echo 'an (ufw)' || { systemctl is-active -q firewalld && echo 'an (firewalld)'; } || echo 'AUS, einschalten mit: sudo ufw enable')"
 systempflege-programme --status 2>/dev/null
-printf 'Fassungen:        Claude %s · Chrome %s\n' "$(dpkg-query -W -f='${Version}' claude-desktop 2>/dev/null || echo –)" "$(dpkg-query -W -f='${Version}' google-chrome-stable 2>/dev/null || echo –)"
+for p in claude-desktop google-chrome-stable; do dpkg-query -W -f='Fassung:          ${Package} ${Version}\n' $p 2>/dev/null; done
 systempflege-sicherung --status 2>/dev/null
 systempflege-sicherheit 2>/dev/null
 printf 'Ausstehend:       %s Paket(e)\n' "$(apt list --upgradable 2>/dev/null | grep -c '/')"

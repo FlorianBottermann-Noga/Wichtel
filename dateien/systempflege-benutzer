@@ -1,10 +1,18 @@
 #!/usr/bin/env bash
-# systempflege-benutzer – Teil, der als normaler Benutzer läuft:
-# Sitzungseinstellungen (nie Standby/Sperre) erneut setzen, Benutzer-Flatpaks aktualisieren.
+# systempflege-benutzer – der Teil der Pflege, der als normaler Benutzer läuft, zweimal am Tag:
+# Einstellungen der Sitzung erneut setzen, Flatpaks des Benutzers aktualisieren, einmal pro Woche nach einer neuen Fassung von Wichtel sehen.
 set -u
-[ -x /usr/local/bin/systempflege-desktop ] && /usr/local/bin/systempflege-desktop
+systempflege-desktop
 if command -v flatpak >/dev/null; then
   flatpak update --user -y --noninteractive >/dev/null 2>&1 || true
   flatpak uninstall --user --unused -y --noninteractive >/dev/null 2>&1 || true
+fi
+
+# Nur nachsehen und im Fenster zeigen, nie von selbst einspielen. Übertragen wird dabei nichts außer der Anfrage selbst
+stand="${XDG_STATE_HOME:-$HOME/.local/state}/systempflege"; quelle=$(cat /usr/local/share/systempflege/quelle 2>/dev/null)
+if [ -n "$quelle" ] && [ -z "$(find "$stand/neue-fassung" -mtime -6 2>/dev/null)" ]; then
+  neu=$(curl -fsSL -m 20 "https://raw.githubusercontent.com/$quelle/main/dateien/version" 2>/dev/null | head -1)
+  mkdir -p "$stand"
+  if [[ "$neu" =~ ^[0-9]+(\.[0-9]+){1,2}$ ]]; then echo "$neu" > "$stand/neue-fassung"; fi
 fi
 exit 0

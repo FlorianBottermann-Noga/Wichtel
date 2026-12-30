@@ -6,6 +6,17 @@
 !/.githooks/pre-commit
 !/CLAUDE.md
 !/README.md
+!/HILFE.md
+!/LICENSE.md
+!/DRITTE.md
+!/CHANGELOG.md
+!/CONTRIBUTING.md
+!/SECURITY.md
+!/.github/
+!/.github/ISSUE_TEMPLATE/
+!/.github/ISSUE_TEMPLATE/*.yml
+!/.github/workflows/
+!/.github/workflows/pruefen.yml
 !/installieren.sh
 !/einrichten.sh
 !/diagnose.sh
@@ -17,8 +28,11 @@
 !/bilder/
 !/bilder/wichtel.png
 !/bilder/belege.png
+!/bilder/frag-wichtel.gif
 !/dateien/
 !/dateien/programmname
+!/dateien/gemeinsam.sh
+!/dateien/systempflege-entfernen
 !/dateien/systempflege-app
 !/dateien/systempflege-autostart
 !/dateien/systempflege-benutzer
@@ -44,6 +58,7 @@
 !/dateien/de.systempflege.Symbol.desktop
 !/dateien/leiste-unten/
 !/dateien/leiste-unten/extension.js
+!/dateien/leiste-unten/COPYING
 !/dateien/leiste-unten/metadata.json
 !/dateien/programme.json
 !/dateien/de.systempflege.policy

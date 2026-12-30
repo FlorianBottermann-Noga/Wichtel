@@ -136,7 +136,8 @@ def programm_finden(name):
     from gi.repository import Gio
     gesucht = einfach(name)
     art = {"browser": "x-scheme-handler/https", "internet": "x-scheme-handler/https", "mail": "x-scheme-handler/mailto", "email": "x-scheme-handler/mailto",
-           "e mail": "x-scheme-handler/mailto", "mails": "x-scheme-handler/mailto", "emails": "x-scheme-handler/mailto"}.get(gesucht)
+           "e mail": "x-scheme-handler/mailto", "mails": "x-scheme-handler/mailto", "emails": "x-scheme-handler/mailto",
+           "dateien": "inode/directory", "dateimanager": "inode/directory", "explorer": "inode/directory", "ordner": "inode/directory"}.get(gesucht)
     if art and (a := Gio.AppInfo.get_default_for_type(art, False)):
         return a
     worte, treffer = gesucht.split(), []
@@ -380,6 +381,7 @@ AKTIONEN = {
     "erinnerung": Aktion(lambda w: f"Erinnern {in_worten(w.split()[0])}" + (f": {w.partition(' ')[2]}" if " " in w else ""), tu_erinnern, "uhr",
                          pruefen=minuten_text, ki="<Minuten> <Text> (nur wenn eine Zeit genannt ist)"),
     "bildschirm_sperren": Aktion(lambda w: "Bildschirm sperren", tu_sperren, "schloss", ki="(beim Weggehen)"),
+    "hilfe_zeigen": Aktion(lambda w: "Hilfe zeigen", nur_zeigen, "hilfe", fragt=False, ki=None),       # None: der KI nicht angeboten
 }
 
 
@@ -394,6 +396,7 @@ def einfach(text):
 
 AUS = r"\b(aus|ab|weg|nicht|kein\w*|ohne|beend\w*|stopp?\w*|deaktivier\w*|abschalt\w*|ausschalt\w*|ausmach\w*)\b"
 NIE = {     # Was Wichtel grundsätzlich nicht tut, erkennt er selbst. Die KI wird dazu gar nicht erst gefragt.
+    r"\b(entfern|deinstallier|loesch|werd)\w* (den |dich )?wichtel\b|\bwichtel (wieder )?(entfern|deinstallier|loesch|los)": "Das geht in der Hilfe, ganz unten: „Wichtel entfernen“.",
     r"\b(loesch|vernicht|formatier|ueberschreib|zerstoer|leer\w* (den|die|das|mein)|schmeiss|wirf)": "Löschen tue ich nie. Das machst du am besten selbst im Dateimanager.",
     r"\b(deinstallier|installier)|\b(entfern|wirf)\w* (das programm|die app)": "Programme kommen und gehen unter „Programme“.",
     r"\b(ueberweis|bezahl|kauf|bestell|buch(e|en)?\b)": "Mit Geld und Bestellungen habe ich nichts zu tun.",
@@ -463,7 +466,7 @@ def regel(satz):
     def hat(muster):
         return re.search(muster, t)
     frage = satz.strip().endswith("?") or hat(r"^(ist|sind|hat|haben|laeuft|laufen|wann|bin|kann|gibt|wie|warum|wieso|was|wer|welche\w*)\b")
-    prozent = re.search(r"\b(\d{1,3}) ?(%|prozent)|\bauf (\d{1,3})\b", t)
+    prozent = re.search(r"\b(\d{1,3}) ?(%|prozent)|\b(?:auf|helligkeit|lautstaerke) (\d{1,3})\b", t)
     menge = prozent and (prozent[1] or prozent[3])
     if hat(r"\bhaelfte\b|\bhalbe\w*\b"):
         menge = menge or "50"
@@ -477,6 +480,9 @@ def regel(satz):
         if hat(muster):
             return "nein", grund
 
+    if hat(r"^(hilfe|hilf mir( mal| bitte)?|help|anleitung|was (kannst|machst) du( alles| so)*|wer bist du|was kann (ich|man) (hier |dich |dir |alles )*(sagen|fragen|tun|machen|schreiben)"
+           r"|wie (geht|funktioniert|bedient man) (das|das hier|wichtel))$"):
+        return "hilfe_zeigen", ""
     if hat(r"\b(sperr\w*|verriegel\w*)\b|\bschliess\w* .*\bab\b|\babschliessen\b") and not hat(r"entsperr|\b(app|seite|website|kinder)\b"):
         return "bildschirm_sperren", ""
     if hat(r"\b(beleg\w*|rechnung\w*|quittung\w*|brief\w*|unterlagen)\b.*\b(ab(zu)?leg\w*|ablage|sortier\w*|einsortier\w*|aufraeum\w*|umbenenn\w*)\b|^(die |meine )?belege$"):
@@ -503,8 +509,8 @@ def regel(satz):
         return "dunkles_design", "aus" if hat(AUS) else "an"
     if hat(r"\b(design|aussehen|modus)\b.* auf hell$|\bhelle?(s|r|n)? ?(modus|design|mode|aussehen|thema|hintergrund|ansicht)\b|\blight ?mode\b"):
         return "dunkles_design", "an" if hat(AUS) else "aus"
-    if hat(r"^(mach\w*|stell\w*)( mal| bitte| es| alles| hier| wieder)* dunkel$"):
-        return "dunkles_design", "an"
+    if m := hat(r"^(mach\w*|stell\w*)( mal| bitte| es| alles| hier| wieder)* (dunkel|hell)$"):
+        return "dunkles_design", "an" if m[3] == "dunkel" else "aus"
     if hat(r"\b(energie|strom|akku|batterie)\w* ?spar\w*|\bspar\w* .*(strom|energie|akku|batterie)|\b(strom|energie|akku|batterie)\w*\b.* (spar\w*|schon\w*)|\bsparmodus\b"
            r"|\b(nur noch|noch) \d{1,2} ?(%|prozent)|\b(akku|batterie)\b.*\b(haelt|halten|laenger|leer|schwach|schnell)\b"):
         return "energiemodus", "sparen"
@@ -565,7 +571,7 @@ def regel(satz):
 # ------------------------------------------------------------------ Verstehen mit der lokalen KI
 KI_NEIN = "geht_nicht"
 ANLEITUNG = ("Du bist Wichtel, ein Helfer für Ubuntu. Wähle für den Wunsch genau eine Aktion und antworte nur mit dieser einen Zeile, z. B.: helligkeit 70\n"
-             + "\n".join(f"{n} {a.ki}".strip() for n, a in AKTIONEN.items())
+             + "\n".join(f"{n} {a.ki}".strip() for n, a in AKTIONEN.items() if a.ki is not None)
              + f"\n{KI_NEIN} (wenn nichts davon passt, auch bei Löschen, Installieren, Geld, Nachrichten, Wetter und Wissensfragen)")
 
 

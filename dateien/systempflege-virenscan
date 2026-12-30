@@ -7,25 +7,11 @@
 # Wie oft, steht als VIRENSCAN in /etc/systempflege.conf: taeglich (nachts neue Dateien, einmal pro Woche alles),
 # woechentlich, monatlich oder nie (nur von Hand). Läuft mit niedrigster Priorität und wartet, wenn Speicher knapp ist.
 set -u
-KONF=/etc/systempflege.conf; [ -r "$KONF" ] && . "$KONF"
-BENUTZER="${BENUTZER:-}"; TAKT="${VIRENSCAN:-woechentlich}"; STAND=/var/lib/systempflege; mkdir -p "$STAND"
+. /usr/local/share/systempflege/gemeinsam.sh
+TAKT="${VIRENSCAN:-woechentlich}"; mkdir -p "$STAND"
 HEIM=$(getent passwd "$BENUTZER" | cut -d: -f6); HEIM="${HEIM:-/home}"
 FUNDE="$STAND/virenfunde.txt"; VOLL="$STAND/virenscan-voll"; TEIL="$STAND/virenscan-teil"      # Zeitpunkte der letzten Prüfungen
 LISTE="$STAND/virenscan-liste"; trap 'rm -f "$LISTE" "$FUNDE.neu"' EXIT
-
-strom_ok() { # Netzteil dran oder Akkus im Schnitt mindestens $1 %
-  systemd-ac-power && return 0
-  local s=0 n=0 c
-  for c in /sys/class/power_supply/BAT*/capacity; do [ -r "$c" ] || continue; s=$((s+$(cat "$c"))); n=$((n+1)); done
-  [ "$n" -eq 0 ] || [ $((s/n)) -ge "$1" ]
-}
-melde() {
-  [ -n "$BENUTZER" ] || return 0
-  local uid; uid=$(id -u "$BENUTZER") || return 0
-  [ -S "/run/user/$uid/bus" ] || return 0
-  sudo -u "$BENUTZER" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
-    notify-send -a "$(cat /usr/local/share/systempflege/programmname 2>/dev/null || echo Wichtel)" -u critical -i de.systempflege.Zeichen-symbolic "$1" "$2" 2>/dev/null || true
-}
 aelter_als() { [ -z "$(find "$1" -mmin "-$2" 2>/dev/null)" ]; }      # aelter_als <datei> <minuten> – gilt auch, wenn sie fehlt
 
 # ---- Was ist fällig?
@@ -37,10 +23,10 @@ if [ "${1:-}" != --jetzt ]; then
     nie)       echo "Automatische Prüfung ist abgeschaltet."; exit 0 ;;
     *)         aelter_als "$VOLL" 9800 || { echo "Noch nicht fällig."; exit 0; } ;;
   esac
-  strom_ok 60 || { echo "Akku unter 60 % – Scan verschoben."; exit 0; }
-  [ "$(awk '/^MemAvailable/{print int($2/1024)}' /proc/meminfo)" -ge 2500 ] || { echo "Arbeitsspeicher gerade knapp – Scan verschoben."; exit 0; }
+  strom_ok 60 || { echo "Akku unter 60 %, verschoben auf die nächste Nacht."; exit 0; }
+  [ "$(awk '/^MemAvailable/{print int($2/1024)}' /proc/meminfo)" -ge 1700 ] || { echo "Arbeitsspeicher gerade knapp, verschoben auf die nächste Nacht."; exit 0; }
 fi
-compgen -G '/var/lib/clamav/*.c[lv]d' >/dev/null || { echo "Noch keine Virendatenbank – Scan verschoben."; exit 0; }
+compgen -G '/var/lib/clamav/*.c[lv]d' >/dev/null || { echo "Noch keine Virendatenbank, verschoben."; exit 0; }
 
 # ---- Prüfen. Der Scanner liest fremde Dateien und bekommt deshalb nur Leserechte: kein Schreiben, kein Netz, keine weiteren Rechte.
 beginn=$(mktemp "$STAND/.beginn.XXXXXX")
@@ -72,7 +58,7 @@ if [ -z "$gelesen" ] || [ -z "$infiziert" ]; then
   echo "Prüfung nicht zu Ende gelaufen, nächster Versuch beim nächsten Mal."; rm -f "$beginn"; exit 0
 elif [ "$infiziert" -gt 0 ]; then
   { echo "$(date '+%F %T')  FUNDE:"; grep 'FOUND$' "$FUNDE.neu"; } > "$FUNDE"; cat "$FUNDE"
-  melde "Virenprüfung: Fund!" "$infiziert verdächtige Datei(en). Liste: $FUNDE"
+  melde critical "Virenprüfung: Fund!" "$infiziert verdächtige Datei(en). Liste: $FUNDE"
 else
   echo "$(date '+%F %T')  keine Funde, $gelesen $([ "$art" = teil ] && echo "neue ")Dateien geprüft" > "$FUNDE"; cat "$FUNDE"
 fi

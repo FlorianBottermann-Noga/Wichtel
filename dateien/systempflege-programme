@@ -2,6 +2,7 @@
 """systempflege-programme – welche Programme ausgewählt sind, und alles, was dafür im Benutzerkonto geschieht.
 
   systempflege-programme --status            Überblick
+  systempflege-programme --ist <id>          ist es installiert? (nur als Rückgabewert)
   systempflege-programme --ki                Fenster der lokalen KI öffnen, der Dienst dahinter läuft nur so lange
   systempflege-programme hinzufuegen <id>    installieren und einrichten
   systempflege-programme entfernen <id>      deinstallieren, mit Anmeldung und allen lokalen Dateien, ohne Rückfrage
@@ -442,6 +443,8 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if a == ["--status"]:
         sys.exit(status())
+    if len(a) == 2 and a[0] == "--ist" and a[1] in PROGRAMME:
+        sys.exit(not installiert(a[1]))
     if a == ["--wurzel"]:
         print(*dict.fromkeys(b for i in gewaehlt() if not hindernis(i) for b in bausteine(i)))
         sys.exit(0)

@@ -1,28 +1,27 @@
 #!/usr/bin/env bash
-# systempflege-verwalten – der Teil, der root braucht, um einzelne Programme zu installieren und zu entfernen.
+# systempflege-verwalten – alles, was an Wichtel root braucht. Nimmt nur die festen Wörter an, die hier stehen.
 #
 #   systempflege-verwalten installieren <claude|chrome|gemma|pdf|virenschutz> …
 #   systempflege-verwalten entfernen    <claude|chrome|gemma|pdf|virenschutz> …
-#   systempflege-verwalten ki           an | aus | immer | bedarf      (ohne Passwort erlaubt, schaltet nur den Dienst der lokalen KI)
 #   systempflege-verwalten updates      an | aus
 #   systempflege-verwalten neustart     nachts | nein
 #   systempflege-verwalten firewall     an
-#   systempflege-verwalten virenscan    taeglich | woechentlich | monatlich | nie | jetzt      (jetzt: ohne Passwort erlaubt, prüft nur)
-#   systempflege-verwalten sicherheit   pruefen                                                (ohne Passwort erlaubt, liest nur)
+#   systempflege-verwalten sperre       ja | nein         Bildschirm automatisch sperren
+#   systempflege-verwalten drucker      ja | nein         Drucker im Netzwerk finden
+#   systempflege-verwalten schlank      ja | nein         nicht nötige Hintergrunddienste abschalten oder zurückholen
+#   systempflege-verwalten virenscan    taeglich | woechentlich | monatlich | nie | jetzt
+#   systempflege-verwalten sicherheit   pruefen
+#   systempflege-verwalten ki           an | aus | immer | bedarf
+#   systempflege-verwalten wichtel-entfernen              Wichtel vom Rechner nehmen, Ubuntu wieder wie vorher
 #
-# Aufgerufen von der Einrichtung (sudo) und vom Fenster (pkexec mit Passwortabfrage). Nimmt nur diese Wörter an.
+# Aufgerufen von der Einrichtung (sudo) und vom Fenster (pkexec mit Passwortabfrage). Ohne Passwort gehen nur „ki …“,
+# „virenscan jetzt“ und „sicherheit pruefen“, siehe /etc/sudoers.d/systempflege-energie.
 # Was dabei neu installiert wird, steht in /var/lib/systempflege/pakete/. Nur das wird später auch wieder entfernt.
 set -u
 PATH=/usr/sbin:/usr/bin:/sbin:/bin
-export DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8
-STAND=/var/lib/systempflege; PAKETE=$STAND/pakete; KONF=/etc/systempflege.conf; GETEILT=/usr/local/share/systempflege
-APT=(apt-get -y -q -o DPkg::Lock::Timeout=600 -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold)
-ok()   { printf '  ✓ %s\n' "$*"; }
-warn() { printf '  ! %s\n' "$*"; }
-hat()  { dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q 'install ok installed'; }
 [ "$(id -u)" -eq 0 ] || { echo "Muss als root laufen."; exit 1; }
-[ -r "$KONF" ] && . "$KONF"
-BENUTZER="${BENUTZER:-}"
+. /usr/local/share/systempflege/gemeinsam.sh
+PAKETE=$STAND/pakete; AUS=$STAND/abgeschaltet      # AUS: welche Dienste und Pakete Wichtel abgeschaltet hat, für den Rückweg
 mkdir -p "$PAKETE"
 
 setze() { # setze <schlüssel> <wert> – in /etc/systempflege.conf
@@ -164,19 +163,17 @@ pdf_installieren() {
 pdf_entfernen() {
   rm -f /usr/local/bin/dokument-als-pdf /usr/local/share/applications/dokument-als-pdf.desktop /usr/local/share/kio/servicemenus/dokument-als-pdf.desktop
   update-desktop-database -q /usr/local/share/applications 2>/dev/null
-  # Fassung 1.0 hat noch nichts gemerkt. Die Umwandler ohne Oberfläche stammen dann sicher von hier.
-  [ -f "$PAKETE/pdf" ] || printf '%s\n' libreoffice-writer-nogui libreoffice-calc-nogui libreoffice-impress-nogui > "$PAKETE/pdf"
-  entferne $(cat "$PAKETE/pdf") || return 1
+  [ ! -s "$PAKETE/pdf" ] || entferne $(cat "$PAKETE/pdf") || return 1
   rm -f "$PAKETE/pdf"; ok "Dokument als PDF entfernt."
 }
 
 # ---------------------------------------------------------------- Virenscanner
 virenschutz_installieren() {
-  local neu=""; hat clamav-freshclam || neu=ja
+  local frisch=""; hat clamav-freshclam || frisch=ja
   installiere virenschutz clamav clamav-freshclam || { warn "ClamAV ließ sich nicht installieren."; return 1; }
   # Kein dauerhaft laufender Scanner installiert (spart rund 1 GB RAM), also auch nicht vergeblich benachrichtigen
   [ -f /etc/clamav/freshclam.conf ] && [ ! -f /etc/clamav/clamd.conf ] && sed -i '/^NotifyClamd/d' /etc/clamav/freshclam.conf
-  if [ -n "$neu" ] || ! ls /var/lib/clamav/daily.* >/dev/null 2>&1; then
+  if [ -n "$frisch" ] || ! ls /var/lib/clamav/daily.* >/dev/null 2>&1; then
     systemctl stop clamav-freshclam.service 2>/dev/null
     freshclam --quiet >/dev/null 2>&1 && ok "Virendatenbank geladen." || warn "Der erste Download der Virendatenbank hakte. Der Dienst holt das nach."
   fi
@@ -215,7 +212,7 @@ updates_an() {
   printf 'APT::Periodic::Update-Package-Lists "0";\nAPT::Periodic::Unattended-Upgrade "0";\nAPT::Periodic::Download-Upgradeable-Packages "0";\nAPT::Periodic::AutocleanInterval "0";\n' > /etc/apt/apt.conf.d/21systempflege-zeitplan
   # Was Ubuntus unattended-upgrades einspielt: alles von Ubuntu, Claude, Chrome und die Zusatzquellen
   {
-    echo '// Wichtel – wird bei jeder Einrichtung neu geschrieben, Einstellungen in /etc/systempflege.conf'
+    echo '// Wichtel: wird bei jeder Einrichtung neu geschrieben, Einstellungen in /etc/systempflege.conf'
     echo 'Unattended-Upgrade::Origins-Pattern {'
     echo '  "origin=Ubuntu,archive=${distro_codename}";'
     echo '  "origin=Ubuntu,archive=${distro_codename}-security";'
@@ -245,6 +242,109 @@ updates_aus() {
   ok "Automatik aus. Ubuntu spielt weiter täglich Sicherheitsupdates ein."
 }
 
+# ---------------------------------------------------------------- Nicht nötige Hintergrunddienste
+kennt() { grep -qxF "$*" "$AUS" 2>/dev/null; }
+merke() { kennt "$*" || echo "$*" >> "$AUS"; }      # einmal abgeschaltet: Wer etwas selbst wieder einschaltet, behält das
+dienst_aus() { # dienst_aus <unit> <beschreibung>
+  case "$(systemctl is-enabled "$1" 2>/dev/null)" in enabled*) ;; *) return 0 ;; esac
+  kennt dienst "$1" && return 0
+  systemctl disable --now "$1" >/dev/null 2>&1 && merke dienst "$1" && ok "aus: $2"
+}
+paket_weg() { # paket_weg <paket> <beschreibung> – nur entfernen, wenn dabei nichts anderes mitgeht
+  hat "$1" || return 0
+  kennt paket "$1" && return 0
+  [ "$("${APT[@]}" -s purge "$1" 2>/dev/null | grep -cE '^(Purg|Remv) ')" -eq 1 ] && "${APT[@]}" purge "$1" >/dev/null 2>&1 \
+    && merke paket "$1" && ok "entfernt: $2"
+}
+telemetrie_aus() { # gehört zu jeder Einrichtung, unabhängig von „schlank“
+  local t
+  for t in "apport:Absturzberichte" "whoopsie:Versand von Absturzberichten an Ubuntu" "kerneloops:Versand von Kernelfehlern" \
+           "popularity-contest:Nutzungsstatistik" "ubuntu-report:Systembericht an Ubuntu"; do
+    paket_weg "${t%%:*}" "${t#*:}" || dienst_aus "${t%%:*}.service" "${t#*:}"
+  done
+  [ ! -f /etc/default/apport ] || sed -i 's/^enabled=1/enabled=0/' /etc/default/apport
+  dienst_aus motd-news.timer "Ubuntu-Werbenachrichten im Terminal"
+  return 0
+}
+schlank_ja() {
+  setze SCHLANK ja
+  dienst_aus NetworkManager-wait-online.service "Warten aufs Netz beim Hochfahren (schnellerer Start)"
+  dienst_aus man-db.timer                       "tägliche Neuindizierung der Handbuchseiten"
+  dienst_aus update-notifier-download.timer     "Update-Hinweise herunterladen (Updates laufen von selbst)"
+  dienst_aus update-notifier-motd.timer         "Update-Hinweise im Terminal"
+  dienst_aus gnome-remote-desktop.service       "Fernzugriff auf den Desktop"
+  dienst_aus cups-browsed.service               "alte Druckersuche (cups-browsed)"
+  compgen -G '/sys/class/net/ww*' >/dev/null || dienst_aus ModemManager.service "Mobilfunkmodem-Dienst (kein Modem im Gerät)"
+  dienst_aus rsyslog.service                    "doppeltes Protokoll neben dem Journal"
+  dienst_aus sysstat-collect.timer              "Leistungsmessung alle 10 Minuten"
+  dienst_aus sysstat-summary.timer              "Tagesauswertung der Leistungsmessung"
+  if systemctl is-enabled -q cups.service 2>/dev/null && ! kennt dienst cups.service; then
+    systemctl disable --now cups.service >/dev/null 2>&1; systemctl enable --now cups.socket >/dev/null 2>&1
+    merke dienst cups.service; ok "Druckdienst startet nur noch, wenn gedruckt wird."
+  fi
+  paket_weg plocate "tägliche Dateisuche-Indizierung (plocate)" || dienst_aus plocate-updatedb.timer "tägliche Dateisuche-Indizierung (plocate)"
+}
+zurueckholen() { # zurueckholen <dienst|paket> – was Wichtel abgeschaltet hat, wieder so, wie Ubuntu es ausliefert
+  local art name
+  [ -s "$AUS" ] || return 0
+  while read -r art name; do
+    [ "$art" = "$1" ] || continue
+    if [ "$art" = paket ]; then "${APT[@]}" install "$name" >/dev/null 2>&1 && ok "wieder da: $name"
+    else
+      systemctl unmask "$name" >/dev/null 2>&1; systemctl preset "$name" >/dev/null 2>&1
+      systemctl is-enabled -q "$name" 2>/dev/null && systemctl start --no-block "$name" 2>/dev/null; ok "wieder an: $name"
+    fi
+  done < <(cat "$AUS")
+  sed -i "/^$1 /d" "$AUS"
+}
+schlank_nein() { setze SCHLANK nein; zurueckholen dienst; telemetrie_aus; [ "${NETZWERKDRUCKER:-ja}" = ja ] || drucker nein; }
+
+# ---------------------------------------------------------------- Einzelne Schalter
+drucker() { # drucker <ja|nein> – Drucker und andere Geräte im Netzwerk finden (Avahi, mDNS)
+  local u; setze NETZWERKDRUCKER "$1"
+  for u in avahi-daemon.socket avahi-daemon.service; do
+    systemctl cat "$u" >/dev/null 2>&1 || continue
+    if [ "$1" = ja ]; then
+      systemctl unmask "$u" >/dev/null 2>&1; systemctl enable --now "$u" >/dev/null 2>&1; [ ! -f "$AUS" ] || sed -i "/^dienst $u$/d" "$AUS"
+    elif [ "$(systemctl is-enabled "$u" 2>/dev/null)" != masked ]; then
+      systemctl disable --now "$u" >/dev/null 2>&1; systemctl mask "$u" >/dev/null 2>&1; merke dienst "$u"
+    fi
+  done
+  [ "$1" = ja ] && ok "Drucker im Netzwerk werden gefunden." || ok "Drucker im Netzwerk werden nicht gesucht."
+}
+sperre() { # sperre <ja|nein> – gilt, sobald systempflege-desktop das nächste Mal in der Sitzung läuft
+  setze BILDSCHIRM_SPERRE "$1"; [ "$1" = ja ] && ok "Der Bildschirm sperrt, wenn er ausgeht." || ok "Der Bildschirm sperrt nie von selbst."
+}
+
+# ---------------------------------------------------------------- Wichtel vom Rechner nehmen. Den Teil im Benutzerkonto erledigt systempflege-entfernen
+wichtel_entfernen() {
+  local u b
+  for u in update virenscan virenscan-jetzt sicherheit neustart akkuschutz; do systemctl disable --now "systempflege-$u.timer" "systempflege-$u.service" >/dev/null 2>&1; done
+  updates_aus; zurueckholen dienst; zurueckholen paket
+  [ ! -f /etc/default/apport ] || sed -i 's/^enabled=0/enabled=1/' /etc/default/apport
+  command -v pro >/dev/null && pro config set apt_news=true >/dev/null 2>&1
+  for b in /sys/class/power_supply/BAT*; do
+    [ -f /etc/systemd/system/systempflege-akkuschutz.service ] && [ -w "$b/charge_control_end_threshold" ] && echo 100 > "$b/charge_control_end_threshold" 2>/dev/null
+  done
+  if [ "${AUTO_ANMELDUNG:-nein}" = ja ]; then
+    [ ! -f /etc/gdm3/custom.conf ] || sed -i '/^AutomaticLoginEnable=true$/d;/^AutomaticLogin=/d' /etc/gdm3/custom.conf
+    rm -f /etc/sddm.conf.d/90-systempflege.conf
+  fi
+  [ ! -f /etc/sysctl.d/91-zram.conf ] || { systemctl stop systemd-zram-setup@zram0.service 2>/dev/null; rm -f /etc/systemd/zram-generator.conf /etc/sysctl.d/91-zram.conf; }
+  rm -f /etc/sysctl.d/90-systempflege.conf /etc/modprobe.d/90-systempflege.conf /etc/needrestart/conf.d/90-systempflege.conf /etc/ssh/sshd_config.d/90-systempflege.conf \
+        /etc/systemd/{journald,coredump,logind,sleep}.conf.d/90-systempflege.conf /etc/systemd/system/systempflege-* /etc/systemd/user/systempflege-* \
+        /etc/systemd/user/*.wants/systempflege-* /etc/xdg/autostart/de.systempflege.* /usr/local/share/applications/de.systempflege.* \
+        /usr/local/share/icons/hicolor/symbolic/apps/{wichtel-*,de.systempflege.*}-symbolic.svg /usr/share/polkit-1/actions/de.systempflege.policy
+  rm -rf /usr/share/gnome-shell/extensions/leiste-unten@systempflege /var/lib/systemd/timers/stamp-systempflege-*
+  ls /usr/local/share/applications/*.desktop >/dev/null 2>&1 || rm -f /usr/local/share/applications/mimeinfo.cache
+  rmdir --ignore-fail-on-non-empty /etc/systemd/{journald,coredump,logind,sleep}.conf.d /usr/local/share/applications /usr/local/share/kio/servicemenus /usr/local/share/kio \
+        /usr/local/share/icons/hicolor/{symbolic/apps,symbolic,} /usr/local/share/icons 2>/dev/null
+  systemctl daemon-reload; systemctl reload systemd-logind.service 2>/dev/null; systemctl try-reload-or-restart ssh.service 2>/dev/null
+  sysctl --system >/dev/null 2>&1; powerprofilesctl set balanced 2>/dev/null
+  rm -rf "$STAND" "$GETEILT" "$KONF" /etc/sudoers.d/systempflege-energie /usr/local/bin/systempflege-* /usr/local/sbin/systempflege-*
+  ok "Wichtel ist vom System entfernt. Die Firewall bleibt an, Ubuntus eigene Sicherheitsupdates laufen weiter."
+}
+
 # ---------------------------------------------------------------- Aufruf
 tat="${1:-}"; [ $# -gt 0 ] && shift
 rc=0
@@ -266,7 +366,11 @@ case "$tat" in
                               jetzt) systemctl start --no-block systempflege-virenscan-jetzt.service || rc=1 ;;
                               *) echo "virenscan taeglich | woechentlich | monatlich | nie | jetzt"; exit 2 ;; esac ;;
   sicherheit) case "${1:-}" in pruefen) /usr/local/bin/systempflege-sicherheit --pruefen || rc=1 ;; *) echo "sicherheit pruefen"; exit 2 ;; esac ;;
-  *) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  sperre)     case "${1:-}" in ja|nein) sperre "$1" ;; *) echo "sperre ja | nein"; exit 2 ;; esac ;;
+  drucker)    case "${1:-}" in ja|nein) drucker "$1" ;; *) echo "drucker ja | nein"; exit 2 ;; esac ;;
+  schlank)    case "${1:-}" in ja) telemetrie_aus; schlank_ja ;; nein) schlank_nein ;; *) echo "schlank ja | nein"; exit 2 ;; esac ;;
+  wichtel-entfernen) wichtel_entfernen; exit 0 ;;
+  *) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
 case "$tat" in updates|firewall|virenscan) [ -f "$STAND/sicherheit.json" ] && /usr/local/bin/systempflege-sicherheit --pruefen ;; esac
 exit "$rc"

@@ -1,0 +1,39 @@
+name: Fehler melden
+description: Etwas funktioniert nicht, wie es soll
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Bitte keine echten Namen, Rechnernamen, Adressen oder Passwörter eintragen.
+  - type: textarea
+    id: was
+    attributes:
+      label: Was ist passiert?
+      description: Was hast du gemacht, was sollte passieren und was ist stattdessen passiert?
+    validations:
+      required: true
+  - type: input
+    id: fassung
+    attributes:
+      label: Fassung von Wichtel
+      description: Steht ganz unten auf der Seite „Allgemein“
+      placeholder: "1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: ubuntu
+    attributes:
+      label: Ubuntu
+      options:
+        - "24.04"
+        - "26.04"
+        - andere Fassung
+        - Kubuntu, Xubuntu oder eine andere Variante
+    validations:
+      required: true
+  - type: textarea
+    id: ausgabe
+    attributes:
+      label: Meldungen
+      description: Falls vorhanden, zum Beispiel aus systempflege-status. Vorher Namen entfernen.
+      render: text

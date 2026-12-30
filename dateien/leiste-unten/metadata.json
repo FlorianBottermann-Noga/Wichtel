@@ -2,5 +2,5 @@
   "uuid": "leiste-unten@systempflege",
   "name": "Leiste unten (Wichtel)",
   "description": "Setzt Ubuntus Leiste mit Uhr und Symbolen an den unteren Bildschirmrand.",
-  "shell-version": ["46"]
+  "shell-version": ["46", "47", "48", "49", "50"]
 }

@@ -1,0 +1,11 @@
+name: Idee vorschlagen
+description: Was soll Wichtel noch können?
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idee
+    attributes:
+      label: Was fehlt dir?
+      description: Beschreibe am besten die Situation, in der es dir helfen würde.
+    validations:
+      required: true

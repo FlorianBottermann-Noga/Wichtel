@@ -2,7 +2,7 @@
 
 Dieses Repository ist **öffentlich**. Alles hier ist auf Deutsch.
 
-- **Keine privaten Daten:** keine Namen, E-Mail-Adressen, Rechnernamen, IP-Adressen, Zugangsdaten, Token, Protokolle oder Diagnoseberichte – weder in Dateien noch in Commit-Texten. Einzige Ausnahme ist die Adresse des Repositorys selbst.
+- **Keine privaten Daten:** keine Namen, E-Mail-Adressen, Rechnernamen, IP-Adressen, Zugangsdaten, Token, Protokolle oder Diagnoseberichte – weder in Dateien noch in Commit-Texten. Ausgenommen sind nur die Adresse des Repositorys und der Name des Urhebers in Lizenz- und Rechtehinweisen.
 - **Vor jedem Commit und Push:** `bash pruefen.sh` muss ohne Fund durchlaufen.
 - **Neue Dateien** müssen in `.gitignore` ausdrücklich erlaubt werden.
 - **Absender der Commits** ist immer eine anonyme noreply-Adresse.
@@ -16,4 +16,7 @@ Dieses Repository ist **öffentlich**. Alles hier ist auf Deutsch.
 - **Schutz:** `systempflege-sicherheit` liest nur und ändert nichts. Eine Prüfung, die nicht zu Ende lief, darf nie als „alles gut“ erscheinen.
 - **Frag Wichtel:** Aktionen stehen nur in `AKTIONEN` in `systempflege-helfer`. Befehle entstehen nie aus Text oder aus einer Antwort der KI, jeder Wert wird geprüft, und was etwas verändert, wird erst bestätigt. Löschen, Installieren, Geld, Nachrichten und das Abschalten des Schutzes kommen nicht dazu.
 - **Belege:** Die KI bekommt nur Text oder Bild und liefert Angaben, nie Zugriff auf Dateien. Verschoben wird erst nach Bestätigung, nie überschrieben, und alles lässt sich zurücknehmen.
-- **Neue Version:** `dateien/version` erhöhen, nach dem Push nach `main` ein Release mit derselben Nummer anlegen.
+- **Rückweg:** Was Wichtel am System ändert, nimmt `systempflege-entfernen` wieder zurück. Jede neue Änderung gehört in beide Richtungen.
+- **Texte:** kurz, in einfacher Sprache, ohne Gedankenstriche. Hilfe, Lizenz und fremde Programme stehen nur in `HILFE.md`, `LICENSE.md` und `DRITTE.md`, das Fenster zeigt dieselben Dateien.
+- **Lizenz:** PolyForm Noncommercial 1.0.0. Nur `dateien/leiste-unten` steht als GNOME-Erweiterung unter GPL 2 oder später. Fremder Code kommt nicht ins Repository, neue fremde Programme gehören in `DRITTE.md`.
+- **Neue Version:** `dateien/version` erhöhen, in `CHANGELOG.md` eintragen, nach dem Push nach `main` ein Release mit derselben Nummer anlegen.
