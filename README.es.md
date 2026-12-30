@@ -86,6 +86,10 @@ Wichtel está bajo la [PolyForm Noncommercial License 1.0.0](LICENSE.md). En pri
 
 Wichtel es un proyecto independiente y no pertenece a Canonical, Anthropic, OpenAI, Google ni Meta. Se ha hecho con ayuda de Claude (Anthropic).
 
+## Proyecto privado
+
+Wichtel es un proyecto puramente privado de Florian Bottermann-Noga. Se ha creado fuera de su horario de trabajo y solo con recursos privados, y no tiene nada que ver con su actividad profesional en la administración pública.
+
 ## Exención de responsabilidad
 
 Florian Bottermann-Noga ha desarrollado, probado y optimizado Wichtel según su leal saber y entender, también con ayuda de inteligencia artificial. Aun así, el código puede contener errores. **Usas Wichtel por tu cuenta y riesgo.** Haz copias de tus datos con regularidad y comprueba tú mismo los resultados importantes.

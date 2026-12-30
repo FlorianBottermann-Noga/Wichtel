@@ -86,6 +86,10 @@ Wichtel is under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). Private
 
 Wichtel is an independent project and does not belong to Canonical, Anthropic, OpenAI, Google or Meta. He was made with the help of Claude (Anthropic).
 
+## Private project
+
+Wichtel is a purely private project by Florian Bottermann-Noga. It was created outside his working hours, using private resources only, and has nothing to do with his professional work in public administration.
+
 ## Disclaimer
 
 Florian Bottermann-Noga has developed, tested and optimised Wichtel to the best of his knowledge and belief, also with the help of artificial intelligence. The code may still contain errors. **You use Wichtel at your own risk.** Back up your data regularly and check important results yourself.
