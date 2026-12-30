@@ -24,18 +24,14 @@ Please never publish names, email addresses, computer names, IP addresses or log
 ### Translations
 
 - The texts of the program are in `dateien/sprachen/en.po`, `es.po` and `fr.po`. Open them with [Poedit](https://poedit.net/) or a text editor and change only `msgstr`. Placeholders such as `{}` and `%s` have to stay.
-- Help and third-party software are in `hilfe/`, the summary of the license is in `LICENSE.md`.
+- Help and third-party software are in `hilfe/`, the summary of the license is in `hilfe/lizenz.md`.
 - Which sentences “Ask Wichtel” understands is defined in `dateien/sprachen/regeln_*.py`. Examples for testing are in `gestaltung/saetze.py`.
 - New texts in the code are added to all files by `python3 gestaltung/texte.py`.
 - Another language? Please open an issue, then we can work it out together.
 
 ### Rights to contributions
 
-Wichtel is under the PolyForm Noncommercial License 1.0.0 ([LICENSE.md](LICENSE.md)). The author grants commercial licenses on request. So that this also works for contributions:
-
-By contributing you confirm that you created the contribution yourself or are allowed to contribute it. You grant Florian Bottermann-Noga (SlowAutomatics), the author of Wichtel, a simple, irrevocable, free right, unlimited in time and place, to use, change and publish it and to pass it on under the license of Wichtel **or any other license, including commercial ones**. You keep your own rights to your contribution. Contributions to `dateien/leiste-unten` are under the GPL, version 2 or later. If the two versions differ, the German text below counts.
-
-Without this agreement a contribution can unfortunately not be accepted.
+Wichtel is under the GNU General Public License, version 3 ([LICENSE](LICENSE)). By contributing you confirm that you created the contribution yourself or are allowed to contribute it, and you put it under the same license (GPL-3.0-only). You keep your own rights to it. Contributions to `dateien/leiste-unten` are under the GPL, version 2 or later. If the two versions differ, the German text below counts.
 
 ---
 
@@ -63,15 +59,11 @@ Bitte nie Namen, E-Mail-Adressen, Rechnernamen, IP-Adressen oder Protokolle mit 
 ### Übersetzungen
 
 - Die Texte des Programms liegen in `dateien/sprachen/en.po`, `es.po` und `fr.po`. Öffne sie mit [Poedit](https://poedit.net/) oder einem Texteditor und ändere nur `msgstr`. Platzhalter wie `{}` und `%s` müssen bleiben.
-- Hilfe und fremde Programme stehen in `hilfe/`, die Kurzfassung der Lizenz in `LICENSE.md`.
+- Hilfe und fremde Programme stehen in `hilfe/`, die Kurzfassung der Lizenz in `hilfe/lizenz.md`.
 - Welche Sätze „Frag Wichtel“ versteht, steht in `dateien/sprachen/regeln_*.py`. Beispiele zum Prüfen sind in `gestaltung/saetze.py`.
 - Neue Texte im Code trägt `python3 gestaltung/texte.py` in alle Dateien ein.
 - Eine weitere Sprache? Mach gern ein Issue auf, dann überlegen wir gemeinsam.
 
 ### Rechte an Beiträgen
 
-Wichtel steht unter der PolyForm Noncommercial License 1.0.0 ([LICENSE.md](LICENSE.md)). Gewerbliche Lizenzen vergibt der Urheber auf Anfrage. Damit das auch für Beiträge geht:
-
-Mit einem Beitrag bestätigst du, dass du ihn selbst geschaffen hast oder ihn beitragen darfst. Du räumst Florian Bottermann-Noga (SlowAutomatics), dem Urheber von Wichtel, ein einfaches, zeitlich und räumlich unbeschränktes, unwiderrufliches und kostenloses Recht ein, ihn zu nutzen, zu ändern, zu veröffentlichen und unter der Lizenz von Wichtel **oder jeder anderen Lizenz, auch gewerblich**, weiterzugeben. Deine eigenen Rechte an deinem Beitrag bleiben dir. Beiträge zu `dateien/leiste-unten` stehen unter der GPL, Version 2 oder später.
-
-Ohne dieses Einverständnis kann ein Beitrag leider nicht übernommen werden.
+Wichtel steht unter der GNU General Public License, Version 3 ([LICENSE](LICENSE)). Mit einem Beitrag bestätigst du, dass du ihn selbst geschaffen hast oder ihn beitragen darfst, und stellst ihn unter dieselbe Lizenz (GPL-3.0-only). Deine eigenen Rechte daran bleiben dir. Beiträge zu `dateien/leiste-unten` stehen unter der GPL, Version 2 oder später.

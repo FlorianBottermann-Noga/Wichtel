@@ -11,7 +11,7 @@
 - **Con copia:** tus carpetas en un disco externo o cifradas en Google Drive, con versiones anteriores
 - **Servicial:** pulsa Super + W y escribe con palabras normales lo que quieres
 
-Sin cuenta, sin estadísticas, sin saber usar el terminal. Gratis para todo lo que no sea comercial. Habla español, inglés, alemán y francés.
+Sin cuenta, sin estadísticas, sin saber usar el terminal. Código abierto y gratis para todos. Habla español, inglés, alemán y francés.
 
 ## Instalar
 
@@ -82,7 +82,7 @@ Los [errores y las ideas](https://github.com/FlorianBottermann-Noga/Wichtel/issu
 
 ## Licencia
 
-Wichtel está bajo la [PolyForm Noncommercial License 1.0.0](LICENSE.md). En privado, en escuelas, administraciones y asociaciones sin ánimo de lucro puedes usarlo, cambiarlo y compartirlo gratis. Para uso comercial, pregunta antes: el autor está en principio abierto a ello, pero necesitas un permiso por escrito ([contacto](#contacto)). Los programas ajenos y las marcas están en [hilfe/dritte.es.md](hilfe/dritte.es.md).
+Wichtel es **código abierto** y está bajo la [GNU General Public License, versión 3](LICENSE). Cualquiera puede usarlo, cambiarlo y compartirlo gratis, en privado y en el trabajo. Quien lo comparte lo hace de nuevo bajo la GPL 3 y con el código fuente. Esto también vale para todas las versiones anteriores de este repositorio. Está explicado de forma sencilla en [hilfe/lizenz.md](hilfe/lizenz.md). Los programas ajenos y las marcas están en [hilfe/dritte.es.md](hilfe/dritte.es.md).
 
 Wichtel es un proyecto independiente y no pertenece a Canonical, Anthropic, OpenAI, Google ni Meta. Se ha hecho con ayuda de Claude (Anthropic).
 

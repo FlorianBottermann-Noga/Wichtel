@@ -136,11 +136,11 @@ def beilage(name):
 
 
 def lizenztext():
-    """In LICENSE.md stehen Urheber, die Kurzfassung in allen Sprachen und der englische Wortlaut. Gezeigt wird eine Kurzfassung."""
-    kopf, *teile = re.split(r"^<!-- (\w+) -->\n", beilage("LICENSE.md"), flags=re.M)
+    """In hilfe/lizenz.md stehen Urheber und Kurzfassung in allen Sprachen, in LICENSE der englische Wortlaut. Gezeigt wird eine Kurzfassung."""
+    kopf, *teile = re.split(r"^<!-- (\w+) -->\n", beilage("hilfe/lizenz.md"), flags=re.M)
     texte = dict(zip(teile[::2], teile[1::2]))
     kurz = texte.get(KENNUNG) or texte.get("en", "")
-    return "\n\n---\n\n".join([kopf.partition("\n**")[0].strip(), kurz.partition("\n---\n")[0].strip(), texte.get("lizenz", "").strip()])
+    return "\n\n---\n\n".join([kopf.partition("\n**")[0].strip(), kurz.partition("\n---\n")[0].strip(), beilage("LICENSE").strip()])
 
 
 def webadresse():
@@ -1521,7 +1521,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
                 themen.append(self.weiter(titel.strip(), m[1] if m else "dokument",
                                           lambda titel=titel.strip(), text=text[m.end():] if m else text: self.seiten.push(self.blatt(titel, lesetext(text)))))
             ueber = [self.weiter(_("Wer ist Wichtel?"), "gespraech", lambda: self.seiten.push(self.blatt("Wichtel", self.begruessung()))),
-                     self.weiter(_("Lizenz"), "dokument", lambda: self.seiten.push(self.blatt(_("Lizenz"), lesetext(lizenztext()))), _("Kostenlos für alles, was nicht gewerblich ist")),
+                     self.weiter(_("Lizenz"), "dokument", lambda: self.seiten.push(self.blatt(_("Lizenz"), lesetext(lizenztext()))), _("Open Source, kostenlos für alle")),
                      self.weiter(_("Fremde Programme"), "programme", lambda: self.seiten.push(self.blatt(_("Fremde Programme"), lesetext(beilage("hilfe/dritte.{}.md").partition("\n")[2]))),
                                  _("Was Wichtel benutzt und wem es gehört"))]
             if webadresse():

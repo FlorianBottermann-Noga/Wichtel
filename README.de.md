@@ -11,7 +11,7 @@
 - **Gesichert:** deine Ordner auf einer externen Festplatte oder verschlüsselt in Google Drive, mit älteren Fassungen
 - **Hilfsbereit:** Super + W drücken und in normalen Worten schreiben, was du möchtest
 
-Kein Konto, keine Statistik, kein Terminal-Wissen nötig. Kostenlos für alles, was nicht gewerblich ist. Spricht Deutsch, Englisch, Spanisch und Französisch.
+Kein Konto, keine Statistik, kein Terminal-Wissen nötig. Open Source und kostenlos für alle. Spricht Deutsch, Englisch, Spanisch und Französisch.
 
 ## Installieren
 
@@ -82,7 +82,7 @@ Eine Sicherheitslücke gefunden? Bitte so melden: [SECURITY.md](SECURITY.md)
 
 ## Lizenz
 
-Wichtel steht unter der [PolyForm Noncommercial License 1.0.0](LICENSE.md). Privat, in Schulen, Behörden und gemeinnützigen Vereinen darfst du ihn kostenlos benutzen, verändern und weitergeben. Bei gewerblicher Nutzung frag bitte vorher: Der Urheber ist dafür grundsätzlich offen, du brauchst aber eine schriftliche Erlaubnis ([Kontakt](#kontakt)). Fremde Programme und Marken stehen in [hilfe/dritte.de.md](hilfe/dritte.de.md).
+Wichtel ist **Open Source** und steht unter der [GNU General Public License, Version 3](LICENSE). Jeder darf ihn kostenlos benutzen, verändern und weitergeben, privat und bei der Arbeit. Wer ihn weitergibt, tut das wieder unter der GPL 3 und mit dem Quelltext. Das gilt auch für alle früheren Versionen in diesem Repository. Einfach erklärt steht das in [hilfe/lizenz.md](hilfe/lizenz.md). Fremde Programme und Marken stehen in [hilfe/dritte.de.md](hilfe/dritte.de.md).
 
 Wichtel ist ein unabhängiges Projekt und gehört nicht zu Canonical, Anthropic, OpenAI, Google oder Meta. Entstanden ist er mit Hilfe von Claude (Anthropic).
 

@@ -11,7 +11,7 @@
 - **Sauvegardé :** tes dossiers sur un disque externe ou chiffrés dans Google Drive, avec les anciennes versions
 - **Serviable :** appuie sur Super + W et écris avec des mots simples ce que tu veux
 
-Pas de compte, pas de statistiques, aucune connaissance du terminal. Gratuit pour tout ce qui n’est pas commercial. Parle français, anglais, allemand et espagnol.
+Pas de compte, pas de statistiques, aucune connaissance du terminal. Open source et gratuit pour tous. Parle français, anglais, allemand et espagnol.
 
 ## Installer
 
@@ -82,7 +82,7 @@ Les [bugs et les idées](https://github.com/FlorianBottermann-Noga/Wichtel/issue
 
 ## Licence
 
-Wichtel est sous la [PolyForm Noncommercial License 1.0.0](LICENSE.md). En privé, dans les écoles, les administrations et les associations à but non lucratif, tu peux l’utiliser, le modifier et le partager gratuitement. Pour un usage commercial, demande d’abord : l’auteur y est en principe ouvert, mais il te faut une autorisation écrite ([contact](#contact)). Les logiciels tiers et les marques se trouvent dans [hilfe/dritte.fr.md](hilfe/dritte.fr.md).
+Wichtel est un **logiciel open source** sous la [GNU General Public License, version 3](LICENSE). Tout le monde peut l’utiliser, le modifier et le partager gratuitement, en privé et au travail. Qui le partage le fait à nouveau sous la GPL 3 et avec le code source. Cela vaut aussi pour toutes les versions antérieures de ce dépôt. C’est expliqué simplement dans [hilfe/lizenz.md](hilfe/lizenz.md). Les logiciels tiers et les marques se trouvent dans [hilfe/dritte.fr.md](hilfe/dritte.fr.md).
 
 Wichtel est un projet indépendant et n’appartient pas à Canonical, Anthropic, OpenAI, Google ou Meta. Il a été créé avec l’aide de Claude (Anthropic).
 
