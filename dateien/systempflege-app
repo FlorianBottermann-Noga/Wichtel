@@ -6,7 +6,6 @@
   systempflege-app --frag             Fenster öffnen und gleich lostippen (Tastenkürzel Super + W)
   systempflege-app --hilfe            Fenster öffnen und die Hilfe zeigen
   systempflege-app --kontakt          Fenster öffnen und das Kontaktformular zeigen
-  systempflege-app --bedingungen      nur nach der Zustimmung zu den Bedingungen fragen (für einrichten.sh: 0 heißt Ja, 3 heißt Nein)
   systempflege-app --symbol           nur das Symbol in der Leiste (startet mit der Anmeldung)
 
 Symbol und Fenster sind zwei getrennte Programme: Das Symbol läuft dauernd und braucht kaum Speicher, das
@@ -58,6 +57,7 @@ MODI = [
      N_("Gedrosselt, mit Standby bei Nichtbenutzung. Im Standby ruhen Updates und Sicherungen.")),
 ]
 PFLEGE = Path("/var/lib/systempflege")
+FORTSCHRITT = "/run/systempflege/fortschritt"                  # Meldungen von apt während der Einrichtung, schreibt root-einrichtung.sh
 GETEILT = P.GETEILT
 NEUE_FASSUNG = S.STAND.with_name("neue-fassung")               # schreibt systempflege-benutzer einmal pro Woche
 BEGRUESST = S.STAND.with_name("begruesst")
@@ -66,8 +66,10 @@ BEGRUESSUNG = [("neu-laden", N_("Immer aktuell"), N_("Ich spiele Updates für Ub
                ("schild", N_("Geschützt"), N_("Ich schalte die Firewall ein, suche nach Viren und melde mich, wenn sich etwas heimlich einnistet.")),
                ("archiv", N_("Gesichert"), N_("Ich kopiere deine Ordner auf eine Festplatte oder in Google Drive, wenn du das möchtest.")),
                ("gespraech", N_("Hilfsbereit"), N_("Schreib mir, was du brauchst. Zum Beispiel: Erinnere mich in 20 Minuten an die Nudeln."))]
-NICHT_ZUGESTIMMT = 3           # nicht 1: So endet Python bei einem Fehler, und der ist keine Ablehnung
+OHNE_ANTWORT = 3               # Fenster der Einrichtung vorzeitig geschlossen. Nicht 1: So endet Python bei einem Fehler, und der ist keine Ablehnung
 NACHRICHT_LAENGE = 3000        # im Kontaktformular. Mehr passt nicht sicher in eine Adresse, wie sie Mailprogramm und Browser bekommen
+WARTEN = N_("Ubuntu lädt gerade selbst Updates. Ich warte, bis das fertig ist. Das kann einige Minuten dauern …")      # diese beiden schreiben auch die Skripte
+UPDATE_SCHRITT = N_("Systemupdate und benötigte Pakete")
 VIREN_TAKTE = [("taeglich", N_("Täglich"), N_("Nachts neue Dateien, einmal pro Woche alles")), ("woechentlich", N_("Wöchentlich"), N_("Nachts, alle Dateien")),
                ("monatlich", N_("Monatlich"), N_("Nachts, alle Dateien")), ("nie", N_("Von Hand"), N_("Nur wenn du es anstößt"))]
 
@@ -181,6 +183,77 @@ def zustimmung_merken():
 def ubuntu_name():
     m = re.search(r'^PRETTY_NAME="?([^"\n]+)', text_aus("/etc/os-release"), re.M)
     return m[1] if m else "Linux"
+
+
+class Lauf:
+    """Liest das Protokoll der Einrichtung und die Fortschrittsmeldungen von apt: welche Schritte fertig sind, was gerade geschieht, wie weit es ist."""
+    GROSS = 6       # so viel wie sechs andere Schritte zählt das Systemupdate, auf einem frischen Ubuntu dauert es am längsten
+    EINHEIT = {"B": 1, "kB": 1e3, "MB": 1e6, "GB": 1e9}
+
+    def __init__(self, programme):
+        self.gesamt = 15 + self.GROSS + len({b for nr in programme for b in P.bausteine(nr)})
+        self.schritte, self.zeilen, self.bericht, self.anteil, self.gerade = [], [], False, 0.0, ""        # Schritte: [Titel, Meldungen, Hinweise]
+        self.geladen = self.zu_laden = self.laden = self.einspielen = 0.0
+
+    def bytes(self, zahl, einheit):
+        return float(zahl.replace(",", "")) * self.EINHEIT.get(einheit, 1)
+
+    def zeile(self, z):
+        z = re.sub(r"\x1b\[[0-9;]*m", "", z.rpartition("\r")[2])
+        self.zeilen.append(z)
+        if self.bericht:
+            return
+        if z.startswith("▷ "):          # danach folgt nur noch der Überblick
+            self.bericht = True
+        elif z.startswith("▶ "):
+            self.schritte.append([z[2:].strip(), [], []])
+            self.gerade, self.laden, self.einspielen = "", 0.0, 0.0
+        elif z.startswith(("  ✓ ", "  ! ")) and self.schritte:
+            if not z[4:].startswith("/"):       # wo ein Bericht liegt, steht im Protokoll
+                self.schritte[-1][1 if z[2] == "✓" else 2].append(re.sub(r" {2,}", ": ", z[4:].strip()))
+        elif z.strip() == _(WARTEN):
+            self.gerade = z.strip()
+        elif m := re.match(r"Need to get ([\d.,]+) (\w*B)", z):
+            self.geladen, self.zu_laden = 0.0, self.bytes(*m.groups())
+        elif m := re.match(r"Get:\d+ \S+ \S+ \S+ (\S+) \S+ \S+ \[([\d.,]+) (\w*B)\]", z):
+            self.geladen += self.bytes(m[2], m[3])
+            self.gerade = _("Lädt {} ({} von {})").format(m[1], groesse(self.geladen), groesse(max(self.zu_laden, self.geladen)))
+        elif z.startswith(("Get:", "Hit:", "Reading package lists")):
+            self.gerade = _("Liest, was es Neues gibt")
+
+    def apt(self, z):
+        """dlstatus:<Nummer>:<Prozent>:<Text> beim Laden, pmstatus:<Paket>:<Prozent>:<Text> beim Einspielen"""
+        if not (m := re.match(r"(dl|pm)status:(.+?):(\d+(?:\.\d+)?):(.*)", z)):
+            return
+        if m[1] == "dl":
+            self.laden, self.einspielen = float(m[3]) / 100, 0.0
+            return
+        self.laden, self.einspielen = 1.0, float(m[3]) / 100
+        paket = m[2].partition(":")[0]
+        if m[4].startswith(("Preparing to configure", "Configuring", "Installed", "Running post-installation")):
+            self.gerade = _("Richtet {} ein").format(paket)
+        elif m[4].startswith(("Unpacking", "Preparing " + paket)):
+            self.gerade = _("Entpackt {}").format(paket)
+        elif m[4].startswith(("Removing", "Preparing for removal", "Completely removing")):
+            self.gerade = _("Entfernt {}").format(paket)
+
+    def weit(self):
+        """Fortschritt von 0 bis 1, geht nie zurück"""
+        if self.schritte:
+            gross = [self.GROSS if n == _(UPDATE_SCHRITT) else 1 for n, *_x in self.schritte]
+            self.anteil = max(self.anteil, min((sum(gross[:-1]) + gross[-1] * (self.laden + self.einspielen) / 2) / self.gesamt, 0.97))
+        return self.anteil
+
+
+def snap_geladen():
+    """Snap schreibt beim Laden nichts ins Protokoll. Wie viel schon da ist, zeigt die angefangene Datei."""
+    ordner, menge = Path("/var/lib/snapd/snaps"), 0
+    for datei in (*ordner.glob("*.partial"), *ordner.glob("partial/*")):
+        try:
+            menge += datei.stat().st_size
+        except OSError:
+            pass
+    return menge
 
 
 def webadresse():
@@ -394,6 +467,7 @@ entry.frage {{ min-height: 46px; border-radius: 14px; padding: 0 16px; font-size
 entry.frage image {{ color: {leise}; }}
 .schreiben {{ background: {flaeche}; border: 1px solid {rand}; border-radius: 12px; }}
 .schreiben textview, .schreiben textview text {{ background: none; }}
+.protokoll textview {{ font-size: 0.8em; }}
 .stand {{ font-size: 1.35em; font-weight: 600; }}
 .gross {{ font-size: 1.7em; font-weight: 700; }}
 .lesen {{ line-height: 1.45; }}
@@ -405,8 +479,9 @@ progressbar.duenn trough, progressbar.duenn progress {{ min-height: 4px; border-
 """
 
 
-def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False, hilfe=None, nur_bedingungen=False):
-    """Mit maske_datei: die Auswahl vor dem ersten Lauf, aufgerufen von einrichten.sh. hilfe ist ein Thema oder „“ für die Übersicht."""
+def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False, hilfe=None, weiter=False):
+    """Mit maske_datei: das Fenster der Einrichtung, aufgerufen von einrichten.sh. Mit weiter gibt es die Auswahl schon, dann zeigt es
+    nur noch den Fortschritt. hilfe ist ein Thema oder „“ für die Übersicht."""
     import gi
     gi.require_version("Gtk", "4.0")
     gi.require_version("Adw", "1")
@@ -1753,12 +1828,13 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             self.fenster.im_hintergrund([str(HIER / "systempflege-entfernen"), "--ja", *mehr], fertig)
 
     class Einrichtung(Grund):
-        """Vor dem ersten Lauf: auswählen, speichern, zusehen. Vor dem Speichern wird nichts verändert."""
+        """Begrüßung, Bedingungen, Auswahl und Fortschritt. Vor dem Speichern wird nichts verändert. Gibt es die Auswahl schon, geht es gleich mit dem Fortschritt los."""
         maske = True
 
         def __init__(self, app):
             super().__init__(app, default_width=1000, default_height=760)
-            self.modus, self.weg, self.auch = modus_lesen(), set(), set()
+            self.modus, self.weg, self.auch, self.gezeigt = modus_lesen(), set(), set(), 0
+            self.schon_da = weiter and Path(log_datei).with_name("diagnose-nachher.txt").exists()       # schon einmal bis zum Ende eingerichtet, also nur ein Update
             self.b_weiter = Gtk.Button(label=_("Weiter"), css_classes=["pill", "suggested-action"], halign=MITTE, margin_top=12, margin_bottom=16)
             self.b_weiter.connect("clicked", self.weiter)
             self.unten = Gtk.Revealer(child=self.b_weiter, reveal_child=True)
@@ -1783,7 +1859,22 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             self.fuellt = False
             self.quellen_zeigen()
             self.auffrischen()
+            self.connect("close-request", self.wird_geschlossen)
+            if weiter and zugestimmt():
+                self.zeige_lauf(P.gewaehlt())
+            elif weiter:
+                self.zeige_bedingungen()
             GLib.idle_add(lambda: self.b_weiter.grab_focus() and False)
+
+        def wird_geschlossen(self, *_x):
+            if self.stapel.get_visible_child_name() == "lauf" and self.laeuft:
+                P.melden(_("Die Einrichtung läuft weiter"), _("Lass das Terminal bitte offen, bis dort „Fertig“ steht."))
+            return False
+
+        def zeige_bedingungen(self):
+            self.stapel.set_visible_child_name("bedingungen")
+            self.b_weiter.set_label(_("Zustimmen und weiter"))
+            self.b_weiter.set_sensitive(False)
 
         def weiter(self, *_x):
             wo = self.stapel.get_visible_child_name()
@@ -1791,12 +1882,13 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
                 self.loslegen()
                 return
             if wo == "begruessung" and not zugestimmt():
-                self.stapel.set_visible_child_name("bedingungen")
-                self.b_weiter.set_label(_("Zustimmen und weiter"))
-                self.b_weiter.set_sensitive(False)
+                self.zeige_bedingungen()
                 return
             if wo == "bedingungen":
                 zustimmung_merken()
+                if weiter:
+                    self.zeige_lauf(P.gewaehlt())
+                    return
             self.stapel.set_visible_child_name("auswahl")
             self.d_sprache.set_visible(False)       # ein Wechsel würde die Auswahl verwerfen
             self.b_weiter.set_label(_("Speichern und loslegen"))
@@ -1856,43 +1948,105 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
                 f"VIRENSCAN={VIREN_TAKTE[self.c_viren.get_selected()][0]}\nLEISTE={'ja' if an.get('leiste') else 'nein'}\n"
                 + "".join(f"{s.upper()}={'ja' if an[s] else 'nein'}\n" for s in ("pro", "sperre", "drucker", "schlank")))
             maske.with_suffix(".neu").replace(maske)        # darauf wartet einrichten.sh
-            self.unten.set_reveal_child(False)
-            self.stapel.set_visible_child_name("lauf")
-            self.gesamt, self.anteil = 17 + len({b for nr in programme for b in P.bausteine(nr)}), 0.0
-            GLib.timeout_add(400, self.nachsehen)
+            self.zeige_lauf(programme)
 
         # ---- Fortschritt: liest das Protokoll mit
+        def zeige_lauf(self, programme):
+            self.antworten = text_aus(maske_datei)          # einrichten.sh löscht die Datei am Ende
+            self.unten.set_reveal_child(False)
+            self.d_sprache.set_visible(False)
+            self.stapel.set_visible_child_name("lauf")
+            self.lauf, self.stellen, self.laeuft = Lauf(programme), {}, True
+            GLib.timeout_add(400, self.nachsehen)
+
         def seite_lauf(self):
             self.l_titel = beschriftung("stand", label=_("Wichtel richtet alles ein"))
-            self.l_text = beschriftung("leise", label=_("Gleich geht es los."))
-            self.balken = Gtk.ProgressBar(margin_top=20, width_request=280, halign=MITTE, css_classes=["duenn"])
-            self.l_dazu = beschriftung("leise", "caption", margin_top=20,
+            self.l_text = beschriftung(label=_("Gleich geht es los."), margin_top=14)
+            self.balken = Gtk.ProgressBar(margin_top=10, margin_bottom=8, width_request=280, halign=MITTE, css_classes=["duenn"])
+            self.l_gerade = Gtk.Label(css_classes=["leise", "caption"], ellipsize=Pango.EllipsizeMode.MIDDLE, max_width_chars=60)      # wechselt oft, soll nicht springen
+            self.l_dazu = beschriftung("leise", "caption", margin_top=14,
                                        label=_("Das dauert ein paar Minuten. Du kannst solange weiterarbeiten,\nnur das Terminal bitte offen lassen."))
             self.l_unten = kasten(HOCH, 20, margin_top=24)
-            inhalt = kasten(HOCH, 4, logo(96, 14), self.l_titel, self.l_text, self.balken, self.l_dazu, self.l_unten, valign=MITTE)
-            return self.seite(inhalt, 460)[1]
+
+            self.fertige = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, css_classes=["boxed-list"])
+            self.g_fertige = kasten(HOCH, 10, Gtk.Label(label=_("Schon erledigt"), xalign=0, css_classes=["heading"]), self.fertige, margin_top=28, visible=False)
+
+            self.mitlesen = Gtk.TextView(editable=False, cursor_visible=False, monospace=True, wrap_mode=Gtk.WrapMode.WORD_CHAR,
+                                         top_margin=10, bottom_margin=10, left_margin=12, right_margin=12)
+            self.rolle = Gtk.ScrolledWindow(child=self.mitlesen, height_request=260, css_classes=["schreiben", "protokoll"], overflow=Gtk.Overflow.HIDDEN)
+            self.klappe = Gtk.Revealer(child=self.rolle)
+            self.b_mitlesen = Gtk.ToggleButton(label=_("Alles mitlesen"), css_classes=["flat"], halign=MITTE, margin_top=18)
+            self.b_mitlesen.connect("toggled", lambda b: (b.set_label(_("Weniger zeigen") if b.get_active() else _("Alles mitlesen")),
+                                                          self.klappe.set_reveal_child(b.get_active()), self.nach_unten()))
+            inhalt = kasten(HOCH, 4, logo(96, 14), self.l_titel, self.l_text, self.balken, self.l_gerade, self.l_dazu, self.l_unten,
+                            self.b_mitlesen, self.klappe, self.g_fertige, valign=MITTE)
+            return self.seite(inhalt, 520)[1]
+
+        def nach_unten(self):
+            rand = self.rolle.get_vadjustment()
+            GLib.timeout_add(80, lambda: rand.set_value(rand.get_upper()) or False)
+
+        def protokoll_zeigen(self, zeilen):
+            if not zeilen:
+                return
+            rand, puffer = self.rolle.get_vadjustment(), self.mitlesen.get_buffer()
+            unten = rand.get_value() + rand.get_page_size() >= rand.get_upper() - 40        # wer nach oben gerollt hat, bleibt dort
+            puffer.insert(puffer.get_end_iter(), "\n".join(zeilen) + "\n")
+            if (zu_viel := puffer.get_line_count() - 3000) > 0:
+                puffer.delete(puffer.get_start_iter(), puffer.get_iter_at_line(zu_viel)[1])
+            if unten:
+                self.nach_unten()
+
+        def fertige_zeigen(self, auch_letzter=False):
+            """Jeder fertige Schritt wird eine Zeile, der neueste steht oben. Der letzte zählt erst, wenn alles geklappt hat."""
+            for titel, meldungen, hinweise in self.lauf.schritte[self.gezeigt:None if auch_letzter else -1]:
+                dazu = [*hinweise, *meldungen]
+                if len(dazu) > 3:           # alle stehen unter „Alles mitlesen“
+                    dazu = [*dazu[:2], _("und {} mehr").format(len(dazu) - 2)]
+                z = Adw.ActionRow(title=GLib.markup_escape_text(titel), subtitle=GLib.markup_escape_text("\n".join(dazu)))
+                self.fertige.prepend(mit_zeichen(z, "hinweis" if hinweise else "haken"))
+                self.gezeigt += 1
+            self.g_fertige.set_visible(self.gezeigt > 0)
+
+        def neue_zeilen(self, datei):
+            """Nur, was seit dem letzten Mal dazugekommen ist. Fängt die Datei neu an, geht es auch hier von vorn los."""
+            try:
+                with open(datei, "rb") as f:
+                    if f.seek(0, 2) < self.stellen.get(datei, 0):
+                        self.stellen[datei] = 0
+                    f.seek(self.stellen.get(datei, 0))
+                    roh = f.read()
+            except OSError:
+                return []
+            ganz = roh.rfind(b"\n") + 1         # halbe Zeilen bleiben für das nächste Mal
+            self.stellen[datei] = self.stellen.get(datei, 0) + ganz
+            return roh[:ganz].decode(errors="replace").split("\n")[:-1]
 
         def nachsehen(self):
-            zeilen = text_aus(log_datei).splitlines()
-            schritte = [z[2:].strip() for z in zeilen if z.startswith("▶ ")]
-            ziel = min(len(schritte) / self.gesamt, 0.97)
-            # zwischen zwei Schritten langsam weiter, damit man sieht, dass etwas geschieht
-            self.anteil = max(self.anteil + (ziel - self.anteil) * 0.2, self.anteil + (min(ziel + 1 / self.gesamt, 0.98) - self.anteil) * 0.003)
-            self.balken.set_fraction(min(self.anteil, 0.98))
-            if schritte:
-                warten = _("Ubuntu lädt gerade selbst Updates. Ich warte, bis das fertig ist. Das kann einige Minuten dauern …")
-                self.l_text.set_text(warten if zeilen[-1].strip() == warten else schritte[-1])
             lebt = Path("/proc", lauf_pid).is_dir()         # erst fragen, dann das Ergebnis lesen, sonst entginge es uns am Schluss
             ergebnis = text_aus(Path(log_datei).with_name("ergebnis"))
+            neue = self.neue_zeilen(log_datei)
+            for z in neue:
+                self.lauf.zeile(z)
+            for z in self.neue_zeilen(FORTSCHRITT):
+                self.lauf.apt(z)
+            self.protokoll_zeigen(neue)
+            schritte = self.lauf.schritte
+            # zwischen zwei Meldungen langsam weiter, damit man sieht, dass etwas geschieht
+            ziel, jetzt = self.lauf.weit(), self.balken.get_fraction()
+            self.balken.set_fraction(min(max(jetzt + (ziel - jetzt) * 0.2, jetzt + (min(ziel + 1 / self.lauf.gesamt, 0.98) - jetzt) * 0.002), 0.98))
+            if schritte:
+                self.l_text.set_text(schritte[-1][0])
+                self.l_gerade.set_text(_("{} geladen").format(groesse(menge)) if (menge := snap_geladen()) else self.lauf.gerade)
+            self.fertige_zeigen()
             if ergebnis == "fertig":
-                bericht = next((i for i, z in enumerate(zeilen) if z.startswith("▷ ")), len(zeilen))       # danach folgt nur noch der Überblick
-                self.zeige_fertig([z.strip(" !") for z in zeilen[:bericht] if z.startswith("  ! ")])
+                self.zeige_fertig([h for _titel, _meldungen, hinweise in schritte for h in hinweise])
                 return False
             if ergebnis or not lebt:
                 self.zeige_fehler(ergebnis or _("Die Einrichtung wurde beendet, bevor sie fertig war."))
                 return False
-            if schritte and schritte[-1].startswith(_("Ubuntu Pro")):
-                self.zeige_pro("\n".join(zeilen[-30:]))
+            if schritte and schritte[-1][0].startswith(_("Ubuntu Pro")):
+                self.zeige_pro("\n".join(self.lauf.zeilen[-30:]))
             return True
 
         def zeige_pro(self, text):
@@ -1906,13 +2060,15 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
                 self.l_unten.append(seite)
 
         def leeren(self):
-            self.balken.set_visible(False)
-            self.l_dazu.set_visible(False)
+            self.laeuft = False
+            for ding in (self.balken, self.l_gerade, self.l_dazu):
+                ding.set_visible(False)
             while kind := self.l_unten.get_first_child():
                 self.l_unten.remove(kind)
 
         def zeige_fertig(self, warnungen):
             self.leeren()
+            self.fertige_zeigen(auch_letzter=True)
             self.l_titel.set_text(_("Fertig"))
             self.l_text.set_text(_("Ab jetzt läuft alles von allein."))
             offen = []
@@ -1921,27 +2077,33 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
                 z = oeffner(mit_zeichen(Adw.ActionRow(title=titel, subtitle=text), zeichen), tat)
                 z.add_suffix(Gtk.Image(icon_name="wichtel-extern-symbolic", pixel_size=16, css_classes=["zeichen"]))
                 offen.append(z)
-            if self.k["google"]:
+            if self.k["google"] and not self.schon_da:
                 rest(_("Sicherung bei Google anmelden"), _("Einmal anmelden und ein Passwort festlegen"), "archiv", lambda: self.starten("deja-dup", "--backup"))
             konten = text_aus(P.KONFIG / "goa-1.0/accounts.conf")
-            if P.installiert("drive") and Path("/usr/libexec/gvfsd-google").exists() and "Provider=google" not in konten:
+            if P.installiert("drive") and Path("/usr/libexec/gvfsd-google").exists() and "Provider=google" not in konten and not self.schon_da:
                 rest(_("Google Drive im Dateimanager"), _("Bei Google anmelden und „Dateien“ einschalten"), "wolke",
                      lambda: self.starten("gnome-control-center", "online-accounts"))
-            leiste, claude = bool("leiste" in self.pflege and self.pflege["leiste"].get_active()), P.installiert("claude")
-            if (leiste or claude) and "GNOME" in os.environ.get("XDG_CURRENT_DESKTOP", ""):
+            leiste, claude = "LEISTE=ja" in self.antworten, P.installiert("claude")
+            if not self.schon_da and (leiste or claude) and "GNOME" in os.environ.get("XDG_CURRENT_DESKTOP", ""):
                 rest(_("Einmal ab- und wieder anmelden"), _("Dann sitzt die Leiste richtig und kann Claude Cowork starten" if leiste and claude else "Dann sitzt die Leiste richtig" if leiste else "Dann kann Claude Cowork starten"), "einschalten", lambda: self.starten("gnome-session-quit", "--logout"))
             if warnungen:
                 rest(_("Hinweise ansehen"), warnungen[0] + (" (" + _("und {} mehr").format(len(warnungen) - 1) + ")" if len(warnungen) > 1 else ""), "dokument",
                      lambda: self.starten("xdg-open", log_datei))
             if offen:
                 self.l_unten.append(gruppe(*offen, titel=_("Nur noch das")))
-            los = knopf(_("Wichtel öffnen"), lambda *_x: (self.starten("/usr/local/bin/systempflege-app"), self.close()))
+            los = knopf(_("Wichtel öffnen"), self.wichtel_oeffnen)
             los.set_css_classes(["pill", "suggested-action"])
             los.set_halign(MITTE)
             self.l_unten.append(los)
 
+        def wichtel_oeffnen(self, *_x):
+            """Ein Fenster, das noch von vor dem Update offen ist, zeigt die alte Fassung. Es geht vorher zu."""
+            subprocess.run(["pkill", "-u", str(os.getuid()), "-f", r"systempflege-app( --(seite|frag|hilfe|kontakt).*)?$"], check=False)
+            GLib.timeout_add(500, lambda: (self.starten("/usr/local/bin/systempflege-app"), self.close()) and False)
+
         def zeige_fehler(self, grund):
             self.leeren()
+            self.b_mitlesen.set_active(True)        # hier will man sehen, was zuletzt geschah
             self.l_titel.set_text(_("Das hat nicht geklappt"))
             self.l_titel.add_css_class("warnung")
             self.l_text.set_text(grund + "\n" + _("Derselbe Befehl im Terminal macht dort weiter, wo es aufgehört hat."))
@@ -1973,8 +2135,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
 
         def angenommen(self, *_x):
             zustimmung_merken()
-            if not nur_bedingungen:
-                aktivieren(self.get_application(), self)
+            aktivieren(self.get_application(), self)
             self.close()
 
     def aktivieren(a, vorher=None):
@@ -1982,7 +2143,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
         if maske_datei:
             (a.get_active_window() or Einrichtung(a)).present()
             return None
-        if nur_bedingungen or not zugestimmt():
+        if not zugestimmt():
             (a.get_active_window() or Zustimmung(a)).present()
             return None
         subprocess.Popen([str(HIER / "systempflege-app"), "--symbol"], start_new_session=True,
@@ -2000,8 +2161,8 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             f.hilfe("begruessung")
         return f
 
-    # Die Fenster vor der Einrichtung stehen jedes für sich. Sonst ginge der Aufruf an ein altes, das noch offen ist, und hier käme keine Antwort an
-    app = Adw.Application(application_id=EINRICHTUNG_ID, flags=Gio.ApplicationFlags.NON_UNIQUE) if maske_datei or nur_bedingungen else Adw.Application(application_id=APP_ID)
+    # Jede Einrichtung hat ihr eigenes Fenster. Sonst ginge der Aufruf an ein altes, das noch offen ist, und hier käme keine Antwort an
+    app = Adw.Application(application_id=EINRICHTUNG_ID, flags=Gio.ApplicationFlags.NON_UNIQUE) if maske_datei else Adw.Application(application_id=APP_ID)
     GLib.set_application_name("Wichtel")
     ende = Gio.SimpleAction.new("quit", None)
     ende.connect("activate", lambda *_x: app.quit())
@@ -2037,7 +2198,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
         app.activate_action("frag" if fragen else hilfe or "hilfe", None)
         return 0
     rc = app.run([sys.argv[0]])
-    return rc if not nur_bedingungen else 0 if zugestimmt() else NICHT_ZUGESTIMMT
+    return rc if not maske_datei or zugestimmt() and (weiter or Path(maske_datei).exists()) else OHNE_ANTWORT
 
 
 if __name__ == "__main__":
@@ -2048,10 +2209,8 @@ if __name__ == "__main__":
         sys.exit(fenster("allgemein", fragen=True))
     if art in (["--hilfe"], ["--kontakt"]):
         sys.exit(fenster("allgemein", hilfe="kontakt" if art == ["--kontakt"] else ""))
-    if art == ["--bedingungen"]:
-        sys.exit(fenster("", nur_bedingungen=True))
-    if len(art) == 4 and art[0] == "--einrichtung":
-        sys.exit(fenster("", *art[1:]))
+    if art[:1] == ["--einrichtung"] and (len(art) == 4 or len(art) == 5 and art[4] == "weiter"):
+        sys.exit(fenster("", *art[1:4], weiter=len(art) == 5))
     if art and not (len(art) == 2 and art[0] == "--seite" and art[1] in ("allgemein", "programme", "schutz", "sicherung")):
         sys.exit(__doc__)
     sys.exit(fenster(art[1] if art else "allgemein"))

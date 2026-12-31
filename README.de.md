@@ -21,7 +21,7 @@ Du brauchst Ubuntu 24.04 oder neuer. Öffne ein Terminal (Strg + Alt + T), füge
 bash <(wget -qO- https://raw.githubusercontent.com/FlorianBottermann-Noga/Wichtel/main/installieren.sh)
 ```
 
-Das Terminal fragt einmal nach deinem Passwort. Danach öffnet sich ein Fenster. Dort liest du die [Nutzungsbedingungen](hilfe/bedingungen.de.md) und die [Lizenz](hilfe/lizenz.md), stimmst zu und wählst aus, was Wichtel tun soll. Ohne deine Zustimmung geht es nicht weiter. Erst wenn du auf „Speichern und loslegen“ klickst, wird etwas umgestellt.
+Das Terminal fragt einmal nach deinem Passwort. Danach öffnet sich ein Fenster. Dort liest du die [Nutzungsbedingungen](hilfe/bedingungen.de.md) und die [Lizenz](hilfe/lizenz.md), stimmst zu und wählst aus, was Wichtel tun soll. Ohne deine Zustimmung geht es nicht weiter. Erst wenn du auf „Speichern und loslegen“ klickst, wird etwas umgestellt. Was gerade geschieht, siehst du im selben Fenster. Lass das Terminal so lange offen.
 
 Du willst vorher wissen, was passiert? Das steht in der Hilfe unter [Was Wichtel an Ubuntu ändert](hilfe/de.md#was-wichtel-an-ubuntu-ändert). Der ganze Code liegt hier offen.
 

@@ -6,6 +6,7 @@ BENUTZER="${BENUTZER:-}"
 export DEBIAN_FRONTEND=noninteractive
 export LC_ALL=C.UTF-8      # Programmausgaben werden ausgewertet, auf einem deutschen System wären sie übersetzt
 APT=(apt-get -y -q -o DPkg::Lock::Timeout=900 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 -o Acquire::Retries=2 -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold)
+[ -z "${APT_FORTSCHRITT:-}" ] || APT+=(-o "APT::Status-Fd=$APT_FORTSCHRITT")      # nur während der Einrichtung, siehe root-einrichtung.sh
 
 . "$(dirname "${BASH_SOURCE[0]}")/texte.sh"      # t, ok, warn, sag, schritt
 hat() { dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q 'install ok installed'; }      # hat <paket>

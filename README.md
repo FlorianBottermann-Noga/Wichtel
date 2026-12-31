@@ -21,7 +21,7 @@ You need Ubuntu 24.04 or newer. Open a terminal (Ctrl + Alt + T), paste this lin
 bash <(wget -qO- https://raw.githubusercontent.com/FlorianBottermann-Noga/Wichtel/main/installieren.sh)
 ```
 
-The terminal asks for your password once. Then a window opens. There you read the [terms of use](hilfe/bedingungen.en.md) and the [license](hilfe/lizenz.md), agree to them and choose what Wichtel should do. Without your consent it goes no further. Nothing is changed until you click “Save and start”.
+The terminal asks for your password once. Then a window opens. There you read the [terms of use](hilfe/bedingungen.en.md) and the [license](hilfe/lizenz.md), agree to them and choose what Wichtel should do. Without your consent it goes no further. Nothing is changed until you click “Save and start”. The same window shows what is happening. Keep the terminal open until it is done.
 
 You want to know beforehand what happens? Read [What Wichtel changes in Ubuntu](hilfe/en.md#what-wichtel-changes-in-ubuntu). All the code is open here.
 

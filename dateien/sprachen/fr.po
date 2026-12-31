@@ -30,16 +30,32 @@ msgid "Einrichtung von Wichtel"
 msgstr "Installation de Wichtel"
 
 #: einrichten.sh
-msgid "Bitte im Fenster den Bedingungen zustimmen."
-msgstr "Accepte les conditions dans la fenêtre."
+msgid "Einmal dein Passwort eingeben. Alles Weitere siehst du danach im Fenster:"
+msgstr "Entre ton mot de passe une fois. Ensuite, tout le reste se passe dans la fenêtre :"
 
 #: einrichten.sh
-msgid "Ohne deine Zustimmung geht es nicht. Es wurde nichts verändert."
-msgstr "Sans ton accord, ce n’est pas possible. Rien n’a été modifié."
+msgid "Einmal das sudo-Passwort eingeben, danach läuft alles von allein:"
+msgstr "Saisis une fois le mot de passe sudo. Ensuite, tout se fait tout seul :"
 
 #: einrichten.sh
-msgid "Das Fenster ließ sich nicht öffnen. Deshalb frage ich hier."
-msgstr "La fenêtre n’a pas pu s’ouvrir. C’est pourquoi je demande ici."
+msgid "Ohne Passwort geht es nicht."
+msgstr "Sans mot de passe, c’est impossible."
+
+#: einrichten.sh
+msgid "Bausteine für das Fenster"
+msgstr "Composants pour la fenêtre"
+
+#: einrichten.sh
+msgid "Alles Weitere siehst du im Fenster von Wichtel. Bitte lass dieses Terminal so lange offen."
+msgstr "Tout le reste se passe dans la fenêtre de Wichtel. Laisse ce terminal ouvert pendant ce temps."
+
+#: einrichten.sh
+msgid "Fenster vorher geschlossen. Es wurde nichts verändert."
+msgstr "La fenêtre a été fermée avant. Rien n’a été modifié."
+
+#: einrichten.sh
+msgid "Das Fenster ließ sich nicht öffnen."
+msgstr "La fenêtre n’a pas pu s’ouvrir."
 
 #: einrichten.sh
 #, c-format
@@ -61,32 +77,12 @@ msgid "Akzeptierst du die Lizenzbedingungen, also die GPL 3? Dann bitte „%s“
 msgstr "Acceptes-tu les conditions de la licence, donc la GPL 3 ? Alors tape « %s » :"
 
 #: einrichten.sh
-msgid "Einmal das sudo-Passwort eingeben, danach läuft alles von allein:"
-msgstr "Saisis une fois le mot de passe sudo. Ensuite, tout se fait tout seul :"
+msgid "Ohne deine Zustimmung geht es nicht. Es wurde nichts verändert."
+msgstr "Sans ton accord, ce n’est pas possible. Rien n’a été modifié."
 
 #: einrichten.sh
-msgid "Ohne Passwort geht es nicht."
-msgstr "Sans mot de passe, c’est impossible."
-
-#: einrichten.sh
-msgid "Kein Bildschirm erreichbar, deshalb ohne Auswahl: Es wird alles eingerichtet. Ändern lässt es sich später im Fenster."
-msgstr "Aucun écran disponible, donc pas de choix : tout sera installé. Tu pourras le changer plus tard dans la fenêtre."
-
-#: einrichten.sh
-msgid "Bausteine für das Auswahlfenster"
-msgstr "Éléments pour la fenêtre de sélection"
-
-#: einrichten.sh
-msgid "Das Auswahlfenster lässt sich nicht öffnen."
-msgstr "La fenêtre de sélection ne s’ouvre pas."
-
-#: einrichten.sh
-msgid "Bitte im Fenster auswählen, was eingerichtet werden soll."
-msgstr "Choisis dans la fenêtre ce qui doit être installé."
-
-#: einrichten.sh
-msgid "Fenster ohne Speichern geschlossen. Es wurde nichts verändert."
-msgstr "Fenêtre fermée sans enregistrer. Rien n’a été modifié."
+msgid "Ohne Fenster gibt es keine Auswahl: Es wird die Vorauswahl eingerichtet. Ändern lässt es sich später im Fenster."
+msgstr "Sans fenêtre, il n’y a pas de choix : la sélection par défaut est installée. Tu pourras la changer plus tard dans la fenêtre."
 
 #: einrichten.sh
 msgid "Systemprüfung (vorher)"
@@ -203,7 +199,7 @@ msgstr "Sauvegarde : tous les éléments sont déjà là."
 msgid "Datensicherung: wird ergänzt um %s"
 msgstr "Sauvegarde : ajout de %s"
 
-#: lib/root-einrichtung.sh
+#: lib/root-einrichtung.sh systempflege-app
 msgid "Systemupdate und benötigte Pakete"
 msgstr "Mise à jour du système et paquets nécessaires"
 
@@ -677,6 +673,10 @@ msgstr "demain à {}"
 msgid "am {} um {} Uhr"
 msgstr "le {} à {}"
 
+#: systempflege-app texte.sh
+msgid "Ubuntu lädt gerade selbst Updates. Ich warte, bis das fertig ist. Das kann einige Minuten dauern …"
+msgstr "Ubuntu installe ses propres mises à jour en ce moment. J’attends la fin. Cela peut prendre quelques minutes …"
+
 #: systempflege-app systempflege-helfer systempflege-status
 msgid "Maximale Leistung"
 msgstr "Performances maximales"
@@ -965,12 +965,12 @@ msgid "Entfernen"
 msgstr "Supprimer"
 
 #: systempflege-app
+msgid "Zustimmen und weiter"
+msgstr "Accepter et continuer"
+
+#: systempflege-app
 msgid "Speichern und loslegen"
 msgstr "Enregistrer et démarrer"
-
-#: systempflege-app texte.sh
-msgid "Ubuntu lädt gerade selbst Updates. Ich warte, bis das fertig ist. Das kann einige Minuten dauern …"
-msgstr "Ubuntu installe ses propres mises à jour en ce moment. J’attends la fin. Cela peut prendre quelques minutes …"
 
 #: systempflege-app
 msgid "Fertig"
@@ -991,6 +991,11 @@ msgstr "Cela n’a pas marché"
 #: systempflege-app
 msgid "Protokoll ansehen"
 msgstr "Voir le journal"
+
+#: systempflege-app
+#, python-brace-format
+msgid "Richtet {} ein"
+msgstr "Configuration de {}"
 
 #: systempflege-app systempflege-entfernen
 msgid "Nichts geändert."
@@ -1391,8 +1396,12 @@ msgid "Weiter"
 msgstr "Suivant"
 
 #: systempflege-app
-msgid "Zustimmen und weiter"
-msgstr "Accepter et continuer"
+msgid "Die Einrichtung läuft weiter"
+msgstr "L’installation continue"
+
+#: systempflege-app
+msgid "Lass das Terminal bitte offen, bis dort „Fertig“ steht."
+msgstr "Laisse le terminal ouvert jusqu’à ce qu’il affiche « Terminé »."
 
 #: systempflege-app
 msgid "Wichtel richtet alles ein"
@@ -1405,6 +1414,10 @@ msgstr "Ça commence tout de suite."
 #: systempflege-app
 msgid "Das dauert ein paar Minuten. Du kannst solange weiterarbeiten,\nnur das Terminal bitte offen lassen."
 msgstr "Cela prend quelques minutes. Tu peux continuer à travailler,\nlaisse seulement le terminal ouvert."
+
+#: systempflege-app
+msgid "Alles mitlesen"
+msgstr "Voir tous les détails"
 
 #: systempflege-app
 msgid "Ubuntu Pro"
@@ -1461,6 +1474,11 @@ msgstr "La même commande dans le terminal reprend là où elle s’est arrêté
 #: systempflege-app
 msgid "Ablehnen"
 msgstr "Refuser"
+
+#: systempflege-app
+#, python-brace-format
+msgid "Entpackt {}"
+msgstr "Décompression de {}"
 
 #: systempflege-app
 msgid "Bevor es losgeht"
@@ -1676,8 +1694,17 @@ msgid "Die Vorauswahl passt für die meisten. Später änderst du alles im Fenst
 msgstr "La présélection convient à la plupart. Tu pourras tout changer plus tard dans la fenêtre."
 
 #: systempflege-app
+msgid "Schon erledigt"
+msgstr "Déjà fait"
+
+#: systempflege-app
 msgid "Die Einrichtung wurde beendet, bevor sie fertig war."
 msgstr "L’installation a été fermée avant la fin."
+
+#: systempflege-app
+#, python-brace-format
+msgid "Entfernt {}"
+msgstr "Suppression de {}"
 
 #: systempflege-app
 #, python-brace-format
@@ -1947,6 +1974,24 @@ msgid "Einmal ab- und wieder anmelden, dann ist auch der Rest wieder wie vorher.
 msgstr "Ferme la session et rouvre-la une fois, le reste sera alors aussi comme avant."
 
 #: systempflege-app
+msgid "Weniger zeigen"
+msgstr "Voir moins"
+
+#: systempflege-app systempflege-sicherheit
+#, python-brace-format
+msgid "und {} mehr"
+msgstr "et {} de plus"
+
+#: systempflege-app
+#, python-brace-format
+msgid "{} geladen"
+msgstr "{} téléchargés"
+
+#: systempflege-app
+msgid "Liest, was es Neues gibt"
+msgstr "Recherche des nouveautés"
+
+#: systempflege-app
 msgid "Auf eigenes Risiko"
 msgstr "À tes propres risques"
 
@@ -2006,6 +2051,11 @@ msgstr "Tu pourras tout changer plus tard et me supprimer à tout moment."
 msgid "Ich sammle keine Daten über dich."
 msgstr "Je ne collecte aucune donnée sur toi."
 
+#: systempflege-app
+#, python-brace-format
+msgid "Lädt {} ({} von {})"
+msgstr "Téléchargement de {} ({} sur {})"
+
 #: systempflege-app systempflege-programme
 #, python-brace-format
 msgid "{} ließ sich nicht installieren"
@@ -2024,11 +2074,6 @@ msgstr "Tout est sauvegardé."
 #, python-brace-format
 msgid "Bitte prüfen: {}"
 msgstr "À vérifier : {}"
-
-#: systempflege-app systempflege-sicherheit
-#, python-brace-format
-msgid "und {} mehr"
-msgstr "et {} de plus"
 
 #: systempflege-autostart systempflege-verwalten
 #, c-format

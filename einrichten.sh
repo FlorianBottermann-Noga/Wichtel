@@ -11,33 +11,59 @@ HIER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BERICHTE="$HOME/.local/state/systempflege"; mkdir -p "$BERICHTE"; chmod 700 "$BERICHTE"
 MASKE="$BERICHTE/maske"; LOG="$BERICHTE/einrichtung.log"; ERGEBNIS="$BERICHTE/ergebnis"      # Ergebnis: für die Fortschrittsanzeige
 rm -f "$ERGEBNIS"
-exec > >(tee "$LOG") 2>&1
+exec 3>&1 > >(tee "$LOG") 2>&1
 python3 -B "$HIER/dateien/sprache.py" --merken 2>/dev/null      # die Sprache von Ubuntu, wenn keine andere gewählt ist
 . "$HIER/dateien/texte.sh"
-ende() { local grund; grund=$(t "$@"); echo; echo "=== $(t "Abgebrochen") ==="; echo "$grund"; echo "$grund" > "$ERGEBNIS"; exit 1; }
+ende() { local grund; grund=$(t "$@"); echo; echo "=== $(t "Abgebrochen") ==="; echo "  ! $grund"; echo "$grund" > "$ERGEBNIS"; exit 1; }
 [ "$(id -u)" -ne 0 ] || ende "Bitte ohne sudo starten: bash %s" "$0"
 grep -qi ubuntu /etc/os-release || ende "Diese Fassung ist für Ubuntu gedacht."
 
 echo "=== $(t "Einrichtung von Wichtel") $(date '+%F %T') ==="
 
-# ---------------------------------------------------------------- Erst die Bedingungen: ohne Zustimmung wird nichts eingerichtet
-bedingungen="$HIER/hilfe/bedingungen.$(python3 -B "$HIER/dateien/sprache.py").md"
+bildschirm() { [ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ]; }
+echo
+if bildschirm; then sag "Einmal dein Passwort eingeben. Alles Weitere siehst du danach im Fenster:"
+else sag "Einmal das sudo-Passwort eingeben, danach läuft alles von allein:"; fi
+sudo true || ende "Ohne Passwort geht es nicht."
+(while kill -0 $$ 2>/dev/null; do sudo -n true 2>/dev/null; sleep 50; done) >/dev/null 2>&1 &      # hält die Freigabe, bis das Skript fertig ist
+
+# ---------------------------------------------------------------- Das Fenster: Bedingungen, Auswahl vor dem ersten Lauf und Fortschritt
 stand=$(sed -n 's/^<!-- stand: \([0-9-]*\) -->$/\1/p' "$HIER/hilfe/bedingungen.de.md")
 zugestimmt() { [ -n "$stand" ] && grep -qs "^$stand " "$HOME/.config/systempflege/bedingungen"; }
-bildschirm() { [ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ]; }
-pkill -u "$(id -u)" -f 'systempflege-app --(einrichtung|bedingungen)' && sleep 0.5      # Fenster von einem abgebrochenen Versuch
 gtk_da() { python3 -c 'import gi; gi.require_version("Adw", "1"); from gi.repository import Adw' 2>/dev/null; }
-auswahl_kommt() { bildschirm && { [ ! -f "$HOME/.config/systempflege/auswahl.json" ] || [ "${1:-}" = --auswahl ]; }; }      # dort fragt das Fenster selbst danach
-if ! zugestimmt && ! auswahl_kommt "$@"; then
-  antwort=0
-  if bildschirm && gtk_da; then
-    echo; sag "Bitte im Fenster den Bedingungen zustimmen."
-    python3 -B "$HIER/dateien/systempflege-app" --bedingungen >"$BERICHTE/fenster.log" 2>&1; antwort=$?; texte_laden
-    [ "$antwort" -ne 3 ] || ende "Ohne deine Zustimmung geht es nicht. Es wurde nichts verändert."
-    zugestimmt || { echo; sag "Das Fenster ließ sich nicht öffnen. Deshalb frage ich hier."; tail -n 3 "$BERICHTE/fenster.log"; }
+neu=""; [ -f "$HOME/.config/systempflege/auswahl.json" ] && [ "${1:-}" != --auswahl ] || neu=ja
+[ -z "$neu" ] || rm -f "$MASKE"      # sonst bleibt sie liegen, bis ein Lauf gelungen ist: Nach einem Abbruch gelten die Antworten noch
+bereit() { zugestimmt && { [ -z "$neu" ] || [ -f "$MASKE" ]; }; }      # darauf wartet das Skript, vorher wird nichts eingerichtet
+fenster=""
+if bildschirm; then
+  pkill -u "$(id -u)" -f 'systempflege-app --einrichtung' && sleep 0.5      # von einem abgebrochenen Versuch
+  if ! gtk_da; then
+    schritt "Bausteine für das Fenster"
+    warte_auf_ubuntu sudo; sudo apt-get update -q || true
+    warte_auf_ubuntu sudo
+    sudo apt-get install -y -q -o DPkg::Lock::Timeout=600 python3-gi gir1.2-gtk-4.0 gir1.2-adw-1
   fi
+  mkdir -p "$HOME/.local/share/applications"        # nur fürs Zeichen im Dock, das Fenster löscht den Eintrag wieder
+  printf '[Desktop Entry]\nType=Application\nName=Wichtel\nIcon=%s\nExec=true\nNoDisplay=true\n' \
+    "$HIER/dateien/symbole/de.systempflege.Zeichen-symbolic.svg" > "$HOME/.local/share/applications/de.systempflege.Einrichtung.desktop"
+  weiter=(); [ -n "$neu" ] || weiter=(weiter)
+  setsid python3 "$HIER/dateien/systempflege-app" --einrichtung "$MASKE" "$LOG" $$ "${weiter[@]}" >"$BERICHTE/fenster.log" 2>&1 3>&- &
+  fenster=$!
+  echo; sag "Alles Weitere siehst du im Fenster von Wichtel. Bitte lass dieses Terminal so lange offen."
+  while ! bereit && kill -0 "$fenster" 2>/dev/null; do sleep 0.5; done
+  if bereit; then
+    texte_laden      # im Fenster lässt sich eine andere Sprache wählen
+    # Ab hier stehen die Einzelheiten im Fenster und im Protokoll, im Terminal nur noch die Schritte
+    exec > >(tee -p -a "$LOG" | grep --line-buffered -E '^(▶|▷|===|  [✓!] )' >&3) 2>&1
+  else
+    wait "$fenster"
+    [ $? -ne 3 ] || ende "Fenster vorher geschlossen. Es wurde nichts verändert."
+    fenster=""; echo; sag "Das Fenster ließ sich nicht öffnen."; tail -n 3 "$BERICHTE/fenster.log"
+  fi
+fi
+if [ -z "$fenster" ]; then
   if ! zugestimmt; then
-    echo; sed '/^<!--/d' "$bedingungen"; echo
+    echo; sed '/^<!--/d' "$HIER/hilfe/bedingungen.$(python3 -B "$HIER/dateien/sprache.py").md"; echo
     sag "Der ganze Text der Lizenz steht hier: %s" "$HIER/LICENSE"; echo
     ja=$(t "ja")
     for frage in "$(t "Stimmst du den Nutzungsbedingungen zu, auch dem Haftungsausschluss? Dann bitte „%s“ eintippen:" "$ja")" \
@@ -47,35 +73,7 @@ if ! zugestimmt && ! auswahl_kommt "$@"; then
     done
     mkdir -p "$HOME/.config/systempflege"; echo "$stand $(date -Iseconds)" > "$HOME/.config/systempflege/bedingungen"
   fi
-  zugestimmt || ende "Ohne deine Zustimmung geht es nicht. Es wurde nichts verändert."
-fi
-
-echo; sag "Einmal das sudo-Passwort eingeben, danach läuft alles von allein:"
-sudo true || ende "Ohne Passwort geht es nicht."
-(while kill -0 $$ 2>/dev/null; do sudo -n true 2>/dev/null; sleep 50; done) >/dev/null 2>&1 &      # hält die Freigabe, bis das Skript fertig ist
-
-# ---------------------------------------------------------------- Auswahl vor dem ersten Lauf
-if [ ! -f "$HOME/.config/systempflege/auswahl.json" ] || [ "${1:-}" = --auswahl ]; then
-  rm -f "$MASKE"      # sonst bleibt sie liegen, bis ein Lauf gelungen ist: Nach einem Abbruch gelten die Antworten noch
-  if ! bildschirm; then
-    echo; sag "Kein Bildschirm erreichbar, deshalb ohne Auswahl: Es wird alles eingerichtet. Ändern lässt es sich später im Fenster."
-  else
-    if ! gtk_da; then
-      schritt "Bausteine für das Auswahlfenster"
-      warte_auf_ubuntu sudo; sudo apt-get update -qq || true
-      warte_auf_ubuntu sudo
-      sudo apt-get install -y -qq -o DPkg::Lock::Timeout=600 python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 || ende "Das Auswahlfenster lässt sich nicht öffnen."
-    fi
-    echo; sag "Bitte im Fenster auswählen, was eingerichtet werden soll."
-    mkdir -p "$HOME/.local/share/applications"        # nur fürs Zeichen im Dock, das Fenster löscht den Eintrag wieder
-    printf '[Desktop Entry]\nType=Application\nName=Wichtel\nIcon=%s\nExec=true\nNoDisplay=true\n' \
-      "$HIER/dateien/symbole/de.systempflege.Zeichen-symbolic.svg" > "$HOME/.local/share/applications/de.systempflege.Einrichtung.desktop"
-    setsid python3 "$HIER/dateien/systempflege-app" --einrichtung "$MASKE" "$LOG" $$ >"$BERICHTE/fenster.log" 2>&1 &
-    fenster=$!
-    while [ ! -f "$MASKE" ] && kill -0 "$fenster" 2>/dev/null; do sleep 0.5; done
-    [ -f "$MASKE" ] && zugestimmt || ende "Fenster ohne Speichern geschlossen. Es wurde nichts verändert."
-    texte_laden      # im Fenster lässt sich eine andere Sprache wählen
-  fi
+  [ -z "$neu" ] || { echo; sag "Ohne Fenster gibt es keine Auswahl: Es wird die Vorauswahl eingerichtet. Ändern lässt es sich später im Fenster."; }
 fi
 gewaehlt() { sed -n "s/^$1=//p" "$MASKE" 2>/dev/null; }      # Antworten aus der Maske, leer ohne Maske
 

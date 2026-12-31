@@ -13,6 +13,9 @@ for a in "${@:4}"; do case "$a" in
   UPDATES=*) UPDATES_NEU="${a#*=}" ;; NEUSTART=*) NEUSTART="${a#*=}" ;;
   SPERRE=ja|SPERRE=nein) SPERRE_NEU="${a#*=}" ;; DRUCKER=ja|DRUCKER=nein) DRUCKER_NEU="${a#*=}" ;; SCHLANK=ja|SCHLANK=nein) SCHLANK_NEU="${a#*=}" ;;
   VIRENSCAN=taeglich|VIRENSCAN=woechentlich|VIRENSCAN=monatlich|VIRENSCAN=nie) VIRENSCAN_NEU="${a#*=}" ;; esac; done
+# apt sagt hier laufend, wie weit es ist. Das Fenster der Einrichtung liest mit
+aufraeumen() { rm -rf /run/systempflege; }; trap aufraeumen EXIT
+mkdir -p /run/systempflege && exec 4>/run/systempflege/fortschritt && export APT_FORTSCHRITT=4
 b="$BENUTZER"; . "$HIER/dateien/gemeinsam.sh"; BENUTZER="$b"; texte_laden "$BENUTZER"
 [ "$(id -u)" -eq 0 ] || { sag "Muss als root laufen."; exit 1; }
 VERWALTEN=/usr/local/sbin/systempflege-verwalten
@@ -116,7 +119,7 @@ done
 # Hat sich seit der letzten Prüfung etwas eingenistet? Erst melden, denn danach gilt der neue Bestand als bekannt
 [ -x /usr/local/bin/systempflege-sicherheit ] && [ -f /var/lib/systempflege/waechter.json ] && /usr/local/bin/systempflege-sicherheit --pruefen
 if systemctl is-active -q systempflege-sicherheit.timer; then      # sonst meldet der Wächter mitten im Umbau, was Wichtel selbst ändert
-  systemctl stop systempflege-sicherheit.timer; trap 'systemctl start systempflege-sicherheit.timer' EXIT
+  systemctl stop systempflege-sicherheit.timer; trap 'systemctl start systempflege-sicherheit.timer; aufraeumen' EXIT
 fi
 if [ -f /usr/local/share/systempflege/version ] && [ ! -f /var/lib/systempflege/abgeschaltet ]; then      # Vorabfassungen haben das noch nicht festgehalten
   for u in NetworkManager-wait-online.service man-db.timer motd-news.timer update-notifier-{download,motd}.timer gnome-remote-desktop.service cups-browsed.service cups.service \
