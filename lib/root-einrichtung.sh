@@ -24,14 +24,20 @@ if [ "$ID" = ubuntu ] && dpkg --compare-versions "${VERSION_ID:-0}" lt 24.04; th
 fi
 echo "${PRETTY_NAME:-$ID} · $(hostname) · ${DESKTOP:-?}"
 
-apt_listen() { # Paketlisten laden; auf einem frischen Ubuntu holt das System sie oft gerade selbst – dann warten
-  warte_auf_ubuntu
-  local i; for i in $(seq 1 40); do "${APT[@]}" update >/dev/null 2>&1 && return 0; sleep 10; [ "$i" -ge 3 ] && ! fuser /var/lib/apt/lists/lock >/dev/null 2>&1 && return 1; done; return 1
+apt_listen() { # Paketlisten laden. Die Ausgabe bleibt sichtbar, sonst sähe eine langsame Verbindung nach Stillstand aus
+  local i; warte_auf_ubuntu
+  [ -z "$(find /var/lib/apt/periodic/update-success-stamp -mmin -30 2>/dev/null)" ] || return 0      # eben erst geladen, zum Beispiel von installieren.sh
+  for i in 1 2 3; do
+    timeout -k 10 300 "${APT[@]}" update && return 0
+    [ "$i" -ne 1 ] || APT+=(-o Acquire::ForceIPv4=true)      # möglicher Grund: Der Router bietet IPv6 an, aber es kommt nichts durch
+    sleep 5; warte_auf_ubuntu
+  done
+  return 1
 }
 # Ein frisches Ubuntu bringt curl nicht mit – ohne curl ließen sich die Schlüssel der Hersteller nicht holen
 if ! command -v curl >/dev/null || ! command -v gpg >/dev/null; then
   schritt "Grundwerkzeuge"
-  apt_listen; "${APT[@]}" install curl gnupg >/dev/null || { sag "curl/gnupg ließen sich nicht installieren. Bitte die Internetverbindung prüfen."; exit 2; }
+  apt_listen; "${APT[@]}" install curl gnupg || { sag "curl/gnupg ließen sich nicht installieren. Bitte die Internetverbindung prüfen."; exit 2; }
   ok "curl und gnupg installiert."
 fi
 
