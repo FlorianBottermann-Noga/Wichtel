@@ -17,7 +17,7 @@ sag() { # sag <deutsch> <englisch> <spanisch> <französisch> [wert]
 
 warte_auf_ubuntu() { # Ein frisches Ubuntu holt oft gerade selbst Updates. So lange lässt sich nichts installieren, und ohne Meldung sähe es nach Stillstand aus
   local i; for i in $(seq 1 400); do
-    sudo fuser /var/lib/dpkg/lock-frontend /var/lib/apt/lists/lock >/dev/null 2>&1 || return 0
+    sudo timeout 10 fuser /var/lib/dpkg/lock-frontend /var/lib/apt/lists/lock >/dev/null 2>&1 || return 0
     [ "$i" -ne 1 ] || sag "  Ubuntu lädt gerade selbst Updates. Ich warte, bis das fertig ist. Das kann einige Minuten dauern …" \
       "  Ubuntu is installing updates itself right now. I am waiting until it is done. This can take a few minutes …" \
       "  Ubuntu está instalando actualizaciones por su cuenta. Espero a que termine. Puede tardar unos minutos …" \
@@ -36,9 +36,10 @@ haupt() { # als Funktion, damit nichts halb Geladenes ausgeführt wird, falls di
       "▶ Se instala git. Para eso hace falta tu contraseña una vez:" "▶ Installation de git. Ton mot de passe est nécessaire une fois :"
     sudo true || { sag "Ohne Passwort geht es nicht." "It does not work without the password." "Sin la contraseña no es posible." "Sans mot de passe, ce n’est pas possible."; return 1; }
     sag "  Danke. git wird geladen …" "  Thank you. Downloading git …" "  Gracias. Descargando git …" "  Merci. Téléchargement de git …"
-    warte_auf_ubuntu; sudo apt-get update -qq || true
+    # Hier bleibt alles sichtbar: Hängt die Verbindung zu Ubuntus Servern, sieht man, woran
+    warte_auf_ubuntu; sudo apt-get update -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 -o Acquire::Retries=1 || true
     warte_auf_ubuntu
-    sudo apt-get install -y -qq -o DPkg::Lock::Timeout=600 git || { sag "git ließ sich nicht installieren." "Could not install git." "No se pudo instalar git." "Impossible d’installer git."; return 1; }
+    sudo apt-get install -y -o DPkg::Lock::Timeout=600 git || { sag "git ließ sich nicht installieren." "Could not install git." "No se pudo instalar git." "Impossible d’installer git."; return 1; }
   fi
   GIT_TERMINAL_PROMPT=0 git ls-remote -q --exit-code "$REPO" HEAD >/dev/null 2>&1 || { sag "GitHub ist gerade nicht erreichbar. Bitte später noch einmal versuchen." "GitHub cannot be reached right now. Please try again later." \
     "GitHub no responde en este momento. Inténtalo más tarde." "GitHub est injoignable pour le moment. Réessaie plus tard."; return 1; }
