@@ -61,7 +61,7 @@ snap_installieren() { # snap_installieren <merkname> <snap> [option …] – mer
   snap list | awk 'NR>1{print $1}' | grep -vxF "${vorher:--}" > "$PAKETE/$1"
 }
 snap_ruhig() { # Snap lehnt ab, solange es am selben Programm noch etwas tut, zum Beispiel gerade den Dienst anhält
-  local i; for i in {1..60}; do snap changes "$1" 2>/dev/null | grep -qE ' (Do|Doing|Undoing|Wait) ' || return 0; sleep 2; done
+  for _ in {1..60}; do snap changes "$1" 2>/dev/null | grep -qE ' (Do|Doing|Undoing|Wait) ' || return 0; sleep 2; done
 }
 snap_entfernen() { # snap_entfernen <merkname> <snap>
   local s; snap_ruhig "$2"; snap remove --purge "$2" || return 1
