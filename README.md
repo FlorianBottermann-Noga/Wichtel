@@ -48,6 +48,10 @@ He asks before anything changes. He cannot delete, install, pay, send messages o
 
 With one tick you add Gemma 4, a language model that runs entirely on your computer. With it, Wichtel also understands complicated sentences and reads invoices, contracts and letters. `scan_0042.pdf` turns into the suggestion `2026-03-14 Sample City Power Invoice 84.81 EUR.pdf` in the right folder. Nothing is filed until you agree.
 
+It has its own window for questions of all kinds. It looks up facts on Wikipedia if you allow it, and names the source. Wichtel does sums and counts days himself, and it also reads PDF, Word files and photos. Your conversations stay on the computer.
+
+![A conversation with the local AI: a fact with its source, a question about days and a short letter](bilder/en/gespraech.png)
+
 A second tick adds OpenCode, an open-source coding assistant with its own window. It only uses this model, so your code stays on the computer. That is good enough for small tasks.
 
 ![Suggestions for names and folders, with ticks to confirm](bilder/en/belege.png)

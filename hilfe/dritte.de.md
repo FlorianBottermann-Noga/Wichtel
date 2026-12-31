@@ -25,6 +25,7 @@ Wichtel bringt fast nur eigenen Code mit. Alles andere holt er auf deinem Rechne
 - **Gemma 4** von Google (Apache 2.0) im Snap „gemma4“ von Ubuntu
 - **OpenCode** von Anomaly (MIT) im Snap „opencode“ von Ubuntu
 - **Meta Muse, Google Gemini, GitHub, Google Drive und WhatsApp Web:** Wichtel öffnet nur die Seiten der Anbieter, es gelten deren Bedingungen. Ihre Symbole lädt er beim Einrichten von dort, sie liegen nicht in diesem Repository.
+- **Wikipedia:** Erlaubst du der lokalen KI das Nachschlagen, liest sie Artikel von dort. Die Texte stehen unter CC BY-SA 4.0, der Artikel ist unter jeder Antwort verlinkt.
 
 ## Im Repository, aber unter anderer Lizenz
 

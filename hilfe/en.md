@@ -13,7 +13,7 @@ Wichtel is a little helper for your Ubuntu computer. You tell him once what he s
 - **Manage apps:** A tick installs an app, removing the tick deletes it completely.
 - **Help:** You press Super + W and write what you want. Wichtel does it or shows you the way.
 
-Wichtel has no account and no server of his own. He needs the internet only for updates, apps and your backup. Everything he changes in Ubuntu is undone when you remove him.
+Wichtel has no account and no server of his own. He needs the internet only for updates, apps and your backup, and to look things up if you allow it. Everything he changes in Ubuntu is undone when you remove him.
 
 Wichtel is free of charge and open source. He was developed by Florian Bottermann-Noga.
 
@@ -207,12 +207,21 @@ Alias is a browser for ChatGPT, Claude, Gemini and other AI services. It replace
 ## Local AI
 <!-- prozessor -->
 
-This is Gemma 4 by Google as a ready-made package from Ubuntu. It runs entirely on your computer. Your questions do not go to the internet.
+This is Gemma 4 by Google as a ready-made package from Ubuntu. It runs entirely on your computer, and your conversations stay there. Click “Local AI” in the app menu and start typing.
 
-- **What you need:** at least 8 GB of memory, better 16, and 15 GB of free disk space. The download is about 7 GB.
-- **Speed:** Without a strong graphics card it writes slowly. It gets faster if you turn off “Thinking on” in the chat.
+- **Looking things up:** It checks facts on Wikipedia if you allow it. It asks you the first time. Only the search term is sent. You can turn this on and off at the top right at any time.
+- **Web pages:** Put an address in your question and it reads that page.
+- **Files:** With the paper clip you attach PDF, Word, LibreOffice, text or photos. After that it looks nothing up in this conversation, so that nothing from your file reaches the internet.
+- **Sums and counting days:** Wichtel does this himself, because language models are bad at it.
+- **Puzzles:** For hard questions it thinks first. That can take a few minutes. With “Thorough” it always does so.
+- **Earlier conversations:** You find the last 50 at the top left behind the clock. You can delete them there too.
+- **What it does not know:** weather, news and opening hours. For these you get a button that searches in the browser.
+
+And this is good to know:
+
+- **What you need:** at least 8 GB of memory, better 16, and 15 GB of free disk space. The download is about 7 GB, on computers with Intel once about 5 GB more.
+- **Speed:** It depends on the computer. Without a strong graphics card an answer usually takes from a few seconds to half a minute.
 - **Only when needed:** It starts with its window and stops when nobody needs it any more. With “Always keep ready” it runs all the time and uses about 5 GB of memory.
-- **Language:** The labels on the chat page are English. You get answers in the language you write in.
 
 An AI can be wrong. Double-check important answers.
 
@@ -224,7 +233,7 @@ OpenCode is an open-source coding assistant. It reads your project, changes file
 2. Click “New session” and write what you want. For example: “The tests fail. Find the bug and fix it.”
 3. OpenCode asks before every change and every command. Read what it wants to do, then click “Allow once”.
 
-- **What you need:** 16 GB of memory. If the local AI is already there, only OpenCode is added. On Intel computers, Wichtel switches it over and downloads about 5 GB more, once.
+- **What you need:** 16 GB of memory. If the local AI is already there, only OpenCode is added.
 - **What it is good for:** small, clearly described tasks, explanations and tests. The model is too small for big rebuilds.
 - **Speed:** Without a strong graphics card, even a small fix takes a few minutes.
 - **Only with its window:** When you close it, the AI behind it stops as well.
@@ -347,6 +356,7 @@ He only connects to the outside for this:
 - **Virus database** of ClamAV
 - **GitHub**, once a week, to look for a new version, and for Alias if you install it
 - **Google Drive**, if you back up there
+- **Wikipedia and pages whose address you type**, if you allow the local AI to look things up
 - **Icons of the web apps**, once during setup, from Google and the providers
 
 For Claude, ChatGPT, Gemini, Muse, Drive and WhatsApp the rules of the providers apply.

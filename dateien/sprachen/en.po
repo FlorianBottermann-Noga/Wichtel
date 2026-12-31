@@ -525,13 +525,13 @@ msgstr "AI assistant by Google, runs in Google Chrome"
 msgid "Das Programm, die Anmeldung und alle lokalen Dateien werden gelöscht. Was in deinem Google-Konto liegt, bleibt."
 msgstr "The app, the login and all local files will be deleted. Whatever is in your Google account stays."
 
-#: programme.json systempflege-programme
+#: programme.json systempflege-app systempflege-programme
 msgid "Lokale KI"
 msgstr "Local AI"
 
 #: programme.json
-msgid "Gemma 4 von Google, bleibt ganz auf diesem Rechner, lädt rund 7 GB"
-msgstr "Gemma 4 by Google, stays entirely on this computer, downloads about 7 GB"
+msgid "Beantwortet Fragen und liest Dateien, mit Gemma 4 auf diesem Rechner, lädt rund 7 GB"
+msgstr "Answers questions and reads files, with Gemma 4 on this computer, downloads about 7 GB"
 
 #: programme.json
 msgid "Das Programm, das Sprachmodell und alle Gespräche mit der lokalen KI werden gelöscht. Sie liegen nur auf diesem Rechner und sind danach weg. Bereits abgelegte Belege bleiben."
@@ -902,7 +902,7 @@ msgstr "Cancel"
 msgid "Übernehmen"
 msgstr "Apply"
 
-#: systempflege-app
+#: systempflege-app systempflege-gespraech
 msgid "Ich denke nach …"
 msgstr "I’m thinking …"
 
@@ -931,6 +931,14 @@ msgstr "File {} documents"
 #: systempflege-app
 msgid "Etwa eine halbe Minute pro Datei, auch bei geschlossenem Fenster."
 msgstr "About half a minute per file, even with the window closed."
+
+#: systempflege-app
+msgid "Löschen"
+msgstr "Delete"
+
+#: systempflege-app
+msgid "Ich höre auf …"
+msgstr "Stopping …"
 
 #: systempflege-app
 msgid "Nutzungsbedingungen"
@@ -1319,6 +1327,102 @@ msgid "Die Datei liegt nicht mehr dort."
 msgstr "The file is no longer there."
 
 #: systempflege-app
+msgid "Neues Gespräch"
+msgstr "New conversation"
+
+#: systempflege-app
+msgid "Frühere Gespräche"
+msgstr "Earlier conversations"
+
+#: systempflege-app
+msgid "Das Sprachmodell wird geladen. Du kannst schon schreiben."
+msgstr "The language model is loading. You can already start typing."
+
+#: systempflege-app
+msgid "Einen Text schreiben"
+msgstr "Write a text"
+
+#: systempflege-app
+msgid "Schreib eine freundliche Absage für eine Einladung zum Geburtstag."
+msgstr "Write a friendly note declining a birthday invitation."
+
+#: systempflege-app
+msgid "Etwas nachschlagen"
+msgstr "Look something up"
+
+#: systempflege-app
+msgid "Wie hoch ist der Eiffelturm, und wer hat ihn gebaut?"
+msgstr "How tall is the Eiffel Tower, and who built it?"
+
+#: systempflege-app
+msgid "Rechnen und Tage zählen"
+msgstr "Do sums and count days"
+
+#: systempflege-app
+msgid "Wie viele Tage sind es noch bis zum 1. Mai?"
+msgstr "How many days is it until 1 May?"
+
+#: systempflege-app
+msgid "Deine Frage"
+msgstr "Your question"
+
+#: systempflege-app
+msgid "Frag mich etwas …"
+msgstr "Ask me something …"
+
+#: systempflege-app
+msgid "Datei anhängen"
+msgstr "Attach a file"
+
+#: systempflege-app
+msgid "Immer erst nachdenken. Dauert länger, ist bei schweren Fragen aber besser."
+msgstr "Always think first. Takes longer, but is better for hard questions."
+
+#: systempflege-app
+msgid "Senden"
+msgstr "Send"
+
+#: systempflege-app
+msgid "Im Internet nachschlagen"
+msgstr "Look things up online"
+
+#: systempflege-app
+msgid "Bei Wikipedia und auf Seiten, deren Adresse du schreibst. Übertragen wird nur der Suchbegriff oder die Adresse. Mit einer Datei im Gespräch schlage ich nichts nach."
+msgstr "On Wikipedia and on pages whose address you type. Only the search term or the address is sent. With a file in the conversation I do not look anything up."
+
+#: systempflege-app
+msgid "Sprachmodell"
+msgstr "Language model"
+
+#: systempflege-app
+msgid "Alle Gespräche löschen?"
+msgstr "Delete all conversations?"
+
+#: systempflege-app
+msgid "Sie liegen nur auf diesem Rechner und sind danach weg."
+msgstr "They exist only on this computer and will then be gone."
+
+#: systempflege-app
+msgid "Kopieren"
+msgstr "Copy"
+
+#: systempflege-app
+msgid "PDF, Word, Text und Fotos"
+msgstr "PDF, Word, text and photos"
+
+#: systempflege-app
+msgid "Anhalten"
+msgstr "Stop"
+
+#: systempflege-app
+msgid "Fasse das kurz zusammen."
+msgstr "Give me a short summary of this."
+
+#: systempflege-app
+msgid "Erlauben"
+msgstr "Allow"
+
+#: systempflege-app
 msgid "Los geht’s"
 msgstr "Let’s go"
 
@@ -1373,10 +1477,6 @@ msgstr "No e-mail app set up"
 #: systempflege-app
 msgid "Zurück"
 msgstr "Back"
-
-#: systempflege-app
-msgid "Kopieren"
-msgstr "Copy"
 
 #: systempflege-app
 msgid "In Gmail öffnen"
@@ -1637,6 +1737,30 @@ msgid "Der Vorschlag verschwindet, die Datei bleibt, wo sie ist"
 msgstr "The suggestion disappears, the file stays where it is"
 
 #: systempflege-app
+msgid "Noch keine. Hier stehen deine Gespräche, gespeichert nur auf diesem Rechner."
+msgstr "None yet. Your conversations appear here, saved only on this computer."
+
+#: systempflege-app
+msgid "Alle löschen"
+msgstr "Delete all"
+
+#: systempflege-app systempflege-programme
+msgid "Die lokale KI antwortet nicht. Mehr dazu im Terminal: snap logs gemma4"
+msgstr "The local AI is not answering. More in the terminal: snap logs gemma4"
+
+#: systempflege-app
+msgid "Doch nicht"
+msgstr "Remove"
+
+#: systempflege-app
+msgid "Das Sprachmodell wird geladen …"
+msgstr "The language model is loading …"
+
+#: systempflege-app
+msgid "Darf ich im Internet nachschlagen?"
+msgstr "May I look this up online?"
+
+#: systempflege-app
 msgid "Du findest mich rechts in der Leiste."
 msgstr "You will find me on the right side of the panel."
 
@@ -1825,6 +1949,36 @@ msgid "{} ablegen"
 msgstr "File {}"
 
 #: systempflege-app
+msgid "Eine Datei lesen"
+msgstr "Read a file"
+
+#: systempflege-app
+msgid "PDF, Word, Text oder Foto. Sie bleibt auf diesem Rechner."
+msgstr "PDF, Word, text or photo. It stays on this computer."
+
+#: systempflege-app
+msgid "Was möchtest du wissen?"
+msgstr "What would you like to know?"
+
+#: systempflege-app
+msgid "Ich denke auf deinem Rechner. Dein Gespräch bleibt hier."
+msgstr "I think on your computer. Your conversation stays here."
+
+#: systempflege-app
+#, python-brace-format
+msgid "Nachgeschlagen: {}"
+msgstr "Looked up: {}"
+
+#: systempflege-app
+#, python-brace-format
+msgid "Nachgedacht: {} Sekunden"
+msgstr "Thought for {} seconds"
+
+#: systempflege-app
+msgid "Was soll ich lesen?"
+msgstr "What should I read?"
+
+#: systempflege-app
 msgid "Wichtel entfernen"
 msgstr "Remove Wichtel"
 
@@ -1917,6 +2071,14 @@ msgid "In „{}“ liegt der Sicherungsordner selbst."
 msgstr "“{}” contains the backup folder itself."
 
 #: systempflege-app
+msgid "Im Gespräch fragen"
+msgstr "Ask in a conversation"
+
+#: systempflege-app
+msgid "Die lokale KI beantwortet auch Fragen, die nichts mit dem Rechner zu tun haben."
+msgstr "The local AI also answers questions that have nothing to do with the computer."
+
+#: systempflege-app
 #, python-brace-format
 msgid "Energiemodus „{}“ ist eingeschaltet, nur der Prozessor kennt ihn nicht."
 msgstr "Energy mode “{}” is on, only the processor does not know it."
@@ -1975,6 +2137,22 @@ msgstr "Which folder should the AI read?"
 #: systempflege-app
 msgid "Wohin mit den Belegen?"
 msgstr "Where should the paperwork go?"
+
+#: systempflege-app
+msgid "Gründlich"
+msgstr "Thorough"
+
+#: systempflege-app
+msgid "Die lokale KI kann sich irren. Prüfe, was wichtig ist."
+msgstr "The local AI can be wrong. Check what matters."
+
+#: systempflege-app systempflege-gespraech
+msgid "Im Browser suchen"
+msgstr "Search in the browser"
+
+#: systempflege-app
+msgid "Ich überlege …"
+msgstr "Let me think …"
 
 #: systempflege-app
 #, python-brace-format
@@ -2043,6 +2221,21 @@ msgstr "You may use, change and share Wichtel free of charge. When you share him
 #, python-brace-format
 msgid "{}, {}, bisher {}"
 msgstr "{}, {}, was {}"
+
+#: systempflege-app
+#, python-brace-format
+msgid "„{}“ ist lang. Ich lese den Anfang und das Ende."
+msgstr "“{}” is long. I will read the beginning and the end."
+
+#: systempflege-app
+#, python-brace-format
+msgid "Ich denke gründlich nach, seit {} Sekunden …"
+msgstr "Thinking carefully, {} seconds so far …"
+
+#: systempflege-app
+#, python-brace-format
+msgid "Bei Wikipedia und auf Seiten, deren Adresse du schreibst. Übertragen wird nur der Suchbegriff oder die Adresse, jetzt „{}“. Das Gespräch bleibt auf diesem Rechner. Ändern kannst du das jederzeit oben rechts."
+msgstr "On Wikipedia and on pages whose address you type. Only the search term or the address is sent, now “{}”. The conversation stays on this computer. You can change this at any time at the top right."
 
 #: systempflege-app
 #, python-brace-format
@@ -2332,6 +2525,39 @@ msgstr "Session settings reset."
 msgid "Wichtel ist weg. Danke, dass er bei dir wohnen durfte."
 msgstr "Wichtel is gone. Thank you for letting him live with you."
 
+#: systempflege-gespraech systempflege-helfer
+msgid "Die lokale KI ist nicht erreichbar."
+msgstr "The local AI cannot be reached."
+
+#: systempflege-gespraech
+msgid "Diese Art von Datei kann ich nicht lesen. Es gehen PDF, Word, LibreOffice, Text und Fotos."
+msgstr "I cannot read this kind of file. PDF, Word, LibreOffice, text and photos work."
+
+#: systempflege-gespraech
+msgid "In der Datei steht nichts, was ich lesen kann."
+msgstr "There is nothing in this file that I can read."
+
+#: systempflege-gespraech
+msgid "Die Datei lässt sich nicht lesen."
+msgstr "The file cannot be read."
+
+#: systempflege-gespraech systempflege-helfer
+msgid "Die lokale KI hat nicht geantwortet."
+msgstr "The local AI did not answer."
+
+#: systempflege-gespraech
+msgid "Darauf kam keine Antwort. Frag es bitte noch einmal anders."
+msgstr "There was no answer to that. Please ask it again in a different way."
+
+#: systempflege-gespraech
+msgid "Ich lese die Seite …"
+msgstr "Reading the page …"
+
+#: systempflege-gespraech
+#, python-brace-format
+msgid "Ich schlage nach: {}"
+msgstr "Looking up: {}"
+
 #: systempflege-helfer
 msgid "Das habe ich nicht verstanden. Versuch es zum Beispiel mit „Akku schonen“, „wo ist der Mietvertrag“ oder „erinner mich in 20 Minuten“."
 msgstr "I did not understand that. Try for example “save battery”, “where is my lease” or “remind me in 20 minutes”."
@@ -2463,10 +2689,6 @@ msgstr "Turn the sound off"
 #: systempflege-helfer
 msgid "Ton einschalten"
 msgstr "Turn the sound on"
-
-#: systempflege-helfer
-msgid "Die lokale KI ist nicht erreichbar."
-msgstr "The local AI cannot be reached."
 
 #: systempflege-helfer
 msgid "Für die lokale KI ist gerade zu wenig Arbeitsspeicher frei. Schließ ein paar Programme oder sag es einfacher."
@@ -2699,10 +2921,6 @@ msgid "Dateien mit „{}“ suchen"
 msgstr "Search for files with “{}”"
 
 #: systempflege-helfer
-msgid "Die lokale KI hat nicht geantwortet."
-msgstr "The local AI did not answer."
-
-#: systempflege-helfer
 #, python-brace-format
 msgid "{} ließ sich nicht starten."
 msgstr "{} could not be started."
@@ -2743,10 +2961,6 @@ msgstr "{} needs at least {} GB of memory, this computer has {} GB."
 #, python-brace-format
 msgid "{} braucht {} GB freien Speicherplatz, hier sind {} GB frei."
 msgstr "{} needs {} GB of free disk space, here {} GB are free."
-
-#: systempflege-programme
-msgid "Die lokale KI antwortet nicht. Mehr dazu im Terminal: snap logs gemma4"
-msgstr "The local AI is not answering. More in the terminal: snap logs gemma4"
 
 #: systempflege-programme
 #, python-brace-format
@@ -3444,6 +3658,10 @@ msgid "Die lokale KI ließ sich nicht installieren."
 msgstr "The local AI could not be installed."
 
 #: systempflege-verwalten
+msgid "Die Umstellung hat nicht geklappt. Die lokale KI läuft trotzdem, macht aber mehr Fehler."
+msgstr "The switch did not work. The local AI runs anyway, but makes more mistakes."
+
+#: systempflege-verwalten
 msgid "Ohne poppler-utils kann die lokale KI keine PDF-Dateien lesen."
 msgstr "Without poppler-utils the local AI cannot read PDF files."
 
@@ -3465,8 +3683,8 @@ msgid "Die lokale KI ist nicht installiert."
 msgstr "The local AI is not installed."
 
 #: systempflege-verwalten
-msgid "Die lokale KI wird fürs Programmieren umgestellt, das lädt noch einmal rund 5 GB …"
-msgstr "Switching the local AI over for coding, this downloads about 5 GB more …"
+msgid "Die lokale KI wird auf die bessere Fassung für diesen Rechner umgestellt, das lädt einmal rund 5 GB …"
+msgstr "Switching the local AI to the better version for this computer, this downloads about 5 GB once …"
 
 #: systempflege-verwalten
 msgid "OpenCode ließ sich nicht installieren."

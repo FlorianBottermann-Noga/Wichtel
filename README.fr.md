@@ -48,6 +48,10 @@ Avant de changer quelque chose, il demande. Par ce moyen, il ne peut pas supprim
 
 Avec une coche, tu ajoutes Gemma 4, un modèle de langage qui tourne entièrement sur ton ordinateur. Wichtel comprend alors aussi les phrases compliquées et lit les factures, contrats et lettres. `scan_0042.pdf` devient la proposition `2026-03-14 Eaux de Villemodèle Facture 84,81 EUR.pdf` dans le bon dossier. Rien n’est classé sans ton accord.
 
+Elle a sa propre fenêtre pour toutes sortes de questions. Elle vérifie les faits sur Wikipédia si tu l’autorises et cite la source. Wichtel fait lui-même les calculs et compte les jours, et l’IA lit aussi les PDF, les fichiers Word et les photos. Tes conversations restent sur l’ordinateur.
+
+![Une conversation avec l’IA locale : un fait avec sa source, une question sur des jours et une courte lettre](bilder/fr/gespraech.png)
+
 Une deuxième coche ajoute OpenCode, un assistant de programmation open source avec sa propre fenêtre. Il n’utilise que ce modèle, ton code reste donc sur l’ordinateur. Pour de petites tâches, cela suffit.
 
 ![Propositions de noms et de dossiers, avec des coches pour confirmer](bilder/fr/belege.png)

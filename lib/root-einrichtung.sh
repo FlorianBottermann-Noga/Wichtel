@@ -128,7 +128,7 @@ if [ -f /usr/local/share/systempflege/version ] && [ ! -f /var/lib/systempflege/
   done > /var/lib/systempflege/abgeschaltet
 fi
 for s in systempflege-update systempflege-virenscan systempflege-energie systempflege-verwalten; do install -Dm755 "$HIER/dateien/$s" "/usr/local/sbin/$s"; done
-for s in systempflege-status systempflege-programme systempflege-benutzer systempflege-desktop systempflege-autostart systempflege-sicherung systempflege-sicherheit systempflege-helfer systempflege-belege systempflege-entfernen systempflege-app; do install -Dm755 "$HIER/dateien/$s" "/usr/local/bin/$s"; done
+for s in systempflege-status systempflege-programme systempflege-benutzer systempflege-desktop systempflege-autostart systempflege-sicherung systempflege-sicherheit systempflege-helfer systempflege-belege systempflege-gespraech systempflege-entfernen systempflege-app; do install -Dm755 "$HIER/dateien/$s" "/usr/local/bin/$s"; done
 mkdir -p /var/lib/systempflege
 [ ! -f /var/lib/systempflege/virenfunde.txt ] || sed -i -E '1s/  keine Funde, ([0-9]+) neue Dateien.*/  sauber-neu \1/; 1s/  keine Funde, ([0-9]+) Dateien.*/  sauber \1/' /var/lib/systempflege/virenfunde.txt      # Wortlaut von 1.0
 mkdir -p /usr/local/share/systempflege; rm -rf /usr/local/share/systempflege/{sprachen,hilfe,programmname,HILFE.md,DRITTE.md,LICENSE.md}

@@ -48,6 +48,10 @@ Antes de cambiar algo, pregunta. Por esta vía no puede borrar, instalar, pagar,
 
 Con una marca añades Gemma 4, un modelo de lenguaje que funciona por completo en tu equipo. Con él, Wichtel también entiende frases complicadas y lee facturas, contratos y cartas. `scan_0042.pdf` se convierte en la propuesta `2026-03-14 Aguas de Villaejemplo Factura 84,81 EUR.pdf` en la carpeta adecuada. No se archiva nada hasta que lo aceptas.
 
+Tiene su propia ventana para todo tipo de preguntas. Consulta los datos en Wikipedia si se lo permites y nombra la fuente. Wichtel mismo calcula y cuenta los días, y la IA también lee PDF, archivos de Word y fotos. Tus conversaciones se quedan en el equipo.
+
+![Una conversación con la IA local: un dato con su fuente, una pregunta sobre días y una carta breve](bilder/es/gespraech.png)
+
 Con una segunda marca llega OpenCode, un asistente de programación de código abierto con su propia ventana. Solo usa este modelo, así que tu código se queda en el equipo. Para tareas pequeñas basta.
 
 ![Propuestas de nombres y carpetas, con marcas para confirmar](bilder/es/belege.png)

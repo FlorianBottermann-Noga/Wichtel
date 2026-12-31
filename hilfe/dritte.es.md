@@ -25,6 +25,7 @@ Wichtel trae casi solo código propio. Todo lo demás lo descarga en tu equipo d
 - **Gemma 4** de Google (Apache 2.0) en el snap “gemma4” de Ubuntu
 - **OpenCode** de Anomaly (MIT) en el snap “opencode” de Ubuntu
 - **Meta Muse, Google Gemini, GitHub, Google Drive y WhatsApp Web:** Wichtel solo abre las páginas de los proveedores, valen sus condiciones. Descarga de allí sus iconos al instalar, no están en este repositorio.
+- **Wikipedia:** Si permites que la IA local consulte, lee artículos de allí. Los textos están bajo CC BY-SA 4.0 y el artículo aparece enlazado debajo de cada respuesta.
 
 ## En el repositorio, pero con otra licencia
 

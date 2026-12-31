@@ -97,6 +97,11 @@ SYMBOLE = {
     "zweig": kreis(7, 6, 2.25) + kreis(7, 18, 2.25) + kreis(17, 8, 2.25) + p("M7 8.25v7.5", "M17 10.25c0 3.2-3.4 3.75-6.2 3.75-2.3 0-3.8.6-3.8 1.75"),
     "code": p("m8 7.5-4.5 4.5L8 16.5", "m16 7.5 4.5 4.5-4.5 4.5", "m13.75 5-3.5 14"),
     "zeilen": p("M4.5 7h15M4.5 12h10M4.5 17h6.5"),
+    "plus": p("M12 5v14M5 12h14"),
+    "hoch": p("M12 19V5", "m6 11 6-6 6 6"),
+    "stopp": rechteck(6, 6, 12, 12, 2.5),
+    "klammer": p("M7 8.75v6.75a5 5 0 0 0 10 0V7.25a3.25 3.25 0 0 0-6.5 0v8a1.5 1.5 0 0 0 3 0V8.75"),
+    "idee": p("M9.5 17.25v-1.2a5.75 5.75 0 1 1 5 0v1.2Z", "M10.25 20.25h3.5"),
 }
 GROSS = ("blitz", "tacho", "blatt")       # stehen groß auf den Tasten und bekommen eine feinere Linie
 FEIN = 40                                 # rechnet vergrößert, das macht die Kanten genauer

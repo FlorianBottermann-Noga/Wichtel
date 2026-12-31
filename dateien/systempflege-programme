@@ -26,6 +26,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -99,7 +100,7 @@ def installiert(nr):
 def bausteine(nr):
     """Was root für ein Programm installieren muss."""
     p = PROGRAMME[nr]
-    return ["chrome", *p.get("dazu", [])] if p["art"] == "web" else [nr]
+    return ["chrome"] * ("eigenes_fenster" not in p) + p.get("dazu", []) if p["art"] == "web" else [nr]
 
 
 def fehlend(nr):
@@ -133,7 +134,7 @@ def chrome_nur_unterbau():
 
 def chrome_ueberfluessig(ohne):
     """Als bloßer Unterbau geht Chrome mit der letzten Web-App."""
-    return bool(web([ohne])) and chrome_nur_unterbau() and not any(installiert(i) for i in web(PROGRAMME) if i != ohne)
+    return bool(web([ohne])) and chrome_nur_unterbau() and not any(installiert(i) for i in web(PROGRAMME) if i != ohne and "chrome" in bausteine(i))
 
 
 def gebraucht_von(nr):
@@ -302,12 +303,11 @@ def ki_startet():
 
 
 def ki_fenster():
-    """Dienst starten, Chat-Fenster öffnen und den Dienst danach wieder anhalten."""
-    with KiBenutzen() as ki:
-        if grund := ki.starten(nebenbei=ki_startet()):
-            melden(_("Lokale KI"), grund)
-            return 1
-        return subprocess.run(["sh", "-c", "exec " + web_befehl(PROGRAMME["gemma"], direkt=True)], check=False).returncode
+    """Das Gespräch öffnen, den Dienst nebenbei starten und danach wieder anhalten."""
+    with KiBenutzen():
+        if not ki_bereit():
+            threading.Thread(target=ki_dienst, args=("an",), daemon=True).start()
+        return subprocess.run([str(HIER / "systempflege-app"), "--gespraech"], check=False).returncode
 
 
 def ki_frage(port, pfad):
@@ -331,10 +331,16 @@ def ki_modelle(basis):
         return []
 
 
+def ki_modell_name():
+    """Der lesbare Name des geladenen Sprachmodells"""
+    da = ki_modelle("/v3") or ki_modelle("/v1")
+    groesse = re.search(r"(?i)\b(e2b|e4b|12b|26b)\b", da[0]["id"].replace("_", "-")) if da else None
+    return f"Gemma 4 {groesse[1].upper()}" if groesse else "Gemma 4"
+
+
 def ki_bereit():
-    """Erst wenn das Sprachmodell geladen ist: Öffnet sich die Chat-Seite vorher, zeigt sie nur eine Fehlermeldung."""
-    # Unter /v1 meldet /health mit 503, dass das Modell noch lädt
-    return ki_frage(8337, "/")[0] == 200 and bool(ki_modelle("/v3") or ki_modelle("/v1") and ki_frage(8336, "/health")[0] != 503)
+    """Ist das Sprachmodell geladen? Unter /v1 meldet /health mit 503, dass es noch lädt."""
+    return bool(ki_modelle("/v3") or ki_modelle("/v1") and ki_frage(8336, "/health")[0] != 503)
 
 
 # ------------------------------------------------------------------ OpenCode: Programmieren mit der lokalen KI
@@ -516,7 +522,9 @@ def lokal_loeschen(nr, auch):
             b.unlink()
         eintrag(p).unlink(missing_ok=True)
         if nr == "gemma":
-            subprocess.run([str(HIER / "systempflege-belege"), "--vergessen"], check=False)
+            subprocess.run(["pkill", "-u", str(os.getuid()), "-f", "systempflege-app --gespraech"], check=False)
+            for teil in ("belege", "gespraech"):
+                subprocess.run([str(HIER / f"systempflege-{teil}"), "--vergessen"], check=False)
         if nr == "opencode":
             CODE_KENNWORT.unlink(missing_ok=True)
             for ordner in (KONFIG, DATEN, CACHE, ZUSTAND):
@@ -683,7 +691,7 @@ if __name__ == "__main__":
             loeschen = []
         unterbau = web(loeschen) and chrome_nur_unterbau()
         behalten = {b for i in gewaehlt() for b in bausteine(i)} | ({"chrome"} if not unterbau and "chrome" not in loeschen else set())
-        print(*[b for b in dict.fromkeys(b for i in loeschen for b in bausteine(i)) if b not in behalten])
+        print(*[b for b in dict.fromkeys([b for i in loeschen for b in bausteine(i)] + ["chrome"] * bool(unterbau)) if b not in behalten])
         sys.exit(0)
     if a == ["--ki"]:
         sys.exit(ki_fenster())

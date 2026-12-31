@@ -202,6 +202,7 @@ gemma_installieren() {
     snap_installieren gemma gemma4 || { warn "Die lokale KI ließ sich nicht installieren."; return 1; }
     ki bedarf
   fi
+  case "$(ki_variante)" in intel-cpu|intel-gpu) ki_umstellen || warn "Die Umstellung hat nicht geklappt. Die lokale KI läuft trotzdem, macht aber mehr Fehler." ;; esac
   # Vorrang für alles andere: Die KI rechnet nur mit dem, was gerade niemand braucht
   install -Dm644 /dev/stdin /etc/systemd/system/snap.gemma4.server.service.d/90-systempflege.conf <<<$'[Service]\nNice=10\nCPUWeight=20\nIOWeight=20'
   systemctl daemon-reload
@@ -218,9 +219,9 @@ gemma_entfernen() {
 ki() {
   snap_da gemma4 || { warn "Die lokale KI ist nicht installiert."; return 1; }
   case "$1" in
-    an)     snap start gemma4 ;;
+    an)     snap start gemma4.server ;;                 # ohne die Chat-Seite des Snaps, Wichtel hat ein eigenes Fenster
     aus)    snap stop gemma4 ;;
-    immer)  snap start --enable gemma4 ;;
+    immer)  snap start --enable gemma4.server ;;
     bedarf) snap stop --disable gemma4 ;;
   esac >/dev/null
 }
@@ -228,15 +229,17 @@ ki() {
 # ---------------------------------------------------------------- OpenCode: quelloffene Programmierhilfe als Snap von Ubuntu, rechnet mit der lokalen KI
 # „classic“ heißt: Es darf an Projekte im ganzen persönlichen Ordner. Ein Dienst läuft nicht, das Fenster startet es selbst.
 ki_variante() { /snap/bin/gemma4 status 2>/dev/null | awk '/^engine:/{print $2}'; }
-ki_werkzeuge() { # Auf Intel wählt das Snap OpenVINO. Damit kommen Werkzeugaufrufe nur als Text an, und OpenCode könnte nichts ändern
+ki_umstellen() { # Auf Intel wählt das Snap OpenVINO. Gemessen antwortet das später und macht mehr Fehler als die normale Fassung. Nachdenken und
+  # Werkzeugaufrufe kommen dort nur als Text an, deshalb könnte OpenCode nichts ändern
   case "$(grep -s '^runtime:' "/snap/gemma4/current/engines/$(ki_variante)/engine.yaml")" in "") return 1 ;; *openvino*) ;; *) return 0 ;; esac
-  sag "Die lokale KI wird fürs Programmieren umgestellt, das lädt noch einmal rund 5 GB …"
+  local danach=bedarf; [ ! -L /etc/systemd/system/multi-user.target.wants/snap.gemma4.server.service ] || danach=immer
+  sag "Die lokale KI wird auf die bessere Fassung für diesen Rechner umgestellt, das lädt einmal rund 5 GB …"
   /snap/bin/gemma4 use-engine cpu --assume-yes >/dev/null && [ "$(ki_variante)" = cpu ] || return 1
-  /snap/bin/gemma4 prune-cache --assume-yes >/dev/null 2>&1; ki bedarf      # das bisherige Modell braucht niemand mehr
+  /snap/bin/gemma4 prune-cache --assume-yes >/dev/null 2>&1; ki "$danach"      # das bisherige Modell braucht niemand mehr
 }
 opencode_installieren() {
   snap_da opencode || snap_installieren opencode opencode --classic || { warn "OpenCode ließ sich nicht installieren."; return 1; }
-  ! snap_da gemma4 || ki_werkzeuge || { warn "Die lokale KI ließ sich nicht fürs Programmieren umstellen."; return 1; }
+  ! snap_da gemma4 || ki_umstellen || { warn "Die lokale KI ließ sich nicht fürs Programmieren umstellen."; return 1; }
   ok "OpenCode %s, Updates über Snap." "$(snap list opencode | awk 'NR==2{print $2}')"
 }
 opencode_entfernen() {

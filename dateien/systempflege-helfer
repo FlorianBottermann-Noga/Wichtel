@@ -36,6 +36,7 @@ ZUSTAND = Path(os.environ.get("XDG_STATE_HOME") or HEIM / ".local/state") / "sys
 LAUF = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp")
 ERINNERUNGEN = ZUSTAND / "erinnerungen.json"
 BENUTZT = LAUF / "wichtel-ki.benutzt"          # wann die Eingabezeile die KI zuletzt gebraucht hat
+FRAGE = LAUF / "wichtel-frage"                  # was die Eingabezeile an das Gespräch weiterreicht
 KI_PAUSE = 180                                 # so viele Sekunden ohne Frage, dann geht der Dienst wieder aus
 KI_SPEICHER_MB = 5500                          # so viel Arbeitsspeicher muss frei sein, bevor das Modell geladen wird
 

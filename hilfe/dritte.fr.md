@@ -25,6 +25,7 @@ Wichtel n’apporte presque que son propre code. Tout le reste, il le téléchar
 - **Gemma 4** de Google (Apache 2.0) dans le snap « gemma4 » d’Ubuntu
 - **OpenCode** d’Anomaly (MIT) dans le snap « opencode » d’Ubuntu
 - **Meta Muse, Google Gemini, GitHub, Google Drive et WhatsApp Web :** Wichtel ouvre seulement les pages des fournisseurs, leurs conditions s’appliquent. Il télécharge leurs icônes de là à l’installation, elles ne sont pas dans ce dépôt.
+- **Wikipédia :** Si tu autorises l’IA locale à chercher, elle y lit des articles. Les textes sont sous CC BY-SA 4.0 et l’article est indiqué par un lien sous chaque réponse.
 
 ## Dans le dépôt, mais sous une autre licence
 

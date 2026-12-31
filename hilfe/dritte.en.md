@@ -25,6 +25,7 @@ Wichtel brings almost only his own code. He gets everything else on your compute
 - **Gemma 4** by Google (Apache 2.0) in the snap “gemma4” from Ubuntu
 - **OpenCode** by Anomaly (MIT) in the snap “opencode” from Ubuntu
 - **Meta Muse, Google Gemini, GitHub, Google Drive and WhatsApp Web:** Wichtel only opens the pages of the providers, their terms apply. He loads their icons from there during setup, they are not in this repository.
+- **Wikipedia:** If you allow the local AI to look things up, it reads articles there. The texts are licensed under CC BY-SA 4.0, and the article is linked below every answer.
 
 ## In the repository, but under another license
 

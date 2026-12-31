@@ -13,7 +13,7 @@ Wichtel es un pequeño ayudante para tu equipo con Ubuntu. Le dices una vez qué
 - **Gestionar programas:** Una marca instala un programa, quitarla lo elimina por completo.
 - **Ayudar:** Pulsas Super + W y escribes lo que quieres. Wichtel lo hace o te muestra el camino.
 
-Wichtel no tiene cuenta ni servidor propio. Solo necesita internet para las actualizaciones, los programas y tu copia de seguridad. Todo lo que cambia en Ubuntu lo deshace cuando lo eliminas.
+Wichtel no tiene cuenta ni servidor propio. Solo necesita internet para las actualizaciones, los programas y tu copia de seguridad, y para consultar algo si lo permites. Todo lo que cambia en Ubuntu lo deshace cuando lo eliminas.
 
 Wichtel es gratis y de código abierto. Lo ha desarrollado Florian Bottermann-Noga.
 
@@ -207,12 +207,21 @@ Alias es un navegador para ChatGPT, Claude, Gemini y otros servicios de IA. Sust
 ## IA local
 <!-- prozessor -->
 
-Es Gemma 4 de Google como paquete listo de Ubuntu. Funciona por completo en tu equipo. Tus preguntas no van a internet.
+Es Gemma 4 de Google como paquete listo de Ubuntu. Funciona por completo en tu equipo, y tus conversaciones se quedan ahí. Haz clic en “IA local” en el menú de aplicaciones y empieza a escribir.
 
-- **Lo que necesitas:** al menos 8 GB de memoria, mejor 16, y 15 GB de espacio libre. Se descargan unos 7 GB.
-- **Velocidad:** Sin una buena tarjeta gráfica escribe despacio. Va más rápido si en el chat desactivas “Thinking on”.
+- **Consultar:** Busca los datos en Wikipedia si se lo permites. La primera vez te pregunta. Solo se envía el término de búsqueda. Arriba a la derecha lo activas y desactivas cuando quieras.
+- **Páginas web:** Escribe una dirección en tu pregunta y lee esa página.
+- **Archivos:** Con el clip adjuntas PDF, Word, LibreOffice, texto o fotos. Después ya no consulta nada en esa conversación, para que nada de tu archivo llegue a internet.
+- **Calcular y contar días:** Lo hace Wichtel mismo, porque los modelos de lenguaje lo hacen mal.
+- **Acertijos:** Con preguntas difíciles piensa primero. Puede tardar unos minutos. Con “A fondo” lo hace siempre.
+- **Conversaciones anteriores:** Las últimas 50 están arriba a la izquierda, en el reloj. Ahí también las eliminas.
+- **Lo que no sabe:** el tiempo, las noticias y los horarios. Para eso tienes un botón que busca en el navegador.
+
+Y esto conviene saberlo:
+
+- **Lo que necesitas:** al menos 8 GB de memoria, mejor 16, y 15 GB de espacio libre. Se descargan unos 7 GB, en equipos con Intel una vez unos 5 GB más.
+- **Velocidad:** Depende del equipo. Sin una buena tarjeta gráfica, una respuesta suele tardar entre unos segundos y medio minuto.
 - **Solo cuando hace falta:** Arranca con su ventana y termina cuando nadie la necesita. Con “Mantener siempre lista” funciona siempre y ocupa unos 5 GB de memoria.
-- **Idioma:** Los textos de la página del chat están en inglés. Las respuestas llegan en el idioma en el que escribes.
 
 Una IA puede equivocarse. Comprueba las respuestas importantes.
 
@@ -224,7 +233,7 @@ OpenCode es un asistente de programación de código abierto. Lee tu proyecto, c
 2. Haz clic en “Nueva sesión” y escribe lo que quieres. Por ejemplo: “Las pruebas fallan. Encuentra el error y corrígelo.”
 3. OpenCode pregunta antes de cada cambio y de cada comando. Lee lo que quiere hacer y haz clic en “Permitir una vez”.
 
-- **Lo que necesitas:** 16 GB de memoria. Si la IA local ya está, solo se añade OpenCode. En equipos con Intel, Wichtel la adapta y descarga una vez unos 5 GB más.
+- **Lo que necesitas:** 16 GB de memoria. Si la IA local ya está, solo se añade OpenCode.
 - **Para qué sirve:** tareas pequeñas y bien descritas, explicaciones y pruebas. Para grandes reformas el modelo es demasiado pequeño.
 - **Velocidad:** Sin una buena tarjeta gráfica, incluso una corrección pequeña tarda unos minutos.
 - **Solo con su ventana:** Si la cierras, también termina la IA que hay detrás.
@@ -347,6 +356,7 @@ Solo se conecta hacia fuera para esto:
 - **Base de datos de virus** de ClamAV
 - **GitHub**, una vez por semana, para ver si hay una versión nueva, y para Alias si lo instalas
 - **Google Drive**, si haces ahí tus copias
+- **Wikipedia y páginas cuya dirección escribas**, si permites que la IA local consulte
 - **Iconos de las aplicaciones web**, una vez al instalar, de Google y los proveedores
 
 Para Claude, ChatGPT, Gemini, Muse, Drive y WhatsApp valen las reglas de sus proveedores.

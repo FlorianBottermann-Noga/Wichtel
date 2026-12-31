@@ -525,13 +525,13 @@ msgstr "Assistant IA de Google, fonctionne dans Google Chrome"
 msgid "Das Programm, die Anmeldung und alle lokalen Dateien werden gelöscht. Was in deinem Google-Konto liegt, bleibt."
 msgstr "Le programme, la connexion et tous les fichiers locaux seront supprimés. Ce qui se trouve dans ton compte Google reste."
 
-#: programme.json systempflege-programme
+#: programme.json systempflege-app systempflege-programme
 msgid "Lokale KI"
 msgstr "IA locale"
 
 #: programme.json
-msgid "Gemma 4 von Google, bleibt ganz auf diesem Rechner, lädt rund 7 GB"
-msgstr "Gemma 4 de Google, reste entièrement sur cet ordinateur, télécharge environ 7 Go"
+msgid "Beantwortet Fragen und liest Dateien, mit Gemma 4 auf diesem Rechner, lädt rund 7 GB"
+msgstr "Répond aux questions et lit des fichiers, avec Gemma 4 sur cet ordinateur, télécharge environ 7 Go"
 
 #: programme.json
 msgid "Das Programm, das Sprachmodell und alle Gespräche mit der lokalen KI werden gelöscht. Sie liegen nur auf diesem Rechner und sind danach weg. Bereits abgelegte Belege bleiben."
@@ -902,7 +902,7 @@ msgstr "Annuler"
 msgid "Übernehmen"
 msgstr "Appliquer"
 
-#: systempflege-app
+#: systempflege-app systempflege-gespraech
 msgid "Ich denke nach …"
 msgstr "Je réfléchis …"
 
@@ -931,6 +931,14 @@ msgstr "Classer {} papiers"
 #: systempflege-app
 msgid "Etwa eine halbe Minute pro Datei, auch bei geschlossenem Fenster."
 msgstr "Environ une demi-minute par fichier, même fenêtre fermée."
+
+#: systempflege-app
+msgid "Löschen"
+msgstr "Supprimer"
+
+#: systempflege-app
+msgid "Ich höre auf …"
+msgstr "Je m’arrête …"
 
 #: systempflege-app
 msgid "Nutzungsbedingungen"
@@ -1319,6 +1327,102 @@ msgid "Die Datei liegt nicht mehr dort."
 msgstr "Le fichier n’est plus là."
 
 #: systempflege-app
+msgid "Neues Gespräch"
+msgstr "Nouvelle conversation"
+
+#: systempflege-app
+msgid "Frühere Gespräche"
+msgstr "Conversations précédentes"
+
+#: systempflege-app
+msgid "Das Sprachmodell wird geladen. Du kannst schon schreiben."
+msgstr "Le modèle de langage se charge. Tu peux déjà écrire."
+
+#: systempflege-app
+msgid "Einen Text schreiben"
+msgstr "Écrire un texte"
+
+#: systempflege-app
+msgid "Schreib eine freundliche Absage für eine Einladung zum Geburtstag."
+msgstr "Écris un mot aimable pour décliner une invitation à un anniversaire."
+
+#: systempflege-app
+msgid "Etwas nachschlagen"
+msgstr "Chercher une information"
+
+#: systempflege-app
+msgid "Wie hoch ist der Eiffelturm, und wer hat ihn gebaut?"
+msgstr "Quelle est la hauteur de la tour Eiffel et qui l’a construite ?"
+
+#: systempflege-app
+msgid "Rechnen und Tage zählen"
+msgstr "Calculer et compter les jours"
+
+#: systempflege-app
+msgid "Wie viele Tage sind es noch bis zum 1. Mai?"
+msgstr "Combien de jours reste-t-il jusqu’au 1er mai ?"
+
+#: systempflege-app
+msgid "Deine Frage"
+msgstr "Ta question"
+
+#: systempflege-app
+msgid "Frag mich etwas …"
+msgstr "Pose-moi une question …"
+
+#: systempflege-app
+msgid "Datei anhängen"
+msgstr "Joindre un fichier"
+
+#: systempflege-app
+msgid "Immer erst nachdenken. Dauert länger, ist bei schweren Fragen aber besser."
+msgstr "Toujours réfléchir d’abord. C’est plus long, mais meilleur pour les questions difficiles."
+
+#: systempflege-app
+msgid "Senden"
+msgstr "Envoyer"
+
+#: systempflege-app
+msgid "Im Internet nachschlagen"
+msgstr "Chercher sur Internet"
+
+#: systempflege-app
+msgid "Bei Wikipedia und auf Seiten, deren Adresse du schreibst. Übertragen wird nur der Suchbegriff oder die Adresse. Mit einer Datei im Gespräch schlage ich nichts nach."
+msgstr "Sur Wikipédia et sur les pages dont tu écris l’adresse. Seul le terme de recherche ou l’adresse est transmis. Avec un fichier dans la conversation, je ne cherche rien."
+
+#: systempflege-app
+msgid "Sprachmodell"
+msgstr "Modèle de langage"
+
+#: systempflege-app
+msgid "Alle Gespräche löschen?"
+msgstr "Supprimer toutes les conversations ?"
+
+#: systempflege-app
+msgid "Sie liegen nur auf diesem Rechner und sind danach weg."
+msgstr "Elles ne se trouvent que sur cet ordinateur et seront ensuite perdues."
+
+#: systempflege-app
+msgid "Kopieren"
+msgstr "Copier"
+
+#: systempflege-app
+msgid "PDF, Word, Text und Fotos"
+msgstr "PDF, Word, texte et photos"
+
+#: systempflege-app
+msgid "Anhalten"
+msgstr "Arrêter"
+
+#: systempflege-app
+msgid "Fasse das kurz zusammen."
+msgstr "Résume cela brièvement."
+
+#: systempflege-app
+msgid "Erlauben"
+msgstr "Autoriser"
+
+#: systempflege-app
 msgid "Los geht’s"
 msgstr "C’est parti"
 
@@ -1373,10 +1477,6 @@ msgstr "Aucun logiciel de messagerie configuré"
 #: systempflege-app
 msgid "Zurück"
 msgstr "Retour"
-
-#: systempflege-app
-msgid "Kopieren"
-msgstr "Copier"
 
 #: systempflege-app
 msgid "In Gmail öffnen"
@@ -1637,6 +1737,30 @@ msgid "Der Vorschlag verschwindet, die Datei bleibt, wo sie ist"
 msgstr "La proposition disparaît, le fichier reste où il est"
 
 #: systempflege-app
+msgid "Noch keine. Hier stehen deine Gespräche, gespeichert nur auf diesem Rechner."
+msgstr "Aucune pour l’instant. Tes conversations apparaissent ici, enregistrées uniquement sur cet ordinateur."
+
+#: systempflege-app
+msgid "Alle löschen"
+msgstr "Tout supprimer"
+
+#: systempflege-app systempflege-programme
+msgid "Die lokale KI antwortet nicht. Mehr dazu im Terminal: snap logs gemma4"
+msgstr "L’IA locale ne répond pas. Plus de détails dans le terminal : snap logs gemma4"
+
+#: systempflege-app
+msgid "Doch nicht"
+msgstr "Retirer"
+
+#: systempflege-app
+msgid "Das Sprachmodell wird geladen …"
+msgstr "Le modèle de langage se charge …"
+
+#: systempflege-app
+msgid "Darf ich im Internet nachschlagen?"
+msgstr "Puis-je chercher sur Internet ?"
+
+#: systempflege-app
 msgid "Du findest mich rechts in der Leiste."
 msgstr "Tu me trouves à droite dans la barre."
 
@@ -1825,6 +1949,36 @@ msgid "{} ablegen"
 msgstr "Classer {}"
 
 #: systempflege-app
+msgid "Eine Datei lesen"
+msgstr "Lire un fichier"
+
+#: systempflege-app
+msgid "PDF, Word, Text oder Foto. Sie bleibt auf diesem Rechner."
+msgstr "PDF, Word, texte ou photo. Il reste sur cet ordinateur."
+
+#: systempflege-app
+msgid "Was möchtest du wissen?"
+msgstr "Que veux-tu savoir ?"
+
+#: systempflege-app
+msgid "Ich denke auf deinem Rechner. Dein Gespräch bleibt hier."
+msgstr "Je réfléchis sur ton ordinateur. Ta conversation reste ici."
+
+#: systempflege-app
+#, python-brace-format
+msgid "Nachgeschlagen: {}"
+msgstr "Source consultée : {}"
+
+#: systempflege-app
+#, python-brace-format
+msgid "Nachgedacht: {} Sekunden"
+msgstr "Réflexion : {} secondes"
+
+#: systempflege-app
+msgid "Was soll ich lesen?"
+msgstr "Que dois-je lire ?"
+
+#: systempflege-app
 msgid "Wichtel entfernen"
 msgstr "Supprimer Wichtel"
 
@@ -1917,6 +2071,14 @@ msgid "In „{}“ liegt der Sicherungsordner selbst."
 msgstr "« {} » contient le dossier de sauvegarde lui-même."
 
 #: systempflege-app
+msgid "Im Gespräch fragen"
+msgstr "Demander dans une conversation"
+
+#: systempflege-app
+msgid "Die lokale KI beantwortet auch Fragen, die nichts mit dem Rechner zu tun haben."
+msgstr "L’IA locale répond aussi aux questions qui n’ont rien à voir avec l’ordinateur."
+
+#: systempflege-app
 #, python-brace-format
 msgid "Energiemodus „{}“ ist eingeschaltet, nur der Prozessor kennt ihn nicht."
 msgstr "Le mode « {} » est actif, seul le processeur ne le connaît pas."
@@ -1975,6 +2137,22 @@ msgstr "Quel dossier l’IA doit-elle lire ?"
 #: systempflege-app
 msgid "Wohin mit den Belegen?"
 msgstr "Où classer les papiers ?"
+
+#: systempflege-app
+msgid "Gründlich"
+msgstr "Approfondi"
+
+#: systempflege-app
+msgid "Die lokale KI kann sich irren. Prüfe, was wichtig ist."
+msgstr "L’IA locale peut se tromper. Vérifie ce qui est important."
+
+#: systempflege-app systempflege-gespraech
+msgid "Im Browser suchen"
+msgstr "Chercher dans le navigateur"
+
+#: systempflege-app
+msgid "Ich überlege …"
+msgstr "Je réfléchis …"
 
 #: systempflege-app
 #, python-brace-format
@@ -2043,6 +2221,21 @@ msgstr "Tu peux utiliser, modifier et partager Wichtel gratuitement. En le parta
 #, python-brace-format
 msgid "{}, {}, bisher {}"
 msgstr "{}, {}, avant {}"
+
+#: systempflege-app
+#, python-brace-format
+msgid "„{}“ ist lang. Ich lese den Anfang und das Ende."
+msgstr "« {} » est long. Je lis le début et la fin."
+
+#: systempflege-app
+#, python-brace-format
+msgid "Ich denke gründlich nach, seit {} Sekunden …"
+msgstr "Je réfléchis en profondeur, depuis {} secondes …"
+
+#: systempflege-app
+#, python-brace-format
+msgid "Bei Wikipedia und auf Seiten, deren Adresse du schreibst. Übertragen wird nur der Suchbegriff oder die Adresse, jetzt „{}“. Das Gespräch bleibt auf diesem Rechner. Ändern kannst du das jederzeit oben rechts."
+msgstr "Sur Wikipédia et sur les pages dont tu écris l’adresse. Seul le terme de recherche ou l’adresse est transmis, ici « {} ». La conversation reste sur cet ordinateur. Tu peux changer cela à tout moment en haut à droite."
 
 #: systempflege-app
 #, python-brace-format
@@ -2332,6 +2525,39 @@ msgstr "Réglages de la session rétablis."
 msgid "Wichtel ist weg. Danke, dass er bei dir wohnen durfte."
 msgstr "Wichtel est parti. Merci de l’avoir accueilli chez toi."
 
+#: systempflege-gespraech systempflege-helfer
+msgid "Die lokale KI ist nicht erreichbar."
+msgstr "L’IA locale est injoignable."
+
+#: systempflege-gespraech
+msgid "Diese Art von Datei kann ich nicht lesen. Es gehen PDF, Word, LibreOffice, Text und Fotos."
+msgstr "Je ne peux pas lire ce type de fichier. PDF, Word, LibreOffice, texte et photos fonctionnent."
+
+#: systempflege-gespraech
+msgid "In der Datei steht nichts, was ich lesen kann."
+msgstr "Il n’y a rien dans ce fichier que je puisse lire."
+
+#: systempflege-gespraech
+msgid "Die Datei lässt sich nicht lesen."
+msgstr "Le fichier est illisible."
+
+#: systempflege-gespraech systempflege-helfer
+msgid "Die lokale KI hat nicht geantwortet."
+msgstr "L’IA locale n’a pas répondu."
+
+#: systempflege-gespraech
+msgid "Darauf kam keine Antwort. Frag es bitte noch einmal anders."
+msgstr "Aucune réponse n’est venue. Repose la question autrement, s’il te plaît."
+
+#: systempflege-gespraech
+msgid "Ich lese die Seite …"
+msgstr "Je lis la page …"
+
+#: systempflege-gespraech
+#, python-brace-format
+msgid "Ich schlage nach: {}"
+msgstr "Je cherche : {}"
+
 #: systempflege-helfer
 msgid "Das habe ich nicht verstanden. Versuch es zum Beispiel mit „Akku schonen“, „wo ist der Mietvertrag“ oder „erinner mich in 20 Minuten“."
 msgstr "Je n’ai pas compris. Essaie par exemple « économiser la batterie », « où est mon bail » ou « rappelle-moi dans 20 minutes »."
@@ -2463,10 +2689,6 @@ msgstr "Couper le son"
 #: systempflege-helfer
 msgid "Ton einschalten"
 msgstr "Activer le son"
-
-#: systempflege-helfer
-msgid "Die lokale KI ist nicht erreichbar."
-msgstr "L’IA locale est injoignable."
 
 #: systempflege-helfer
 msgid "Für die lokale KI ist gerade zu wenig Arbeitsspeicher frei. Schließ ein paar Programme oder sag es einfacher."
@@ -2699,10 +2921,6 @@ msgid "Dateien mit „{}“ suchen"
 msgstr "Chercher les fichiers avec « {} »"
 
 #: systempflege-helfer
-msgid "Die lokale KI hat nicht geantwortet."
-msgstr "L’IA locale n’a pas répondu."
-
-#: systempflege-helfer
 #, python-brace-format
 msgid "{} ließ sich nicht starten."
 msgstr "Impossible de lancer {}."
@@ -2743,10 +2961,6 @@ msgstr "{} a besoin d’au moins {} Go de mémoire, cet ordinateur en a {} Go."
 #, python-brace-format
 msgid "{} braucht {} GB freien Speicherplatz, hier sind {} GB frei."
 msgstr "{} a besoin de {} Go d’espace libre, il y en a {} Go ici."
-
-#: systempflege-programme
-msgid "Die lokale KI antwortet nicht. Mehr dazu im Terminal: snap logs gemma4"
-msgstr "L’IA locale ne répond pas. Plus de détails dans le terminal : snap logs gemma4"
 
 #: systempflege-programme
 #, python-brace-format
@@ -3444,6 +3658,10 @@ msgid "Die lokale KI ließ sich nicht installieren."
 msgstr "Impossible d’installer l’IA locale."
 
 #: systempflege-verwalten
+msgid "Die Umstellung hat nicht geklappt. Die lokale KI läuft trotzdem, macht aber mehr Fehler."
+msgstr "Le changement n’a pas fonctionné. L’IA locale fonctionne quand même, mais fait plus d’erreurs."
+
+#: systempflege-verwalten
 msgid "Ohne poppler-utils kann die lokale KI keine PDF-Dateien lesen."
 msgstr "Sans poppler-utils, l’IA locale ne peut pas lire les fichiers PDF."
 
@@ -3465,8 +3683,8 @@ msgid "Die lokale KI ist nicht installiert."
 msgstr "L’IA locale n’est pas installée."
 
 #: systempflege-verwalten
-msgid "Die lokale KI wird fürs Programmieren umgestellt, das lädt noch einmal rund 5 GB …"
-msgstr "Adaptation de l’IA locale pour programmer, cela télécharge environ 5 Go de plus …"
+msgid "Die lokale KI wird auf die bessere Fassung für diesen Rechner umgestellt, das lädt einmal rund 5 GB …"
+msgstr "L’IA locale passe à la version la mieux adaptée à cet ordinateur, environ 5 Go sont téléchargés une fois …"
 
 #: systempflege-verwalten
 msgid "OpenCode ließ sich nicht installieren."

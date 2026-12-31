@@ -48,6 +48,10 @@ Bevor sich etwas ändert, fragt er nach. Löschen, installieren, bezahlen, Nachr
 
 Mit einem Haken holst du dir Gemma 4 dazu, ein Sprachmodell, das ganz auf deinem Rechner läuft. Wichtel versteht damit auch umständliche Sätze und liest Rechnungen, Verträge und Briefe. Aus `scan_0042.pdf` wird der Vorschlag `2026-03-14 Stadtwerke Musterstadt Rechnung 84,81 EUR.pdf` im passenden Ordner. Abgelegt wird erst, wenn du zustimmst.
 
+Sie hat ein eigenes Fenster für Fragen aller Art. Fakten schlägt sie bei Wikipedia nach, wenn du es erlaubst, und nennt die Quelle. Rechnungen und Tage rechnet Wichtel selbst aus, und PDF, Word-Dateien und Fotos liest sie auch. Deine Gespräche bleiben auf dem Rechner.
+
+![Das Gespräch mit der lokalen KI: eine Tatsache mit Quelle, eine Frage nach Tagen und ein kurzer Brief](bilder/de/gespraech.png)
+
 Mit einem zweiten Haken kommt OpenCode dazu, eine quelloffene Programmierhilfe mit eigenem Fenster. Sie nutzt nur dieses Modell, dein Code bleibt also auf dem Rechner. Für kleine Aufgaben reicht das gut.
 
 ![Vorschläge für Namen und Ordner, mit Haken zum Bestätigen](bilder/de/belege.png)

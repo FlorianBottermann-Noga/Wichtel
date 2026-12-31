@@ -13,7 +13,7 @@ Wichtel est un petit assistant pour ton ordinateur Ubuntu. Tu lui dis une fois c
 - **Gérer les programmes :** Une coche installe un programme, l’enlever le supprime entièrement.
 - **Aider :** Tu appuies sur Super + W et tu écris ce que tu veux. Wichtel le fait ou te montre le chemin.
 
-Wichtel n’a ni compte ni serveur à lui. Il n’a besoin d’Internet que pour les mises à jour, les programmes et ta sauvegarde. Tout ce qu’il change dans Ubuntu est annulé quand tu le supprimes.
+Wichtel n’a ni compte ni serveur à lui. Il n’a besoin d’Internet que pour les mises à jour, les programmes et ta sauvegarde, et pour chercher une information si tu l’autorises. Tout ce qu’il change dans Ubuntu est annulé quand tu le supprimes.
 
 Wichtel est gratuit et open source. Il a été développé par Florian Bottermann-Noga.
 
@@ -207,12 +207,21 @@ Alias est un navigateur pour ChatGPT, Claude, Gemini et d’autres services d’
 ## IA locale
 <!-- prozessor -->
 
-C’est Gemma 4 de Google, comme paquet prêt à l’emploi d’Ubuntu. Elle tourne entièrement sur ton ordinateur. Tes questions ne vont pas sur internet.
+C’est Gemma 4 de Google, comme paquet prêt à l’emploi d’Ubuntu. Elle tourne entièrement sur ton ordinateur, et tes conversations y restent. Clique sur « IA locale » dans le menu des applications et écris.
 
-- **Ce qu’il te faut :** au moins 8 Go de mémoire, mieux 16, et 15 Go d’espace libre. Le téléchargement fait environ 7 Go.
-- **Vitesse :** Sans bonne carte graphique, elle écrit lentement. Cela va plus vite si tu désactives « Thinking on » dans la discussion.
+- **Chercher :** Elle vérifie les faits sur Wikipédia si tu l’autorises. Elle te le demande la première fois. Seul le terme de recherche est transmis. En haut à droite, tu l’actives et le désactives à tout moment.
+- **Pages web :** Écris une adresse dans ta question et elle lit cette page.
+- **Fichiers :** Avec le trombone, tu joins un PDF, un document Word ou LibreOffice, un texte ou des photos. Ensuite, elle ne cherche plus rien dans cette conversation, pour que rien de ton fichier n’arrive sur Internet.
+- **Calculer et compter les jours :** Wichtel s’en charge lui-même, car les modèles de langage le font mal.
+- **Énigmes :** Pour les questions difficiles, elle réfléchit d’abord. Cela peut durer quelques minutes. Avec « Approfondi », elle le fait toujours.
+- **Conversations précédentes :** Les 50 dernières se trouvent en haut à gauche, sous l’horloge. Tu peux aussi les y supprimer.
+- **Ce qu’elle ne sait pas :** la météo, les actualités et les horaires d’ouverture. Pour cela, un bouton lance la recherche dans le navigateur.
+
+Et c’est bon à savoir :
+
+- **Ce qu’il te faut :** au moins 8 Go de mémoire, mieux 16, et 15 Go d’espace libre. Le téléchargement fait environ 7 Go, et une fois environ 5 Go de plus sur les ordinateurs avec Intel.
+- **Vitesse :** Elle dépend de l’ordinateur. Sans bonne carte graphique, une réponse prend en général de quelques secondes à une demi-minute.
 - **Seulement si besoin :** Elle démarre avec sa fenêtre et s’arrête quand plus personne n’en a besoin. Avec « Toujours garder prête », elle tourne en permanence et occupe environ 5 Go de mémoire.
-- **Langue :** Les textes de la page sont en anglais. Les réponses viennent dans la langue où tu écris.
 
 Une IA peut se tromper. Vérifie les réponses importantes.
 
@@ -224,7 +233,7 @@ OpenCode est un assistant de programmation open source. Il lit ton projet, modif
 2. Clique sur « Nouvelle session » et écris ce que tu veux. Par exemple : « Les tests échouent. Trouve l’erreur et corrige-la. »
 3. OpenCode demande avant chaque modification et chaque commande. Lis ce qu’il veut faire, puis clique sur « Autoriser une fois ».
 
-- **Ce qu’il te faut :** 16 Go de mémoire. Si l’IA locale est déjà là, seul OpenCode s’ajoute. Sur les ordinateurs avec Intel, Wichtel l’adapte et télécharge une seule fois environ 5 Go de plus.
+- **Ce qu’il te faut :** 16 Go de mémoire. Si l’IA locale est déjà là, seul OpenCode s’ajoute.
 - **Pour quoi faire :** de petites tâches bien décrites, des explications et des tests. Pour de grandes refontes, le modèle est trop petit.
 - **Vitesse :** Sans bonne carte graphique, même une petite correction prend quelques minutes.
 - **Seulement avec sa fenêtre :** Quand tu la fermes, l’IA derrière s’arrête aussi.
@@ -347,6 +356,7 @@ Il ne se connecte à l’extérieur que pour ceci :
 - **Base de données des virus** de ClamAV
 - **GitHub**, une fois par semaine, pour voir s’il y a une nouvelle version, et pour Alias si tu l’installes
 - **Google Drive**, si tu y sauvegardes
+- **Wikipédia et les pages dont tu écris l’adresse**, si tu autorises l’IA locale à chercher
 - **Icônes des applications web**, une fois à l’installation, de Google et des fournisseurs
 
 Pour Claude, ChatGPT, Gemini, Muse, Drive et WhatsApp, les règles des fournisseurs s’appliquent.

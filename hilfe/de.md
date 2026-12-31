@@ -13,7 +13,7 @@ Wichtel ist ein kleiner Helfer für deinen Ubuntu-Rechner. Du sagst ihm einmal, 
 - **Programme verwalten:** Ein Haken installiert ein Programm, ein Haken weniger löscht es restlos.
 - **Helfen:** Du drückst Super + W und schreibst, was du möchtest. Wichtel erledigt es oder zeigt dir den Weg.
 
-Wichtel hat kein Konto und keinen eigenen Server. Er braucht das Internet nur für Updates, Programme und deine Sicherung. Alles, was er an Ubuntu ändert, nimmt er beim Entfernen wieder zurück.
+Wichtel hat kein Konto und keinen eigenen Server. Er braucht das Internet nur für Updates, Programme und deine Sicherung, und wenn du es erlaubst, zum Nachschlagen. Alles, was er an Ubuntu ändert, nimmt er beim Entfernen wieder zurück.
 
 Wichtel ist kostenlos und Open Source. Entwickelt hat ihn Florian Bottermann-Noga.
 
@@ -207,12 +207,21 @@ Alias ist ein Browser für ChatGPT, Claude, Gemini und andere KI-Dienste. Er ers
 ## Lokale KI
 <!-- prozessor -->
 
-Das ist Gemma 4 von Google als fertiges Paket von Ubuntu. Es läuft ganz auf deinem Rechner. Deine Fragen gehen nicht ins Internet.
+Das ist Gemma 4 von Google als fertiges Paket von Ubuntu. Sie läuft ganz auf deinem Rechner, und deine Gespräche bleiben dort. Klicke im Startmenü auf „Lokale KI“ und schreib los.
 
-- **Was du brauchst:** mindestens 8 GB Arbeitsspeicher, besser 16, und 15 GB freien Platz. Geladen werden rund 7 GB.
-- **Tempo:** Ohne starke Grafikkarte schreibt sie langsam. Schneller wird es, wenn du im Chat „Thinking on“ ausschaltest.
+- **Nachschlagen:** Fakten sieht sie bei Wikipedia nach, wenn du es erlaubst. Beim ersten Mal fragt sie dich. Übertragen wird nur der Suchbegriff. Oben rechts schaltest du das jederzeit an und aus.
+- **Webseiten:** Schreib eine Adresse in deine Frage, dann liest sie diese Seite.
+- **Dateien:** Mit der Klammer hängst du PDF, Word, LibreOffice, Text oder Fotos an. Danach schlägt sie in diesem Gespräch nichts mehr nach, damit nichts aus deiner Datei ins Internet gelangt.
+- **Rechnen und Tage zählen:** Das erledigt Wichtel selbst, denn darin sind Sprachmodelle schlecht.
+- **Knobeln:** Bei schweren Fragen denkt sie erst nach. Das kann einige Minuten dauern. Mit „Gründlich“ macht sie das immer.
+- **Frühere Gespräche:** Die letzten 50 findest du oben links bei der Uhr. Dort löschst du sie auch.
+- **Was sie nicht weiß:** Wetter, Nachrichten und Öffnungszeiten. Dafür bekommst du einen Knopf für die Suche im Browser.
+
+Und das solltest du wissen:
+
+- **Was du brauchst:** mindestens 8 GB Arbeitsspeicher, besser 16, und 15 GB freien Platz. Geladen werden rund 7 GB, auf Rechnern mit Intel einmal rund 5 GB mehr.
+- **Tempo:** Es hängt vom Rechner ab. Ohne starke Grafikkarte dauert eine Antwort meist einige Sekunden bis eine halbe Minute.
 - **Nur bei Bedarf:** Sie startet mit ihrem Fenster und endet, wenn sie niemand mehr braucht. Mit „Dauerhaft bereithalten“ läuft sie immer und belegt rund 5 GB Arbeitsspeicher.
-- **Sprache:** Die Chat-Seite ist englisch beschriftet. Antworten bekommst du in der Sprache, in der du schreibst.
 
 Eine KI kann sich irren. Prüfe wichtige Antworten nach.
 
@@ -224,7 +233,7 @@ OpenCode ist eine quelloffene Programmierhilfe. Sie liest dein Projekt, ändert 
 2. Klicke auf „Neue Sitzung“ und schreib, was du möchtest. Zum Beispiel: „Die Tests schlagen fehl. Finde den Fehler und behebe ihn.“
 3. Vor jeder Änderung und jedem Befehl fragt OpenCode nach. Lies nach, was es vorhat, und klicke dann auf „Einmal erlauben“.
 
-- **Was du brauchst:** 16 GB Arbeitsspeicher. Ist die lokale KI schon da, kommt nur OpenCode dazu. Auf Rechnern mit Intel stellt Wichtel sie um und lädt dafür einmal rund 5 GB.
+- **Was du brauchst:** 16 GB Arbeitsspeicher. Ist die lokale KI schon da, kommt nur OpenCode dazu.
 - **Wofür es reicht:** kleine, klar beschriebene Aufgaben, Erklärungen und Tests. Für große Umbauten ist das Modell zu klein.
 - **Tempo:** Ohne starke Grafikkarte dauert schon eine kleine Korrektur einige Minuten.
 - **Nur mit Fenster:** Schließt du es, endet auch die KI dahinter.
@@ -347,6 +356,7 @@ Verbindungen nach außen gibt es nur hierfür:
 - **Virendatenbank** von ClamAV
 - **GitHub**, einmal pro Woche, um nach einer neuen Fassung zu sehen, und für Alias, wenn du es installierst
 - **Google Drive**, wenn du dorthin sicherst
+- **Wikipedia und Seiten, deren Adresse du schreibst**, wenn du der lokalen KI das Nachschlagen erlaubst
 - **Symbole der Web-Apps**, einmal beim Einrichten, von Google und den Anbietern
 
 Für Claude, ChatGPT, Gemini, Muse, Drive und WhatsApp gelten die Regeln der Anbieter.

@@ -3,6 +3,7 @@
 
   systempflege-app                    Fenster öffnen (und das Symbol in der Leiste, falls es fehlt)
   systempflege-app --seite programme  Fenster gleich mit dieser Seite öffnen (allgemein, programme, schutz, sicherung)
+  systempflege-app --gespraech        das Gespräch mit der lokalen KI
   systempflege-app --frag             Fenster öffnen und gleich lostippen (Tastenkürzel Super + W)
   systempflege-app --hilfe            Fenster öffnen und die Hilfe zeigen
   systempflege-app --kontakt          Fenster öffnen und das Kontaktformular zeigen
@@ -22,7 +23,9 @@ import shutil
 import subprocess
 import sys
 import threading
+import time
 from pathlib import Path
+from urllib.parse import quote
 
 sys.dont_write_bytecode = True
 sys.path.append("/usr/local/share/systempflege")          # dort liegt sprache.py nach der Installation
@@ -44,6 +47,7 @@ S, P, W = laden("sicherung"), laden("programme"), laden("sicherheit")
 APP_ID = "de.systempflege.App"
 SYMBOL_ID = "de.systempflege.Symbol"
 EINRICHTUNG_ID = "de.systempflege.Einrichtung"
+GESPRAECH_ID = "de.systempflege.Gespraech"
 SYMBOL_START = P.AUTOSTART / f"{SYMBOL_ID}.desktop"
 ZEICHEN_NAME = "de.systempflege.Zeichen-symbolic"
 MODUS_DATEI = Path("/var/lib/systempflege/energie-modus")
@@ -476,12 +480,63 @@ entry.frage image {{ color: {leise}; }}
 .abschnitt {{ font-size: 1.12em; font-weight: 600; margin-top: 10px; }}
 dropdown.sprache > button {{ background: none; box-shadow: none; }}
 dropdown.sprache > button:hover {{ background: {rand}; }}
+.eingabe {{ background: {flaeche}; border: 1px solid {rand_stark}; border-radius: 18px; }}
+.eingabe textview, .eingabe textview text {{ background: none; }}
+button.pille {{ border-radius: 99px; padding: 4px 12px; }}
+button.pille:checked {{ background: mix({flaeche}, {akzent}, 0.14); color: {akzent}; }}
+.blase {{ background: {rand}; border-radius: 16px; padding: 9px 15px; }}
+.marke {{ background: {rand}; border-radius: 10px; padding: 4px 10px; }}
 .befehl {{ background: {flaeche}; border: 1px solid {rand}; border-radius: 10px; padding: 6px 6px 6px 14px; }}
 progressbar.duenn trough, progressbar.duenn progress {{ min-height: 4px; border-radius: 2px; }}
 """
 
 
-def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False, hilfe=None, weiter=False):
+def bloecke(text, umbruch=False):
+    """Zerlegt schlichtes Markdown in [(Art, Inhalt)]: titel, text, liste [(Tiefe, Zeichen, Text)], befehl, linie.
+    Mit umbruch bleibt jede Zeile eine Zeile, wie in einem Brief. Sonst gehören Zeilen ohne Leerzeile dazwischen zusammen."""
+    aus, befehl, frei = [], None, True          # frei: davor stand eine Leerzeile
+    for zeile in text.strip("\n").split("\n"):
+        kurz = zeile.strip()
+        if kurz.startswith("```"):
+            if befehl is None:
+                befehl = []
+            else:
+                aus.append(("befehl", "\n".join(befehl)))
+                befehl = None
+            frei = True
+        elif befehl is not None:
+            befehl.append(zeile)
+        elif not kurz:
+            frei = True
+        elif m := re.match(r"#{1,6}\s+(.*?)\s*#*$", kurz):
+            aus.append(("titel", m[1]))
+            frei = True
+        elif re.fullmatch(r"([-*_])( ?\1){2,}", kurz):
+            aus.append(("linie", ""))
+            frei = True
+        elif m := re.match(r"(\s*)([-*+•]|\d{1,3}[.)])\s+(.*)", zeile):
+            tief = min(len(m[1].expandtabs(4)) // 2, 4)
+            if not aus or aus[-1][0] != "liste" or frei and not tief and (aus[-1][1][0][1] == "•") == m[2][0].isdigit():       # nach Nummern beginnen Punkte neu
+                aus.append(("liste", []))
+            aus[-1][1].append((tief, "•" if not m[2][0].isdigit() else m[2], m[3]))
+            frei = False
+        elif aus and aus[-1][0] == "liste" and (not frei or zeile[:2] == "  "):
+            tief, zeichen, bisher = aus[-1][1][-1]
+            aus[-1][1][-1] = (tief, zeichen, bisher + ("\n" if umbruch else " ") + kurz)
+            frei = False
+        else:
+            kurz = kurz.removeprefix(">").strip()
+            if aus and aus[-1][0] == "text" and not frei:
+                aus[-1] = ("text", aus[-1][1] + ("\n" if umbruch else " ") + kurz)
+            else:
+                aus.append(("text", kurz))
+            frei = False
+    if befehl:                                  # die Antwort ist noch nicht fertig
+        aus.append(("befehl", "\n".join(befehl)))
+    return aus
+
+
+def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False, hilfe=None, weiter=False, gespraech=False):
     """Mit maske_datei: das Fenster der Einrichtung, aufgerufen von einrichten.sh. Mit weiter gibt es die Auswahl schon, dann zeigt es
     nur noch den Fortschritt. hilfe ist ein Thema oder „“ für die Übersicht."""
     import gi
@@ -489,8 +544,8 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
     gi.require_version("Adw", "1")
     from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk, Pango
     if not maske_datei:         # erst hier, damit das Symbol in der Leiste schlank bleibt
-        B = laden("belege")
-        H = B.H
+        G = laden("gespraech")
+        B, H = G.B, G.H
 
     TAKTE = [(1, _("Täglich")), (7, _("Wöchentlich"))]
     HOCH, QUER, MITTE = Gtk.Orientation.VERTICAL, Gtk.Orientation.HORIZONTAL, Gtk.Align.CENTER
@@ -545,45 +600,42 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
         """Eine Zeile Markdown für GTK: **fett**, `Befehl`, [Text](Adresse)."""
         text = GLib.markup_escape_text(text)
         text = re.sub(r"\*{2,3}(.+?)\*{2,3}", r"<b>\1</b>", text)
+        text = re.sub(r"(?<![\w*])\*([^\s*][^*\n]*?)\*(?![\w*])", r"<i>\1</i>", text)
         text = re.sub(r"`(.+?)`", r"<tt>\1</tt>", text)
         text = re.sub(r"&lt;(https://[^&\s]+)&gt;", r'<a href="\1">\1</a>', text)
         text = re.sub(r"\[([^\]]+)\]\((https://[^)\s]+)\)", r'<a href="\2">\1</a>', text)
         return re.sub(r"\[([^\]]+)\]\([^)\s]*\)", r"\1", text)          # Verweise innerhalb eines Dokuments
 
-    def lesetext(text):
-        """Stellt das schlichte Markdown der Beilagen dar: Überschriften, Absätze, Listen und Befehle."""
+    def lesetext(text, umbruch=False):
+        """Stellt das schlichte Markdown der Beilagen und der lokalen KI dar."""
         k = kasten(HOCH, 10)
 
         def zeile(inhalt, *klassen, **mehr):
-            return Gtk.Label(label=inhalt, use_markup=True, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR, xalign=0, hexpand=True, css_classes=list(klassen), **mehr)
+            try:                    # die KI setzt Sternchen und Klammern nicht immer richtig
+                Pango.parse_markup(markup := auszeichnen(inhalt), -1, "\0")
+            except GLib.Error:
+                markup = GLib.markup_escape_text(inhalt)
+            return Gtk.Label(label=markup, use_markup=True, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR, xalign=0, hexpand=True, selectable=umbruch,
+                             css_classes=list(klassen), **mehr)
 
-        for block in re.split(r"\n\s*\n", text.strip()):
-            zeilen = block.splitlines()
-            if zeilen[0].startswith("```"):
-                befehl = "\n".join(z for z in zeilen if not z.startswith("```"))
-                b = Gtk.Button(icon_name="wichtel-kopieren-symbolic", tooltip_text=_("Kopieren"), css_classes=["flat"], valign=MITTE)
-                b.connect("clicked", lambda b, t=befehl: (b.get_clipboard().set(t), b.set_icon_name("wichtel-haken-symbolic")))
-                k.append(kasten(QUER, 6, zeile(f"<tt>{GLib.markup_escape_text(befehl)}</tt>", valign=MITTE), b, css_classes=["befehl"]))
-            elif zeilen[0].startswith("#"):
-                k.append(zeile(auszeichnen(zeilen[0].lstrip("# ")), "abschnitt"))
-                if rest := " ".join(zeilen[1:]):
-                    k.append(zeile(auszeichnen(rest), "lesen"))
-            elif zeilen[0] == "---":
+        for art, inhalt in bloecke(text, umbruch):
+            if art == "befehl":
+                b = Gtk.Button(icon_name="wichtel-kopieren-symbolic", tooltip_text=_("Kopieren"), css_classes=["flat"], valign=MITTE if "\n" not in inhalt else Gtk.Align.START)
+                b.connect("clicked", lambda b, t=inhalt: (b.get_clipboard().set(t), b.set_icon_name("wichtel-haken-symbolic")))
+                k.append(kasten(QUER, 6, Gtk.Label(label=f"<tt>{GLib.markup_escape_text(inhalt)}</tt>", use_markup=True, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR,
+                                                   xalign=0, hexpand=True, valign=MITTE, selectable=umbruch), b, css_classes=["befehl"]))
+            elif art == "titel":
+                k.append(zeile(inhalt, "abschnitt"))
+            elif art == "linie":
                 k.append(Gtk.Separator(margin_top=8, margin_bottom=8))
-            elif re.match(r"(- |\d+\. )", zeilen[0]):
-                punkte = []
-                for z in zeilen:
-                    if m := re.match(r"(-|\d+\.) (.*)", z):
-                        punkte.append([m[1].replace("-", "•"), m[2]])
-                    else:
-                        punkte[-1][1] += " " + z.strip()
+            elif art == "liste":
                 liste = kasten(HOCH, 6)
-                for zeichen, inhalt in punkte:
+                for tief, zeichen, punkt in inhalt:
                     liste.append(kasten(QUER, 10, Gtk.Label(label=zeichen, css_classes=["leise", "lesen"], valign=Gtk.Align.START, width_chars=2, xalign=1),
-                                        zeile(auszeichnen(inhalt), "lesen")))
+                                        zeile(punkt, "lesen"), margin_start=12 * tief))
                 k.append(liste)
             else:
-                k.append(zeile(auszeichnen(" ".join(z.strip().removeprefix("> ") for z in zeilen)), "lesen"))
+                k.append(zeile(inhalt, "lesen"))
         return k
 
     def begruessung(schluss, *vorher):
@@ -1198,6 +1250,11 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
                                 lambda: self.seiten.set_visible_child_name("programme"))
                     z.add_suffix(Gtk.Image(icon_name="wichtel-los-symbolic", pixel_size=16, css_classes=["zeichen"]))
                     zeilen.append(z)
+                elif w.get("unklar"):
+                    z = oeffner(self.antwortzeile(_("Im Gespräch fragen"), "gespraech", _("Die lokale KI beantwortet auch Fragen, die nichts mit dem Rechner zu tun haben.")),
+                                lambda satz=self.frage.get_text().strip(): self.gespraech_oeffnen(satz))
+                    z.add_suffix(Gtk.Image(icon_name="wichtel-los-symbolic", pixel_size=16, css_classes=["zeichen"]))
+                    zeilen.append(z)
                 self.antworten(*zeilen)
                 self.frage.select_region(0, -1)
                 return
@@ -1211,6 +1268,14 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             z.add_suffix(kasten(QUER, 6, nein, ja, valign=MITTE))
             self.antworten(z)
             ja.grab_focus()             # noch einmal Enter genügt
+
+        def gespraech_oeffnen(self, satz):
+            H.FRAGE.unlink(missing_ok=True)
+            with open(H.FRAGE, "w", opener=lambda pfad, wie: os.open(pfad, wie, 0o600)) as f:
+                f.write(satz)
+            self.starten(str(HIER / "systempflege-programme"), "--ki")
+            self.antworten()
+            self.frage.set_text("")
 
         def ausfuehren(self, w, nummer):
             if w["aktion"] == "belege_zeigen":
@@ -1628,6 +1693,393 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
                 return self.offen and B.liest_gerade()
             GLib.timeout_add_seconds(2, nachsehen)
 
+    class Gespraech(Grund):
+        """Das Gespräch mit der lokalen KI. Gerechnet wird in einem eigenen Faden, gezeichnet nur hier."""
+        maske = False
+
+        def __init__(self, app):
+            super().__init__(app, default_width=780, default_height=820)
+            self.set_title(_("Lokale KI"))
+            self.g, self.anhang, self.bremse, self.laeuft_seit = G.Gespraech(), [], G.Bremse(), 0
+            self.bereit, self.offen, self.unten, self.jetzt = False, True, True, None
+            self.liste = kasten(HOCH, 24)
+            self.stapel = Gtk.Stack(vhomogeneous=False, hhomogeneous=False, vexpand=True)
+            self.stapel.add_named(self.anfang(), "anfang")
+            self.stapel.add_named(self.liste, "liste")
+            klammer = Adw.Clamp(child=self.stapel, maximum_size=720, tightening_threshold=720, margin_start=18, margin_end=18, margin_top=20, margin_bottom=20)
+            self.rollen = Gtk.ScrolledWindow(child=klammer, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
+            hoehe = self.rollen.get_vadjustment()
+            hoehe.connect("value-changed", lambda a: setattr(self, "unten", a.get_value() >= a.get_upper() - a.get_page_size() - 48))
+            hoehe.connect("changed", lambda a: self.unten and a.set_value(a.get_upper()))       # neue Zeilen bleiben sichtbar, außer man liest weiter oben
+
+            kopf = Adw.HeaderBar(title_widget=Adw.WindowTitle(title=_("Lokale KI")))
+            neu = Gtk.Button(icon_name="wichtel-plus-symbolic", tooltip_text=_("Neues Gespräch"))
+            neu.connect("clicked", lambda *_x: self.neu())
+            self.b_frueher = Gtk.MenuButton(icon_name="wichtel-uhr-symbolic", tooltip_text=_("Frühere Gespräche"), popover=Gtk.Popover())
+            self.b_frueher.set_create_popup_func(lambda *_x: self.frueher_zeigen())
+            kopf.pack_start(neu)
+            kopf.pack_start(self.b_frueher)
+            kopf.pack_end(Gtk.MenuButton(icon_name="wichtel-zahnrad-symbolic", tooltip_text=_("Einstellungen"), popover=self.einstellungen()))
+            self.toasts.set_child(self.rollen)          # Hinweise stehen über der Eingabe, nicht darauf
+            ansicht = Adw.ToolbarView(content=self.toasts)
+            ansicht.add_top_bar(kopf)
+            ansicht.add_bottom_bar(self.eingabe())
+            self.set_content(ansicht)
+            ablage = Gtk.DropTarget.new(Gdk.FileList, Gdk.DragAction.COPY)
+            ablage.connect("drop", lambda _z, dateien, *_x: self.anhaengen([f.get_path() for f in dateien.get_files() if f.get_path()]) or True)
+            self.add_controller(ablage)
+            tasten = Gtk.ShortcutController(scope=Gtk.ShortcutScope.GLOBAL)
+            tasten.add_shortcut(Gtk.Shortcut.new(Gtk.ShortcutTrigger.parse_string("<Control>n"), Gtk.CallbackAction.new(lambda *_x: self.neu() or True)))
+            tasten.add_shortcut(Gtk.Shortcut.new(Gtk.ShortcutTrigger.parse_string("Escape"), Gtk.CallbackAction.new(lambda *_x: bool(self.laeuft_seit) and (self.anhalten() or True))))
+            self.add_controller(tasten)
+            self.connect("close-request", lambda *_x: (setattr(self, "offen", False), self.bremse.ziehen()) and False)
+            self.set_focus(self.feld)
+            threading.Thread(target=self.wecken, daemon=True).start()
+
+        # ---- Aufbau
+        def anfang(self):
+            self.d_laden = Gtk.Spinner(spinning=True)
+            self.t_laden = beschriftung("leise", label=_("Das Sprachmodell wird geladen. Du kannst schon schreiben."))
+            self.laden_zeile = kasten(QUER, 10, self.d_laden, self.t_laden, halign=MITTE)
+            ideen = Adw.PreferencesGroup()
+            for zeichen, titel, frage in ((
+                    "brief", _("Einen Text schreiben"), _("Schreib eine freundliche Absage für eine Einladung zum Geburtstag.")),
+                    ("lupe", _("Etwas nachschlagen"), _("Wie hoch ist der Eiffelturm, und wer hat ihn gebaut?")),
+                    ("uhr", _("Rechnen und Tage zählen"), _("Wie viele Tage sind es noch bis zum 1. Mai?"))):
+                ideen.add(oeffner(mit_zeichen(Adw.ActionRow(title=titel, subtitle=frage), zeichen), lambda frage=frage: self.senden(frage)))
+            datei = oeffner(mit_zeichen(Adw.ActionRow(title=_("Eine Datei lesen"), subtitle=_("PDF, Word, Text oder Foto. Sie bleibt auf diesem Rechner.")), "klammer"), self.datei_waehlen)
+            ideen.add(datei)
+            return kasten(HOCH, 24, kasten(HOCH, 6, logo(88, 10), beschriftung("gross", label=_("Was möchtest du wissen?")),
+                                           beschriftung("leise", label=_("Ich denke auf deinem Rechner. Dein Gespräch bleibt hier."))),
+                          self.laden_zeile, ideen, valign=MITTE)
+
+        def eingabe(self):
+            self.puffer = Gtk.TextBuffer()
+            self.feld = Gtk.TextView(buffer=self.puffer, wrap_mode=Gtk.WrapMode.WORD_CHAR, accepts_tab=False, top_margin=12, bottom_margin=4, left_margin=16, right_margin=16)
+            self.feld.update_property([Gtk.AccessibleProperty.LABEL], [_("Deine Frage")])
+            platz = Gtk.Label(label=_("Frag mich etwas …"), css_classes=["leise"], halign=Gtk.Align.START, valign=Gtk.Align.START, margin_start=16, margin_top=12, can_target=False)
+            self.puffer.connect("changed", lambda *_x: (platz.set_visible(not self.puffer.get_char_count()), self.tasten_zeigen()))
+            tasten = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
+            tasten.connect("key-pressed", self.taste)
+            self.feld.add_controller(tasten)
+            feld = Gtk.Overlay(child=Gtk.ScrolledWindow(child=self.feld, hscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_height=True, max_content_height=180))
+            feld.add_overlay(platz)
+            self.marken = kasten(HOCH, 6, margin_top=12, margin_start=14, margin_end=14, visible=False)
+            self.t_datei = Gtk.Label(css_classes=["leise", "caption"], wrap=True, xalign=0, margin_top=10, margin_start=16, margin_end=16, visible=False)
+            b_datei = Gtk.Button(icon_name="wichtel-klammer-symbolic", css_classes=["flat", "circular"], tooltip_text=_("Datei anhängen"))
+            b_datei.connect("clicked", lambda *_x: self.datei_waehlen())
+            self.b_denken = Gtk.ToggleButton(child=kasten(QUER, 6, Gtk.Image(icon_name="wichtel-idee-symbolic"), Gtk.Label(label=_("Gründlich"))), css_classes=["flat", "pille"],
+                                             tooltip_text=_("Immer erst nachdenken. Dauert länger, ist bei schweren Fragen aber besser."))
+            self.b_senden = Gtk.Button(icon_name="wichtel-hoch-symbolic", css_classes=["circular", "suggested-action"], tooltip_text=_("Senden"), sensitive=False)
+            self.b_senden.connect("clicked", lambda *_x: self.anhalten() if self.laeuft_seit else self.senden())
+            leiste = kasten(QUER, 4, b_datei, self.b_denken, Gtk.Box(hexpand=True), self.b_senden, margin_start=8, margin_end=8, margin_bottom=8)
+            rahmen = kasten(HOCH, 0, self.marken, self.t_datei, feld, leiste, css_classes=["eingabe"], overflow=Gtk.Overflow.HIDDEN)
+            return Adw.Clamp(maximum_size=720, tightening_threshold=720, margin_start=12, margin_end=12, margin_bottom=10, child=kasten(
+                HOCH, 6, rahmen, beschriftung("leise", "caption", label=_("Die lokale KI kann sich irren. Prüfe, was wichtig ist."))))
+
+        def einstellungen(self):
+            self.s_netz = Adw.SwitchRow(title=_("Im Internet nachschlagen"), active=G.konfiguration().get("nachschlagen") is True,
+                                        subtitle=_("Bei Wikipedia und auf Seiten, deren Adresse du schreibst. Übertragen wird nur der Suchbegriff oder die Adresse. Mit einer Datei im Gespräch schlage ich nichts nach."))
+            self.s_netz.connect("notify::active", lambda s, _x: self.fuellt or G.merken(nachschlagen=s.get_active()))
+            self.z_modell = Adw.ActionRow(title=_("Sprachmodell"), subtitle="Gemma 4")
+            self.fuellt = False
+            return Gtk.Popover(child=Adw.Clamp(child=gruppe(self.s_netz, self.z_modell), maximum_size=320, margin_top=6, margin_bottom=6, margin_start=6, margin_end=6))
+
+        def frueher_zeigen(self):
+            liste = Gtk.ListBox(css_classes=["boxed-list"], selection_mode=Gtk.SelectionMode.NONE)
+            alle = G.gespraeche()
+            for nr, titel in alle:
+                z = oeffner(Adw.ActionRow(title=GLib.markup_escape_text(titel), title_lines=1, subtitle=gross(S.zeit_text(dt.datetime.fromtimestamp(int(nr)).strftime("%Y-%m-%d %H:%M:%S")))),
+                            lambda nr=nr: (self.b_frueher.popdown(), self.oeffnen(nr)))
+                weg = Gtk.Button(icon_name="wichtel-papierkorb-symbolic", tooltip_text=_("Löschen"), css_classes=["flat"], valign=MITTE)
+                weg.connect("clicked", lambda _b, nr=nr, z=z: self.vergessen([nr], lambda: liste.remove(z)))
+                z.add_suffix(weg)
+                liste.append(z)
+            if not alle:
+                inhalt = beschriftung("leise", label=_("Noch keine. Hier stehen deine Gespräche, gespeichert nur auf diesem Rechner."), margin_top=12, margin_bottom=12, margin_start=12, margin_end=12, max_width_chars=28)
+            else:
+                weg = Gtk.Button(label=_("Alle löschen"), css_classes=["flat"], halign=MITTE)
+                weg.connect("clicked", lambda *_x: (self.b_frueher.popdown(), self.alle_fragen()))
+                inhalt = kasten(HOCH, 8, Gtk.ScrolledWindow(child=liste, hscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_height=True, max_content_height=420, width_request=300), weg,
+                                margin_top=6, margin_bottom=6, margin_start=6, margin_end=6)
+            self.b_frueher.get_popover().set_child(inhalt)
+
+        def alle_fragen(self):
+            d = Adw.AlertDialog(heading=_("Alle Gespräche löschen?"), body=_("Sie liegen nur auf diesem Rechner und sind danach weg."), default_response="nein", close_response="nein")
+            d.add_response("nein", _("Behalten"))
+            d.add_response("ja", _("Löschen"))
+            d.set_response_appearance("ja", Adw.ResponseAppearance.DESTRUCTIVE)
+            d.connect("response::ja", lambda *_x: self.vergessen([nr for nr, _titel in G.gespraeche()]))
+            d.present(self)
+
+        def vergessen(self, nummern, danach=lambda: None):
+            for nr in nummern:
+                G.loeschen(nr)
+            danach()
+            if self.g.nr in nummern:
+                self.neu()
+
+        # ---- Dienst
+        def wecken(self):
+            """Wartet auf das Sprachmodell und lässt es dann schon die Vorgabe lesen."""
+            beginn = time.time()
+            while self.offen and not P.ki_bereit():
+                if time.time() - beginn > 240:
+                    GLib.idle_add(self.geladen, _("Die lokale KI antwortet nicht. Mehr dazu im Terminal: snap logs gemma4"))
+                    return
+                time.sleep(0.7)
+            self.bereit = True
+            GLib.idle_add(self.geladen, "")
+            if not self.laeuft_seit:
+                try:
+                    G.aufwaermen(self.g)
+                except H.Geht_nicht:
+                    pass
+
+        def geladen(self, grund):
+            self.laden_zeile.set_visible(bool(grund))
+            self.d_laden.set_visible(not grund)
+            self.t_laden.set_label(grund)
+            self.z_modell.set_subtitle(P.ki_modell_name())
+
+        # ---- Gespräch
+        def neu(self):
+            self.anhalten()
+            self.zeige(G.Gespraech())
+
+        def oeffnen(self, nr):
+            self.anhalten()
+            self.zeige(G.Gespraech(nr))
+
+        def zeige(self, g):
+            self.g, self.jetzt, self.laeuft_seit, self.unten = g, None, 0, True
+            while kind := self.liste.get_first_child():
+                self.liste.remove(kind)
+            for b in g.beitraege:
+                self.liste.append(self.beitrag(b))
+            self.stapel.set_visible_child_name("liste" if g.beitraege else "anfang")
+            self.anhang = []
+            self.marken_zeigen()
+            self.feld.grab_focus()
+
+        def beitrag(self, b):
+            if b["von"] == "du":
+                teile = [self.marke(d["name"]) for d in b.get("dateien", [])]
+                return kasten(HOCH, 6, *teile, Gtk.Label(label=b["text"], wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR, xalign=0, selectable=True, halign=Gtk.Align.END,
+                                                         css_classes=["blase", "lesen"]), margin_start=40)
+            k = kasten(HOCH, 10, lesetext(b["text"], umbruch=True))
+            quellen = [f'<a href="{GLib.markup_escape_text(adresse)}">{GLib.markup_escape_text(titel)}</a>' for titel, adresse in b.get("quellen", [])]
+            dazu = [_("Nachgeschlagen: {}").format(", ".join(quellen))] if quellen else []
+            if b.get("gedacht"):
+                dazu.append(_("Nachgedacht: {} Sekunden").format(b["gedacht"]))
+            if dazu:
+                k.append(Gtk.Label(label="\n".join(dazu), use_markup=True, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR, xalign=0, css_classes=["leise", "caption"]))
+            kopieren = Gtk.Button(icon_name="wichtel-kopieren-symbolic", css_classes=["flat", "circular"], tooltip_text=_("Kopieren"))
+            kopieren.connect("clicked", lambda *_x: (self.get_clipboard().set(b["text"]), self.toasts.add_toast(Adw.Toast(title=_("Kopiert"), timeout=3))))
+            fuss = kasten(QUER, 6, kopieren)
+            if b.get("suche"):
+                suchen = Gtk.Button(child=Adw.ButtonContent(icon_name="wichtel-lupe-symbolic", label=_("Im Browser suchen")), tooltip_text=b["suche"], valign=MITTE)
+                suchen.connect("clicked", lambda *_x: Gio.AppInfo.launch_default_for_uri("https://duckduckgo.com/?q=" + quote(b["suche"])))
+                fuss.append(suchen)
+            k.append(fuss)
+            return k
+
+        @staticmethod
+        def marke(name, weg=None):
+            teile = [Gtk.Image(icon_name="wichtel-dokument-symbolic"), Gtk.Label(label=name, ellipsize=Pango.EllipsizeMode.MIDDLE, max_width_chars=26)]
+            if weg:
+                b = Gtk.Button(icon_name="wichtel-papierkorb-symbolic", css_classes=["flat", "circular"], tooltip_text=_("Doch nicht"))
+                b.connect("clicked", lambda *_x: weg())
+                teile.append(b)
+            return kasten(QUER, 6, *teile, css_classes=["marke"], halign=Gtk.Align.START if weg else Gtk.Align.END)
+
+        def marken_zeigen(self):
+            while alt := self.marken.get_first_child():
+                self.marken.remove(alt)
+            for d in self.anhang:
+                self.marken.append(self.marke(d["name"], lambda d=d: (self.anhang.remove(d), self.marken_zeigen())))
+            self.marken.set_visible(bool(self.anhang))
+            self.tasten_zeigen()
+
+        def datei_waehlen(self):
+            def gewaehlt(dialog, ergebnis):
+                try:
+                    self.anhaengen([f.get_path() for f in dialog.open_multiple_finish(ergebnis) if f.get_path()])
+                except GLib.Error:
+                    return
+            f = Gtk.FileFilter(name=_("PDF, Word, Text und Fotos"))
+            for endung in G.ENDUNGEN:
+                f.add_suffix(endung[1:])
+            Gtk.FileDialog(title=_("Was soll ich lesen?"), accept_label=_("Auswählen"), default_filter=f).open_multiple(self, None, gewaehlt)
+
+        def anhaengen(self, pfade):
+            self.datei_hinweis("")
+
+            def lesen():
+                for pfad in pfade[:4]:
+                    try:
+                        GLib.idle_add(dazu, G.datei_lesen(pfad), "")
+                    except H.Geht_nicht as f:
+                        GLib.idle_add(dazu, None, str(f))
+
+            def dazu(datei, grund):
+                if datei and len(self.anhang) < 4:
+                    self.anhang.append(datei)
+                    self.marken_zeigen()
+                    self.feld.grab_focus()
+                if grund or datei["gekuerzt"]:
+                    self.datei_hinweis(grund or _("„{}“ ist lang. Ich lese den Anfang und das Ende.").format(datei["name"]))
+            threading.Thread(target=lesen, daemon=True).start()
+
+        def datei_hinweis(self, text):
+            self.t_datei.set_label(text)
+            self.t_datei.set_visible(bool(text))
+
+        def text(self):
+            return self.puffer.get_text(self.puffer.get_start_iter(), self.puffer.get_end_iter(), False).strip()
+
+        def tasten_zeigen(self):
+            laeuft = bool(self.laeuft_seit)
+            self.b_senden.set_icon_name("wichtel-stopp-symbolic" if laeuft else "wichtel-hoch-symbolic")
+            self.b_senden.set_tooltip_text(_("Anhalten") if laeuft else _("Senden"))
+            self.b_senden.set_sensitive(laeuft or bool(self.text() or self.anhang))
+
+        def taste(self, _regler, taste, _code, dazu):
+            if taste in (Gdk.KEY_Return, Gdk.KEY_KP_Enter) and not dazu & (Gdk.ModifierType.SHIFT_MASK | Gdk.ModifierType.CONTROL_MASK):
+                self.senden()
+                return True
+            return False
+
+        def senden(self, frage=""):
+            text = frage or self.text()
+            if self.laeuft_seit or not (text or self.anhang):
+                return
+            b = {"von": "du", "text": text or _("Fasse das kurz zusammen."), "dateien": self.anhang}
+            self.g.beitraege.append(b)
+            if not frage:
+                self.puffer.set_text("")
+            self.anhang = []
+            self.datei_hinweis("")
+            self.liste.append(self.beitrag(b))
+            self.stapel.set_visible_child_name("liste")
+            self.unten, self.bremse, self.laeuft_seit = True, G.Bremse(), time.time()
+            self.marken_zeigen()
+            dreher = Gtk.Spinner(spinning=True)
+            self.t_stand = Gtk.Label(css_classes=["leise"], wrap=True, xalign=0)
+            self.z_stand = kasten(QUER, 10, dreher, self.t_stand)
+            self.waechst = kasten(HOCH, 0, visible=False)
+            self.jetzt = kasten(HOCH, 10, self.z_stand, self.waechst)
+            self.liste.append(self.jetzt)
+            lauf = {"g": self.g, "bremse": self.bremse, "text": "", "tut": "", "denkt": 0, "gezeigt": "", "wo": self.jetzt}
+            threading.Thread(target=self.arbeiten, args=(lauf, self.b_denken.get_active()), daemon=True).start()
+            self.takt(lauf)
+            GLib.timeout_add(150, self.takt, lauf)
+
+        def arbeiten(self, lauf, gruendlich):
+            """Läuft im eigenen Faden und rührt kein Fensterteil an."""
+            def melde(art, text):
+                if art == "tut":
+                    lauf["tut"] = text
+                elif art == G.DENKT:
+                    lauf["denkt"] = lauf["denkt"] or time.time()
+                else:
+                    lauf["text"] += text
+            grund = ""
+            try:
+                while not self.bereit:
+                    if lauf["bremse"].wait(0.5):
+                        raise G.Halt
+                lauf["g"].antworten(melde, lambda was: self.darf(was, lauf), gruendlich, lauf["bremse"])
+            except G.Halt:
+                pass
+            except H.Geht_nicht as f:
+                grund = str(f)
+            GLib.idle_add(self.fertig, lauf, grund)
+
+        def takt(self, lauf):
+            """Zeigt den Stand, solange an der Antwort gearbeitet wird."""
+            if lauf["bremse"].is_set() or self.jetzt is not lauf["wo"]:
+                return False
+            if lauf["text"]:
+                if lauf["text"] != lauf["gezeigt"]:
+                    lauf["gezeigt"] = lauf["text"]
+                    if alt := self.waechst.get_first_child():
+                        self.waechst.remove(alt)
+                    self.waechst.append(lesetext(G.bereinigen(lauf["text"]), umbruch=True))
+                    self.waechst.set_visible(True)
+                    self.z_stand.set_visible(False)
+            else:
+                self.t_stand.set_label(_("Das Sprachmodell wird geladen …") if not self.bereit
+                                       else _("Ich denke gründlich nach, seit {} Sekunden …").format(int(time.time() - lauf["denkt"])) if lauf["denkt"]
+                                       else lauf["tut"] or _("Ich überlege …"))
+            return True
+
+        def fertig(self, lauf, grund):
+            if self.jetzt is not lauf["wo"]:            # inzwischen läuft ein anderes Gespräch
+                return
+            self.liste.remove(self.jetzt)
+            self.jetzt, self.laeuft_seit = None, 0
+            letzter = self.g.beitraege[-1] if self.g.beitraege else {}
+            if grund:
+                self.liste.append(gruppe(self.zeile_hinweis(grund)))
+            elif letzter.get("von") == "ki":
+                self.liste.append(self.beitrag(letzter))
+            self.tasten_zeigen()
+            self.feld.grab_focus()
+
+        @staticmethod
+        def zeile_hinweis(text):
+            return mit_zeichen(Adw.ActionRow(title=GLib.markup_escape_text(text), title_lines=0), "hinweis")
+
+        def anhalten(self):
+            if not self.laeuft_seit:
+                return
+            self.t_stand.set_label(_("Ich höre auf …"))
+            self.bremse.ziehen()
+
+        def darf(self, was, lauf):
+            """Aus dem Faden aufgerufen: Beim ersten Mal entscheidet der Benutzer, danach gilt die Einstellung."""
+            erlaubt = G.konfiguration().get("nachschlagen")
+            if erlaubt is None:
+                antwort = threading.Event()
+                GLib.idle_add(self.erlaubnis, was, antwort, lauf)
+                while not antwort.wait(0.3):
+                    if lauf["bremse"].is_set():
+                        raise G.Halt
+                erlaubt = G.konfiguration().get("nachschlagen")
+            return erlaubt is True
+
+        def erlaubnis(self, was, antwort, lauf):
+            if self.jetzt is not lauf["wo"]:
+                return
+
+            def entschieden(ja):
+                G.merken(nachschlagen=ja)
+                self.fuellt = True
+                self.s_netz.set_active(ja)
+                self.fuellt = False
+                self.jetzt.remove(karte)
+                self.z_stand.set_visible(True)
+                antwort.set()
+            z = mit_zeichen(Adw.ActionRow(title=_("Darf ich im Internet nachschlagen?"), title_lines=0, subtitle=GLib.markup_escape_text(_(
+                "Bei Wikipedia und auf Seiten, deren Adresse du schreibst. Übertragen wird nur der Suchbegriff oder die Adresse, jetzt „{}“. Das Gespräch bleibt auf diesem Rechner. Ändern kannst du das jederzeit oben rechts.").format(was))), "lupe")
+            nein, ja = knopf(_("Nein"), lambda *_x: entschieden(False)), knopf(_("Erlauben"), lambda *_x: entschieden(True))
+            ja.add_css_class("suggested-action")
+            karte = kasten(HOCH, 10, gruppe(z), kasten(QUER, 8, nein, ja, halign=Gtk.Align.END))
+            self.z_stand.set_visible(False)
+            self.jetzt.append(karte)            # ohne Fokus auf „Erlauben“: Ein versehentliches Enter darf nichts erlauben
+
+        def frage_uebernehmen(self):
+            """„Frag Wichtel“ legt eine Frage hierher, die keine Aufgabe für den Rechner war."""
+            try:
+                frage = H.FRAGE.read_text().strip()
+                H.FRAGE.unlink()
+            except OSError:
+                return
+            if frage:
+                self.neu()
+                self.senden(frage)
+
     class Hilfe(Adw.Dialog):
         """Hilfe, Kontakt, Begrüßung, Bedingungen und Lizenz. Die Texte sind dieselben Dateien wie auf GitHub."""
 
@@ -1769,7 +2221,6 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             self.toasts.add_toast(Adw.Toast(title=_("Kopiert"), timeout=3))
 
         def mail_oeffnen(self, an, betreff, text):
-            from urllib.parse import quote
             werte = quote(betreff), quote(text.replace("\n", "\r\n"))
             if Gio.AppInfo.get_default_for_uri_scheme("mailto"):
                 try:
@@ -2154,6 +2605,11 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
         if not zugestimmt():
             (a.get_active_window() or Zustimmung(a)).present()
             return None
+        if gespraech:
+            f = next((w for w in a.get_windows() if isinstance(w, Gespraech)), None) or Gespraech(a)
+            f.present()
+            f.frage_uebernehmen()
+            return f
         subprocess.Popen([str(HIER / "systempflege-app"), "--symbol"], start_new_session=True,
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         offen = a.get_active_window()
@@ -2170,7 +2626,8 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
         return f
 
     # Jede Einrichtung hat ihr eigenes Fenster. Sonst ginge der Aufruf an ein altes, das noch offen ist, und hier käme keine Antwort an
-    app = Adw.Application(application_id=EINRICHTUNG_ID, flags=Gio.ApplicationFlags.NON_UNIQUE) if maske_datei else Adw.Application(application_id=APP_ID)
+    app = Adw.Application(application_id=EINRICHTUNG_ID, flags=Gio.ApplicationFlags.NON_UNIQUE) if maske_datei else Adw.Application(
+        application_id=GESPRAECH_ID if gespraech else APP_ID)
     GLib.set_application_name("Wichtel")
     ende = Gio.SimpleAction.new("quit", None)
     ende.connect("activate", lambda *_x: app.quit())
@@ -2215,6 +2672,8 @@ if __name__ == "__main__":
         sys.exit(symbol())
     if art == ["--frag"]:
         sys.exit(fenster("allgemein", fragen=True))
+    if art == ["--gespraech"]:          # aufgerufen von systempflege-programme --ki, das den Dienst startet und wieder anhält
+        sys.exit(fenster("", gespraech=True))
     if art in (["--hilfe"], ["--kontakt"]):
         sys.exit(fenster("allgemein", hilfe="kontakt" if art == ["--kontakt"] else ""))
     if art[:1] == ["--einrichtung"] and (len(art) == 4 or len(art) == 5 and art[4] == "weiter"):

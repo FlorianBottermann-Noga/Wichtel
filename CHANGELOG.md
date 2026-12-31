@@ -1,5 +1,31 @@
 # Changes / Änderungen
 
+## 1.6
+
+The local AI gets much smarter.
+
+- **Its own window:** Instead of the bare chat page there is now a window in your language. It knows the date, the time and your computer, and gets to the point.
+- **Looking things up:** It checks facts on Wikipedia if you allow it, and names the source. Only the search term is sent. If you put a web address in your question, it reads that page.
+- **Right numbers:** Wichtel does sums, times, days and holidays himself. Language models are bad at that.
+- **Hard questions:** It thinks first, but only when that helps. Before, it did so every time and showed pages of English notes. Most answers now come many times faster.
+- **Files:** It reads PDF, Word, LibreOffice, text and photos. With a file in the conversation nothing is looked up online.
+- **Earlier conversations** are saved only on your computer, and you can delete them. Conversations from the old chat page are not taken over.
+- **Ask Wichtel:** If your sentence is not a task for the computer, you can pass it on to the conversation with one click.
+- **Better on Intel:** On computers with Intel, Wichtel switches to a version of the model that answers sooner and makes fewer mistakes. This downloads about 5 GB once.
+- **Less baggage:** The local AI no longer needs Google Chrome.
+
+**Deutsch:** Die lokale KI wird deutlich klüger.
+
+- **Eigenes Fenster:** Statt der nackten Chat-Seite gibt es jetzt ein Fenster in deiner Sprache. Die KI kennt Datum, Uhrzeit und deinen Rechner und kommt auf den Punkt.
+- **Nachschlagen:** Fakten sieht sie bei Wikipedia nach, wenn du es erlaubst, und nennt die Quelle. Übertragen wird nur der Suchbegriff. Schreibst du eine Webadresse in deine Frage, liest sie diese Seite.
+- **Richtige Zahlen:** Rechnungen, Uhrzeiten, Tage und Feiertage rechnet Wichtel selbst aus. Darin sind Sprachmodelle schlecht.
+- **Schwere Fragen:** Sie denkt erst nach, aber nur, wenn es etwas bringt. Bisher tat sie das jedes Mal und zeigte seitenlange englische Notizen. Die meisten Antworten kommen jetzt um ein Vielfaches schneller.
+- **Dateien:** Sie liest PDF, Word, LibreOffice, Text und Fotos. Mit einer Datei im Gespräch wird nichts im Internet nachgeschlagen.
+- **Frühere Gespräche** liegen nur auf deinem Rechner, und du kannst sie löschen. Gespräche aus der alten Chat-Seite werden nicht übernommen.
+- **Frag Wichtel:** Ist dein Satz keine Aufgabe für den Rechner, gibst du ihn mit einem Klick an das Gespräch weiter.
+- **Besser auf Intel:** Auf Rechnern mit Intel wechselt Wichtel zu einer Fassung des Modells, die früher antwortet und weniger Fehler macht. Das lädt einmal rund 5 GB.
+- **Weniger Ballast:** Die lokale KI braucht kein Google Chrome mehr.
+
 ## 1.5
 
 The whole setup in one window.
