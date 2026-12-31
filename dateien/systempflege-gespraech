@@ -177,6 +177,26 @@ def rechnen(ausdruck, frage=""):
 
 
 MONATSNAME = "|".join(name for monat in B.MONATE for name in monat)
+DATUM = rf"\d{{1,2}}(?:\.|er)? (?:de )?(?:{MONATSNAME}) (?:de )?\d{{4}}|(?:{MONATSNAME}) \d{{1,2}}, \d{{4}}"
+GEBOREN = re.compile(rf"(?i)(?:\(\* ?|\bborn (?:on )?|\bnée? le )({DATUM})")
+GEBOREN_ES = re.compile(rf"(?i)\([^()\d]{{0,60}}?({DATUM})\) es ")          # dort steht nur Ort und Datum in Klammern, bei Ereignissen folgt „fue“
+GESTORBEN = re.compile(rf"(?i)(?:† ?|\bdied (?:on )?|\bmorte? (?:le )?)({DATUM})")
+
+
+def alter(anfang):
+    """Aus „(* 11. November 1955 …)“ am Anfang eines Artikels wird das Alter. Selbst ausrechnen kann das Modell es nicht zuverlässig."""
+    def tag(m):
+        name, zahlen = re.search(rf"(?i){MONATSNAME}", m[1])[0].lower(), [int(z) for z in re.findall(r"\d+", m[1])]
+        return dt.date(zahlen[1], next(i for i, namen in enumerate(B.MONATE, 1) if name in namen), zahlen[0])
+    if not (geboren := (GEBOREN_ES if KENNUNG == "es" else GEBOREN).search(anfang[:500])):
+        return ""
+    tot = GESTORBEN.search(anfang[:500])
+    try:
+        von, bis = tag(geboren), tag(tot) if tot else dt.date.today()
+    except (ValueError, StopIteration):
+        return ""
+    jahre = bis.year - von.year - ((bis.month, bis.day) < (von.month, von.day))
+    return "" if not 0 <= jahre <= 115 else f"(Ausgerechnet: wurde {jahre} Jahre alt.)" if tot else f"(Ausgerechnet: ist heute {jahre} Jahre alt.)"
 
 
 # Abstand zum Ostersonntag oder fester Tag
@@ -341,7 +361,7 @@ def wikipedia(begriff, frage):
         text = "".join(s.get("extract", "") for s in frag(prop="extracts", explaintext=1, titles=titel)).strip()
         if len(text) < 40:
             continue
-        texte.append(f"Wikipedia, {titel}:\n" + auszug(text, frage + " " + begriff, titel, 2000 // len(passend)))
+        texte.append(f"Wikipedia, {titel}:\n" + f"{alter(text)}\n".lstrip() + auszug(text, frage + " " + begriff, titel, 2000 // len(passend)))
         quellen.append((titel, adressen[titel]))
     return "\n\n".join(texte), quellen
 

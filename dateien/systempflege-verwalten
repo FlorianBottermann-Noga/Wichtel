@@ -60,8 +60,11 @@ snap_installieren() { # snap_installieren <merkname> <snap> [option …] – mer
   snap install "${@:2}" || return 1
   snap list | awk 'NR>1{print $1}' | grep -vxF "${vorher:--}" > "$PAKETE/$1"
 }
+snap_ruhig() { # Snap lehnt ab, solange es am selben Programm noch etwas tut, zum Beispiel gerade den Dienst anhält
+  local i; for i in {1..60}; do snap changes "$1" 2>/dev/null | grep -qE ' (Do|Doing|Undoing|Wait) ' || return 0; sleep 2; done
+}
 snap_entfernen() { # snap_entfernen <merkname> <snap>
-  local s; snap remove --purge "$2" || return 1
+  local s; snap_ruhig "$2"; snap remove --purge "$2" || return 1
   # Grundlagen, die nur dafür dazukamen. Was ein anderes Snap noch braucht, gibt Snap von selbst nicht her
   for s in $(grep -vx "$2" "$PAKETE/$1" 2>/dev/null); do snap remove --purge "$s" >/dev/null 2>&1; done
   find /var/lib/snapd/cache -type f -links 1 -delete 2>/dev/null      # Geladenes, das niemand mehr benutzt
@@ -234,6 +237,7 @@ ki_umstellen() { # Auf Intel wählt das Snap OpenVINO. Gemessen antwortet das sp
   case "$(grep -s '^runtime:' "/snap/gemma4/current/engines/$(ki_variante)/engine.yaml")" in "") return 1 ;; *openvino*) ;; *) return 0 ;; esac
   local danach=bedarf; [ ! -L /etc/systemd/system/multi-user.target.wants/snap.gemma4.server.service ] || danach=immer
   sag "Die lokale KI wird auf die bessere Fassung für diesen Rechner umgestellt, das lädt einmal rund 5 GB …"
+  snap_ruhig gemma4
   /snap/bin/gemma4 use-engine cpu --assume-yes >/dev/null && [ "$(ki_variante)" = cpu ] || return 1
   /snap/bin/gemma4 prune-cache --assume-yes >/dev/null 2>&1; ki "$danach"      # das bisherige Modell braucht niemand mehr
 }
