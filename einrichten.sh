@@ -31,7 +31,8 @@ if [ ! -f "$HOME/.config/systempflege/auswahl.json" ] || [ "${1:-}" = --auswahl 
   else
     if ! python3 -c 'import gi; gi.require_version("Adw", "1"); from gi.repository import Adw' 2>/dev/null; then
       schritt "Bausteine für das Auswahlfenster"
-      sudo apt-get update -qq || true
+      warte_auf_ubuntu sudo; sudo apt-get update -qq || true
+      warte_auf_ubuntu sudo
       sudo apt-get install -y -qq -o DPkg::Lock::Timeout=600 python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 || ende "Das Auswahlfenster lässt sich nicht öffnen."
     fi
     echo; sag "Bitte im Fenster auswählen, was eingerichtet werden soll."

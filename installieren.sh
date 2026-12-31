@@ -15,6 +15,17 @@ sag() { # sag <deutsch> <englisch> <spanisch> <französisch> [wert]
   local form=("$1" "$2" "$3" "$4"); shift 4; printf -- "${form[$nr]}\n" "$@"
 }
 
+warte_auf_ubuntu() { # Ein frisches Ubuntu holt oft gerade selbst Updates. So lange lässt sich nichts installieren, und ohne Meldung sähe es nach Stillstand aus
+  local i; for i in $(seq 1 400); do
+    sudo fuser /var/lib/dpkg/lock-frontend /var/lib/apt/lists/lock >/dev/null 2>&1 || return 0
+    [ "$i" -ne 1 ] || sag "  Ubuntu lädt gerade selbst Updates. Ich warte, bis das fertig ist. Das kann einige Minuten dauern …" \
+      "  Ubuntu is installing updates itself right now. I am waiting until it is done. This can take a few minutes …" \
+      "  Ubuntu está instalando actualizaciones por su cuenta. Espero a que termine. Puede tardar unos minutos …" \
+      "  Ubuntu installe ses propres mises à jour en ce moment. J’attends la fin. Cela peut prendre quelques minutes …"
+    sleep 3
+  done
+}
+
 haupt() { # als Funktion, damit nichts halb Geladenes ausgeführt wird, falls die Verbindung abbricht
   [ "$(id -u)" -ne 0 ] || { sag "Bitte ohne sudo starten. Das Skript fragt selbst nach dem Passwort." "Please start without sudo. The script asks for the password itself." \
     "Inícialo sin sudo. El script pide la contraseña por sí mismo." "Lance-le sans sudo. Le script demande lui-même le mot de passe."; return 1; }
@@ -23,7 +34,10 @@ haupt() { # als Funktion, damit nichts halb Geladenes ausgeführt wird, falls di
   if ! command -v git >/dev/null; then
     sag "▶ git wird installiert, dafür braucht es einmal dein Passwort:" "▶ Installing git. This needs your password once:" \
       "▶ Se instala git. Para eso hace falta tu contraseña una vez:" "▶ Installation de git. Ton mot de passe est nécessaire une fois :"
-    sudo apt-get update -qq || true      # läuft vielleicht gerade schon im Hintergrund
+    sudo true || { sag "Ohne Passwort geht es nicht." "It does not work without the password." "Sin la contraseña no es posible." "Sans mot de passe, ce n’est pas possible."; return 1; }
+    sag "  Danke. git wird geladen …" "  Thank you. Downloading git …" "  Gracias. Descargando git …" "  Merci. Téléchargement de git …"
+    warte_auf_ubuntu; sudo apt-get update -qq || true
+    warte_auf_ubuntu
     sudo apt-get install -y -qq -o DPkg::Lock::Timeout=600 git || { sag "git ließ sich nicht installieren." "Could not install git." "No se pudo instalar git." "Impossible d’installer git."; return 1; }
   fi
   GIT_TERMINAL_PROMPT=0 git ls-remote -q --exit-code "$REPO" HEAD >/dev/null 2>&1 || { sag "GitHub ist gerade nicht erreichbar. Bitte später noch einmal versuchen." "GitHub cannot be reached right now. Please try again later." \

@@ -25,6 +25,7 @@ fi
 echo "${PRETTY_NAME:-$ID} · $(hostname) · ${DESKTOP:-?}"
 
 apt_listen() { # Paketlisten laden; auf einem frischen Ubuntu holt das System sie oft gerade selbst – dann warten
+  warte_auf_ubuntu
   local i; for i in $(seq 1 40); do "${APT[@]}" update >/dev/null 2>&1 && return 0; sleep 10; [ "$i" -ge 3 ] && ! fuser /var/lib/apt/lists/lock >/dev/null 2>&1 && return 1; done; return 1
 }
 # Ein frisches Ubuntu bringt curl nicht mit – ohne curl ließen sich die Schlüssel der Hersteller nicht holen
@@ -64,6 +65,7 @@ dpkg --configure -a >/dev/null 2>&1
 apt_listen || warn "Paketlisten nicht vollständig aktualisiert."
 drive=rclone; apt-cache show python3-pydrive2 >/dev/null 2>&1 && drive=python3-pydrive2      # damit erreicht Déjà Dup Google Drive, bis Ubuntu 24.04 über PyDrive2, danach über rclone
 hat "$drive" || pakete+=("$drive")
+warte_auf_ubuntu
 "${APT[@]}" full-upgrade || { sag "Systemupdate fehlgeschlagen, Einrichtung abgebrochen."; exit 2; }
 if ! "${APT[@]}" install "${pakete[@]}"; then
   sag "Paketinstallation fehlgeschlagen, Einrichtung abgebrochen. Sonst wurde nichts verändert."; exit 2

@@ -3401,3 +3401,7 @@ msgstr "Aún no hay base de datos de virus, se aplaza."
 #: systempflege-virenscan
 msgid "Prüfung nicht zu Ende gelaufen, nächster Versuch beim nächsten Mal."
 msgstr "La revisión no terminó, se intentará la próxima vez."
+
+#: texte.sh
+msgid "Ubuntu lädt gerade selbst Updates. Ich warte, bis das fertig ist. Das kann einige Minuten dauern …"
+msgstr "Ubuntu está instalando actualizaciones por su cuenta. Espero a que termine. Puede tardar unos minutos …"

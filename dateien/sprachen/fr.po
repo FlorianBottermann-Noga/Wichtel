@@ -3401,3 +3401,7 @@ msgstr "Pas encore de base de données des virus, reporté."
 #: systempflege-virenscan
 msgid "Prüfung nicht zu Ende gelaufen, nächster Versuch beim nächsten Mal."
 msgstr "L’analyse n’est pas allée au bout, prochain essai la prochaine fois."
+
+#: texte.sh
+msgid "Ubuntu lädt gerade selbst Updates. Ich warte, bis das fertig ist. Das kann einige Minuten dauern …"
+msgstr "Ubuntu installe ses propres mises à jour en ce moment. J’attends la fin. Cela peut prendre quelques minutes …"

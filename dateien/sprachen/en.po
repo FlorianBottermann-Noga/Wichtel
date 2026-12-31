@@ -3401,3 +3401,7 @@ msgstr "No virus database yet, postponed."
 #: systempflege-virenscan
 msgid "Prüfung nicht zu Ende gelaufen, nächster Versuch beim nächsten Mal."
 msgstr "The scan did not finish, it will try again next time."
+
+#: texte.sh
+msgid "Ubuntu lädt gerade selbst Updates. Ich warte, bis das fertig ist. Das kann einige Minuten dauern …"
+msgstr "Ubuntu is installing updates itself right now. I am waiting until it is done. This can take a few minutes …"
