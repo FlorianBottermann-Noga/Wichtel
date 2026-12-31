@@ -27,6 +27,11 @@ else sag "Einmal das sudo-Passwort eingeben, danach läuft alles von allein:"; f
 sudo true || ende "Ohne Passwort geht es nicht."
 (while kill -0 $$ 2>/dev/null; do sudo -n true 2>/dev/null; sleep 50; done) >/dev/null 2>&1 &      # hält die Freigabe, bis das Skript fertig ist
 
+# Ein früherer Versuch kann angehalten liegen geblieben sein und hält dann noch die Paketsperre
+for g in $(ps -eo pgid=,stat=,args= | awk '$2 ~ /^T/ && /lib\/root-einrichtung\.sh/ {print $1}' | sort -u); do
+  sudo kill -TERM -- "-$g" </dev/null 2>/dev/null; sudo kill -CONT -- "-$g" </dev/null 2>/dev/null; sleep 1
+done
+
 # ---------------------------------------------------------------- Das Fenster: Bedingungen, Auswahl vor dem ersten Lauf und Fortschritt
 stand=$(sed -n 's/^<!-- stand: \([0-9-]*\) -->$/\1/p' "$HIER/hilfe/bedingungen.de.md")
 zugestimmt() { [ -n "$stand" ] && grep -qs "^$stand " "$HOME/.config/systempflege/bedingungen"; }
@@ -39,9 +44,9 @@ if bildschirm; then
   pkill -u "$(id -u)" -f 'systempflege-app --einrichtung' && sleep 0.5      # von einem abgebrochenen Versuch
   if ! gtk_da; then
     schritt "Bausteine für das Fenster"
-    warte_auf_ubuntu sudo; sudo apt-get update -q || true
+    warte_auf_ubuntu sudo; sudo apt-get update -q </dev/null || true
     warte_auf_ubuntu sudo
-    sudo apt-get install -y -q -o DPkg::Lock::Timeout=600 python3-gi gir1.2-gtk-4.0 gir1.2-adw-1
+    sudo apt-get install -y -q -o DPkg::Lock::Timeout=600 python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 </dev/null
   fi
   mkdir -p "$HOME/.local/share/applications"        # nur fürs Zeichen im Dock, das Fenster löscht den Eintrag wieder
   printf '[Desktop Entry]\nType=Application\nName=Wichtel\nIcon=%s\nExec=true\nNoDisplay=true\n' \
@@ -75,6 +80,7 @@ if [ -z "$fenster" ]; then
   fi
   [ -z "$neu" ] || { echo; sag "Ohne Fenster gibt es keine Auswahl: Es wird die Vorauswahl eingerichtet. Ändern lässt es sich später im Fenster."; }
 fi
+exec </dev/null      # ab hier fragt nichts mehr, und sudo-rs hielte sonst apt an, siehe dateien/gemeinsam.sh
 gewaehlt() { sed -n "s/^$1=//p" "$MASKE" 2>/dev/null; }      # Antworten aus der Maske, leer ohne Maske
 
 schritt "Systemprüfung (vorher)"

@@ -7,6 +7,7 @@ The whole setup in one window.
 - **Everything in the window:** After the password you see terms, selection and progress in one window, also for updates and when an attempt was interrupted. It shows what is being downloaded or set up, how far it is and which steps are done.
 - **Show all details:** One click shows the full log in the window. The terminal only lists the steps.
 - **If something goes wrong,** the window opens the log by itself and shows the last lines.
+- **No more standstill on Ubuntu 25.10 and later:** The new sudo there stopped the setup for good after the last package, without a message. This is fixed, and an attempt that got stuck is cleared away at the next start.
 - **The first time takes longer:** Wichtel now says so at the start, because Ubuntu also downloads and installs its own updates. You can keep working and leave the window in the background. The computer does not go to sleep meanwhile, and Wichtel tells you when everything is done.
 
 **Deutsch:** Die ganze Einrichtung in einem Fenster.
@@ -14,6 +15,7 @@ The whole setup in one window.
 - **Alles im Fenster:** Nach dem Passwort siehst du Bedingungen, Auswahl und Fortschritt in einem Fenster, auch bei Updates und nach einem abgebrochenen Versuch. Es zeigt, was gerade geladen oder eingerichtet wird, wie weit es ist und welche Schritte fertig sind.
 - **Alles mitlesen:** Ein Klick zeigt das ganze Protokoll im Fenster. Im Terminal stehen nur noch die Schritte.
 - **Geht etwas schief,** klappt das Fenster das Protokoll von selbst auf und zeigt die letzten Zeilen.
+- **Kein Stillstand mehr ab Ubuntu 25.10:** Das neue sudo dort hielt die Einrichtung nach dem letzten Paket ohne Meldung für immer an. Das ist behoben, und ein hängengebliebener Versuch wird beim nächsten Start weggeräumt.
 - **Das erste Mal dauert länger:** Das sagt Wichtel jetzt gleich am Anfang, denn Ubuntu lädt und installiert dabei auch seine eigenen Updates. Du kannst weiterarbeiten und das Fenster im Hintergrund lassen. Der Rechner schläft solange nicht ein, und Wichtel meldet sich, wenn alles fertig ist.
 
 ## 1.4

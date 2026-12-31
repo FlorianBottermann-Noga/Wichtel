@@ -8,6 +8,10 @@ export LC_ALL=C.UTF-8      # Programmausgaben werden ausgewertet, auf einem deut
 APT=(apt-get -y -q -o DPkg::Lock::Timeout=900 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 -o Acquire::Retries=2 -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold)
 [ -z "${APT_FORTSCHRITT:-}" ] || APT+=(-o "APT::Status-Fd=$APT_FORTSCHRITT")      # nur während der Einrichtung, siehe root-einrichtung.sh
 
+# Als root nie vom Terminal lesen: Geht die Ausgabe woandershin und die Eingabe hängt am Terminal, hält sudo-rs (ab Ubuntu 25.10) apt nach
+# dem letzten Paket an, und es läuft nie weiter. Eingaben braucht hier ohnehin nichts
+[ "$(id -u)" -ne 0 ] || exec </dev/null
+
 . "$(dirname "${BASH_SOURCE[0]}")/texte.sh"      # t, ok, warn, sag, schritt
 hat() { dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q 'install ok installed'; }      # hat <paket>
 

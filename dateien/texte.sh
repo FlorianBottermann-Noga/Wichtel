@@ -17,7 +17,7 @@ schritt() { printf '\n▶ %s\n' "$(t "$@")"; }      # das Zeichen liest die Fort
 texte_laden "${BENUTZER:-}"
 warte_auf_ubuntu() { # warte_auf_ubuntu [sudo] – ein frisches Ubuntu holt oft gerade selbst Updates. Ohne Meldung sähe das Warten nach Stillstand aus
   local i; for i in $(seq 1 400); do
-    "$@" timeout 10 fuser /var/lib/dpkg/lock-frontend /var/lib/apt/lists/lock >/dev/null 2>&1 || return 0
+    "$@" timeout 10 fuser /var/lib/dpkg/lock-frontend /var/lib/apt/lists/lock </dev/null >/dev/null 2>&1 || return 0
     [ "$i" -ne 1 ] || { printf '  '; sag "Ubuntu lädt gerade selbst Updates. Ich warte, bis das fertig ist. Das kann einige Minuten dauern …"; }
     sleep 3
   done
