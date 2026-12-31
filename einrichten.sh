@@ -25,13 +25,18 @@ bedingungen="$HIER/hilfe/bedingungen.$(python3 -B "$HIER/dateien/sprache.py").md
 stand=$(sed -n 's/^<!-- stand: \([0-9-]*\) -->$/\1/p' "$HIER/hilfe/bedingungen.de.md")
 zugestimmt() { [ -n "$stand" ] && grep -qs "^$stand " "$HOME/.config/systempflege/bedingungen"; }
 bildschirm() { [ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ]; }
+pkill -u "$(id -u)" -f 'systempflege-app --(einrichtung|bedingungen)' && sleep 0.5      # Fenster von einem abgebrochenen Versuch
 gtk_da() { python3 -c 'import gi; gi.require_version("Adw", "1"); from gi.repository import Adw' 2>/dev/null; }
 auswahl_kommt() { bildschirm && { [ ! -f "$HOME/.config/systempflege/auswahl.json" ] || [ "${1:-}" = --auswahl ]; }; }      # dort fragt das Fenster selbst danach
 if ! zugestimmt && ! auswahl_kommt "$@"; then
+  antwort=0
   if bildschirm && gtk_da; then
     echo; sag "Bitte im Fenster den Bedingungen zustimmen."
-    python3 -B "$HIER/dateien/systempflege-app" --bedingungen >/dev/null 2>&1; texte_laden
-  else
+    python3 -B "$HIER/dateien/systempflege-app" --bedingungen >"$BERICHTE/fenster.log" 2>&1; antwort=$?; texte_laden
+    [ "$antwort" -ne 3 ] || ende "Ohne deine Zustimmung geht es nicht. Es wurde nichts verändert."
+    zugestimmt || { echo; sag "Das Fenster ließ sich nicht öffnen. Deshalb frage ich hier."; tail -n 3 "$BERICHTE/fenster.log"; }
+  fi
+  if ! zugestimmt; then
     echo; sed '/^<!--/d' "$bedingungen"; echo
     sag "Der ganze Text der Lizenz steht hier: %s" "$HIER/LICENSE"; echo
     ja=$(t "ja")
@@ -65,7 +70,7 @@ if [ ! -f "$HOME/.config/systempflege/auswahl.json" ] || [ "${1:-}" = --auswahl 
     mkdir -p "$HOME/.local/share/applications"        # nur fürs Zeichen im Dock, das Fenster löscht den Eintrag wieder
     printf '[Desktop Entry]\nType=Application\nName=Wichtel\nIcon=%s\nExec=true\nNoDisplay=true\n' \
       "$HIER/dateien/symbole/de.systempflege.Zeichen-symbolic.svg" > "$HOME/.local/share/applications/de.systempflege.Einrichtung.desktop"
-    setsid python3 "$HIER/dateien/systempflege-app" --einrichtung "$MASKE" "$LOG" $$ >/dev/null 2>&1 &
+    setsid python3 "$HIER/dateien/systempflege-app" --einrichtung "$MASKE" "$LOG" $$ >"$BERICHTE/fenster.log" 2>&1 &
     fenster=$!
     while [ ! -f "$MASKE" ] && kill -0 "$fenster" 2>/dev/null; do sleep 0.5; done
     [ -f "$MASKE" ] && zugestimmt || ende "Fenster ohne Speichern geschlossen. Es wurde nichts verändert."

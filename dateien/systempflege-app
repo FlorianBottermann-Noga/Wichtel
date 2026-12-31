@@ -6,7 +6,7 @@
   systempflege-app --frag             Fenster öffnen und gleich lostippen (Tastenkürzel Super + W)
   systempflege-app --hilfe            Fenster öffnen und die Hilfe zeigen
   systempflege-app --kontakt          Fenster öffnen und das Kontaktformular zeigen
-  systempflege-app --bedingungen      nur nach der Zustimmung zu den Bedingungen fragen (für einrichten.sh, 0 heißt Ja)
+  systempflege-app --bedingungen      nur nach der Zustimmung zu den Bedingungen fragen (für einrichten.sh: 0 heißt Ja, 3 heißt Nein)
   systempflege-app --symbol           nur das Symbol in der Leiste (startet mit der Anmeldung)
 
 Symbol und Fenster sind zwei getrennte Programme: Das Symbol läuft dauernd und braucht kaum Speicher, das
@@ -66,6 +66,7 @@ BEGRUESSUNG = [("neu-laden", N_("Immer aktuell"), N_("Ich spiele Updates für Ub
                ("schild", N_("Geschützt"), N_("Ich schalte die Firewall ein, suche nach Viren und melde mich, wenn sich etwas heimlich einnistet.")),
                ("archiv", N_("Gesichert"), N_("Ich kopiere deine Ordner auf eine Festplatte oder in Google Drive, wenn du das möchtest.")),
                ("gespraech", N_("Hilfsbereit"), N_("Schreib mir, was du brauchst. Zum Beispiel: Erinnere mich in 20 Minuten an die Nudeln."))]
+NICHT_ZUGESTIMMT = 3           # nicht 1: So endet Python bei einem Fehler, und der ist keine Ablehnung
 NACHRICHT_LAENGE = 3000        # im Kontaktformular. Mehr passt nicht sicher in eine Adresse, wie sie Mailprogramm und Browser bekommen
 VIREN_TAKTE = [("taeglich", N_("Täglich"), N_("Nachts neue Dateien, einmal pro Woche alles")), ("woechentlich", N_("Wöchentlich"), N_("Nachts, alle Dateien")),
                ("monatlich", N_("Monatlich"), N_("Nachts, alle Dateien")), ("nie", N_("Von Hand"), N_("Nur wenn du es anstößt"))]
@@ -1999,7 +2000,8 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             f.hilfe("begruessung")
         return f
 
-    app = Adw.Application(application_id=EINRICHTUNG_ID if maske_datei or nur_bedingungen else APP_ID)
+    # Die Fenster vor der Einrichtung stehen jedes für sich. Sonst ginge der Aufruf an ein altes, das noch offen ist, und hier käme keine Antwort an
+    app = Adw.Application(application_id=EINRICHTUNG_ID, flags=Gio.ApplicationFlags.NON_UNIQUE) if maske_datei or nur_bedingungen else Adw.Application(application_id=APP_ID)
     GLib.set_application_name("Wichtel")
     ende = Gio.SimpleAction.new("quit", None)
     ende.connect("activate", lambda *_x: app.quit())
@@ -2035,7 +2037,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
         app.activate_action("frag" if fragen else hilfe or "hilfe", None)
         return 0
     rc = app.run([sys.argv[0]])
-    return rc if not nur_bedingungen else 0 if zugestimmt() else 1
+    return rc if not nur_bedingungen else 0 if zugestimmt() else NICHT_ZUGESTIMMT
 
 
 if __name__ == "__main__":

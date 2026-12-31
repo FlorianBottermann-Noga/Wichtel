@@ -34,6 +34,14 @@ msgid "Bitte im Fenster den Bedingungen zustimmen."
 msgstr "Please agree to the terms in the window."
 
 #: einrichten.sh
+msgid "Ohne deine Zustimmung geht es nicht. Es wurde nichts verändert."
+msgstr "It does not work without your consent. Nothing was changed."
+
+#: einrichten.sh
+msgid "Das Fenster ließ sich nicht öffnen. Deshalb frage ich hier."
+msgstr "The window could not be opened. That is why I ask here."
+
+#: einrichten.sh
 #, c-format
 msgid "Der ganze Text der Lizenz steht hier: %s"
 msgstr "The full text of the license is here: %s"
@@ -51,10 +59,6 @@ msgstr "Do you agree to the terms of use, including the disclaimer of liability?
 #, c-format
 msgid "Akzeptierst du die Lizenzbedingungen, also die GPL 3? Dann bitte „%s“ eintippen:"
 msgstr "Do you accept the license terms, that is the GPL 3? Then please type “%s”:"
-
-#: einrichten.sh
-msgid "Ohne deine Zustimmung geht es nicht. Es wurde nichts verändert."
-msgstr "It does not work without your consent. Nothing was changed."
 
 #: einrichten.sh
 msgid "Einmal das sudo-Passwort eingeben, danach läuft alles von allein:"
