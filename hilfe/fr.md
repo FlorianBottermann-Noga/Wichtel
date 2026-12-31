@@ -2,6 +2,21 @@
 
 Cette page se trouve aussi dans Wichtel : clique sur le point d’interrogation en haut à gauche ou appuie sur F1.
 
+## Qu’est-ce que Wichtel ?
+<!-- hinweis -->
+
+Wichtel est un petit assistant pour ton ordinateur Ubuntu. Tu lui dis une fois ce qu’il doit faire. Ensuite, il s’en occupe en arrière-plan.
+
+- **Tenir à jour :** Il installe les mises à jour d’Ubuntu et de tes programmes.
+- **Protéger :** Il active le pare-feu, cherche les virus et vérifie chaque jour que tout est sûr.
+- **Sauvegarder :** Il copie tes dossiers sur un disque ou, chiffrés, dans Google Drive.
+- **Gérer les programmes :** Une coche installe un programme, l’enlever le supprime entièrement.
+- **Aider :** Tu appuies sur Super + W et tu écris ce que tu veux. Wichtel le fait ou te montre le chemin.
+
+Wichtel n’a ni compte ni serveur à lui. Il n’a besoin d’Internet que pour les mises à jour, les programmes et ta sauvegarde. Tout ce qu’il change dans Ubuntu est annulé quand tu le supprimes.
+
+Wichtel est gratuit et open source. Il a été développé par Florian Bottermann-Noga.
+
 ## Premiers pas
 <!-- einschalten -->
 
@@ -278,9 +293,19 @@ sudo ufw allow samba
 bash /usr/local/share/systempflege/installieren.sh --auswahl
 ```
 
-### Signaler un bug
+## Contact
+<!-- brief -->
 
-Décris brièvement ce que tu as fait et ce qui s’est passé. La page pour cela s’ouvre sous « Aide ». Les journaux dans `~/.local/state/systempflege` contiennent ton nom d’utilisateur et le nom de ton ordinateur. Efface ces informations avant de publier quoi que ce soit.
+Quelque chose te plaît, quelque chose ne marche pas ou tu as une idée ? Clique sur l’enveloppe en haut à gauche.
+
+1. Choisis de quoi il s’agit : un avis, une erreur ou un souhait.
+2. Écris ton message. Pour une erreur, il est utile de savoir ce que tu as fait et ce qui s’est passé ensuite.
+3. Coche la case du consentement. Sans elle, aucun message ne peut être créé, car l’e-mail transmet des données personnelles.
+4. Clique sur « Continuer vers l’e-mail ». Ton logiciel de messagerie s’ouvre avec le message prêt. Là, tu cliques sur « Envoyer ».
+
+Si tu n’as pas de logiciel de messagerie, ouvre le message dans Gmail ou copie-le. Wichtel n’envoie rien lui-même.
+
+**Journaux :** Les fichiers dans `~/.local/state/systempflege` contiennent ton nom d’utilisateur et le nom de ton ordinateur. Efface ces informations avant d’en transmettre quoi que ce soit.
 
 ## Réglages avancés
 <!-- zahnrad -->

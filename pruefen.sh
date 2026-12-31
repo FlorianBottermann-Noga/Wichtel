@@ -20,8 +20,10 @@ t=$(python3 -B "$HIER/gestaltung/saetze.py" 2>&1) || schlecht "Frag Wichtel sagt
 echo "▶ Sprachen"
 t=$(python3 -B "$HIER/gestaltung/texte.py" --pruefen 2>&1) || schlecht "Übersetzungen fehlen oder passen nicht (python3 gestaltung/texte.py)" "$t"
 for k in de en es fr; do
-  for f in "hilfe/$k.md" "hilfe/dritte.$k.md" "bilder/$k/wichtel.png" "bilder/$k/belege.png" "bilder/$k/frag-wichtel.gif" "README$([ $k = en ] || echo ".$k").md"; do [ -s "$HIER/$f" ] || schlecht "$f fehlt"; done
+  for f in "hilfe/$k.md" "hilfe/dritte.$k.md" "hilfe/bedingungen.$k.md" "bilder/$k/wichtel.png" "bilder/$k/belege.png" "bilder/$k/frag-wichtel.gif" "README$([ $k = en ] || echo ".$k").md"; do [ -s "$HIER/$f" ] || schlecht "$f fehlt"; done
   diff <(grep -o '^<!--.*\|^#* ' "$HIER/hilfe/de.md") <(grep -o '^<!--.*\|^#* ' "$HIER/hilfe/$k.md") >/dev/null || schlecht "hilfe/$k.md hat andere Abschnitte als hilfe/de.md"
+  # Stand, Abschnitte und Aufzählungen müssen in allen Sprachen gleich sein. Am Stand hängt, ob neu nach der Zustimmung gefragt wird
+  diff <(grep -o '^<!--.*\|^#* \|^- \|^\*\*' "$HIER/hilfe/bedingungen.de.md") <(grep -o '^<!--.*\|^#* \|^- \|^\*\*' "$HIER/hilfe/bedingungen.$k.md") >/dev/null || schlecht "hilfe/bedingungen.$k.md passt nicht zu hilfe/bedingungen.de.md"
   grep -qx "<!-- $k -->" "$HIER/hilfe/lizenz.md" || schlecht "Kurzfassung der Lizenz fehlt: $k"
 done
 t=$(grep -n ' [–—] ' "$HIER"/hilfe/*.md "$HIER"/README*.md | sed "s#$HIER/##"); [ -z "$t" ] || schlecht "Gedankenstriche:" "$t"

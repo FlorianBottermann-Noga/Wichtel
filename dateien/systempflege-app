@@ -5,6 +5,8 @@
   systempflege-app --seite programme  Fenster gleich mit dieser Seite öffnen (allgemein, programme, schutz, sicherung)
   systempflege-app --frag             Fenster öffnen und gleich lostippen (Tastenkürzel Super + W)
   systempflege-app --hilfe            Fenster öffnen und die Hilfe zeigen
+  systempflege-app --kontakt          Fenster öffnen und das Kontaktformular zeigen
+  systempflege-app --bedingungen      nur nach der Zustimmung zu den Bedingungen fragen (für einrichten.sh, 0 heißt Ja)
   systempflege-app --symbol           nur das Symbol in der Leiste (startet mit der Anmeldung)
 
 Symbol und Fenster sind zwei getrennte Programme: Das Symbol läuft dauernd und braucht kaum Speicher, das
@@ -59,10 +61,12 @@ PFLEGE = Path("/var/lib/systempflege")
 GETEILT = P.GETEILT
 NEUE_FASSUNG = S.STAND.with_name("neue-fassung")               # schreibt systempflege-benutzer einmal pro Woche
 BEGRUESST = S.STAND.with_name("begruesst")
+ZUGESTIMMT = P.KONFIG / "systempflege/bedingungen"             # „2026-12-31 …“: Stand der Bedingungen, denen dieser Benutzer zugestimmt hat, und wann
 BEGRUESSUNG = [("neu-laden", N_("Immer aktuell"), N_("Ich spiele Updates für Ubuntu und deine Programme ein. Von allein und im Hintergrund.")),
                ("schild", N_("Geschützt"), N_("Ich schalte die Firewall ein, suche nach Viren und melde mich, wenn sich etwas heimlich einnistet.")),
                ("archiv", N_("Gesichert"), N_("Ich kopiere deine Ordner auf eine Festplatte oder in Google Drive, wenn du das möchtest.")),
                ("gespraech", N_("Hilfsbereit"), N_("Schreib mir, was du brauchst. Zum Beispiel: Erinnere mich in 20 Minuten an die Nudeln."))]
+NACHRICHT_LAENGE = 3000        # im Kontaktformular. Mehr passt nicht sicher in eine Adresse, wie sie Mailprogramm und Browser bekommen
 VIREN_TAKTE = [("taeglich", N_("Täglich"), N_("Nachts neue Dateien, einmal pro Woche alles")), ("woechentlich", N_("Wöchentlich"), N_("Nachts, alle Dateien")),
                ("monatlich", N_("Monatlich"), N_("Nachts, alle Dateien")), ("nie", N_("Von Hand"), N_("Nur wenn du es anstößt"))]
 
@@ -135,12 +139,47 @@ def beilage(name):
     return ""
 
 
-def lizenztext():
-    """In hilfe/lizenz.md stehen Urheber und Kurzfassung in allen Sprachen, in LICENSE der englische Wortlaut. Gezeigt wird eine Kurzfassung."""
+def lizenz_kurz():
+    """In hilfe/lizenz.md stehen Urheber und Kurzfassung in allen Sprachen, in LICENSE der englische Wortlaut."""
     kopf, *teile = re.split(r"^<!-- (\w+) -->\n", beilage("hilfe/lizenz.md"), flags=re.M)
     texte = dict(zip(teile[::2], teile[1::2]))
-    kurz = texte.get(KENNUNG) or texte.get("en", "")
-    return "\n\n---\n\n".join([kopf.partition("\n**")[0].strip(), kurz.partition("\n---\n")[0].strip(), beilage("LICENSE").strip()])
+    return kopf.partition("\n**")[0].strip(), (texte.get(KENNUNG) or texte.get("en", "")).partition("\n---\n")[0].strip()
+
+
+def lizenztext():
+    return "\n\n---\n\n".join([*lizenz_kurz(), beilage("LICENSE").strip()])
+
+
+def kontaktdaten():
+    """Name, Anschrift, Mailadresse und Website stehen nur in hilfe/lizenz.md, im Abschnitt mit der Mailadresse."""
+    for teil in re.split(r"^## ", lizenz_kurz()[1], flags=re.M):
+        if mail := re.search(r"[\w.-]+@[\w.-]+\w", teil):
+            zeilen = [z[2:].strip() for z in teil.splitlines() if z.startswith("- ")]
+            ohne = [z for z in zeilen if ":" not in z]
+            return ohne[0], ", ".join(ohne[1:]), mail[0], next((z.rpartition(" ")[2] for z in zeilen if z.startswith("Website") or z.startswith("Sit")), "")
+    return "", "", "", ""
+
+
+def bedingungen():
+    """Nutzungsbedingungen: ihr Stand und der Text ohne Überschrift. Ein neuer Stand braucht eine neue Zustimmung."""
+    text = beilage("hilfe/bedingungen.{}.md")
+    stand = re.search(r"^<!-- stand: ([\d-]+) -->$", text, re.M)
+    return stand[1] if stand else "", re.sub(r"^<!--.*-->\n", "", text, flags=re.M).partition("\n")[2].strip()
+
+
+def zugestimmt():
+    stand = bedingungen()[0]
+    return bool(stand) and text_aus(ZUGESTIMMT).split()[:1] == [stand]
+
+
+def zustimmung_merken():
+    ZUGESTIMMT.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    ZUGESTIMMT.write_text(f"{bedingungen()[0]} {dt.datetime.now().astimezone().isoformat(timespec='seconds')}\n")
+
+
+def ubuntu_name():
+    m = re.search(r'^PRETTY_NAME="?([^"\n]+)', text_aus("/etc/os-release"), re.M)
+    return m[1] if m else "Linux"
 
 
 def webadresse():
@@ -352,6 +391,8 @@ row image.zeichen.gut {{ color: {akzent}; }}
 entry.frage {{ min-height: 46px; border-radius: 14px; padding: 0 16px; font-size: 1.05em; background: {flaeche}; border: 1px solid {rand};
                outline-offset: -2px; box-shadow: none; }}
 entry.frage image {{ color: {leise}; }}
+.schreiben {{ background: {flaeche}; border: 1px solid {rand}; border-radius: 12px; }}
+.schreiben textview, .schreiben textview text {{ background: none; }}
 .stand {{ font-size: 1.35em; font-weight: 600; }}
 .gross {{ font-size: 1.7em; font-weight: 700; }}
 .lesen {{ line-height: 1.45; }}
@@ -363,8 +404,8 @@ progressbar.duenn trough, progressbar.duenn progress {{ min-height: 4px; border-
 """
 
 
-def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False, hilfe=False):
-    """Mit maske_datei: die Auswahl vor dem ersten Lauf, aufgerufen von einrichten.sh."""
+def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False, hilfe=None, nur_bedingungen=False):
+    """Mit maske_datei: die Auswahl vor dem ersten Lauf, aufgerufen von einrichten.sh. hilfe ist ein Thema oder „“ für die Übersicht."""
     import gi
     gi.require_version("Gtk", "4.0")
     gi.require_version("Adw", "1")
@@ -468,7 +509,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
         return k
 
     def begruessung(schluss):
-        """Wer ist Wichtel? Erste Seite vor der Auswahl, später auch in der Hilfe."""
+        """Wer ist Wichtel? Erste Seite vor der Auswahl und beim ersten Öffnen."""
         kopf = kasten(HOCH, 6, logo(104, 12), beschriftung("gross", label=_("Hallo, ich bin Wichtel")),
                       beschriftung("leise", label=_("Ich kümmere mich um Ubuntu, damit du es nicht musst.")))
         punkte = gruppe(*[mit_zeichen(Adw.ActionRow(title=_(titel), subtitle=_(text)), zeichen) for zeichen, titel, text in BEGRUESSUNG])
@@ -484,6 +525,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             self.mittel = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 710sp"))      # vier Umschalter passen nicht mehr nach oben
             self.breit = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("min-width: 900sp"))
             self.toasts = Adw.ToastOverlay()
+            self.entwurf = Gtk.TextBuffer()         # die angefangene Nachricht im Kontaktformular, bleibt bis das Fenster zugeht
 
         @staticmethod
         def seite(inhalt, breite):
@@ -501,10 +543,36 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
         def toast(self, text):
             self.toasts.add_toast(Adw.Toast(title=GLib.markup_escape_text(text), timeout=6))
 
-        def hilfe_knopf(self):
-            b = Gtk.Button(icon_name="wichtel-hilfe-symbolic", tooltip_text=_("Hilfe"))
-            b.connect("clicked", lambda *_x: self.hilfe())
+        def hilfe_knopf(self, zeichen="hilfe", titel=_("Hilfe"), thema=""):
+            b = Gtk.Button(icon_name=f"wichtel-{zeichen}-symbolic", tooltip_text=titel)
+            b.connect("clicked", lambda *_x: self.hilfe(thema))
             return b
+
+        # ---- Nutzungsbedingungen und Lizenz: zwei Haken, keiner ist gesetzt, und ohne beide geht es nicht weiter
+        def zustimmung(self, geaendert):
+            """Ergibt die Seite. geaendert wird mit True gerufen, sobald beide Haken sitzen, sonst mit False."""
+            kopf = kasten(HOCH, 4, logo(72, 8), beschriftung("stand", label=_("Bevor es losgeht")),
+                          beschriftung("leise", label=_("Lies bitte die Bedingungen und die Lizenz. Ohne deine Zustimmung richte ich nichts ein.")))
+            punkte = gruppe(*[mit_zeichen(Adw.ActionRow(title=titel, subtitle=text), zeichen) for zeichen, titel, text in (
+                ("achtung", _("Auf eigenes Risiko"), _("Wichtel ist kostenlos und kann Fehler enthalten. Die Haftung ist ausgeschlossen, soweit das Gesetz es zulässt.")),
+                ("archiv", _("Sichere vorher deine Daten"), _("Wichtel ändert Einstellungen, spielt Updates ein, installiert und entfernt Programme.")),
+                ("zweig", _("Open Source"), _("Du darfst Wichtel kostenlos benutzen, verändern und weitergeben. Beim Weitergeben gilt wieder die GPL 3.")))],
+                titel=_("Das Wichtigste"))
+            haken = []
+
+            def zeile(titel, text, lesen):
+                h = Gtk.CheckButton(valign=MITTE)
+                h.connect("toggled", lambda *_x: geaendert(all(x.get_active() for x in haken)))
+                haken.append(h)
+                z = Adw.ActionRow(title=titel, subtitle=text, activatable_widget=h)
+                z.add_prefix(h)
+                b = knopf(_("Lesen"), lambda *_x: self.hilfe(lesen))
+                b.set_tooltip_text(_("{} lesen").format(titel))
+                z.add_suffix(b)
+                return z
+            ja = gruppe(zeile(_("Nutzungsbedingungen"), _("Ich habe sie gelesen und stimme ihnen zu, auch dem Haftungsausschluss."), "bedingungen"),
+                        zeile(_("Lizenzbedingungen"), _("Ich habe die GPL 3 gelesen und akzeptiere sie."), "lizenz"), titel=_("Deine Zustimmung"))
+            return self.seite(kasten(HOCH, 26, kopf, punkte, ja, valign=MITTE), 520)[1]
 
         def hilfe(self, thema=""):
             Hilfe(self, thema).present(self)
@@ -929,6 +997,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             ansicht = Adw.ToolbarView(content=self.toasts)
             kopf = Adw.HeaderBar(title_widget=kasten(QUER, 0, oben, name, halign=MITTE))
             kopf.pack_start(self.hilfe_knopf())
+            kopf.pack_start(self.hilfe_knopf("brief", _("Kontakt"), "kontakt"))
             ansicht.add_top_bar(kopf)
             ansicht.add_bottom_bar(unten)
             self.set_content(ansicht)
@@ -1482,7 +1551,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             GLib.timeout_add_seconds(2, nachsehen)
 
     class Hilfe(Adw.Dialog):
-        """Hilfe, Begrüßung und Lizenz. Die Texte sind dieselben Dateien wie auf GitHub."""
+        """Hilfe, Kontakt, Begrüßung, Bedingungen und Lizenz. Die Texte sind dieselben Dateien wie auf GitHub."""
 
         def __init__(self, fenster, thema=""):
             super().__init__(title=_("Hilfe"), content_width=640, content_height=720)
@@ -1497,16 +1566,31 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
                 los.set_margin_bottom(16)
                 self.seiten.add(self.blatt("Wichtel", self.begruessung(), los))
                 self.set_focus(los)
+            elif thema:
+                self.seiten.add({"kontakt": self.kontakt, "bedingungen": self.bedingungen, "lizenz": self.lizenz}[thema]())
             else:
                 self.seiten.add(self.blatt(_("Hilfe"), self.uebersicht()))
 
+        def bedingungen(self):
+            return self.blatt(_("Nutzungsbedingungen"), lesetext(bedingungen()[1]))
+
+        def lizenz(self):
+            return self.blatt(_("Lizenz"), lesetext(lizenztext()))
+
         @staticmethod
         def blatt(titel, inhalt, unten=None):
-            ansicht = Adw.ToolbarView(content=Grund.seite(inhalt, 560)[1], bottom_bar_style=Adw.ToolbarStyle.RAISED_BORDER)
+            rollen = Grund.seite(inhalt, 560)[1]
+            ansicht = Adw.ToolbarView(content=rollen, bottom_bar_style=Adw.ToolbarStyle.RAISED_BORDER)
             ansicht.add_top_bar(Adw.HeaderBar())
             if unten:
                 ansicht.add_bottom_bar(unten)
-            return Adw.NavigationPage(title=titel, child=ansicht)
+            blatt = Adw.NavigationPage(title=titel, child=ansicht)
+
+            def nach_oben(*_x):         # GTK rollt sonst zum ersten Link, und man liest erst ab der Mitte
+                blatt.disconnect(griff)
+                GLib.timeout_add(60, lambda: rollen.get_vadjustment().set_value(0) or False)
+            griff = blatt.connect("map", nach_oben)
+            return blatt
 
         @staticmethod
         def begruessung():
@@ -1523,21 +1607,108 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             for teil in re.split(r"^## ", beilage("hilfe/{}.md"), flags=re.M)[1:]:
                 titel, _leer, text = teil.partition("\n")
                 m = re.match(r"\s*<!-- ([a-z-]+) -->\n", text)        # das Zeichen steht unsichtbar hinter der Überschrift
-                if m and m[1] == "papierkorb" and not self.fenster.maske:      # „Wichtel entfernen“ hat unten eine eigene Zeile
+                if m and (m[1] == "brief" or m[1] == "papierkorb" and not self.fenster.maske):      # Kontakt und „Wichtel entfernen“ haben unten eine eigene Zeile
                     continue
                 themen.append(self.weiter(titel.strip(), m[1] if m else "dokument",
                                           lambda titel=titel.strip(), text=text[m.end():] if m else text: self.seiten.push(self.blatt(titel, lesetext(text)))))
-            ueber = [self.weiter(_("Wer ist Wichtel?"), "gespraech", lambda: self.seiten.push(self.blatt("Wichtel", self.begruessung()))),
-                     self.weiter(_("Lizenz"), "dokument", lambda: self.seiten.push(self.blatt(_("Lizenz"), lesetext(lizenztext()))), _("Open Source, kostenlos für alle")),
+            ueber = [self.weiter(_("Nutzungsbedingungen"), "dokument", lambda: self.seiten.push(self.bedingungen()), _("Mit Haftungsausschluss und Datenschutz")),
+                     self.weiter(_("Lizenz"), "dokument", lambda: self.seiten.push(self.lizenz()), _("Open Source, kostenlos für alle")),
                      self.weiter(_("Fremde Programme"), "programme", lambda: self.seiten.push(self.blatt(_("Fremde Programme"), lesetext(beilage("hilfe/dritte.{}.md").partition("\n")[2]))),
                                  _("Was Wichtel benutzt und wem es gehört"))]
-            if webadresse():
-                ueber.append(self.weiter(_("Fehler melden oder Idee vorschlagen"), "blitz", lambda: Gio.AppInfo.launch_default_for_uri(webadresse() + "/issues"),
-                                         _("Öffnet die Seite auf GitHub"), aussen=True))
-            teile = [gruppe(*themen, titel=_("So geht es")), gruppe(*ueber, titel=_("Über Wichtel"))]
+            schreiben = gruppe(self.weiter(_("Kontakt"), "brief", lambda: self.seiten.push(self.kontakt()), _("Feedback, Fehler und Wünsche")))
+            teile = [gruppe(*themen, titel=_("So geht es")), schreiben, gruppe(*ueber, titel=_("Über Wichtel"))]
             if not self.fenster.maske:
                 teile.append(gruppe(self.weiter(_("Wichtel entfernen"), "papierkorb", self.entfernen_fragen, _("Danach gelten wieder Ubuntus Einstellungen"))))
             return kasten(HOCH, 28, *teile, beschriftung("leise", "caption", label=f"Wichtel {text_aus(GETEILT / 'version') or text_aus(HIER / 'version')}"))
+
+        # ---- Kontakt: Das Formular schreibt die E-Mail, abgeschickt wird sie im Mailprogramm. So braucht Wichtel weder Server noch Passwort
+        def kontakt(self):
+            wer, anschrift, mail, website = kontaktdaten()
+            arten = [_("Feedback"), _("Fehler"), _("Wunsch für die Weiterentwicklung")]
+            art = mit_zeichen(Adw.ComboRow(title=_("Worum geht es?"), model=Gtk.StringList.new(arten)), "gespraech")
+            name = Adw.EntryRow(title=_("Dein Name (freiwillig)"))
+            technik = f"Wichtel {text_aus(GETEILT / 'version') or text_aus(HIER / 'version')}, {ubuntu_name()}, {os.environ.get('XDG_CURRENT_DESKTOP') or '?'}"
+            mit_technik = Adw.SwitchRow(title=_("Technische Angaben mitschicken"), subtitle=GLib.markup_escape_text(technik))
+            art.connect("notify::selected", lambda *_x: mit_technik.set_active(mit_technik.get_active() or art.get_selected() == 1))      # beim Fehler helfen sie
+
+            puffer = self.fenster.entwurf
+            feld = Gtk.TextView(buffer=puffer, wrap_mode=Gtk.WrapMode.WORD_CHAR, accepts_tab=False, top_margin=12, bottom_margin=12, left_margin=14, right_margin=14)
+            feld.update_property([Gtk.AccessibleProperty.LABEL], [_("Deine Nachricht")])
+            rahmen = Gtk.ScrolledWindow(child=feld, hscrollbar_policy=Gtk.PolicyType.NEVER, min_content_height=150, max_content_height=320,
+                                        propagate_natural_height=True, css_classes=["schreiben"], overflow=Gtk.Overflow.HIDDEN)
+            nachricht = kasten(HOCH, 10, Gtk.Label(label=_("Deine Nachricht"), xalign=0, css_classes=["heading"]), rahmen)
+
+            ja = Gtk.CheckButton(child=Gtk.Label(wrap=True, xalign=0, margin_start=6, label=_(
+                "Ich bin einverstanden: Mit dieser E-Mail werden personenbezogene Daten übertragen, nämlich meine Mailadresse, meine Nachricht und, falls angegeben, mein Name. "
+                "{} darf sie nutzen, um mir zu antworten. Das kann ich jederzeit widerrufen.").format(wer)))
+            schutz = Gtk.Button(label=_("Datenschutz lesen"), css_classes=["flat"], halign=Gtk.Align.START, margin_start=24)
+            schutz.connect("clicked", lambda *_x: self.seiten.push(self.datenschutz()))
+            senden = Gtk.Button(label=_("Weiter zur E-Mail"), css_classes=["pill", "suggested-action"], halign=MITTE, sensitive=False)
+            dazu = beschriftung("leise", "caption")
+
+            def text():
+                return puffer.get_text(puffer.get_start_iter(), puffer.get_end_iter(), False).strip()
+
+            def pruefen(*_x):
+                lang = len(text())
+                senden.set_sensitive(ja.get_active() and 0 < lang <= NACHRICHT_LAENGE)
+                dazu.set_label(_("Bitte kürze deine Nachricht auf höchstens {} Zeichen.").format(NACHRICHT_LAENGE) if lang > NACHRICHT_LAENGE
+                               else _("Schreib zuerst deine Nachricht.") if not lang
+                               else _("Setze noch den Haken bei der Einwilligung.") if not ja.get_active()
+                               else _("Dein Mailprogramm öffnet sich mit der fertigen Nachricht. Dort klickst du auf „Senden“."))
+            ja.connect("toggled", pruefen)
+            griff = puffer.connect("changed", pruefen)
+            self.connect("closed", lambda *_x: griff and puffer.handler_is_connected(griff) and puffer.disconnect(griff))
+
+            def abschicken(*_x):
+                if not ja.get_active():         # die Taste ist dann grau, hier noch einmal zur Sicherheit
+                    return
+                ende = [name.get_text().strip(), technik if mit_technik.get_active() else "",
+                        _("In die Nutzung meiner Daten für die Antwort habe ich eingewilligt ({}).").format(dt.datetime.now().strftime("%Y-%m-%d %H:%M"))]
+                self.mail_oeffnen(mail, "Wichtel: " + arten[art.get_selected()], "\n\n".join([text(), *filter(None, ende)]))
+            senden.connect("clicked", abschicken)
+            pruefen()
+
+            wege = [self.weiter(mail, "kopieren", lambda: self.kopieren(mail), _("Mailadresse kopieren"))]
+            if website:
+                wege.append(self.weiter(website, "browser", lambda: Gio.AppInfo.launch_default_for_uri("https://" + website), _("Website öffnen"), aussen=True))
+            if webadresse():
+                wege.append(self.weiter(_("Öffentlich auf GitHub"), "zweig", lambda: Gio.AppInfo.launch_default_for_uri(webadresse() + "/issues"),
+                                        _("Für alle sichtbar, dort bitte nichts Persönliches schreiben"), aussen=True))
+            return self.blatt(_("Kontakt"), kasten(HOCH, 24,
+                beschriftung("leise", label=_("Sag, was dir gefällt, was nicht klappt und was du dir wünschst. Deine Nachricht geht an {}, den Entwickler von Wichtel.").format(wer)),
+                gruppe(art, name), nachricht, gruppe(mit_technik), kasten(HOCH, 4, ja, schutz), kasten(HOCH, 10, senden, dazu),
+                gruppe(*wege, titel=_("Andere Wege")), beschriftung("leise", "caption", label=f"{wer}, {anschrift}")))
+
+        def datenschutz(self):
+            """Der Abschnitt der Nutzungsbedingungen, in dem die Mailadresse steht"""
+            teile = [t for t in re.split(r"^## (?:\d+\. )?", bedingungen()[1], flags=re.M) if "@" in t]
+            titel, _leer, text = (teile[0] if teile else "\n").partition("\n")
+            return self.blatt(_("Datenschutz"), lesetext(f"## {titel}\n\n{text}"))
+
+        def kopieren(self, text):
+            self.get_clipboard().set(text)
+            self.toasts.add_toast(Adw.Toast(title=_("Kopiert"), timeout=3))
+
+        def mail_oeffnen(self, an, betreff, text):
+            from urllib.parse import quote
+            werte = quote(betreff), quote(text.replace("\n", "\r\n"))
+            if Gio.AppInfo.get_default_for_uri_scheme("mailto"):
+                try:
+                    Gio.AppInfo.launch_default_for_uri("mailto:{}?subject={}&body={}".format(an, *werte))
+                    self.toasts.add_toast(Adw.Toast(title=_("Jetzt noch im Mailprogramm auf „Senden“ klicken"), timeout=8))
+                    return
+                except GLib.Error:
+                    pass
+            d = Adw.AlertDialog(heading=_("Kein Mailprogramm eingerichtet"), default_response="gmail", close_response="nein",
+                                body=_("Deine Nachricht ist noch nicht abgeschickt. Öffne sie in Gmail, oder kopiere sie und schick sie mit deinem Mailkonto an {}.").format(an))
+            for nr, titel in (("nein", _("Zurück")), ("kopieren", _("Kopieren")), ("gmail", _("In Gmail öffnen"))):
+                d.add_response(nr, titel)
+            d.set_response_appearance("gmail", Adw.ResponseAppearance.SUGGESTED)
+            d.connect("response::kopieren", lambda *_x: self.kopieren(f"{an}\n{betreff}\n\n{text}"))
+            d.connect("response::gmail", lambda *_x: Gio.AppInfo.launch_default_for_uri(
+                "https://mail.google.com/mail/?view=cm&fs=1&to={}&su={}&body={}".format(an, *werte)))
+            d.present(self)
 
         # ---- Wichtel vom Rechner nehmen
         def entfernen_fragen(self):
@@ -1594,6 +1765,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             self.stapel.add_named(self.seite(begruessung("\n".join([_("Gleich wählst du aus, was ich tun soll. Vorher stelle ich nichts um."),
                                                                    _("Später kannst du alles ändern und mich jederzeit wieder entfernen."),
                                                                    _("Ich sammle keine Daten über dich.")])), 460)[1], "begruessung")
+            self.stapel.add_named(self.zustimmung(self.b_weiter.set_sensitive), "bedingungen")
             self.stapel.add_named(self.seite_auswahl(), "auswahl")
             self.stapel.add_named(self.seite_lauf(), "lauf")
             self.toasts.set_child(self.stapel)
@@ -1613,9 +1785,17 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             GLib.idle_add(lambda: self.b_weiter.grab_focus() and False)
 
         def weiter(self, *_x):
-            if self.stapel.get_visible_child_name() == "auswahl":
+            wo = self.stapel.get_visible_child_name()
+            if wo == "auswahl":
                 self.loslegen()
                 return
+            if wo == "begruessung" and not zugestimmt():
+                self.stapel.set_visible_child_name("bedingungen")
+                self.b_weiter.set_label(_("Zustimmen und weiter"))
+                self.b_weiter.set_sensitive(False)
+                return
+            if wo == "bedingungen":
+                zustimmung_merken()
             self.stapel.set_visible_child_name("auswahl")
             self.d_sprache.set_visible(False)       # ein Wechsel würde die Auswahl verwerfen
             self.b_weiter.set_label(_("Speichern und loslegen"))
@@ -1699,7 +1879,8 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             self.anteil = max(self.anteil + (ziel - self.anteil) * 0.2, self.anteil + (min(ziel + 1 / self.gesamt, 0.98) - self.anteil) * 0.003)
             self.balken.set_fraction(min(self.anteil, 0.98))
             if schritte:
-                self.l_text.set_text(schritte[-1])
+                warten = _("Ubuntu lädt gerade selbst Updates. Ich warte, bis das fertig ist. Das kann einige Minuten dauern …")
+                self.l_text.set_text(warten if zeilen[-1].strip() == warten else schritte[-1])
             lebt = Path("/proc", lauf_pid).is_dir()         # erst fragen, dann das Ergebnis lesen, sonst entginge es uns am Schluss
             ergebnis = text_aus(Path(log_datei).with_name("ergebnis"))
             if ergebnis == "fertig":
@@ -1768,31 +1949,64 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             b.set_halign(MITTE)
             self.l_unten.append(b)
 
-    def aktivieren(a):
+    class Zustimmung(Grund):
+        """Für alle, die Wichtel schon haben: Bei neuen Bedingungen und bei jedem weiteren Benutzer dieses Rechners geht es erst nach dem Ja weiter."""
+        maske = True
+
+        def __init__(self, app):
+            super().__init__(app, default_width=600, default_height=780)
+            ja = Gtk.Button(label=_("Zustimmen und weiter"), css_classes=["pill", "suggested-action"], sensitive=False)
+            nein = Gtk.Button(label=_("Ablehnen"), css_classes=["pill"])
+            ja.connect("clicked", self.angenommen)
+            nein.connect("clicked", lambda *_x: self.close())
+            ansicht = Adw.ToolbarView(content=self.zustimmung(ja.set_sensitive), bottom_bar_style=Adw.ToolbarStyle.RAISED_BORDER)
+            kopf = Adw.HeaderBar(title_widget=Adw.WindowTitle(title="Wichtel"))
+            kopf.pack_start(self.hilfe_knopf())
+            kopf.pack_end(self.sprachwahl(Gtk.DropDown(css_classes=["sprache"], tooltip_text=_("Sprache")), wie_ubuntu=False))
+            ansicht.add_top_bar(kopf)
+            tasten = kasten(QUER, 12, nein, ja, halign=MITTE, margin_top=12, margin_bottom=16)
+            self.schmal.add_setter(tasten, "orientation", HOCH)
+            ansicht.add_bottom_bar(tasten)
+            self.set_content(ansicht)
+            self.add_breakpoint(self.schmal)
+
+        def angenommen(self, *_x):
+            zustimmung_merken()
+            if not nur_bedingungen:
+                aktivieren(self.get_application(), self)
+            self.close()
+
+    def aktivieren(a, vorher=None):
+        """Ergibt das Fenster, wenn es benutzt werden darf"""
         if maske_datei:
             (a.get_active_window() or Einrichtung(a)).present()
-            return
+            return None
+        if nur_bedingungen or not zugestimmt():
+            (a.get_active_window() or Zustimmung(a)).present()
+            return None
         subprocess.Popen([str(HIER / "systempflege-app"), "--symbol"], start_new_session=True,
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        f = a.get_active_window() or Fenster(a)
+        offen = a.get_active_window()
+        f = offen if offen and offen is not vorher else Fenster(a)
         f.present()
         if fragen:
             f.fragen()
-        if hilfe:
-            f.hilfe()
+        if hilfe is not None:
+            f.hilfe(hilfe)
         elif not BEGRUESST.exists():
             BEGRUESST.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
             BEGRUESST.touch()
             f.hilfe("begruessung")
+        return f
 
-    app = Adw.Application(application_id=EINRICHTUNG_ID if maske_datei else APP_ID)
+    app = Adw.Application(application_id=EINRICHTUNG_ID if maske_datei or nur_bedingungen else APP_ID)
     GLib.set_application_name("Wichtel")
     ende = Gio.SimpleAction.new("quit", None)
     ende.connect("activate", lambda *_x: app.quit())
     app.add_action(ende)
     app.set_accels_for_action("window.close", ["<Control>w"])
     frag = Gio.SimpleAction.new("frag", None)
-    frag.connect("activate", lambda *_x: (aktivieren(app), app.get_active_window().fragen()))
+    frag.connect("activate", lambda *_x: (f := aktivieren(app)) and f.fragen())
     app.add_action(frag)
 
     def gestalten(_app):
@@ -1812,14 +2026,16 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
     if maske_datei:         # den Eintrag legt einrichten.sh an, damit im Dock gleich das richtige Zeichen steht
         app.connect("shutdown", lambda *_x: (P.EINTRAEGE / f"{EINRICHTUNG_ID}.desktop").unlink(missing_ok=True))
     app.connect("activate", aktivieren)
-    zeigen = Gio.SimpleAction.new("hilfe", None)
-    zeigen.connect("activate", lambda *_x: (aktivieren(app), app.get_active_window().hilfe()))
-    app.add_action(zeigen)
+    for nr, thema in (("hilfe", ""), ("kontakt", "kontakt")):
+        zeigen = Gio.SimpleAction.new(nr, None)
+        zeigen.connect("activate", lambda *_x, thema=thema: (aktivieren(app) or app.get_active_window()).hilfe(thema))
+        app.add_action(zeigen)
     app.set_accels_for_action("app.hilfe", ["F1"])
-    if (fragen or hilfe) and app.register(None) and app.get_is_remote():       # das Fenster ist schon offen: dort weitermachen
-        app.activate_action("frag" if fragen else "hilfe", None)
+    if (fragen or hilfe is not None) and app.register(None) and app.get_is_remote():       # das Fenster ist schon offen: dort weitermachen
+        app.activate_action("frag" if fragen else hilfe or "hilfe", None)
         return 0
-    return app.run([sys.argv[0]])
+    rc = app.run([sys.argv[0]])
+    return rc if not nur_bedingungen else 0 if zugestimmt() else 1
 
 
 if __name__ == "__main__":
@@ -1828,8 +2044,10 @@ if __name__ == "__main__":
         sys.exit(symbol())
     if art == ["--frag"]:
         sys.exit(fenster("allgemein", fragen=True))
-    if art == ["--hilfe"]:
-        sys.exit(fenster("allgemein", hilfe=True))
+    if art in (["--hilfe"], ["--kontakt"]):
+        sys.exit(fenster("allgemein", hilfe="kontakt" if art == ["--kontakt"] else ""))
+    if art == ["--bedingungen"]:
+        sys.exit(fenster("", nur_bedingungen=True))
     if len(art) == 4 and art[0] == "--einrichtung":
         sys.exit(fenster("", *art[1:]))
     if art and not (len(art) == 2 and art[0] == "--seite" and art[1] in ("allgemein", "programme", "schutz", "sicherung")):

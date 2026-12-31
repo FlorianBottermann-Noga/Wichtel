@@ -30,6 +30,33 @@ msgid "Einrichtung von Wichtel"
 msgstr "Setting up Wichtel"
 
 #: einrichten.sh
+msgid "Bitte im Fenster den Bedingungen zustimmen."
+msgstr "Please agree to the terms in the window."
+
+#: einrichten.sh
+#, c-format
+msgid "Der ganze Text der Lizenz steht hier: %s"
+msgstr "The full text of the license is here: %s"
+
+#: einrichten.sh systempflege-entfernen systempflege-status
+msgid "ja"
+msgstr "yes"
+
+#: einrichten.sh
+#, c-format
+msgid "Stimmst du den Nutzungsbedingungen zu, auch dem Haftungsausschluss? Dann bitte „%s“ eintippen:"
+msgstr "Do you agree to the terms of use, including the disclaimer of liability? Then please type “%s”:"
+
+#: einrichten.sh
+#, c-format
+msgid "Akzeptierst du die Lizenzbedingungen, also die GPL 3? Dann bitte „%s“ eintippen:"
+msgstr "Do you accept the license terms, that is the GPL 3? Then please type “%s”:"
+
+#: einrichten.sh
+msgid "Ohne deine Zustimmung geht es nicht. Es wurde nichts verändert."
+msgstr "It does not work without your consent. Nothing was changed."
+
+#: einrichten.sh
 msgid "Einmal das sudo-Passwort eingeben, danach läuft alles von allein:"
 msgstr "Enter your sudo password once. Everything after that runs by itself:"
 
@@ -831,6 +858,10 @@ msgid "Das hat nicht geklappt."
 msgstr "That did not work."
 
 #: systempflege-app
+msgid "Hilfe"
+msgstr "Help"
+
+#: systempflege-app
 #, python-brace-format
 msgid "Zuletzt geprüft {}"
 msgstr "Last checked {}"
@@ -894,6 +925,34 @@ msgid "Etwa eine halbe Minute pro Datei, auch bei geschlossenem Fenster."
 msgstr "About half a minute per file, even with the window closed."
 
 #: systempflege-app
+msgid "Nutzungsbedingungen"
+msgstr "Terms of use"
+
+#: systempflege-app
+msgid "Lizenz"
+msgstr "License"
+
+#: systempflege-app
+msgid "Feedback"
+msgstr "Feedback"
+
+#: systempflege-app
+msgid "Fehler"
+msgstr "Bug"
+
+#: systempflege-app
+msgid "Wunsch für die Weiterentwicklung"
+msgstr "Wish for a new feature"
+
+#: systempflege-app
+msgid "Kontakt"
+msgstr "Contact"
+
+#: systempflege-app
+msgid "Datenschutz"
+msgstr "Privacy"
+
+#: systempflege-app
 msgid "Deine Dateien, vorhandene Sicherungen und abgelegte Belege bleiben, wo sie sind."
 msgstr "Your files, existing backups and filed paperwork stay where they are."
 
@@ -904,6 +963,10 @@ msgstr "Remove"
 #: systempflege-app
 msgid "Speichern und loslegen"
 msgstr "Save and start"
+
+#: systempflege-app texte.sh
+msgid "Ubuntu lädt gerade selbst Updates. Ich warte, bis das fertig ist. Das kann einige Minuten dauern …"
+msgstr "Ubuntu is installing updates itself right now. I am waiting until it is done. This can take a few minutes …"
 
 #: systempflege-app
 msgid "Fertig"
@@ -950,8 +1013,28 @@ msgid "Ich kümmere mich um Ubuntu, damit du es nicht musst."
 msgstr "I take care of Ubuntu, so you don’t have to."
 
 #: systempflege-app
-msgid "Hilfe"
-msgstr "Help"
+msgid "Das Wichtigste"
+msgstr "The most important points"
+
+#: systempflege-app
+msgid "Lesen"
+msgstr "Read"
+
+#: systempflege-app
+msgid "Ich habe sie gelesen und stimme ihnen zu, auch dem Haftungsausschluss."
+msgstr "I have read them and agree to them, including the disclaimer of liability."
+
+#: systempflege-app
+msgid "Lizenzbedingungen"
+msgstr "License terms"
+
+#: systempflege-app
+msgid "Ich habe die GPL 3 gelesen und akzeptiere sie."
+msgstr "I have read the GPL 3 and accept it."
+
+#: systempflege-app
+msgid "Deine Zustimmung"
+msgstr "Your consent"
 
 #: systempflege-app
 msgid "Programme"
@@ -1232,12 +1315,8 @@ msgid "Los geht’s"
 msgstr "Let’s go"
 
 #: systempflege-app
-msgid "Wer ist Wichtel?"
-msgstr "Who is Wichtel?"
-
-#: systempflege-app
-msgid "Lizenz"
-msgstr "License"
+msgid "Mit Haftungsausschluss und Datenschutz"
+msgstr "With disclaimer of liability and privacy"
 
 #: systempflege-app
 msgid "Open Source, kostenlos für alle"
@@ -1252,6 +1331,50 @@ msgid "Was Wichtel benutzt und wem es gehört"
 msgstr "What Wichtel uses and who owns it"
 
 #: systempflege-app
+msgid "Feedback, Fehler und Wünsche"
+msgstr "Feedback, bugs and wishes"
+
+#: systempflege-app
+msgid "Dein Name (freiwillig)"
+msgstr "Your name (optional)"
+
+#: systempflege-app
+msgid "Technische Angaben mitschicken"
+msgstr "Include technical details"
+
+#: systempflege-app
+msgid "Deine Nachricht"
+msgstr "Your message"
+
+#: systempflege-app
+msgid "Datenschutz lesen"
+msgstr "Read about privacy"
+
+#: systempflege-app
+msgid "Weiter zur E-Mail"
+msgstr "Continue to the e-mail"
+
+#: systempflege-app
+msgid "Mailadresse kopieren"
+msgstr "Copy the e-mail address"
+
+#: systempflege-app
+msgid "Kein Mailprogramm eingerichtet"
+msgstr "No e-mail app set up"
+
+#: systempflege-app
+msgid "Zurück"
+msgstr "Back"
+
+#: systempflege-app
+msgid "Kopieren"
+msgstr "Copy"
+
+#: systempflege-app
+msgid "In Gmail öffnen"
+msgstr "Open in Gmail"
+
+#: systempflege-app
 msgid "Updates, Prüfungen und die Sicherung in den eigenen Ordner laufen dann nicht mehr von allein. Ubuntus eigene Sicherheitsupdates und die Firewall bleiben an."
 msgstr "Updates, scans and the backup to your own folder will no longer run by themselves. Ubuntu’s own security updates and the firewall stay on."
 
@@ -1262,6 +1385,10 @@ msgstr "Remove Wichtel?"
 #: systempflege-app
 msgid "Weiter"
 msgstr "Next"
+
+#: systempflege-app
+msgid "Zustimmen und weiter"
+msgstr "Agree and continue"
 
 #: systempflege-app
 msgid "Wichtel richtet alles ein"
@@ -1328,8 +1455,16 @@ msgid "Derselbe Befehl im Terminal macht dort weiter, wo es aufgehört hat."
 msgstr "The same command in the terminal continues where it stopped."
 
 #: systempflege-app
-msgid "Kopieren"
-msgstr "Copy"
+msgid "Ablehnen"
+msgstr "Decline"
+
+#: systempflege-app
+msgid "Bevor es losgeht"
+msgstr "Before we start"
+
+#: systempflege-app
+msgid "Lies bitte die Bedingungen und die Lizenz. Ohne deine Zustimmung richte ich nichts ein."
+msgstr "Please read the terms and the license. Without your consent I will not set up anything."
 
 #: systempflege-app
 msgid "Dafür reicht der Rechner nicht"
@@ -1497,20 +1632,32 @@ msgid "Wie alles funktioniert, steht in der Hilfe."
 msgstr "How everything works is explained in the help."
 
 #: systempflege-app
-msgid "Fehler melden oder Idee vorschlagen"
-msgstr "Report a bug or suggest an idea"
-
-#: systempflege-app
-msgid "Öffnet die Seite auf GitHub"
-msgstr "Opens the page on GitHub"
-
-#: systempflege-app
 msgid "So geht es"
 msgstr "How it works"
 
 #: systempflege-app
 msgid "Über Wichtel"
 msgstr "About Wichtel"
+
+#: systempflege-app
+msgid "Worum geht es?"
+msgstr "What is it about?"
+
+#: systempflege-app
+msgid "Website öffnen"
+msgstr "Open the website"
+
+#: systempflege-app
+msgid "Öffentlich auf GitHub"
+msgstr "In public on GitHub"
+
+#: systempflege-app
+msgid "Für alle sichtbar, dort bitte nichts Persönliches schreiben"
+msgstr "Visible to everyone, please do not write anything personal there"
+
+#: systempflege-app
+msgid "Kopiert"
+msgstr "Copied"
 
 #: systempflege-app
 msgid "Schließen"
@@ -1527,6 +1674,11 @@ msgstr "The preselection suits most people. You can change everything later in t
 #: systempflege-app
 msgid "Die Einrichtung wurde beendet, bevor sie fertig war."
 msgstr "The setup was ended before it was finished."
+
+#: systempflege-app
+#, python-brace-format
+msgid "{} lesen"
+msgstr "Read: {}"
 
 #: systempflege-app
 #, python-brace-format
@@ -1637,6 +1789,24 @@ msgstr "Remove Wichtel"
 #: systempflege-app
 msgid "Danach gelten wieder Ubuntus Einstellungen"
 msgstr "After that Ubuntu’s own settings apply again"
+
+#: systempflege-app
+msgid "Schreib zuerst deine Nachricht."
+msgstr "Write your message first."
+
+#: systempflege-app
+#, python-brace-format
+msgid "In die Nutzung meiner Daten für die Antwort habe ich eingewilligt ({})."
+msgstr "I have consented to the use of my data for the answer ({})."
+
+#: systempflege-app
+msgid "Andere Wege"
+msgstr "Other ways"
+
+#: systempflege-app
+#, python-brace-format
+msgid "Deine Nachricht ist noch nicht abgeschickt. Öffne sie in Gmail, oder kopiere sie und schick sie mit deinem Mailkonto an {}."
+msgstr "Your message has not been sent yet. Open it in Gmail, or copy it and send it to {} from your e-mail account."
 
 #: systempflege-app
 #, python-brace-format
@@ -1752,13 +1922,64 @@ msgid "Wohin mit den Belegen?"
 msgstr "Where should the paperwork go?"
 
 #: systempflege-app
+#, python-brace-format
+msgid "Bitte kürze deine Nachricht auf höchstens {} Zeichen."
+msgstr "Please shorten your message to at most {} characters."
+
+#: systempflege-app
+msgid "Setze noch den Haken bei der Einwilligung."
+msgstr "Now tick the consent box."
+
+#: systempflege-app
+msgid "Dein Mailprogramm öffnet sich mit der fertigen Nachricht. Dort klickst du auf „Senden“."
+msgstr "Your e-mail app opens with the finished message. Click “Send” there."
+
+#: systempflege-app
+msgid "Jetzt noch im Mailprogramm auf „Senden“ klicken"
+msgstr "Now click “Send” in your e-mail app"
+
+#: systempflege-app
 msgid "Einmal ab- und wieder anmelden, dann ist auch der Rest wieder wie vorher."
 msgstr "Log out and back in once, then the rest is as it was before, too."
+
+#: systempflege-app
+msgid "Auf eigenes Risiko"
+msgstr "At your own risk"
+
+#: systempflege-app
+msgid "Wichtel ist kostenlos und kann Fehler enthalten. Die Haftung ist ausgeschlossen, soweit das Gesetz es zulässt."
+msgstr "Wichtel is free of charge and may contain errors. Liability is excluded as far as the law allows."
+
+#: systempflege-app
+msgid "Sichere vorher deine Daten"
+msgstr "Back up your data first"
+
+#: systempflege-app
+msgid "Wichtel ändert Einstellungen, spielt Updates ein, installiert und entfernt Programme."
+msgstr "Wichtel changes settings, installs updates, and installs and removes apps."
+
+#: systempflege-app
+msgid "Open Source"
+msgstr "Open source"
+
+#: systempflege-app
+msgid "Du darfst Wichtel kostenlos benutzen, verändern und weitergeben. Beim Weitergeben gilt wieder die GPL 3."
+msgstr "You may use, change and share Wichtel free of charge. When you share him, the GPL 3 applies again."
 
 #: systempflege-app
 #, python-brace-format
 msgid "{}, {}, bisher {}"
 msgstr "{}, {}, was {}"
+
+#: systempflege-app
+#, python-brace-format
+msgid "Ich bin einverstanden: Mit dieser E-Mail werden personenbezogene Daten übertragen, nämlich meine Mailadresse, meine Nachricht und, falls angegeben, mein Name. {} darf sie nutzen, um mir zu antworten. Das kann ich jederzeit widerrufen."
+msgstr "I agree: This e-mail transmits personal data, namely my e-mail address, my message and, if given, my name. {} may use it to answer me. I can withdraw this at any time."
+
+#: systempflege-app
+#, python-brace-format
+msgid "Sag, was dir gefällt, was nicht klappt und was du dir wünschst. Deine Nachricht geht an {}, den Entwickler von Wichtel."
+msgstr "Say what you like, what does not work and what you wish for. Your message goes to {}, the developer of Wichtel."
 
 #: systempflege-app
 #, python-brace-format
@@ -2016,10 +2237,6 @@ msgstr "Wichtel will be removed, with all apps installed through it. Your own fi
 #: systempflege-entfernen
 msgid "Wichtel wird entfernt. Eigene Dateien und Sicherungen bleiben."
 msgstr "Wichtel will be removed. Your own files and backups stay."
-
-#: systempflege-entfernen systempflege-status
-msgid "ja"
-msgstr "yes"
 
 #: systempflege-entfernen
 #, c-format
@@ -3401,7 +3618,3 @@ msgstr "No virus database yet, postponed."
 #: systempflege-virenscan
 msgid "Prüfung nicht zu Ende gelaufen, nächster Versuch beim nächsten Mal."
 msgstr "The scan did not finish, it will try again next time."
-
-#: texte.sh
-msgid "Ubuntu lädt gerade selbst Updates. Ich warte, bis das fertig ist. Das kann einige Minuten dauern …"
-msgstr "Ubuntu is installing updates itself right now. I am waiting until it is done. This can take a few minutes …"

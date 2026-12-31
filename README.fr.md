@@ -21,7 +21,7 @@ Il te faut Ubuntu 24.04 ou plus récent. Ouvre un terminal (Ctrl + Alt + T), col
 bash <(wget -qO- https://raw.githubusercontent.com/FlorianBottermann-Noga/Wichtel/main/installieren.sh)
 ```
 
-Le terminal demande une fois ton mot de passe. Ensuite, une fenêtre s’ouvre où tu choisis ce que Wichtel doit faire. Rien n’est modifié tant que tu n’as pas cliqué sur « Enregistrer et démarrer ».
+Le terminal demande une fois ton mot de passe. Ensuite, une fenêtre s’ouvre. Tu y lis les [conditions d’utilisation](hilfe/bedingungen.fr.md) et la [licence](hilfe/lizenz.md), tu les acceptes et tu choisis ce que Wichtel doit faire. Sans ton accord, cela s’arrête là. Rien n’est modifié tant que tu n’as pas cliqué sur « Enregistrer et démarrer ».
 
 Tu veux savoir avant ce qui se passe ? Lis [Ce que Wichtel change dans Ubuntu](hilfe/fr.md#ce-que-wichtel-change-dans-ubuntu). Tout le code est ouvert ici.
 
@@ -80,7 +80,7 @@ Tu as trouvé une faille de sécurité ? Signale-la ainsi : [SECURITY.md](SECU
 
 ## Participer
 
-Les [bugs et les idées](https://github.com/FlorianBottermann-Noga/Wichtel/issues) sont les bienvenus, le code aussi. La marche à suivre est dans [CONTRIBUTING.md](CONTRIBUTING.md). Ce qui a changé est dans [CHANGELOG.md](CHANGELOG.md).
+Les [bugs et les idées](https://github.com/FlorianBottermann-Noga/Wichtel/issues) sont les bienvenus, le code aussi. Tu préfères écrire en privé ? Dans Wichtel, l’enveloppe en haut à gauche ouvre le formulaire de contact. La marche à suivre est dans [CONTRIBUTING.md](CONTRIBUTING.md). Ce qui a changé est dans [CHANGELOG.md](CHANGELOG.md).
 
 ## Licence
 

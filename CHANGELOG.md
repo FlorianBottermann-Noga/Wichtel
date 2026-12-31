@@ -1,5 +1,21 @@
 # Changes / Änderungen
 
+## 1.4
+
+Terms of use, help and contact.
+
+- **Consent first:** Before the setup, Wichtel shows the terms of use with the disclaimer of liability and the license. Without both ticks he sets up nothing. If you already have Wichtel, he asks once with this update.
+- **Contact:** The envelope at the top left opens a form for feedback, bugs and wishes. It creates the finished e-mail, and you send it from your e-mail app. This needs your consent to the transfer of personal data.
+- **Help:** A new first page explains what Wichtel is and does.
+- **Setup:** Slow connections to the Ubuntu servers no longer look like a standstill. Wichtel shows what he is downloading, says when Ubuntu is installing updates itself, and tries a second way.
+
+**Deutsch:** Nutzungsbedingungen, Hilfe und Kontakt.
+
+- **Erst die Zustimmung:** Vor der Einrichtung zeigt Wichtel die Nutzungsbedingungen mit dem Haftungsausschluss und die Lizenz. Ohne beide Haken richtet er nichts ein. Wer Wichtel schon hat, wird mit diesem Update einmal gefragt.
+- **Kontakt:** Der Briefumschlag oben links öffnet ein Formular für Feedback, Fehler und Wünsche. Es schreibt die fertige E-Mail, abgeschickt wird sie in deinem Mailprogramm. Dafür braucht es deine Einwilligung in die Übertragung personenbezogener Daten.
+- **Hilfe:** Eine neue erste Seite erklärt, was Wichtel ist und was er tut.
+- **Einrichtung:** Langsame Verbindungen zu Ubuntus Servern sehen nicht mehr nach Stillstand aus. Wichtel zeigt, was er lädt, sagt Bescheid, wenn Ubuntu gerade selbst Updates einspielt, und versucht es auf einem zweiten Weg.
+
 ## 1.3
 
 Browsers, GitHub and coding with the local AI.

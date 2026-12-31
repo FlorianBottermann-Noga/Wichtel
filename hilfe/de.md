@@ -2,6 +2,21 @@
 
 Diese Seite steht auch in Wichtel selbst: oben links auf das Fragezeichen klicken oder F1 drücken.
 
+## Was ist Wichtel?
+<!-- hinweis -->
+
+Wichtel ist ein kleiner Helfer für deinen Ubuntu-Rechner. Du sagst ihm einmal, was er tun soll. Danach kümmert er sich im Hintergrund darum.
+
+- **Aktuell halten:** Er spielt Updates für Ubuntu und deine Programme ein.
+- **Schützen:** Er schaltet die Firewall ein, sucht nach Viren und prüft jeden Tag, ob alles sicher ist.
+- **Sichern:** Er kopiert deine Ordner auf eine Festplatte oder verschlüsselt in Google Drive.
+- **Programme verwalten:** Ein Haken installiert ein Programm, ein Haken weniger löscht es restlos.
+- **Helfen:** Du drückst Super + W und schreibst, was du möchtest. Wichtel erledigt es oder zeigt dir den Weg.
+
+Wichtel hat kein Konto und keinen eigenen Server. Er braucht das Internet nur für Updates, Programme und deine Sicherung. Alles, was er an Ubuntu ändert, nimmt er beim Entfernen wieder zurück.
+
+Wichtel ist kostenlos und Open Source. Entwickelt hat ihn Florian Bottermann-Noga.
+
 ## Erste Schritte
 <!-- einschalten -->
 
@@ -278,9 +293,19 @@ sudo ufw allow samba
 bash /usr/local/share/systempflege/installieren.sh --auswahl
 ```
 
-### Einen Fehler melden
+## Kontakt
+<!-- brief -->
 
-Beschreibe kurz, was du gemacht hast und was passiert ist. Die Seite dafür öffnest du unter „Hilfe“. Die Protokolle in `~/.local/state/systempflege` enthalten deinen Benutzernamen und den Namen deines Rechners. Lösche solche Angaben, bevor du etwas veröffentlichst.
+Dir gefällt etwas, etwas klappt nicht, oder du hast eine Idee? Klicke oben links auf den Briefumschlag.
+
+1. Wähle aus, worum es geht: Feedback, Fehler oder ein Wunsch.
+2. Schreib deine Nachricht. Bei einem Fehler hilft es zu wissen, was du gemacht hast und was dann passiert ist.
+3. Setze den Haken bei der Einwilligung. Ohne ihn lässt sich keine Nachricht erstellen, denn mit der E-Mail werden personenbezogene Daten übertragen.
+4. Klicke auf „Weiter zur E-Mail“. Dein Mailprogramm öffnet sich mit der fertigen Nachricht. Dort klickst du auf „Senden“.
+
+Hast du kein Mailprogramm, öffnest du die Nachricht in Gmail oder kopierst sie. Wichtel verschickt nichts selbst.
+
+**Protokolle:** Die Dateien in `~/.local/state/systempflege` enthalten deinen Benutzernamen und den Namen deines Rechners. Lösche solche Angaben, bevor du etwas davon weitergibst.
 
 ## Einstellungen für Fortgeschrittene
 <!-- zahnrad -->

@@ -21,7 +21,7 @@ You need Ubuntu 24.04 or newer. Open a terminal (Ctrl + Alt + T), paste this lin
 bash <(wget -qO- https://raw.githubusercontent.com/FlorianBottermann-Noga/Wichtel/main/installieren.sh)
 ```
 
-The terminal asks for your password once. Then a window opens where you choose what Wichtel should do. Nothing is changed until you click “Save and start”.
+The terminal asks for your password once. Then a window opens. There you read the [terms of use](hilfe/bedingungen.en.md) and the [license](hilfe/lizenz.md), agree to them and choose what Wichtel should do. Without your consent it goes no further. Nothing is changed until you click “Save and start”.
 
 You want to know beforehand what happens? Read [What Wichtel changes in Ubuntu](hilfe/en.md#what-wichtel-changes-in-ubuntu). All the code is open here.
 
@@ -80,7 +80,7 @@ Found a security hole? Please report it like this: [SECURITY.md](SECURITY.md)
 
 ## Contribute
 
-[Bugs and ideas](https://github.com/FlorianBottermann-Noga/Wichtel/issues) are welcome, so is code. How it works is in [CONTRIBUTING.md](CONTRIBUTING.md). What has changed is in [CHANGELOG.md](CHANGELOG.md).
+[Bugs and ideas](https://github.com/FlorianBottermann-Noga/Wichtel/issues) are welcome, so is code. Prefer to write in private? The envelope at the top left in Wichtel opens the contact form. How it works is in [CONTRIBUTING.md](CONTRIBUTING.md). What has changed is in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

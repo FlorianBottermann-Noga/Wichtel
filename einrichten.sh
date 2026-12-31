@@ -19,6 +19,32 @@ ende() { local grund; grund=$(t "$@"); echo; echo "=== $(t "Abgebrochen") ==="; 
 grep -qi ubuntu /etc/os-release || ende "Diese Fassung ist für Ubuntu gedacht."
 
 echo "=== $(t "Einrichtung von Wichtel") $(date '+%F %T') ==="
+
+# ---------------------------------------------------------------- Erst die Bedingungen: ohne Zustimmung wird nichts eingerichtet
+bedingungen="$HIER/hilfe/bedingungen.$(python3 -B "$HIER/dateien/sprache.py").md"
+stand=$(sed -n 's/^<!-- stand: \([0-9-]*\) -->$/\1/p' "$HIER/hilfe/bedingungen.de.md")
+zugestimmt() { [ -n "$stand" ] && grep -qs "^$stand " "$HOME/.config/systempflege/bedingungen"; }
+bildschirm() { [ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ]; }
+gtk_da() { python3 -c 'import gi; gi.require_version("Adw", "1"); from gi.repository import Adw' 2>/dev/null; }
+auswahl_kommt() { bildschirm && { [ ! -f "$HOME/.config/systempflege/auswahl.json" ] || [ "${1:-}" = --auswahl ]; }; }      # dort fragt das Fenster selbst danach
+if ! zugestimmt && ! auswahl_kommt "$@"; then
+  if bildschirm && gtk_da; then
+    echo; sag "Bitte im Fenster den Bedingungen zustimmen."
+    python3 -B "$HIER/dateien/systempflege-app" --bedingungen >/dev/null 2>&1; texte_laden
+  else
+    echo; sed '/^<!--/d' "$bedingungen"; echo
+    sag "Der ganze Text der Lizenz steht hier: %s" "$HIER/LICENSE"; echo
+    ja=$(t "ja")
+    for frage in "$(t "Stimmst du den Nutzungsbedingungen zu, auch dem Haftungsausschluss? Dann bitte „%s“ eintippen:" "$ja")" \
+                 "$(t "Akzeptierst du die Lizenzbedingungen, also die GPL 3? Dann bitte „%s“ eintippen:" "$ja")"; do
+      printf '%s ' "$frage"; read -r a || a=""; a=${a,,}
+      [ "${a//í/i}" = "${ja//í/i}" ] || ende "Ohne deine Zustimmung geht es nicht. Es wurde nichts verändert."
+    done
+    mkdir -p "$HOME/.config/systempflege"; echo "$stand $(date -Iseconds)" > "$HOME/.config/systempflege/bedingungen"
+  fi
+  zugestimmt || ende "Ohne deine Zustimmung geht es nicht. Es wurde nichts verändert."
+fi
+
 echo; sag "Einmal das sudo-Passwort eingeben, danach läuft alles von allein:"
 sudo true || ende "Ohne Passwort geht es nicht."
 (while kill -0 $$ 2>/dev/null; do sudo -n true 2>/dev/null; sleep 50; done) >/dev/null 2>&1 &      # hält die Freigabe, bis das Skript fertig ist
@@ -26,10 +52,10 @@ sudo true || ende "Ohne Passwort geht es nicht."
 # ---------------------------------------------------------------- Auswahl vor dem ersten Lauf
 if [ ! -f "$HOME/.config/systempflege/auswahl.json" ] || [ "${1:-}" = --auswahl ]; then
   rm -f "$MASKE"      # sonst bleibt sie liegen, bis ein Lauf gelungen ist: Nach einem Abbruch gelten die Antworten noch
-  if [ -z "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ]; then
+  if ! bildschirm; then
     echo; sag "Kein Bildschirm erreichbar, deshalb ohne Auswahl: Es wird alles eingerichtet. Ändern lässt es sich später im Fenster."
   else
-    if ! python3 -c 'import gi; gi.require_version("Adw", "1"); from gi.repository import Adw' 2>/dev/null; then
+    if ! gtk_da; then
       schritt "Bausteine für das Auswahlfenster"
       warte_auf_ubuntu sudo; sudo apt-get update -qq || true
       warte_auf_ubuntu sudo
@@ -42,7 +68,7 @@ if [ ! -f "$HOME/.config/systempflege/auswahl.json" ] || [ "${1:-}" = --auswahl 
     setsid python3 "$HIER/dateien/systempflege-app" --einrichtung "$MASKE" "$LOG" $$ >/dev/null 2>&1 &
     fenster=$!
     while [ ! -f "$MASKE" ] && kill -0 "$fenster" 2>/dev/null; do sleep 0.5; done
-    [ -f "$MASKE" ] || ende "Fenster ohne Speichern geschlossen. Es wurde nichts verändert."
+    [ -f "$MASKE" ] && zugestimmt || ende "Fenster ohne Speichern geschlossen. Es wurde nichts verändert."
     texte_laden      # im Fenster lässt sich eine andere Sprache wählen
   fi
 fi

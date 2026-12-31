@@ -2,6 +2,21 @@
 
 You will find this page in Wichtel, too: click the question mark at the top left or press F1.
 
+## What is Wichtel?
+<!-- hinweis -->
+
+Wichtel is a little helper for your Ubuntu computer. You tell him once what he should do. After that he takes care of it in the background.
+
+- **Keep up to date:** He installs updates for Ubuntu and your apps.
+- **Protect:** He turns on the firewall, looks for viruses and checks every day whether everything is safe.
+- **Back up:** He copies your folders to a drive or, encrypted, to Google Drive.
+- **Manage apps:** A tick installs an app, removing the tick deletes it completely.
+- **Help:** You press Super + W and write what you want. Wichtel does it or shows you the way.
+
+Wichtel has no account and no server of his own. He needs the internet only for updates, apps and your backup. Everything he changes in Ubuntu is undone when you remove him.
+
+Wichtel is free of charge and open source. He was developed by Florian Bottermann-Noga.
+
 ## First steps
 <!-- einschalten -->
 
@@ -278,9 +293,19 @@ sudo ufw allow samba
 bash /usr/local/share/systempflege/installieren.sh --auswahl
 ```
 
-### Report a bug
+## Contact
+<!-- brief -->
 
-Describe briefly what you did and what happened. You open the page for that under “Help”. The logs in `~/.local/state/systempflege` contain your user name and the name of your computer. Delete such details before you publish anything.
+You like something, something does not work, or you have an idea? Click the envelope at the top left.
+
+1. Choose what it is about: feedback, a bug or a wish.
+2. Write your message. For a bug it helps to know what you did and what happened then.
+3. Tick the consent box. Without it no message can be created, because the e-mail transmits personal data.
+4. Click “Continue to the e-mail”. Your e-mail app opens with the finished message. Click “Send” there.
+
+If you have no e-mail app, open the message in Gmail or copy it. Wichtel does not send anything himself.
+
+**Logs:** The files in `~/.local/state/systempflege` contain your user name and the name of your computer. Delete such details before you pass any of it on.
 
 ## Settings for advanced users
 <!-- zahnrad -->

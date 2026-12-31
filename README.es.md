@@ -21,7 +21,7 @@ Necesitas Ubuntu 24.04 o posterior. Abre un terminal (Ctrl + Alt + T), pega esta
 bash <(wget -qO- https://raw.githubusercontent.com/FlorianBottermann-Noga/Wichtel/main/installieren.sh)
 ```
 
-El terminal pide tu contraseña una vez. Después se abre una ventana en la que eliges qué debe hacer Wichtel. No se cambia nada hasta que haces clic en “Guardar y empezar”.
+El terminal pide tu contraseña una vez. Después se abre una ventana. Allí lees las [condiciones de uso](hilfe/bedingungen.es.md) y la [licencia](hilfe/lizenz.md), las aceptas y eliges qué debe hacer Wichtel. Sin tu aceptación no se sigue adelante. No se cambia nada hasta que haces clic en “Guardar y empezar”.
 
 ¿Quieres saber antes qué pasa? Lee [Lo que Wichtel cambia en Ubuntu](hilfe/es.md#lo-que-wichtel-cambia-en-ubuntu). Todo el código está aquí a la vista.
 
@@ -80,7 +80,7 @@ Todo está explicado en la [ayuda](hilfe/es.md), de forma breve y con palabras s
 
 ## Participar
 
-Los [errores y las ideas](https://github.com/FlorianBottermann-Noga/Wichtel/issues) son bienvenidos, el código también. Cómo se hace está en [CONTRIBUTING.md](CONTRIBUTING.md). Lo que ha cambiado está en [CHANGELOG.md](CHANGELOG.md).
+Los [errores y las ideas](https://github.com/FlorianBottermann-Noga/Wichtel/issues) son bienvenidos, el código también. ¿Prefieres escribir en privado? El sobre de arriba a la izquierda en Wichtel abre el formulario de contacto. Cómo se hace está en [CONTRIBUTING.md](CONTRIBUTING.md). Lo que ha cambiado está en [CHANGELOG.md](CHANGELOG.md).
 
 ## Licencia
 

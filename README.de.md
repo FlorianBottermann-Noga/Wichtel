@@ -21,7 +21,7 @@ Du brauchst Ubuntu 24.04 oder neuer. Öffne ein Terminal (Strg + Alt + T), füge
 bash <(wget -qO- https://raw.githubusercontent.com/FlorianBottermann-Noga/Wichtel/main/installieren.sh)
 ```
 
-Das Terminal fragt einmal nach deinem Passwort. Danach öffnet sich ein Fenster. Dort wählst du aus, was Wichtel tun soll. Erst wenn du auf „Speichern und loslegen“ klickst, wird etwas umgestellt.
+Das Terminal fragt einmal nach deinem Passwort. Danach öffnet sich ein Fenster. Dort liest du die [Nutzungsbedingungen](hilfe/bedingungen.de.md) und die [Lizenz](hilfe/lizenz.md), stimmst zu und wählst aus, was Wichtel tun soll. Ohne deine Zustimmung geht es nicht weiter. Erst wenn du auf „Speichern und loslegen“ klickst, wird etwas umgestellt.
 
 Du willst vorher wissen, was passiert? Das steht in der Hilfe unter [Was Wichtel an Ubuntu ändert](hilfe/de.md#was-wichtel-an-ubuntu-ändert). Der ganze Code liegt hier offen.
 
@@ -80,7 +80,7 @@ Eine Sicherheitslücke gefunden? Bitte so melden: [SECURITY.md](SECURITY.md)
 
 ## Mitmachen
 
-[Fehler und Ideen](https://github.com/FlorianBottermann-Noga/Wichtel/issues) sind willkommen, Code auch. Wie das geht, steht in [CONTRIBUTING.md](CONTRIBUTING.md). Was sich geändert hat, steht in [CHANGELOG.md](CHANGELOG.md).
+[Fehler und Ideen](https://github.com/FlorianBottermann-Noga/Wichtel/issues) sind willkommen, Code auch. Lieber privat? In Wichtel führt der Briefumschlag oben links zum Kontaktformular. Wie das geht, steht in [CONTRIBUTING.md](CONTRIBUTING.md). Was sich geändert hat, steht in [CHANGELOG.md](CHANGELOG.md).
 
 ## Lizenz
 

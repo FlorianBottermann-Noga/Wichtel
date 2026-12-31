@@ -2,6 +2,21 @@
 
 Esta página también está en el propio Wichtel: haz clic en el signo de interrogación de arriba a la izquierda o pulsa F1.
 
+## ¿Qué es Wichtel?
+<!-- hinweis -->
+
+Wichtel es un pequeño ayudante para tu equipo con Ubuntu. Le dices una vez qué debe hacer. Después se ocupa de ello en segundo plano.
+
+- **Mantener al día:** Instala actualizaciones de Ubuntu y de tus programas.
+- **Proteger:** Activa el cortafuegos, busca virus y comprueba cada día si todo está seguro.
+- **Hacer copias:** Copia tus carpetas en un disco o, cifradas, en Google Drive.
+- **Gestionar programas:** Una marca instala un programa, quitarla lo elimina por completo.
+- **Ayudar:** Pulsas Super + W y escribes lo que quieres. Wichtel lo hace o te muestra el camino.
+
+Wichtel no tiene cuenta ni servidor propio. Solo necesita internet para las actualizaciones, los programas y tu copia de seguridad. Todo lo que cambia en Ubuntu lo deshace cuando lo eliminas.
+
+Wichtel es gratis y de código abierto. Lo ha desarrollado Florian Bottermann-Noga.
+
 ## Primeros pasos
 <!-- einschalten -->
 
@@ -278,9 +293,19 @@ sudo ufw allow samba
 bash /usr/local/share/systempflege/installieren.sh --auswahl
 ```
 
-### Avisar de un error
+## Contacto
+<!-- brief -->
 
-Describe en pocas palabras lo que has hecho y lo que ha pasado. La página para eso se abre en “Ayuda”. Los registros en `~/.local/state/systempflege` contienen tu nombre de usuario y el nombre de tu equipo. Borra esos datos antes de publicar algo.
+¿Te gusta algo, algo no funciona o tienes una idea? Haz clic en el sobre de arriba a la izquierda.
+
+1. Elige de qué se trata: una opinión, un error o un deseo.
+2. Escribe tu mensaje. Si es un error, ayuda saber qué has hecho y qué ha pasado después.
+3. Marca la casilla del consentimiento. Sin ella no se puede crear ningún mensaje, porque con el correo se transmiten datos personales.
+4. Haz clic en “Continuar al correo”. Tu programa de correo se abre con el mensaje listo. Allí haces clic en “Enviar”.
+
+Si no tienes programa de correo, abre el mensaje en Gmail o cópialo. Wichtel no envía nada por sí mismo.
+
+**Registros:** Los archivos en `~/.local/state/systempflege` contienen tu nombre de usuario y el nombre de tu equipo. Borra esos datos antes de compartir algo de ahí.
 
 ## Ajustes avanzados
 <!-- zahnrad -->

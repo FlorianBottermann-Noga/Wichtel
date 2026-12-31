@@ -24,7 +24,7 @@ Please never publish names, email addresses, computer names, IP addresses or log
 ### Translations
 
 - The texts of the program are in `dateien/sprachen/en.po`, `es.po` and `fr.po`. Open them with [Poedit](https://poedit.net/) or a text editor and change only `msgstr`. Placeholders such as `{}` and `%s` have to stay.
-- Help and third-party software are in `hilfe/`, the summary of the license is in `hilfe/lizenz.md`.
+- Help, terms of use and third-party software are in `hilfe/`, the summary of the license is in `hilfe/lizenz.md`.
 - Which sentences “Ask Wichtel” understands is defined in `dateien/sprachen/regeln_*.py`. Examples for testing are in `gestaltung/saetze.py`.
 - New texts in the code are added to all files by `python3 gestaltung/texte.py`.
 - Another language? Please open an issue, then we can work it out together.
@@ -59,7 +59,7 @@ Bitte nie Namen, E-Mail-Adressen, Rechnernamen, IP-Adressen oder Protokolle mit 
 ### Übersetzungen
 
 - Die Texte des Programms liegen in `dateien/sprachen/en.po`, `es.po` und `fr.po`. Öffne sie mit [Poedit](https://poedit.net/) oder einem Texteditor und ändere nur `msgstr`. Platzhalter wie `{}` und `%s` müssen bleiben.
-- Hilfe und fremde Programme stehen in `hilfe/`, die Kurzfassung der Lizenz in `hilfe/lizenz.md`.
+- Hilfe, Nutzungsbedingungen und fremde Programme stehen in `hilfe/`, die Kurzfassung der Lizenz in `hilfe/lizenz.md`.
 - Welche Sätze „Frag Wichtel“ versteht, steht in `dateien/sprachen/regeln_*.py`. Beispiele zum Prüfen sind in `gestaltung/saetze.py`.
 - Neue Texte im Code trägt `python3 gestaltung/texte.py` in alle Dateien ein.
 - Eine weitere Sprache? Mach gern ein Issue auf, dann überlegen wir gemeinsam.
