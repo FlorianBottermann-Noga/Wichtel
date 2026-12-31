@@ -854,6 +854,10 @@ msgid "Damit die letzten Updates wirken."
 msgstr "So that the latest updates take effect."
 
 #: systempflege-app
+msgid "Ubuntu baut seine Startdateien neu, das dauert einen Moment"
+msgstr "Ubuntu is rebuilding its startup files, this takes a moment"
+
+#: systempflege-app
 msgid "Fertig. Enter schließt dieses Fenster."
 msgstr "Done. Press Enter to close this window."
 
@@ -991,11 +995,6 @@ msgstr "That did not work"
 #: systempflege-app
 msgid "Protokoll ansehen"
 msgstr "View log"
-
-#: systempflege-app
-#, python-brace-format
-msgid "Richtet {} ein"
-msgstr "Setting up {}"
 
 #: systempflege-app systempflege-entfernen
 msgid "Nichts geändert."
@@ -1412,10 +1411,6 @@ msgid "Gleich geht es los."
 msgstr "Starting in a moment."
 
 #: systempflege-app
-msgid "Das dauert ein paar Minuten. Du kannst solange weiterarbeiten,\nnur das Terminal bitte offen lassen."
-msgstr "This takes a few minutes. You can keep working,\njust leave the terminal open, please."
-
-#: systempflege-app
 msgid "Alles mitlesen"
 msgstr "Show all details"
 
@@ -1477,8 +1472,8 @@ msgstr "Decline"
 
 #: systempflege-app
 #, python-brace-format
-msgid "Entpackt {}"
-msgstr "Unpacking {}"
+msgid "Richtet {} ein"
+msgstr "Setting up {}"
 
 #: systempflege-app
 msgid "Bevor es losgeht"
@@ -1694,8 +1689,24 @@ msgid "Die Vorauswahl passt für die meisten. Später änderst du alles im Fenst
 msgstr "The preselection suits most people. You can change everything later in the window."
 
 #: systempflege-app
+msgid "Das dauert ein paar Minuten. Du kannst solange weiterarbeiten,\nnur das Terminal bitte offen lassen."
+msgstr "This takes a few minutes. You can keep working,\njust leave the terminal open, please."
+
+#: systempflege-app
+msgid "Beim ersten Mal dauert es länger, weil Ubuntu auch seine eigenen Updates lädt und installiert. Du kannst weiterarbeiten und dieses Fenster im Hintergrund lassen. Lass nur das Terminal offen und den Rechner an. Ich melde mich, wenn alles fertig ist."
+msgstr "The first time takes longer, because Ubuntu also downloads and installs its own updates. You can keep working and leave this window in the background. Just keep the terminal open and the computer on. I will let you know when everything is done."
+
+#: systempflege-app
 msgid "Schon erledigt"
 msgstr "Already done"
+
+#: systempflege-app
+msgid "Die Einrichtung ist fertig."
+msgstr "The setup is done."
+
+#: systempflege-app
+msgid "Die Einrichtung hat nicht geklappt. Im Fenster steht mehr dazu."
+msgstr "The setup did not work. The window tells you more."
 
 #: systempflege-app
 msgid "Die Einrichtung wurde beendet, bevor sie fertig war."
@@ -1703,8 +1714,8 @@ msgstr "The setup was ended before it was finished."
 
 #: systempflege-app
 #, python-brace-format
-msgid "Entfernt {}"
-msgstr "Removing {}"
+msgid "Entpackt {}"
+msgstr "Unpacking {}"
 
 #: systempflege-app
 #, python-brace-format
@@ -1857,8 +1868,21 @@ msgid "Wichtel ist weg"
 msgstr "Wichtel is gone"
 
 #: systempflege-app
+msgid "Das erste Mal dauert länger"
+msgstr "The first time takes longer"
+
+#: systempflege-app
+msgid "Ubuntu lädt und installiert dabei auch seine eigenen Updates. Das kann über eine Stunde dauern. Du kannst weiterarbeiten und dieses Fenster im Hintergrund lassen."
+msgstr "Ubuntu also downloads and installs its own updates. This can take more than an hour. You can keep working and leave this window in the background."
+
+#: systempflege-app
 msgid "Nur noch das"
 msgstr "Just this left"
+
+#: systempflege-app
+#, python-brace-format
+msgid "Entfernt {}"
+msgstr "Removing {}"
 
 #: systempflege-app
 msgid "Programme, die in Google Chrome laufen, bringen Chrome mit."

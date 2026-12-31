@@ -21,7 +21,7 @@ Necesitas Ubuntu 24.04 o posterior. Abre un terminal (Ctrl + Alt + T), pega esta
 bash <(wget -qO- https://raw.githubusercontent.com/FlorianBottermann-Noga/Wichtel/main/installieren.sh)
 ```
 
-El terminal pide tu contraseña una vez. Después se abre una ventana. Allí lees las [condiciones de uso](hilfe/bedingungen.es.md) y la [licencia](hilfe/lizenz.md), las aceptas y eliges qué debe hacer Wichtel. Sin tu aceptación no se sigue adelante. No se cambia nada hasta que haces clic en “Guardar y empezar”. En la misma ventana ves lo que está pasando. Deja el terminal abierto mientras tanto.
+El terminal pide tu contraseña una vez. Después se abre una ventana. Allí lees las [condiciones de uso](hilfe/bedingungen.es.md) y la [licencia](hilfe/lizenz.md), las aceptas y eliges qué debe hacer Wichtel. Sin tu aceptación no se sigue adelante. No se cambia nada hasta que haces clic en “Guardar y empezar”. En la misma ventana ves lo que está pasando. Deja el terminal abierto mientras tanto. La primera vez puede tardar más de una hora, porque Ubuntu también descarga e instala sus propias actualizaciones. Puedes seguir trabajando y dejar la ventana en segundo plano.
 
 ¿Quieres saber antes qué pasa? Lee [Lo que Wichtel cambia en Ubuntu](hilfe/es.md#lo-que-wichtel-cambia-en-ubuntu). Todo el código está aquí a la vista.
 

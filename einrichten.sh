@@ -80,7 +80,10 @@ gewaehlt() { sed -n "s/^$1=//p" "$MASKE" 2>/dev/null; }      # Antworten aus der
 schritt "Systemprüfung (vorher)"
 bash "$HIER/diagnose.sh" "$BERICHTE/diagnose-vorher.txt" && echo "  ✓ $BERICHTE/diagnose-vorher.txt"
 
-sudo bash "$HIER/lib/root-einrichtung.sh" "$USER" "$HIER" "${XDG_CURRENT_DESKTOP:-}" \
+# Der Rechner schläft dabei nicht ein, auch nicht bei zugeklapptem Deckel. Ohne Anmeldedienst geht es auch so weiter
+wach=(systemd-inhibit --what=shutdown:sleep:handle-lid-switch --who=Wichtel --why="$(t "Einrichtung von Wichtel")")
+sudo "${wach[@]}" true 2>/dev/null || wach=()
+sudo "${wach[@]}" bash "$HIER/lib/root-einrichtung.sh" "$USER" "$HIER" "${XDG_CURRENT_DESKTOP:-}" \
   BAUSTEINE="$(python3 -B "$HIER/dateien/systempflege-programme" --wurzel)" \
   WEG="$(python3 -B "$HIER/dateien/systempflege-programme" --wurzel-weg)" \
   ENERGIE="$(gewaehlt ENERGIE)" UPDATES="$(gewaehlt UPDATES)" NEUSTART="$(gewaehlt NEUSTART)" VIRENSCAN="$(gewaehlt VIRENSCAN)" \

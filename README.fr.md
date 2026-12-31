@@ -21,7 +21,7 @@ Il te faut Ubuntu 24.04 ou plus récent. Ouvre un terminal (Ctrl + Alt + T), col
 bash <(wget -qO- https://raw.githubusercontent.com/FlorianBottermann-Noga/Wichtel/main/installieren.sh)
 ```
 
-Le terminal demande une fois ton mot de passe. Ensuite, une fenêtre s’ouvre. Tu y lis les [conditions d’utilisation](hilfe/bedingungen.fr.md) et la [licence](hilfe/lizenz.md), tu les acceptes et tu choisis ce que Wichtel doit faire. Sans ton accord, cela s’arrête là. Rien n’est modifié tant que tu n’as pas cliqué sur « Enregistrer et démarrer ». Dans la même fenêtre, tu vois ce qui se passe. Laisse le terminal ouvert pendant ce temps.
+Le terminal demande une fois ton mot de passe. Ensuite, une fenêtre s’ouvre. Tu y lis les [conditions d’utilisation](hilfe/bedingungen.fr.md) et la [licence](hilfe/lizenz.md), tu les acceptes et tu choisis ce que Wichtel doit faire. Sans ton accord, cela s’arrête là. Rien n’est modifié tant que tu n’as pas cliqué sur « Enregistrer et démarrer ». Dans la même fenêtre, tu vois ce qui se passe. Laisse le terminal ouvert pendant ce temps. La première fois, cela peut prendre plus d’une heure, car Ubuntu télécharge et installe aussi ses propres mises à jour. Tu peux continuer à travailler et laisser la fenêtre en arrière-plan.
 
 Tu veux savoir avant ce qui se passe ? Lis [Ce que Wichtel change dans Ubuntu](hilfe/fr.md#ce-que-wichtel-change-dans-ubuntu). Tout le code est ouvert ici.
 

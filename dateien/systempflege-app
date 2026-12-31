@@ -230,7 +230,9 @@ class Lauf:
             return
         self.laden, self.einspielen = 1.0, float(m[3]) / 100
         paket = m[2].partition(":")[0]
-        if m[4].startswith(("Preparing to configure", "Configuring", "Installed", "Running post-installation")):
+        if paket.startswith(("dracut", "initramfs-tools", "linux-image")) and m[4].startswith(("Configuring", "Running post-installation")):
+            self.gerade = _("Ubuntu baut seine Startdateien neu, das dauert einen Moment")
+        elif m[4].startswith(("Preparing to configure", "Configuring", "Installed", "Running post-installation")):
             self.gerade = _("Richtet {} ein").format(paket)
         elif m[4].startswith(("Unpacking", "Preparing " + paket)):
             self.gerade = _("Entpackt {}").format(paket)
@@ -584,12 +586,12 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
                 k.append(zeile(auszeichnen(" ".join(z.strip().removeprefix("> ") for z in zeilen)), "lesen"))
         return k
 
-    def begruessung(schluss):
+    def begruessung(schluss, *vorher):
         """Wer ist Wichtel? Erste Seite vor der Auswahl und beim ersten Öffnen."""
         kopf = kasten(HOCH, 6, logo(104, 12), beschriftung("gross", label=_("Hallo, ich bin Wichtel")),
                       beschriftung("leise", label=_("Ich kümmere mich um Ubuntu, damit du es nicht musst.")))
         punkte = gruppe(*[mit_zeichen(Adw.ActionRow(title=_(titel), subtitle=_(text)), zeichen) for zeichen, titel, text in BEGRUESSUNG])
-        return kasten(HOCH, 26, kopf, punkte, beschriftung("leise", label=schluss), valign=MITTE)
+        return kasten(HOCH, 26, kopf, punkte, *vorher, beschriftung("leise", label=schluss), valign=MITTE)
 
     class Grund(Adw.ApplicationWindow):
         """Alles, was das Fenster und die Auswahl vor dem ersten Lauf gemeinsam haben."""
@@ -1839,9 +1841,11 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             self.b_weiter.connect("clicked", self.weiter)
             self.unten = Gtk.Revealer(child=self.b_weiter, reveal_child=True)
             self.stapel = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE)
+            dauer = gruppe(mit_zeichen(Adw.ActionRow(title=_("Das erste Mal dauert länger"), subtitle=_(
+                "Ubuntu lädt und installiert dabei auch seine eigenen Updates. Das kann über eine Stunde dauern. Du kannst weiterarbeiten und dieses Fenster im Hintergrund lassen.")), "uhr"))
             self.stapel.add_named(self.seite(begruessung("\n".join([_("Gleich wählst du aus, was ich tun soll. Vorher stelle ich nichts um."),
                                                                    _("Später kannst du alles ändern und mich jederzeit wieder entfernen."),
-                                                                   _("Ich sammle keine Daten über dich.")])), 460)[1], "begruessung")
+                                                                   _("Ich sammle keine Daten über dich.")]), dauer), 460)[1], "begruessung")
             self.stapel.add_named(self.zustimmung(self.b_weiter.set_sensitive), "bedingungen")
             self.stapel.add_named(self.seite_auswahl(), "auswahl")
             self.stapel.add_named(self.seite_lauf(), "lauf")
@@ -1965,7 +1969,9 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             self.balken = Gtk.ProgressBar(margin_top=10, margin_bottom=8, width_request=280, halign=MITTE, css_classes=["duenn"])
             self.l_gerade = Gtk.Label(css_classes=["leise", "caption"], ellipsize=Pango.EllipsizeMode.MIDDLE, max_width_chars=60)      # wechselt oft, soll nicht springen
             self.l_dazu = beschriftung("leise", "caption", margin_top=14,
-                                       label=_("Das dauert ein paar Minuten. Du kannst solange weiterarbeiten,\nnur das Terminal bitte offen lassen."))
+                                       label=_("Das dauert ein paar Minuten. Du kannst solange weiterarbeiten,\nnur das Terminal bitte offen lassen.") if self.schon_da else
+                                       _("Beim ersten Mal dauert es länger, weil Ubuntu auch seine eigenen Updates lädt und installiert. "
+                                         "Du kannst weiterarbeiten und dieses Fenster im Hintergrund lassen. Lass nur das Terminal offen und den Rechner an. Ich melde mich, wenn alles fertig ist."))
             self.l_unten = kasten(HOCH, 20, margin_top=24)
 
             self.fertige = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, css_classes=["boxed-list"])
@@ -2039,6 +2045,8 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
                 self.l_text.set_text(schritte[-1][0])
                 self.l_gerade.set_text(_("{} geladen").format(groesse(menge)) if (menge := snap_geladen()) else self.lauf.gerade)
             self.fertige_zeigen()
+            if (ergebnis or not lebt) and not self.is_active():         # wer nebenbei weiterarbeitet, soll es trotzdem erfahren
+                P.melden("Wichtel", _("Die Einrichtung ist fertig.") if ergebnis == "fertig" else _("Die Einrichtung hat nicht geklappt. Im Fenster steht mehr dazu."))
             if ergebnis == "fertig":
                 self.zeige_fertig([h for _titel, _meldungen, hinweise in schritte for h in hinweise])
                 return False
