@@ -50,6 +50,7 @@ Appuie sur **Super + W**, ou écris en bas de la page « Aperçu » dans la li
 
 - **Énergie :** « économiser la batterie » ou « pleine puissance »
 - **Écran et son :** « mode sombre », « luminosité 40 % », « coupe le son »
+- **Fond d’écran :** « fond gris foncé », « plus d’image de fond », « ancien fond d’écran »
 - **Calme :** « ne pas déranger », « verrouille l’écran »
 - **Ouvrir :** « ouvre Firefox », « ajouter une imprimante »
 - **Chercher :** « où est mon bail »
@@ -265,7 +266,7 @@ C’est Gemma 4 de Google, comme paquet prêt à l’emploi d’Ubuntu. Elle tou
 - **Expliquer et résumer**, aussi à partir d’un fichier.
 - **Lire des fichiers :** Avec le trombone, tu joins un PDF, un Word, un LibreOffice, du texte ou des photos. Ensuite, elle ne cherche plus rien dans cette discussion, pour que rien de ton fichier ne parte sur internet.
 - **Calculer et compter les jours :** Wichtel s’en charge lui-même, car les modèles de langage sont mauvais pour cela.
-- **Piloter cet ordinateur :** Demande-lui le son, la luminosité, le style sombre, le mode d’énergie ou un rappel. Elle le propose, et seul ton clic sur « Oui » l’exécute.
+- **Piloter cet ordinateur :** Demande-lui le son, la luminosité, le style sombre, la couleur du fond, le mode d’énergie ou un rappel. Elle le propose, et seul ton clic sur « Oui » l’exécute.
 - **Réfléchir :** Pour les questions difficiles, elle réfléchit d’abord. Cela peut prendre quelques minutes. Avec « En profondeur », elle le fait toujours.
 
 ### Ce qu’elle ne sait pas faire

@@ -12,6 +12,7 @@ Auch sie kann nur Namen aus der Liste AKTIONEN nennen. Jeder Wert wird geprüft,
 Löschen, Installieren, Geld und Nachrichten gibt es nicht. Befehle entstehen nie aus Text, sondern stehen fest im Programm.
 """
 import datetime as dt
+import difflib
 import importlib.machinery
 import importlib.util
 import json
@@ -35,6 +36,7 @@ HEIM = Path.home()
 ZUSTAND = Path(os.environ.get("XDG_STATE_HOME") or HEIM / ".local/state") / "systempflege"
 LAUF = Path(os.environ.get("XDG_RUNTIME_DIR") or "/tmp")
 ERINNERUNGEN = ZUSTAND / "erinnerungen.json"
+BILDLAGE = ZUSTAND / "hintergrund.json"         # wie das Hintergrundbild lag, bevor eine Farbe kam
 BENUTZT = LAUF / "wichtel-ki.benutzt"          # wann die Eingabezeile die KI zuletzt gebraucht hat
 FRAGE = LAUF / "wichtel-frage"                  # was die Eingabezeile an das Gespräch weiterreicht
 KI_PAUSE = 180                                 # so viele Sekunden ohne Frage, dann geht der Dienst wieder aus
@@ -67,9 +69,16 @@ def dbus(ziel, pfad, methode, *werte):
     return rufe("gdbus", "call", "--session", "--dest", ziel, "--object-path", pfad, "--method", methode, *werte)
 
 
+def lesen(schema, schluessel):
+    return rufe("gsettings", "get", schema, schluessel).stdout.strip().strip("'")
+
+
 def einstellung(schema, schluessel, wert):
+    """Stellt etwas um und liest es zurück. Erledigt ist es erst, wenn der neue Wert auch wirklich dasteht."""
     if rufe("gsettings", "set", schema, schluessel, wert).returncode:
         raise Geht_nicht(_("Das kennt diese Oberfläche nicht."))
+    if lesen(schema, schluessel) != wert:
+        raise Geht_nicht(_("Das ließ sich nicht umstellen."))
 
 
 def tu_energiemodus(w):
@@ -82,10 +91,55 @@ def tu_energiemodus(w):
 def tu_dunkel(w):
     schema = "org.gnome.desktop.interface"
     einstellung(schema, "color-scheme", "prefer-dark" if w == "an" else "default")
-    thema = rufe("gsettings", "get", schema, "gtk-theme").stdout.strip().strip("'")
+    thema = lesen(schema, "gtk-theme")
     if thema.startswith("Yaru"):            # Ubuntus eigenes Design hat für hell und dunkel je einen Namen
         einstellung(schema, "gtk-theme", thema.removesuffix("-dark") + ("-dark" if w == "an" else ""))
     return _("Das dunkle Design ist an." if w == "an" else "Das helle Design ist an.")
+
+
+HINTERGRUND = "org.gnome.desktop.background"
+FARBEN = {         # hell, normal, dunkel. Wie sie in den vier Sprachen heißen, steht in regeln_*.py
+    "schwarz": ("#000000",) * 3, "weiss": ("#ffffff",) * 3, "grau": ("#c8c8c8", "#808080", "#333333"), "blau": ("#a9cdf0", "#1f5fae", "#14294d"),
+    "gruen": ("#b7dcb2", "#2e7d32", "#173d1b"), "rot": ("#f0aaa2", "#b3261e", "#5c1410"), "gelb": ("#fff2a8", "#f2c81e", "#8a6d0b"),
+    "orange": ("#ffd0a1", "#e8761a", "#8f430a"), "lila": ("#d4bff0", "#7b3fb5", "#3a1b5c"), "rosa": ("#fbdbe6", "#f2a0bf", "#b34d78"),
+    "pink": ("#f9a8cf", "#e0358b", "#8a1552"), "braun": ("#cfb39a", "#795238", "#3e2719"), "tuerkis": ("#b3e6e1", "#1f9e96", "#0d4f4b"),
+    "beige": ("#f5efe0", "#e6d9bd", "#b8a682"), "petrol": ("#9cc8cf", "#00606b", "#00363d"), "mint": ("#d6f5e8", "#9ae0c3", "#4f9c7d"),
+    "oliv": ("#c9cb92", "#7a7d2b", "#43451a"), "senf": ("#eed992", "#d1a01f", "#7d5f10")}
+TOENE = ("hell", "", "dunkel")
+
+
+def farbcode(w):
+    """„dunkelgrau“ wird zu #333333, ein Farbcode bleibt, wie er ist."""
+    if w[0] == "#":
+        return w
+    ton = next((t for t in TOENE if t and w.startswith(t)), "")
+    return FARBEN[w.removeprefix(ton)][TOENE.index(ton)]
+
+
+def tu_hintergrund(w):
+    """Eine Farbe statt des Bildes, oder wieder das Bild. Das Bild selbst bleibt dabei eingetragen, es wird nur nicht gezeigt."""
+    lage = lesen(HINTERGRUND, "picture-options")
+    if not lage:
+        raise Geht_nicht(_("Das kennt diese Oberfläche nicht."))
+    if w == "altes_bild":
+        if lage != "none":
+            raise Geht_nicht(_("Es ist schon ein Bild eingestellt. Ein anderes wählst du mit „Hintergrund ändern“."))
+        for name in ("picture-uri", "picture-uri-dark"):        # gibt es das Bild nicht mehr, kommt das von Ubuntu
+            adresse = lesen(HINTERGRUND, name)
+            if not adresse or adresse.startswith("file://") and not os.path.exists(urllib.request.url2pathname(adresse[7:])):
+                rufe("gsettings", "reset", HINTERGRUND, name)
+        try:
+            lage = json.loads(BILDLAGE.read_text())["lage"]
+        except (OSError, ValueError, KeyError, TypeError):
+            lage = "zoom"
+        einstellung(HINTERGRUND, "picture-options", lage if lage in ("wallpaper", "centered", "scaled", "stretched", "zoom", "spanned") else "zoom")
+        return _("Das Hintergrundbild ist wieder da.")
+    if lage != "none":
+        schreiben(BILDLAGE, {"lage": lage})
+    einstellung(HINTERGRUND, "color-shading-type", "solid")     # sonst wäre es ein Verlauf
+    einstellung(HINTERGRUND, "primary-color", farbcode(w))
+    einstellung(HINTERGRUND, "picture-options", "none")
+    return _("Der Hintergrund ist jetzt einfarbig: {}. Dein Bild kommt mit „altes Hintergrundbild“ zurück.").format(farbname(w))
 
 
 BILD = ("org.gnome.SettingsDaemon.Power", "/org/gnome/SettingsDaemon/Power")
@@ -174,7 +228,7 @@ def tu_einstellungen(w):
     if not shutil.which("gnome-control-center"):
         raise Geht_nicht(_("Das kennt diese Oberfläche nicht."))
     subprocess.Popen(["gnome-control-center", SEITEN[w][0]], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    return _("Die Einstellungen für „{}“ öffnen sich.").format(_(SEITEN[w][1]))
+    return {"text": _("Die Einstellungen für „{}“ sind offen. Umgestellt habe ich nichts, das machst du dort selbst.").format(_(SEITEN[w][1])), "offen": True}
 
 
 def tu_suchen(w):
@@ -335,6 +389,31 @@ def text_wert(wert):
     return wert[:80] if wert else None
 
 
+def hintergrund_wert(wert):
+    """„dunkelgrau“, „#333333“ oder „altes_bild“. Wer nur kein Bild will, bekommt ein ruhiges Grau, passend zum hellen oder dunklen Design."""
+    wert = wert.strip().lower().replace("ü", "ue").replace("ß", "ss")
+    if m := re.fullmatch(r"#?([0-9a-f]{6})", wert) or re.fullmatch(r"#([0-9a-f]{3})", wert):
+        return "#" + (m[1] if len(m[1]) == 6 else "".join(z * 2 for z in m[1]))
+    if wert == "ohne_bild":
+        return "dunkelgrau" if lesen("org.gnome.desktop.interface", "color-scheme") == "prefer-dark" else "hellgrau"
+    if wert == "altes_bild" or wert in {t + f for t in TOENE for f in FARBEN}:
+        return wert
+    gefunden = farben_finden(einfach(wert))         # die KI antwortet manchmal in der Sprache des Benutzers
+    return gefunden.pop() if len(gefunden) == 1 else None
+
+
+def farbname(w):
+    if w[0] == "#":
+        return w.upper()
+    ton = next((t for t in TOENE if t and w.startswith(t)), "")
+    name = R.FARBTON[ton].format(R.FARBEN[w.removeprefix(ton)].split("|")[0])
+    return gross(name) if KENNUNG == "de" else name
+
+
+def hintergrund_satz(w):
+    return _("Das frühere Hintergrundbild wieder zeigen") if w == "altes_bild" else _("Hintergrund ohne Bild, Farbe: {}").format(farbname(w))
+
+
 def minuten_text(wert):
     m = re.match(r"(\d{1,5})\b\s*(?:min\w*\b)?\s*(.*)", wert.strip(), re.S)
     return f"{m[1]} {text_wert(m[2]) or ''}".strip() if m and 0 < int(m[1]) <= 7 * 1440 else None
@@ -364,6 +443,8 @@ AKTIONEN = {
     "energiemodus": Aktion(lambda w: _("Energiemodus „{}“ einschalten").format(_(ENERGIE[w])), tu_energiemodus, "tacho", tuple(ENERGIE),
                            ki="leistung|ausgewogen|sparen (leistung = schnell, für Spiele und Videoschnitt; sparen = Akku hält länger, Lüfter leiser; ausgewogen = normal)"),
     "dunkles_design": Aktion(lambda w: _("Dunkles Design einschalten" if w == "an" else "Helles Design einschalten"), tu_dunkel, "mond", AN_AUS, ki="an|aus (aus = helles Aussehen)"),
+    "hintergrund": Aktion(hintergrund_satz, tu_hintergrund, "bildschirm", pruefen=hintergrund_wert,
+                          ki="<Farbe>|ohne_bild|altes_bild (Schreibtisch einfarbig, z. B. dunkelgrau; ohne_bild = das Bild soll weg; altes_bild = das frühere Bild soll zurück)"),
     "helligkeit": Aktion(regler_satz(N_("Helligkeit erhöhen"), N_("Helligkeit senken"), N_("Helligkeit auf {} % stellen")), tu_helligkeit, "bildschirm", pruefen=zahl, ki="<0-100>"),
     "lautstaerke": Aktion(ton_satz, tu_lautstaerke, "ton", pruefen=regler, ki="<0-100> (0 = Ton aus)"),
     "bluetooth": Aktion(lambda w: _("Bluetooth einschalten" if w == "an" else "Bluetooth ausschalten"), tu_bluetooth, "bluetooth", AN_AUS, ki="an|aus"),
@@ -371,7 +452,7 @@ AKTIONEN = {
                             ki="an|aus (an = Meldungen unterdrücken)"),
     "programm_oeffnen": Aktion(lambda w: _("„{}“ öffnen").format(w), tu_programm, "programme", pruefen=text_wert, fragt=False, ki="<Name> (auch: browser, mail)"),
     "einstellungen_oeffnen": Aktion(lambda w: _("Einstellungen für „{}“ öffnen").format(_(SEITEN[w][1])), tu_einstellungen, "zahnrad", tuple(SEITEN), fragt=False,
-                                    ki="|".join(SEITEN) + " (wenn etwas davon spinnt, zu schnell oder zu klein ist)"),
+                                    ki="|".join(SEITEN) + " (wenn etwas davon spinnt, zu schnell oder zu klein ist; hintergrund = ein anderes Bild aussuchen)"),
     "dateien_suchen": Aktion(lambda w: _("Dateien mit „{}“ suchen").format(w), tu_suchen, "lupe", pruefen=text_wert, fragt=False, ki="<Suchwort>"),
     "sicherung_starten": Aktion(lambda w: _("Datensicherung jetzt starten"), tu_sicherung, "archiv", ki="(Daten sichern, Backup)"),
     "virenpruefung_starten": Aktion(lambda w: _("Alle Dateien auf Viren prüfen"), tu_viren, "schild", ki="(Verdacht auf Viren, Dateien prüfen)"),
@@ -403,6 +484,66 @@ def einfach(text):
         text = text.replace(a, b)
     text = "".join(z for z in unicodedata.normalize("NFD", text) if not unicodedata.combining(z))
     return re.sub(r"\s+", " ", re.sub(r"[^\w%+:]|_|:(?!\d)", " ", text)).strip()
+
+
+# ---- Hintergrund: Welche Farbe ist gemeint, und soll das Bild weg oder zurück?
+def farbworte():
+    """{"grauen": "grau", …} in der Sprache des Benutzers"""
+    return {einfach(w) + endung: key for key, worte in R.FARBEN.items() for w in worte.split("|") for endung in R.FARB_ENDUNGEN}
+
+
+def farben_finden(t):
+    """Alle Farben, die jemand haben will. Was er gerade hat oder nicht mehr will, zählt nicht: „nicht mehr blau, sondern grau“."""
+    worte, gefunden = farbworte(), set()
+    wunsch = re.search(R.WUNSCH, t)
+    for m in re.finditer(r"\b" + R.FARBMUSTER.replace("FARBWORTE", "|".join(sorted(worte, key=len, reverse=True))) + r"\b", t):
+        if re.search(R.FARBE_NICHT, t[:m.start()]) or not wunsch and re.match(R.FARBE_IST, t[m.end():]):
+            continue
+        farbe = worte[m["farbe"]]
+        ton = "" if farbe in ("schwarz", "weiss") or farbe.startswith(("hell", "dunkel")) else "dunkel" if m["dunkel"] else "hell" if m["hell"] else ""
+        gefunden.add(ton + farbe)
+    if len(gefunden) == 1 and not re.search(R.DESIGN, t) and (ton := ton_finden(t)):       # „grau, aber richtig dunkel“
+        gefunden = {ton + f if f in FARBEN and f not in ("schwarz", "weiss") else f for f in gefunden}
+    return gefunden
+
+
+def ton_finden(t):
+    for ton, muster in (("dunkel", R.DUNKEL), ("hell", R.HELL)):
+        if (m := re.search(rf"\b(?:{muster})\b", t)) and not re.search(R.FARBE_NICHT, t[:m.start()]):
+            return ton
+    return ""
+
+
+def tippfehler(t, worte, guete):
+    """Ersetzt „gaue“ durch „graue“, aber nur Wörter, die sonst nichts bedeuten."""
+    bekannt = re.compile(f"{R.EINSTELLEN}|{R.HINTERGRUND}|{R.BILDWORT}|{R.WUNSCH}|{R.FARBE_FUELL}")
+    return " ".join(w if len(w) < 4 or w in R.FUELLWORTE.split() or bekannt.fullmatch(w)
+                    else next((v for v in difflib.get_close_matches(w, worte, 3, guete) if v[0] == w[0]), w) for w in t.split())
+
+
+def hintergrund(satz_neu, t):
+    """Eine Farbe, „ohne_bild“ oder „altes_bild“ (wieder zeigen). None, wenn der Satz das nicht eindeutig sagt."""
+    t = tippfehler(t, R.HINTERGRUND_WORTE, 0.88)
+    if not re.search(rf"\b(?:{R.HINTERGRUND})\b", t):
+        return None
+    if codes := set(re.findall(r"#(?:[0-9a-f]{6}|[0-9a-f]{3})\b", satz_neu.lower())):
+        return codes.pop() if len(codes) == 1 else None
+    ohne, zurueck = re.search(f"{R.OHNE_BILD}|{R.BILD_WEG}", t), re.search(R.BILD_ZURUECK, t)
+    if re.search(R.BILDWORT, t) and not ohne and not zurueck and not re.search(R.ERSETZEN, t):       # „das Foto vom roten Auto“ ist ein Bild und keine Farbe
+        return None
+    if not (farben := farben_finden(t)) and zurueck and not ohne:
+        return "altes_bild"
+    if farben := farben or farben_finden(tippfehler(t, [v + w for v in R.FARB_VORSILBEN for w in farbworte()], 0.82)):
+        return farben.pop() if len(farben) == 1 else None
+    if not re.search(R.DESIGN, t) and (ohne or not uebrig(t, f"{R.DUNKEL}|{R.HELL}")) and (ton := ton_finden(t)):        # „Hintergrund dunkel“
+        return ton + "grau"
+    return "ohne_bild" if ohne else None
+
+
+def uebrig(t, auch="$^"):
+    """Die Wörter, mit denen die Regeln zum Hintergrund nichts anfangen können, zum Beispiel „petrol“."""
+    bekannt = re.compile(f"{R.EINSTELLEN}|{R.HINTERGRUND}|{R.WUNSCH}|{R.FARBE_FUELL}|{auch}")
+    return [w for w in t.split() if w not in R.FUELLWORTE.split() and not bekannt.fullmatch(w)]
 
 
 # Was Wichtel grundsätzlich nicht tut, erkennt er selbst. Die KI wird dazu gar nicht erst gefragt.
@@ -490,9 +631,12 @@ def regel(satz_neu):
         return "erinnerung", f"{zeit[0]} {original(satz_neu, zeit[1])}".strip()
     if hat(R.ERINNERN_OHNE_ZEIT):
         return "nein", _("Wann denn? Sag zum Beispiel „erinner mich in 20 Minuten an die Nudeln“ oder „um 15 Uhr“.")
+    ohne_bild = re.sub(R.BILD_WEG, " ", t)          # „entferne das Hintergrundbild“ löscht nichts, es zeigt nur eine Farbe
     for was, muster in R.NIE:
-        if hat(muster):
+        if re.search(muster, ohne_bild):
             return "nein", _(NEIN[was])
+    if (not frage or hat(R.KANN_FRAGE)) and (wert := hintergrund(satz_neu, t)):
+        return "hintergrund", wert
     if gefunden := anwenden(R.VORHER):
         return gefunden
 
@@ -595,27 +739,67 @@ def zeile_lesen(zeile):
     return None if wert is None else (name, wert)
 
 
+def ki_hintergrund(satz, antwort, gefunden):
+    """Die KI erkennt, dass es um den Hintergrund geht, trifft die Farbe aber oft nicht oder schreibt nur „<Farbe>“. Steht sie im Satz, gilt der Satz."""
+    if "altes_bild" in antwort:
+        return gefunden
+    if re.search(r"(?<!ohne_)(bild|foto)", antwort.lower()):        # „neues_bild“: aussuchen muss es der Mensch
+        return "einstellungen_oeffnen", "hintergrund"
+    if len(farben := farben_finden(einfach(satz))) == 1:
+        return "hintergrund", farben.pop()
+    if gefunden:
+        return gefunden
+    code = re.search(r"#[0-9a-fA-F]{6}\b", ki_fragen([{"role": "user", "content": "Jemand möchte den Hintergrund seines Bildschirms in einer Farbe haben. Sein Wunsch: „"
+                                                       + L.saeubern(satz)[:200] + "“\nWelche Farbe ist gemeint? Antworte nur mit dem Farbcode in der Form #rrggbb. "
+                                                       "Ist keine Farbe genannt, antworte mit NEIN."}]))
+    return ("hintergrund", code[0].lower()) if code else None
+
+
 def ki_verstehen(satz):
     ki_wecken()
     BENUTZT.touch()
     antwort = ki_fragen([{"role": "system", "content": ANLEITUNG}, {"role": "user", "content": L.saeubern(satz)[:300]}])
     BENUTZT.touch()
     gefunden = zeile_lesen(antwort)
+    if re.match(r"\W*hintergrund\b", antwort):
+        gefunden = ki_hintergrund(satz, antwort, gefunden)
     if gefunden and gefunden[0] == "erinnerung" and not re.search(rf"\d|\b({R.STUNDE}|{'|'.join(R.ZAHLWORTE)})", einfach(satz)):
         return None                     # ohne genannte Zeit denkt sich die KI gern eine aus
     return gefunden
+
+
+def auftrag(satz):
+    """Für das Gespräch: Was die Regeln sicher verstehen, entscheiden sie. Nur der Rest geht an die KI, die ist weniger genau."""
+    gefunden = regel(satz) if len(satz) <= 150 else None
+    if gefunden and gefunden[0] == "nein":
+        return None
+    if gefunden and not vage(gefunden, satz) and (wert := AKTIONEN[gefunden[0]].gueltig(gefunden[1])) is not None:
+        return gefunden[0], wert
+    return ki_verstehen(satz) or (gefunden if gefunden and vage(gefunden, satz) else None)
+
+
+def vage(gefunden, satz):
+    """„stell den Hintergrund auf petrol“: Die Seite zu öffnen ist nur der letzte Ausweg, wenn die KI mit den übrigen Wörtern etwas anfangen kann."""
+    return gefunden == ("einstellungen_oeffnen", "hintergrund") and bool(uebrig(t := einfach(satz))) and not re.search(R.BILDWORT, t)
 
 
 # ------------------------------------------------------------------ Zusammen
 UNKLAR = N_("Das habe ich nicht verstanden. Versuch es zum Beispiel mit „Akku schonen“, „wo ist der Mietvertrag“ oder „erinner mich in 20 Minuten“.")
 
 
+def farbe_zeigen(aktion, wert):
+    """Der Farbcode, damit das Fenster die Farbe vor dem Ja zeigen kann"""
+    return farbcode(wert) if aktion == "hintergrund" and wert != "altes_bild" else ""
+
+
 def verstehen(satz, mit_ki=True, ki_beginnt=lambda: None):
-    """Ergibt {"aktion", "wert", "satz", "fragt", "zeichen", "ki"} oder {"nein": Grund}."""
+    """Ergibt {"aktion", "wert", "satz", "fragt", "zeichen", "ki", "farbe"} oder {"nein": Grund}."""
     satz = re.sub(r"\s+", " ", satz).strip()[:300]
-    gefunden, mit = regel(satz), False
+    gefunden, mit, notfalls = regel(satz), False, None
     if gefunden and gefunden[0] == "nein":
         return {"nein": gefunden[1]}
+    if gefunden and vage(gefunden, satz) and P.installiert("gemma"):
+        gefunden, notfalls = None, gefunden
     if gefunden and (wert := AKTIONEN[gefunden[0]].gueltig(gefunden[1])) is not None:
         gefunden = (gefunden[0], wert)
     elif satz and mit_ki and P.installiert("gemma"):
@@ -623,17 +807,20 @@ def verstehen(satz, mit_ki=True, ki_beginnt=lambda: None):
         try:
             gefunden, mit = ki_verstehen(satz), True
         except Geht_nicht as g:
-            return {"nein": str(g)}
+            if not notfalls:
+                return {"nein": str(g)}
+        gefunden, mit = gefunden or notfalls, mit and bool(gefunden)
     else:
         gefunden = None
     if not gefunden:
         return {"nein": _(UNKLAR), "unklar": True}
     a = AKTIONEN[gefunden[0]]
-    return {"aktion": gefunden[0], "wert": gefunden[1], "satz": a.satz(gefunden[1]), "fragt": a.fragt, "zeichen": a.zeichen, "ki": mit}
+    return {"aktion": gefunden[0], "wert": gefunden[1], "satz": a.satz(gefunden[1]), "fragt": a.fragt, "zeichen": a.zeichen, "ki": mit,
+            "farbe": farbe_zeigen(*gefunden)}
 
 
 def tun(aktion, wert):
-    """Führt eine Aktion aus der Liste aus. Ergibt {"text", "dateien"} oder {"fehler"}."""
+    """Führt eine Aktion aus der Liste aus. Ergibt {"text", "dateien", "offen"} oder {"fehler"}. Bei „offen“ muss der Mensch noch selbst weitermachen."""
     a = AKTIONEN[aktion]
     wert = a.gueltig(wert)
     if wert is None:

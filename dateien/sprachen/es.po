@@ -1019,8 +1019,8 @@ msgid "Rechnen, Tage zählen, Feiertage finden"
 msgstr "Calcular, contar días, encontrar festivos"
 
 #: systempflege-app
-msgid "Diesen Rechner bedienen: Ton, Helligkeit, Energie, Erinnerungen"
-msgstr "Manejar este equipo: sonido, brillo, energía, recordatorios"
+msgid "Diesen Rechner bedienen: Ton, Helligkeit, Hintergrund, Energie, Erinnerungen"
+msgstr "Manejar este ordenador: sonido, brillo, fondo, energía, recordatorios"
 
 #: systempflege-app
 msgid "Von sich aus ins Internet. Nachschlagen geht nur bei Wikipedia und nur mit deiner Erlaubnis."
@@ -3274,6 +3274,10 @@ msgid "Ausschalten und Neustarten machst du über das Menü oben oder unten rech
 msgstr "Para apagar o reiniciar usa el menú de arriba o abajo a la derecha, así no se pierde nada sin guardar."
 
 #: systempflege-helfer
+msgid "Das Hintergrundbild ist wieder da."
+msgstr "La imagen de fondo está de vuelta."
+
+#: systempflege-helfer
 msgid "Der Ton ist an."
 msgstr "El sonido está activado."
 
@@ -3330,6 +3334,10 @@ msgid "Persönlicher Ordner"
 msgstr "Carpeta personal"
 
 #: systempflege-helfer
+msgid "Das frühere Hintergrundbild wieder zeigen"
+msgstr "Mostrar de nuevo la imagen de fondo anterior"
+
+#: systempflege-helfer
 msgid "Ton ausschalten"
 msgstr "Desactivar el sonido"
 
@@ -3344,6 +3352,15 @@ msgstr "Ahora mismo no hay memoria libre suficiente para la IA local. Cierra alg
 #: systempflege-helfer
 msgid "Das kennt diese Oberfläche nicht."
 msgstr "Este escritorio no lo permite."
+
+#: systempflege-helfer
+msgid "Das ließ sich nicht umstellen."
+msgstr "No se pudo cambiar."
+
+#: systempflege-helfer
+#, python-brace-format
+msgid "Der Hintergrund ist jetzt einfarbig: {}. Dein Bild kommt mit „altes Hintergrundbild“ zurück."
+msgstr "El fondo tiene ahora un solo color: {}. Tu imagen vuelve con “fondo anterior”."
 
 #: systempflege-helfer
 msgid "Dieser Bildschirm lässt sich nur am Gerät selbst regeln."
@@ -3374,11 +3391,6 @@ msgstr "Este equipo no tiene Bluetooth."
 #, python-brace-format
 msgid "{} startet."
 msgstr "{} se está abriendo."
-
-#: systempflege-helfer
-#, python-brace-format
-msgid "Die Einstellungen für „{}“ öffnen sich."
-msgstr "Se abren los ajustes de “{}”."
 
 #: systempflege-helfer
 msgid "Noch ist keine Sicherung eingerichtet. Das geht unter „Sicherung“."
@@ -3484,12 +3496,26 @@ msgid "Wann denn? Sag zum Beispiel „erinner mich in 20 Minuten an die Nudeln�
 msgstr "¿Cuándo? Di por ejemplo “recuérdame en 20 minutos mirar la pasta” o “a las 15:00”."
 
 #: systempflege-helfer
+msgid "Es ist schon ein Bild eingestellt. Ein anderes wählst du mit „Hintergrund ändern“."
+msgstr "Ya hay una imagen puesta. Elige otra con “cambia el fondo de pantalla”."
+
+#: systempflege-helfer
+#, python-brace-format
+msgid "Die Einstellungen für „{}“ sind offen. Umgestellt habe ich nichts, das machst du dort selbst."
+msgstr "La configuración de “{}” está abierta. No he cambiado nada, eso lo haces tú allí."
+
+#: systempflege-helfer
 msgid "Papierkorb"
 msgstr "Papelera"
 
 #: systempflege-helfer
 msgid "Erinnerung"
 msgstr "Recordatorio"
+
+#: systempflege-helfer
+#, python-brace-format
+msgid "Hintergrund ohne Bild, Farbe: {}"
+msgstr "Fondo sin imagen, color: {}"
 
 #: systempflege-helfer
 msgid "Lautstärke erhöhen"

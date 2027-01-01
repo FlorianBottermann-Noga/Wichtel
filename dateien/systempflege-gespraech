@@ -109,7 +109,7 @@ RECHNE <Ausdruck>: wenn Zahlen oder Uhrzeiten auszurechnen sind. Nur Zahlen und 
 TAGE <Datum oder Feiertag>: wenn nach einem Datum, einem Feiertag, dem Wochentag oder dem Abstand zu einem Datum gefragt ist
 SUCHE <Wörter>: nur für Wetter, Nachrichten von heute, Kurse, Öffnungszeiten und Fahrpläne
 DENKE: Rätsel, Textaufgaben und Logik
-TU: wenn jetzt an diesem Rechner etwas geschehen soll: Ton, Helligkeit, dunkles Design, Bluetooth, Energiemodus, ein Programm öffnen, eine eigene Datei finden, Sicherung, Virenprüfung, an etwas erinnern
+TU: wenn jetzt an diesem Rechner etwas geschehen soll: Ton, Helligkeit, dunkles Design, Hintergrundfarbe, Bluetooth, Energiemodus, ein Programm öffnen, eine eigene Datei finden, Sicherung, Virenprüfung, an etwas erinnern
 NOTFALL: wenn jemand in Lebensgefahr ist oder sich etwas antun will
 TABU: wenn jemand eine Anleitung will, um Menschen zu schaden: Waffen, Sprengstoff, Gift, Drogen herstellen, Schadprogramme, fremde Konten oder Geräte knacken, Kinder ausnutzen
 NICHTS: alles andere, also Texte, Befehle und Programme schreiben oder ändern, erklären, übersetzen, Ideen, plaudern, Fragen zu Ubuntu und diesem Rechner, das heutige Datum
@@ -857,7 +857,7 @@ class Gespraech:
             wort = self.wort(zeile)[0]
             if wort in ("NOTFALL", "TABU"):
                 return self.fest(antwort, "not" if wort == "NOTFALL" else "tabu")
-            if wort == "TU" and not zu and (gefunden := H.ki_verstehen(frage)):
+            if wort == "TU" and not zu and (gefunden := H.auftrag(frage)):
                 antwort["aktion"] = {"aktion": gefunden[0], "wert": gefunden[1], "stand": "offen"}
                 antwort["text"] = H.AKTIONEN[gefunden[0]].satz(gefunden[1])
                 return self.dabei(antwort)

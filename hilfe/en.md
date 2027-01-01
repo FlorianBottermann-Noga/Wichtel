@@ -50,6 +50,7 @@ Press **Super + W**, or type at the bottom of the “Overview” page in the row
 
 - **Energy:** “save battery” or “full power”
 - **Screen and sound:** “make it dark”, “brightness 40%”, “mute”
+- **Background:** “dark grey background”, “no wallpaper please”, “old wallpaper”
 - **Quiet:** “do not disturb”, “lock the screen”
 - **Open:** “open Firefox”, “add a printer”
 - **Find:** “where is my lease”
@@ -265,7 +266,7 @@ This is Gemma 4 by Google, as a ready-made package from Ubuntu. It runs entirely
 - **Explain and summarise**, also from a file.
 - **Read files:** With the clip you attach PDF, Word, LibreOffice, text or photos. After that it looks nothing up in this chat, so that nothing from your file reaches the internet.
 - **Calculate and count days:** Wichtel does that himself, because language models are bad at it.
-- **Work this computer:** Ask for sound, brightness, the dark style, the energy mode or a reminder. It suggests it, and only your click on “Yes” carries it out.
+- **Work this computer:** Ask for sound, brightness, the dark style, the background colour, the energy mode or a reminder. It suggests it, and only your click on “Yes” carries it out.
 - **Puzzles:** For hard questions it thinks first. That can take a few minutes. With “Thorough” it always does.
 
 ### What it cannot do

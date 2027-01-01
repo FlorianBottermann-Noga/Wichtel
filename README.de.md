@@ -37,7 +37,7 @@ Du willst vorher wissen, was passiert? Das steht in der Hilfe unter [Was Wichtel
 | Du schreibst | Wichtel macht |
 |---|---|
 | „Akku schonen“ | schaltet auf Energie sparen |
-| „mach dunkel“, „Helligkeit 40 %“, „Ton aus“ | stellt es ein |
+| „mach dunkel“, „Helligkeit 40 %“, „Hintergrund dunkelgrau“ | stellt es ein |
 | „wo ist der Mietvertrag“ | findet die Datei |
 | „erinner mich in 20 Minuten an die Nudeln“ | meldet sich rechtzeitig |
 | „Backup starten“, „auf Viren prüfen“ | legt los |

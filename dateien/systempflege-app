@@ -79,7 +79,7 @@ SCHUTZ = [(N_("Von außen"), "browser", ("firewall", "fernzugang")), (N_("Progra
 SEITEN = ("ueberblick", "ki", "programme", "schutz", "sicherung", "einstellungen")
 KANN = [("haken", N_("Das kann sie gut"), [N_("Texte schreiben, kürzen, umformulieren und übersetzen"), N_("Erklären, zusammenfassen, Ideen sammeln"),
                                            N_("Deine Dateien lesen: PDF, Word, Text und Fotos"), N_("Rechnen, Tage zählen, Feiertage finden"),
-                                           N_("Diesen Rechner bedienen: Ton, Helligkeit, Energie, Erinnerungen")]),
+                                           N_("Diesen Rechner bedienen: Ton, Helligkeit, Hintergrund, Energie, Erinnerungen")]),
         ("achtung", N_("Das kann sie nicht"), [N_("Von sich aus ins Internet. Nachschlagen geht nur bei Wikipedia und nur mit deiner Erlaubnis."),
                                                N_("Neuigkeiten, Preise, Wetter und Fahrpläne. Ihr Wissen endet Anfang 2025."),
                                                N_("Von allein etwas tun, öffnen, senden oder löschen. Sie schlägt vor, du entscheidest."),
@@ -499,6 +499,7 @@ button.kachel.flach:hover {{ background: mix({flaeche}, {akzent}, 0.06); border-
 .wert {{ font-size: 1.25em; font-weight: 600; }}
 .wert.warnung {{ color: {warnung}; }}
 flowboxchild {{ padding: 0; }}
+.farbfeld {{ border-radius: 99px; border: 1.5px solid {leise}; }}
 .zaehler {{ background: {akzent}; color: {flaeche}; border-radius: 99px; padding: 0 7px; font-size: 0.8em; font-weight: 600; }}
 button.kachel image {{ color: {leise}; }}
 button.kachel:hover {{ border-color: {rand_stark}; }}
@@ -918,9 +919,16 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
                 GLib.idle_add(fertig, r.returncode, r.stdout.strip())
             threading.Thread(target=arbeiten, daemon=True).start()
 
-        def antwortzeile(self, titel, zeichen, dazu="", farbe=""):
+        def farbfeld(self, code):
+            """Ein kleiner Kreis in der Farbe, um die es geht"""
+            k = Gtk.Image(paintable=Gdk.MemoryTexture.new(1, 1, Gdk.MemoryFormat.R8G8B8, GLib.Bytes.new(bytes.fromhex(code[1:])), 3), pixel_size=20,
+                          valign=MITTE, overflow=Gtk.Overflow.HIDDEN, css_classes=["farbfeld"])
+            k.update_property([Gtk.AccessibleProperty.LABEL], [code])
+            return k
+
+        def antwortzeile(self, titel, zeichen, dazu="", farbe="", code=""):
             z = Adw.ActionRow(title=GLib.markup_escape_text(titel), subtitle=GLib.markup_escape_text(dazu), title_lines=0)
-            z.add_prefix(Gtk.Image(icon_name=f"wichtel-{zeichen}-symbolic", pixel_size=20, css_classes=["zeichen", farbe] if farbe else ["zeichen"]))
+            z.add_prefix(self.farbfeld(code) if code else Gtk.Image(icon_name=f"wichtel-{zeichen}-symbolic", pixel_size=20, css_classes=["zeichen", farbe] if farbe else ["zeichen"]))
             return z
 
         def datei_oeffnen(self, pfad):
@@ -1657,7 +1665,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             if not w["fragt"]:
                 self.ausfuehren(w, nummer)
                 return
-            z = self.antwortzeile(w["satz"], w["zeichen"], _("So hat es die lokale KI verstanden.") if w["ki"] else "")
+            z = self.antwortzeile(w["satz"], w["zeichen"], _("So hat es die lokale KI verstanden.") if w["ki"] else "", code=w["farbe"])
             nein, ja = knopf(_("Nein"), lambda *_x: (self.antworten(), self.frage.grab_focus())), knopf(_("Ja"), lambda *_x: self.ausfuehren(w, nummer))
             nein.add_css_class("flat")
             ja.add_css_class("suggested-action")
@@ -1710,7 +1718,8 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             if nummer != self.nummer:
                 return
             gut = "fehler" not in e
-            zeilen = [self.antwortzeile(e["text"] if gut else e["fehler"], "haken" if gut else "hinweis", farbe="gut" if gut else "")]
+            fertig = gut and not e.get("offen")         # den Haken gibt es nur, wenn wirklich nichts mehr zu tun ist
+            zeilen = [self.antwortzeile(e["text"] if gut else e["fehler"], "haken" if fertig else "zahnrad" if gut else "hinweis", farbe="gut" if fertig else "")]
             for name, pfad, dazu in e.get("dateien", []):
                 z = oeffner(mit_zeichen(Adw.ActionRow(title=GLib.markup_escape_text(name), subtitle=GLib.markup_escape_text(dazu), title_lines=1),
                                         "mappe" if os.path.isdir(pfad) else "dokument"), lambda p=pfad: self.datei_oeffnen(p))
@@ -2446,7 +2455,8 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             """Die KI schlägt etwas vor, das Wichtel tun kann. Los geht es erst auf Knopfdruck."""
             a = b["aktion"]
             z = self.fenster.antwortzeile(_("Soll ich das tun?") if a["stand"] == "offen" else a.get("ergebnis", "") or H.AKTIONEN[a["aktion"]].satz(a["wert"]),
-                                          H.AKTIONEN[a["aktion"]].zeichen, _("Erledigt von Wichtel, nicht von der KI.") if a["stand"] == "ja" else "")
+                                          H.AKTIONEN[a["aktion"]].zeichen, _("Erledigt von Wichtel, nicht von der KI.") if a["stand"] == "ja" and a.get("erledigt", True) else "",
+                                          code=H.farbe_zeigen(a["aktion"], a["wert"]))
             if a["stand"] == "offen":
                 nein = knopf(_("Nein"), lambda *_x: self.aktion_antwort(b, nr, False))
                 ja = knopf(_("Ja"), lambda *_x: self.aktion_antwort(b, nr, True))
@@ -2470,6 +2480,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
                 return
             e = H.tun(a["aktion"], a["wert"])
             a["ergebnis"] = e.get("text") or e.get("fehler", "")
+            a["erledigt"] = "fehler" not in e and not e.get("offen")
             a["dateien"] = e.get("dateien", [])
             self.g.speichern()
             self.ersetzen(nr, b)

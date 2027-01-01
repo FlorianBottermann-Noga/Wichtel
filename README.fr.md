@@ -37,7 +37,7 @@ Tu veux savoir avant ce qui se passe ? Lis [Ce que Wichtel change dans Ubuntu](
 | Tu écris | Wichtel fait |
 |---|---|
 | « économiser la batterie » | passe en économie d’énergie |
-| « mode sombre », « luminosité 40 % », « coupe le son » | le règle |
+| « mode sombre », « luminosité 40 % », « fond gris foncé » | le règle |
 | « où est mon bail » | trouve le fichier |
 | « rappelle-moi dans 20 minutes de regarder les pâtes » | te prévient à temps |
 | « fais une sauvegarde », « cherche des virus » | s’y met |

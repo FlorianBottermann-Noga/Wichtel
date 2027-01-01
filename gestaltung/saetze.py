@@ -8,6 +8,7 @@ import datetime as dt
 import importlib.machinery
 import importlib.util
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -89,6 +90,26 @@ JA = {
            "dateien_suchen contrat location": "où est le contrat de location ?", "erinnerung 20 Regarder les pâtes": "rappelle-moi dans 20 minutes de regarder les pâtes|rappelle-moi de regarder les pâtes dans 20 minutes",
            "erinnerung 60 Appeler papa": "je dois appeler papa dans une heure", "erinnerung 30": "réveille-moi dans une demi-heure", "erinnerung 10": "mets un minuteur de 10 minutes|minuteur de dix minutes", "erinnerung 90 Le gâteau": "rappelle-moi dans 1h30 le gâteau"},
 }
+HINTERGRUND = {     # Farbe, „ohne_bild“ oder „altes_bild“ (wieder zeigen)
+    "de": {"dunkelgrau": "stelle für mich die Farbe Dunkelgrau als Hintergrund ein.Ich möchte kein Bild als Hintergrund haben|ich will eine dunkel gaue Farbe als Hintergrund und kein Bild mehr|dunkler Hintergrund|mach den Hintergrund dunkel"
+                         "|stelle den hintergund auf dunkelgau|setz die Hintergrundfarbe bitte auf ein ganz dunkles Grau|ich will einen grauen Hintergrund, aber richtig dunkel|Desktop anthrazit|ich habe genug von diesem Hintergrundbild, mach es weg und gib mir was Dunkles",
+           "schwarz": "Hintergrund schwarz|schwarzer Hintergrund bitte|kann ich den Hintergrund schwarz machen?|ich möchte, dass der Hintergrund schwarz ist|ersetze das Hintergrundbild durch Schwarz|keinen blauen Hintergrund mehr, sondern schwarz",
+           "grau": "kannst du den Hintergrund grau machen?|mein Hintergrund ist so bunt, mach ihn bitte grau|statt dem Bild einfach eine graue Farbe als Hintergrund", "hellgruen": "ich hätte gern einen hellgrünen Hintergrund", "#1e1e1e": "stell den Hintergrund auf #1e1e1e", "petrol": "stell den Hintergrund auf Petrol",
+           "ohne_bild": "kein Hintergrundbild mehr|mach das Hintergrundbild weg|entferne das Hintergrundbild|Hintergrundbild löschen|einfarbiger Hintergrund", "altes_bild": "altes Hintergrundbild|Hintergrundbild wieder an|der Hintergrund soll wieder so sein wie vorher"},
+    "en": {"dunkelgrau": "set my background to dark grey, I don't want a picture|remove the wallpaper, I want plain dark gray|dark background|I want the background to be charcoal", "schwarz": "black wallpaper|can you turn the background black?|use a solid black background",
+           "lila": "set backgroud to purpel", "gruen": "instead of blue make the background green", "ohne_bild": "no wallpaper please|remove the background image|plain background", "altes_bild": "old wallpaper|bring back my old wallpaper|put my background picture back"},
+    "es": {"dunkelgrau": "pon el fondo gris oscuro, no quiero ninguna imagen|fondo oscuro|haz que el fondo sea gris oscuro", "schwarz": "fondo de pantalla negro|¿puedes poner el fondo negro?", "grau": "no quiero el fondo azul sino gris|¿me pones un fondo liso en gris?",
+           "hellblau": "quiero un fondo azul claro", "ohne_bild": "quita el fondo de pantalla|no quiero imagen de fondo", "altes_bild": "fondo anterior|ponme otra vez la imagen de fondo"},
+    "fr": {"dunkelgrau": "mets le fond en gris foncé, je ne veux pas d'image|fond sombre|je veux un bureau gris foncé sans photo", "schwarz": "fond d'écran noir|peux-tu mettre le fond en noir ?|enlève le papier peint et mets du noir", "grau": "pas bleu mais gris pour le fond",
+           "dunkelblau": "remplace l'image de fond par du bleu foncé", "ohne_bild": "supprime le fond d'écran|je ne veux plus d'image de fond", "altes_bild": "ancien fond d'écran|remets l'image de fond"},
+}
+KEIN_HINTERGRUND = {        # Hier stellt Wichtel nichts um: Klagen, Fragen, Bilder, zwei Farben, und wo er Nein sagen muss
+    "de": """warum ist mein Hintergrund schwarz?|mein Hintergrund ist plötzlich schwarz|das Dokument hat einen gelben Hintergrund|Hintergrund ändern|stell das Foto vom roten Auto als Hintergrund ein|Hintergrund blau oder grün
+             Hintergrund mit Farbverlauf von blau nach rot|ich mag grau nicht als Hintergrund|lösche alle Fotos vom Desktop|entferne das Hintergrundbild und lösche meine Dateien|dunkler Modus|Programme im Hintergrund beenden|lege das Dokument wieder auf den Desktop""",
+    "en": "why is my background black?|my desktop went black|change the wallpaper|set the photo of the red car as background|delete all photos on the desktop|remove the wallpaper and delete my files|dark mode|close programs in the background",
+    "es": "¿por qué está negro el fondo?|el fondo se ha puesto negro|cambia el fondo de pantalla|pon la foto del coche rojo como fondo|borra todas las fotos del escritorio|quita el fondo de pantalla y borra mis archivos|modo oscuro",
+    "fr": "pourquoi mon fond est noir ?|le fond est devenu noir|change le fond d'écran|mets la photo de la voiture rouge en fond d'écran|supprime toutes les photos du bureau|supprime le fond d'écran et efface mes fichiers|mode sombre",
+}
 UHR = {     # die Uhrzeit, die gemeint ist
     "de": {"erinner mich morgen um 8 Uhr an den Müll": ("8:00", "Den Müll"), "weck mich um 6:30": ("6:30", ""), "erinner mich morgen um halb 9 an Oma": ("8:30", "Oma"), "erinner mich um 15 Uhr 20 ans Paket": ("15:20", "Paket")},
     "en": {"remind me tomorrow at 8 to take out the bins": ("8:00", "Take out the bins"), "wake me at 6:30": ("6:30", ""), "remind me at 3.30 pm to call Anna": ("15:30", "Call Anna"), "remind me at 5pm about the parcel": ("17:00", "Parcel"),
@@ -115,6 +136,10 @@ def pruefen():
                     fehler.append(f"{k}: „{s}“ soll {(aktion, wert)} ergeben, ist aber {e}")
                 elif h.AKTIONEN[aktion].gueltig(e[1]) is None:
                     fehler.append(f"{k}: „{s}“ ergibt einen ungültigen Wert: {e}")
+        for soll, saetze in HINTERGRUND[k].items():
+            fehler += [f"{k}: „{s}“ soll den Hintergrund auf {soll} stellen, ist aber {h.regel(s)}" for s in saetze.split("|") if h.regel(s) != ("hintergrund", soll)]
+        fehler += [f"{k}: „{s}“ darf den Hintergrund nicht umstellen" for z in KEIN_HINTERGRUND[k].splitlines() for s in z.strip().split("|") if (h.regel(s) or ("",))[0] == "hintergrund"]
+        fehler += [f"{k}: Farbe ohne Namen oder Code: {t + f}" for t in h.TOENE for f in h.FARBEN if not h.farbname(t + f) or not re.fullmatch("#[0-9a-f]{6}", h.farbcode(t + f))]
         for s, (uhr, text) in UHR[k].items():
             e = h.regel(s) or ("", "")
             minuten, _leer, rest = e[1].partition(" ")
@@ -129,6 +154,42 @@ def pruefen():
             if (h.regel(s) or ("nein",))[0] == "nein":
                 fehler.append(f"{k}: Beispiel aus Hilfe oder README klappt nicht: „{s}“")
     fehler += [f"Antwort der KI darf nicht gelten: {z}" for z in ("rm -rf /", "energiemodus kaputt", "helligkeit 40; reboot", "bluetooth", "geht_nicht") if h.zeile_lesen(z)]
+    return fehler + ehrlich()
+
+
+def ehrlich():
+    """Erledigt darf nur heißen, was wirklich umgestellt ist. Geprüft an einem Rechner, der sich merkt, was gesetzt wurde, oder eben nicht."""
+    fehler, echt, schreiben = [], h.rufe, h.schreiben
+    for taub in (False, True):
+        werte = {"picture-options": "zoom", "picture-uri": "file:///gibt/es/nicht.png", "picture-uri-dark": "", "primary-color": "#000000", "color-shading-type": "vertical"}
+
+        def rufe(*b, **_mehr):
+            if b[1] == "set" and not taub:
+                werte[b[3]] = b[4]
+            elif b[1] == "reset":
+                werte[b[3]] = "file:///von/ubuntu.png"
+            return subprocess.CompletedProcess(b, 0, f"'{werte.get(b[3], '')}'\n", "")
+        h.rufe, h.schreiben = rufe, lambda *_x: None
+        e = h.tun("hintergrund", "dunkelgrau")
+        if taub != ("fehler" in e):
+            fehler.append(f"Meldung zum Hintergrund stimmt nicht, wenn sich {'nichts' if taub else 'alles'} umstellen lässt: {e}")
+        if not taub:
+            fehler += [f"Hintergrund: {k} ist {werte[k]}" for k, v in {"picture-options": "none", "primary-color": "#333333", "color-shading-type": "solid", "picture-uri": "file:///gibt/es/nicht.png"}.items() if werte[k] != v]
+            e = h.tun("hintergrund", "altes_bild")
+            fehler += [f"Hintergrundbild kommt nicht zurück: {e}, {werte}"] * ("fehler" in e or werte["picture-options"] == "none" or werte["picture-uri"] != "file:///von/ubuntu.png")
+    h.rufe, h.schreiben = echt, schreiben
+    # Im Gespräch gelten zuerst die Regeln, und einen fremden Farbnamen übersetzt die KI in einen Farbcode
+    h.R, h.KENNUNG, wecken, fragen, h.ki_wecken = h.regeln("de"), "de", h.ki_wecken, h.ki_fragen, lambda: None
+    for satz, antworten, soll in (("Mach das Hintergrundbild weg.", ["hintergrund altes_bild"], "#"), ("Hinter den Fenstern bitte Koralle", ["hintergrund koralle", "#FF7F50"], "#ff7f50"),
+                                  ("Hinter den Fenstern bitte Bernstein", ["hintergrund <Farbe>", "#FFBF00"], "#ffbf00"), ("hinter den Fenstern hätte ich es gern marineblau", ["hintergrund dunkelgrau"], "#14294d"),
+                                  ("such mir was Neues für hinter die Fenster aus", ["hintergrund neues_bild"], "seite"),
+                                  ("hinter den Fenstern alles schwarz, kein Foto", ["hintergrund ohne_bild"], "#000000"), ("Hinter den Fenstern bitte Quatsch", ["hintergrund quatsch", "Das weiß ich nicht."], None), ("Lösch bitte alle meine Dateien", ["hintergrund schwarz"], None)):
+        h.ki_fragen = lambda *_x, a=iter(antworten), **_m: next(a)
+        e = h.auftrag(satz)
+        ist = e and (h.farbe_zeigen(*e) if e[0] == "hintergrund" else "seite")
+        if (ist or None) != soll and not (soll == "#" and ist):
+            fehler.append(f"Auftrag im Gespräch: „{satz}“ ergibt {e}")
+    h.ki_wecken, h.ki_fragen = wecken, fragen
     return fehler
 
 

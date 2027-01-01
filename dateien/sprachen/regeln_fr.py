@@ -58,8 +58,8 @@ VORHER = [
     (r"\b(notifications?|alertes?)\b", None, "nicht_stoeren",
      [("aus", r"\b(activ\w*|reactiv\w*|affich\w*|remets|retabli\w*|autoris\w*|de nouveau|a nouveau|montre\w*)\b", r"\b(plus|pas|aucune?|sans|desactiv\w*|coupe\w*)\b"),
       ("an", r"\b(plus|pas|aucune?|sans|desactiv\w*|coupe\w*|masqu\w*|stop|arret\w*|moins|silence|enerv\w*|cache\w*)\b")]),
-    (r"\b(mode|theme|design|apparence|style|fond|affichage|aspect) (sombre|nuit|noire?|foncee?)\b|\bdark ?mode\b", None, "dunkles_design", [("aus", AUS), ("an", None)]),
-    (r"\b(mode|theme|design|apparence|style|fond|affichage|aspect) (claire?|jour|blanc)\b|\blight ?mode\b", None, "dunkles_design", [("an", AUS), ("aus", None)]),
+    (r"\b(mode|theme|design|apparence|style|affichage|aspect) (sombre|nuit|noire?|foncee?)\b|\bdark ?mode\b", None, "dunkles_design", [("aus", AUS), ("an", None)]),
+    (r"\b(mode|theme|design|apparence|style|affichage|aspect) (claire?|jour|blanc)\b|\blight ?mode\b", None, "dunkles_design", [("an", AUS), ("aus", None)]),
     (r"^(mets|passe|rends)( tout| moi| le| en| ca| stp)* sombre$", None, "dunkles_design", "an"),
     (r"^(mets|passe|rends)( tout| moi| le| en| ca| stp)* clair$", None, "dunkles_design", "aus"),
     (r"\b(economis\w*|epargn\w*|preserv\w*|menag\w*) (de |l |la |ma |un peu |d |plus )*(energie|batterie|electricite|courant)\b|\b(economies?|economiseur) (d |de )(energie|batterie)\b"
@@ -76,6 +76,35 @@ VORHER = [
       ("100", r"\b(a fond|au max\w*|volume max\w*)\b"), ("+15", r"\bplus fort\b|\btrop bas\b|\b(augment\w*|mont\w*)\b"),
       ("-15", r"\b(moins fort|plus bas|trop fort)\b|\b(baiss\w*|diminu\w*|redui\w*)\b")]),
 ]
+
+# ---- Hintergrund: eine Farbe statt des Bildes, oder das Bild zurück
+HINTERGRUND = r"fonds?|arriere plan|papier peint|wallpaper|bureau"
+HINTERGRUND_WORTE = ("fond", "bureau", "papier", "peint")
+FARBEN = {"schwarz": "noir|noire", "weiss": "blanc|blanche", "grau": "gris|grise", "blau": "bleu|bleue", "gruen": "vert|verte", "rot": "rouge", "gelb": "jaune", "orange": "orange", "lila": "violet|violette|mauve|lilas|pourpre",
+          "rosa": "rose", "pink": "magenta|fuchsia", "braun": "marron|brun|brune", "tuerkis": "turquoise|cyan", "beige": "beige|crème|sable", "dunkelgrau": "anthracite|gris ardoise",
+          "dunkelblau": "bleu marine|bleu nuit", "hellblau": "bleu ciel", "dunkelrot": "bordeaux", "dunkelgruen": "vert forêt|vert sapin",
+          "petrol": "bleu pétrole|pétrole", "mint": "vert menthe|menthe", "oliv": "vert olive|olive|kaki", "senf": "moutarde|ocre"}
+FARB_ENDUNGEN = ("", "s")
+FARB_VORSILBEN = ("",)
+FARBTON = {"hell": "{} clair", "": "{}", "dunkel": "{} foncé"}
+DUNKEL = r"(?:tres |plus |bien )?(?:foncee?s?|sombres?)"
+HELL = r"(?:tres |plus |bien )?(?:claire?s?|pales?|pastel)"
+FARBMUSTER = rf"(?P<farbe>FARBWORTE)(?: (?:(?P<dunkel>{DUNKEL})|(?P<hell>{HELL})))?"
+FARBE_NICHT = (r"\b(?:pas|plus|sans|ni|au lieu de|au lieu du|au lieu d|plutot que|il a|elle a|j ai|est|etait|devient|devenue?|reste)"
+               r"(?: (?:de|du|d|le|la|l|un|une|si|tout|toute|maintenant|en|couleur|fond|mon|ecran|arriere plan))* $")
+FARBE_IST = r"^ (?:pas|est|etait|non)\b"
+WUNSCH = r"\b(?:mets|met|mettre|mettez|chang\w*|passe\w*|veux|voudrais|aimerais|prefere\w*|rends|utilise\w*|choisi\w*|donne|faut|stp|s il te plait)\b"
+FARBE_FUELL = r"couleurs?|ton|teinte|simplement|juste|mais|tres|plus|bien|comme|soit|ecran|peu|arriere|plan|plutot|fais|faire|est|et|avoir"
+BILDWORT = r"\b(?:images?|photos?|dessin|degrade|motif)\b"
+ERSETZEN = r"\b(?:remplac\w*|echang\w*)\b"                # „ersetze das Bild durch Grau“: Das Bild soll gehen
+BILD_WEG = (r"\b(?:supprim\w*|enlev\w*|retir\w*|efface\w*)(?: le| la| mon| l| cette)? (?:(?:image|photo) (?:de |du |d )?(?:l )?)?"
+            r"(?:fond(?: d ecran)?|arriere plan|papier peint|wallpaper)\b")
+OHNE_BILD = (r"\b(?:sans|aucune?|pas|plus|ni|au lieu de|au lieu d|desactiv\w*|enlev\w*|retir\w*)(?: \w+){0,2} (?:images?|photos?|wallpaper|papier peint)\b|\bunie?\b")
+BILD_ZURUECK = (r"\b(?:images?|photo|fond|papier peint|wallpaper)\b.*\b(?:a nouveau|de nouveau|d avant|precedente?|ancien\w*|d origine)\b"
+                r"|\b(?:remets?|remettre|retabli\w*|restaur\w*|ancien\w*|retrouver?)\b.*\b(?:images?|photo|fond|papier peint|wallpaper)\b")
+DESIGN = r"\b(?:mode|theme|design|apparence|style|aspect|affichage)\b"
+KANN_FRAGE = r"^(?:puis je|peut on|je peux|est ce que je peux|on peut)\b"
+
 EINSTELLEN = (rf"\b(regl\w*|parametr\w*|configur\w*|chang\w*|modifi\w*|connect\w*|appair\w*|associ\w*|ajout\w*|mets|mettre|lente?s?|trop rapide|petit\w*|grande?s?|agrandi\w*|activ\w*|allum\w*)\b|{KAPUTT}")
 KOPPELN = (r"\b(connect\w*|appair\w*|associ\w*)\b", r"\b(casque|ecouteurs|enceintes?|haut parleurs?|souris|clavier|telephone|portable)\b")
 SEITEN = {r"wi ?fi|wlan|internet": "wlan", r"reseaux?|ethernet|vpn": "netzwerk", r"bluetooth": "bluetooth", r"imprimantes?|imprimer|scanner": "drucker",

@@ -37,7 +37,7 @@ You want to know beforehand what happens? Read [What Wichtel changes in Ubuntu](
 | You write | Wichtel does |
 |---|---|
 | “save battery” | switches to saving energy |
-| “make it dark”, “brightness 40%”, “mute” | sets it |
+| “make it dark”, “brightness 40%”, “dark grey background” | sets it |
 | “where is my lease” | finds the file |
 | “remind me in 20 minutes to check the pasta” | tells you in time |
 | “make a backup”, “check for viruses” | gets going |

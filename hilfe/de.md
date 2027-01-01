@@ -50,6 +50,7 @@ Drücke **Super + W** oder schreib unten auf der Seite „Überblick“ in die Z
 
 - **Energie:** „Akku schonen“ oder „volle Leistung“
 - **Anzeige und Ton:** „mach dunkel“, „Helligkeit 40 %“, „Ton aus“
+- **Hintergrund:** „Hintergrund dunkelgrau“, „kein Hintergrundbild mehr“, „altes Hintergrundbild“
 - **Ruhe:** „nicht stören“, „bin kurz weg, sperr ab“
 - **Öffnen:** „öffne Firefox“, „neuen Drucker einrichten“
 - **Suchen:** „wo ist der Mietvertrag“
@@ -265,7 +266,7 @@ Das ist Gemma 4 von Google als fertiges Paket von Ubuntu. Sie läuft ganz auf de
 - **Erklären und zusammenfassen**, auch aus einer Datei.
 - **Dateien lesen:** Mit der Klammer hängst du PDF, Word, LibreOffice, Text oder Fotos an. Danach schlägt sie in diesem Chat nichts mehr nach, damit nichts aus deiner Datei ins Internet gelangt.
 - **Rechnen und Tage zählen:** Das erledigt Wichtel selbst, denn darin sind Sprachmodelle schlecht.
-- **Den Rechner bedienen:** Bitte sie um Ton, Helligkeit, dunkles Design, Energiemodus oder eine Erinnerung. Sie schlägt es vor, und erst dein Klick auf „Ja“ führt es aus.
+- **Den Rechner bedienen:** Bitte sie um Ton, Helligkeit, dunkles Design, Hintergrundfarbe, Energiemodus oder eine Erinnerung. Sie schlägt es vor, und erst dein Klick auf „Ja“ führt es aus.
 - **Knobeln:** Bei schweren Fragen denkt sie erst nach. Das kann einige Minuten dauern. Mit „Gründlich“ macht sie das immer.
 
 ### Was sie nicht kann

@@ -50,6 +50,7 @@ Pulsa **Super + W**, o escribe abajo en la página “Resumen”, en la línea �
 
 - **Energía:** “ahorrar batería” o “máximo rendimiento”
 - **Pantalla y sonido:** “modo oscuro”, “brillo al 40 %”, “silencio”
+- **Fondo:** “fondo gris oscuro”, “no quiero imagen de fondo”, “fondo anterior”
 - **Tranquilidad:** “no molestar”, “bloquea la pantalla”
 - **Abrir:** “abre Firefox”, “añadir una impresora”
 - **Buscar:** “dónde está el contrato de alquiler”
@@ -265,7 +266,7 @@ Es Gemma 4 de Google como paquete listo de Ubuntu. Funciona por completo en tu e
 - **Explicar y resumir**, también desde un archivo.
 - **Leer archivos:** Con el clip adjuntas PDF, Word, LibreOffice, texto o fotos. Después ya no consulta nada en ese chat, para que nada de tu archivo llegue a internet.
 - **Calcular y contar días:** Eso lo hace Wichtel mismo, porque los modelos de lenguaje son malos en eso.
-- **Manejar el equipo:** Pídele sonido, brillo, estilo oscuro, modo de energía o un recordatorio. Ella lo propone, y solo se hace cuando pulsas “Sí”.
+- **Manejar el equipo:** Pídele sonido, brillo, estilo oscuro, color del fondo, modo de energía o un recordatorio. Ella lo propone, y solo se hace cuando pulsas “Sí”.
 - **Pensar:** En preguntas difíciles primero reflexiona. Puede tardar unos minutos. Con “A fondo” lo hace siempre.
 
 ### Lo que no sabe hacer

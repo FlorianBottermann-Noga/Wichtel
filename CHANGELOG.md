@@ -1,5 +1,21 @@
 # Changes / Änderungen
 
+## 1.8.2
+
+Wichtel changes the background himself now, and only says “done” when it is.
+
+- **Background:** “Dark grey background” used to open only the settings, with a blue tick as if all was done. Now Wichtel sets the colour and takes the picture away, after your yes. Before that he shows you the colour. It works with many colours, with codes like #1e1e1e, with typing errors and in all four languages.
+- **Back again:** “Old wallpaper” brings your picture back. It is never deleted.
+- **Honest answers:** When Wichtel only opens a settings page, he says so: nothing has been changed yet. And what he changes, he reads back before he calls it done.
+- **In the chat:** The AI assistant can change the background too. What Wichtel understands for certain, he now decides himself and leaves only the rest to the AI.
+
+**Deutsch:** Wichtel stellt den Hintergrund jetzt selbst um und sagt nur noch „erledigt“, wenn es stimmt.
+
+- **Hintergrund:** „Hintergrund dunkelgrau“ öffnete bisher nur die Einstellungen, mit blauem Haken, als wäre alles getan. Jetzt stellt Wichtel die Farbe ein und nimmt das Bild weg, nach deinem Ja. Vorher zeigt er dir die Farbe. Das klappt mit vielen Farben, mit Farbcodes wie #1e1e1e, mit Tippfehlern und in allen vier Sprachen.
+- **Wieder zurück:** „Altes Hintergrundbild“ holt dein Bild zurück. Gelöscht wird es nie.
+- **Ehrliche Antworten:** Öffnet Wichtel nur eine Einstellungsseite, dann sagt er das auch: Umgestellt ist noch nichts. Und was er umstellt, liest er zurück, bevor er es erledigt nennt.
+- **Im Gespräch:** Auch die KI-Assistenz kann den Hintergrund umstellen. Was Wichtel sicher versteht, entscheidet er jetzt selbst und überlässt der KI nur den Rest.
+
 ## 1.8.1
 
 Looking things up gives the right number now.

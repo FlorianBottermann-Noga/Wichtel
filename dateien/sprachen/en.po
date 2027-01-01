@@ -1019,8 +1019,8 @@ msgid "Rechnen, Tage zählen, Feiertage finden"
 msgstr "Calculate, count days, find public holidays"
 
 #: systempflege-app
-msgid "Diesen Rechner bedienen: Ton, Helligkeit, Energie, Erinnerungen"
-msgstr "Work this computer: sound, brightness, energy, reminders"
+msgid "Diesen Rechner bedienen: Ton, Helligkeit, Hintergrund, Energie, Erinnerungen"
+msgstr "Work this computer: sound, brightness, background, energy, reminders"
 
 #: systempflege-app
 msgid "Von sich aus ins Internet. Nachschlagen geht nur bei Wikipedia und nur mit deiner Erlaubnis."
@@ -3274,6 +3274,10 @@ msgid "Ausschalten und Neustarten machst du über das Menü oben oder unten rech
 msgstr "Shut down and restart from the menu at the top or bottom right, so that no unsaved work gets lost."
 
 #: systempflege-helfer
+msgid "Das Hintergrundbild ist wieder da."
+msgstr "Your background picture is back."
+
+#: systempflege-helfer
 msgid "Der Ton ist an."
 msgstr "The sound is on."
 
@@ -3330,6 +3334,10 @@ msgid "Persönlicher Ordner"
 msgstr "Home folder"
 
 #: systempflege-helfer
+msgid "Das frühere Hintergrundbild wieder zeigen"
+msgstr "Show the earlier background picture again"
+
+#: systempflege-helfer
 msgid "Ton ausschalten"
 msgstr "Turn the sound off"
 
@@ -3344,6 +3352,15 @@ msgstr "There is not enough free memory for the local AI right now. Close a few 
 #: systempflege-helfer
 msgid "Das kennt diese Oberfläche nicht."
 msgstr "This desktop does not support that."
+
+#: systempflege-helfer
+msgid "Das ließ sich nicht umstellen."
+msgstr "That could not be changed."
+
+#: systempflege-helfer
+#, python-brace-format
+msgid "Der Hintergrund ist jetzt einfarbig: {}. Dein Bild kommt mit „altes Hintergrundbild“ zurück."
+msgstr "The background is one plain colour now: {}. Your picture comes back with “old wallpaper”."
 
 #: systempflege-helfer
 msgid "Dieser Bildschirm lässt sich nur am Gerät selbst regeln."
@@ -3374,11 +3391,6 @@ msgstr "This computer has no Bluetooth."
 #, python-brace-format
 msgid "{} startet."
 msgstr "{} is starting."
-
-#: systempflege-helfer
-#, python-brace-format
-msgid "Die Einstellungen für „{}“ öffnen sich."
-msgstr "The settings for “{}” are opening."
 
 #: systempflege-helfer
 msgid "Noch ist keine Sicherung eingerichtet. Das geht unter „Sicherung“."
@@ -3484,12 +3496,26 @@ msgid "Wann denn? Sag zum Beispiel „erinner mich in 20 Minuten an die Nudeln�
 msgstr "When? Say for example “remind me in 20 minutes to check the pasta” or “at 3 pm”."
 
 #: systempflege-helfer
+msgid "Es ist schon ein Bild eingestellt. Ein anderes wählst du mit „Hintergrund ändern“."
+msgstr "A picture is already set. Choose another one with “change the wallpaper”."
+
+#: systempflege-helfer
+#, python-brace-format
+msgid "Die Einstellungen für „{}“ sind offen. Umgestellt habe ich nichts, das machst du dort selbst."
+msgstr "The settings for “{}” are open. I have not changed anything, you do that there yourself."
+
+#: systempflege-helfer
 msgid "Papierkorb"
 msgstr "Trash"
 
 #: systempflege-helfer
 msgid "Erinnerung"
 msgstr "Reminder"
+
+#: systempflege-helfer
+#, python-brace-format
+msgid "Hintergrund ohne Bild, Farbe: {}"
+msgstr "Background without a picture, colour: {}"
 
 #: systempflege-helfer
 msgid "Lautstärke erhöhen"

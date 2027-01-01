@@ -37,7 +37,7 @@ El terminal pide tu contraseña una vez. Después se abre una ventana. Allí lee
 | Tú escribes | Wichtel hace |
 |---|---|
 | “ahorrar batería” | cambia a ahorrar energía |
-| “modo oscuro”, “brillo al 40 %”, “silencio” | lo ajusta |
+| “modo oscuro”, “brillo al 40 %”, “fondo gris oscuro” | lo ajusta |
 | “dónde está el contrato de alquiler” | encuentra el archivo |
 | “recuérdame en 20 minutos mirar la pasta” | te avisa a tiempo |
 | “haz una copia de seguridad”, “busca virus” | se pone a ello |
