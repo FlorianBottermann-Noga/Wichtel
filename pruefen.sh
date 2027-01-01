@@ -18,6 +18,9 @@ echo "▶ Frag Wichtel"
 t=$(python3 -B "$HIER/gestaltung/saetze.py" 2>&1) || schlecht "Frag Wichtel sagt nicht mehr Nein, wo es muss, oder versteht Einfaches nicht" "$t"
 t=$(python3 -B "$HIER/gestaltung/nachschlagen.py" 2>&1) || schlecht "Beim Nachschlagen kommt das Falsche bei der KI an (gestaltung/nachschlagen.py)" "$t"
 
+echo "▶ Programme"
+t=$(python3 -B "$HIER/gestaltung/erkennen.py" 2>&1) || schlecht "Wichtel erkennt nicht, was schon da ist (gestaltung/erkennen.py)" "$t"
+
 echo "▶ Sprachen"
 t=$(python3 -B "$HIER/gestaltung/texte.py" --pruefen 2>&1) || schlecht "Übersetzungen fehlen oder passen nicht (python3 gestaltung/texte.py)" "$t"
 for k in de en es fr; do

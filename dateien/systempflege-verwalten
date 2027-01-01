@@ -168,6 +168,10 @@ chatgpt_entfernen() {
 # Prüfsumme muss stimmen. Ohne Unterschrift spielt Wichtel nichts von allein ein: Eine neue Fassung kommt nur, wenn jemand
 # die Einrichtung selbst startet. Bescheid sagt Alias.
 ALIAS_RELEASES=https://github.com/FlorianBottermann-Noga/Alias/releases
+alias_prozesse() { # Erkannt am Programm selbst, denn der Ordner unter /opt heißt je nach Fassung anders
+  local ordner p; ordner=$(dirname "$(readlink -f /usr/bin/slowautomatics-alias 2>/dev/null)"); [[ "$ordner" == /opt/* ]] || return 1
+  for p in /proc/[0-9]*; do case "$(readlink "$p/exe" 2>/dev/null)" in "$ordner"/*) echo "${p#/proc/}" ;; esac; done | grep .
+}
 alias_installieren() {
   local tmp datei="" fassung="" bisher=""
   ! hat slowautomatics-alias || bisher=$(dpkg-query -W -f='${Version}' slowautomatics-alias)
@@ -178,9 +182,10 @@ alias_installieren() {
     fassung=${datei#*_}; fassung=${fassung%_*}
   fi
   if [ -n "$bisher" ] && { [ -z "$fassung" ] || ! dpkg --compare-versions "$fassung" gt "$bisher"; }; then datei=""
-  elif [ -n "$bisher" ] && pgrep -f '^/opt/SlowAutomatics Alias/' >/dev/null; then warn "Für Alias gibt es Version %s. Beende Alias und starte die Einrichtung dann noch einmal." "$fassung"; datei=""
+  elif [ -n "$bisher" ] && alias_prozesse >/dev/null; then warn "Für Alias gibt es Version %s. Beende Alias und starte die Einrichtung dann noch einmal." "$fassung"; datei=""
   elif [ -z "$datei" ]; then warn "Alias ist gerade nicht abrufbar."; rm -rf "$tmp"; return 1; fi
   if [ -n "$datei" ]; then
+    [ -z "$bisher" ] || tut "Alias %s wird geladen, bisher ist %s da." "$fassung" "$bisher"
     if ! curl -fsSL --proto '=https' -o "$tmp/$datei" "$ALIAS_RELEASES/download/v$fassung/$datei" || ! (cd "$tmp" && grep -F "  $datei" summen | sha256sum -c --status) \
        || [ "$(dpkg-deb -f "$tmp/$datei" Package 2>/dev/null)" != slowautomatics-alias ]; then
       warn "Die Prüfsumme von Alias stimmt nicht oder der Download brach ab. Es wurde nichts installiert."; rm -rf "$tmp"; return 1
@@ -192,7 +197,8 @@ alias_installieren() {
   rm -rf "$tmp"; ok "Alias %s ist bereit. Neue Versionen meldet Alias selbst." "$(dpkg-query -W -f='${Version}' slowautomatics-alias)"
 }
 alias_entfernen() {
-  pkill -f '^/opt/SlowAutomatics Alias/' 2>/dev/null; sleep 1
+  # shellcheck disable=SC2046
+  kill $(alias_prozesse) 2>/dev/null; sleep 1
   entferne slowautomatics-alias || return 1
   rm -f "$PAKETE/alias"; ok "Alias entfernt."
 }
@@ -220,6 +226,7 @@ print(*([d["fassung"], p["datei"], p["sha256"]] if ok else []))' "$tmp/liste" 2>
   fi
   if [ -z "$neueste" ]; then rm -rf "$tmp"; [ -n "$jetzt" ] && return 0; warn "%s ist gerade nicht abrufbar." Publisher; return 1; fi
   if [ -z "$jetzt" ] || { dpkg --compare-versions "$neueste" gt "$jetzt" && ! publisher_laeuft; }; then
+    [ -z "$jetzt" ] || tut "%s %s wird geladen, bisher ist %s da." Publisher "$neueste" "$jetzt"
     if ! curl -fsSL --proto '=https' -o "$tmp/$datei" "$PUBLISHER/$datei" || ! echo "$summe  $tmp/$datei" | sha256sum -c --status \
        || [ "$(dpkg-deb -f "$tmp/$datei" Package 2>/dev/null)" != publisher ]; then
       warn "Die Prüfsumme von %s stimmt nicht oder der Download brach ab. Es wurde nichts installiert." Publisher; rm -rf "$tmp"; return 1
@@ -271,6 +278,7 @@ openoffice_installieren() { # holt auch eine neuere Fassung
   neueste=$(curl -fsSL --proto '=https' -m 120 "$OFFEN/" 2>/dev/null | sed -nE 's#.*href="([0-9]+\.[0-9]+\.[0-9]+)/".*#\1#p' | sort -V | tail -1)
   if [ -z "$neueste" ]; then openoffice_da && return 0; warn "%s ist gerade nicht abrufbar." OpenOffice; return 1; fi
   if ! openoffice_da || { dpkg --compare-versions "$neueste" gt "${jetzt:-0}" && ! openoffice_laeuft; }; then
+    ! openoffice_da || tut "%s %s wird geladen, bisher ist %s da." OpenOffice "$neueste" "$jetzt"
     s=$(openoffice_wert AllLanguages)      # bei einer neuen Fassung bleibt die Sprache
     case "$s" in de|es|fr|en-US) ;; *) s=$(python3 -B "$GETEILT/sprache.py"); [ "$s" != en ] || s=en-US ;; esac
     datei=Apache_OpenOffice_${neueste}_Linux_x86-64_install-deb_$s.tar.gz

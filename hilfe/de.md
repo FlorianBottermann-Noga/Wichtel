@@ -184,7 +184,9 @@ Ist die externe Festplatte nicht angeschlossen, passiert nichts. Steckst du sie 
 - **Zeile aufklappen:** Dort legst du fest, ob ein Programm mit dem System startet.
 - **Weitere Hinweise:** Unter jedem Programm steht die offizielle Seite des Anbieters. Dort liest du nach, was es kann, was es kostet und welche Regeln gelten.
 
-Die Programme sind nach Themen sortiert. Wo etwas installiert oder gelöscht wird, fragt Ubuntu nach deinem Passwort. Was schon vor Wichtel da war, hat seinen Haken von Anfang an.
+Die Programme sind nach Themen sortiert. Wo etwas installiert oder gelöscht wird, fragt Ubuntu nach deinem Passwort. Was schon vor Wichtel da war, hat seinen Haken von Anfang an. Was du später ohne ihn installierst, bekommt ihn auch.
+
+Aktualisierst du Wichtel, bleiben deine Programme, wie sie sind. Geladen wird nur, was fehlt oder was es neuer gibt.
 
 ### Browser
 

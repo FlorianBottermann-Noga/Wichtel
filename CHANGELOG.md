@@ -1,5 +1,21 @@
 # Changes / Änderungen
 
+## 1.8.3
+
+Wichtel sees which apps are already there, and an update no longer looks as if it downloads them all again.
+
+- **Alias:** Since version 0.38 Alias lives in another folder, so Wichtel showed it as not installed. Now he finds it. The entry in the menu and the automatic start that Wichtel had made led nowhere after that, both are repaired.
+- **Ticks that are true:** Did you install something without Wichtel, for example Publisher in the terminal? The tick now appears as soon as you go back to the window. Until now it only came when the window was opened again.
+- **Updating Wichtel:** Every app had its own step saying “downloads about 540 MB”, even if it was there already and nothing was downloaded. Now all of them are checked in one step. Only what is missing or has a newer version is downloaded, and Wichtel tells you which version.
+- **In the list:** The size of the download is only shown for apps you do not have yet.
+
+**Deutsch:** Wichtel sieht, welche Programme schon da sind, und ein Update sieht nicht mehr so aus, als käme alles noch einmal.
+
+- **Alias:** Seit Version 0.38 liegt Alias in einem anderen Ordner, deshalb zeigte Wichtel es als nicht installiert. Jetzt findet er es. Auch der Eintrag im Startmenü und der automatische Start, die Wichtel angelegt hatte, führten danach ins Leere. Beides ist repariert.
+- **Haken, die stimmen:** Hast du etwas ohne Wichtel installiert, zum Beispiel Publisher im Terminal? Der Haken erscheint jetzt, sobald du zum Fenster zurückkehrst. Bisher kam er erst, wenn das Fenster neu geöffnet wurde.
+- **Wichtel aktualisieren:** Jedes Programm hatte einen eigenen Schritt mit „lädt rund 540 MB“, auch wenn es längst da war und nichts geladen wurde. Jetzt werden sie gemeinsam in einem Schritt geprüft. Geladen wird nur, was fehlt oder was es neuer gibt, und Wichtel nennt dir die Version.
+- **In der Liste:** Wie viel ein Programm lädt, steht nur noch bei denen, die du noch nicht hast.
+
 ## 1.8.2
 
 Wichtel changes the background himself now, and only says “done” when it is.

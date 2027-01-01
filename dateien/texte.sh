@@ -13,6 +13,7 @@ t() { local form="${T["$1"]:-$1}"; shift; if [ $# -gt 0 ]; then printf -- "$form
 ok()      { printf '  ✓ %s\n' "$(t "$@")"; }
 warn()    { printf '  ! %s\n' "$(t "$@")"; }
 sag()     { printf '%s\n' "$(t "$@")"; }
+tut()     { printf '  … %s\n' "$(t "$@")"; }        # was gerade geschieht und länger dauern kann. Steht im Fenster unter dem Balken
 schritt() { printf '\n▶ %s\n' "$(t "$@")"; }      # das Zeichen liest die Fortschrittsanzeige im Fenster mit
 texte_laden "${BENUTZER:-}"
 warte_auf_ubuntu() { # warte_auf_ubuntu [sudo] – ein frisches Ubuntu holt oft gerade selbst Updates. Ohne Meldung sähe das Warten nach Stillstand aus

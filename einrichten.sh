@@ -92,6 +92,7 @@ sudo "${wach[@]}" true 2>/dev/null || wach=()
 python3 -B "$HIER/dateien/systempflege-programme" --retten
 sudo "${wach[@]}" bash "$HIER/lib/root-einrichtung.sh" "$USER" "$HIER" "${XDG_CURRENT_DESKTOP:-}" \
   BAUSTEINE="$(python3 -B "$HIER/dateien/systempflege-programme" --wurzel)" \
+  NEU="$(python3 -B "$HIER/dateien/systempflege-programme" --wurzel-neu)" \
   WEG="$(python3 -B "$HIER/dateien/systempflege-programme" --wurzel-weg)" \
   ENERGIE="$(gewaehlt ENERGIE)" UPDATES="$(gewaehlt UPDATES)" NEUSTART="$(gewaehlt NEUSTART)" VIRENSCAN="$(gewaehlt VIRENSCAN)" \
   SPERRE="$(gewaehlt SPERRE)" DRUCKER="$(gewaehlt DRUCKER)" SCHLANK="$(gewaehlt SCHLANK)" \

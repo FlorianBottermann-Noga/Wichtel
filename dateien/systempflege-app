@@ -223,7 +223,8 @@ class Lauf:
     EINHEIT = {"B": 1, "kB": 1e3, "MB": 1e6, "GB": 1e9}
 
     def __init__(self, programme):
-        self.gesamt = 15 + self.GROSS + len({b for nr in programme for b in P.bausteine(nr)})
+        alle, neue = ({b for nr in programme for b in welche(nr)} for welche in (P.bausteine, P.fehlend))
+        self.gesamt = 15 + self.GROSS + len(neue) + bool(alle - neue)         # was schon da ist, kommt in einem einzigen Schritt
         self.schritte, self.zeilen, self.bericht, self.anteil, self.gerade = [], [], False, 0.0, ""        # Schritte: [Titel, Meldungen, Hinweise]
         self.geladen = self.zu_laden = self.laden = self.einspielen = 0.0
 
@@ -245,6 +246,8 @@ class Lauf:
                 self.schritte[-1][1 if z[2] == "✓" else 2].append(re.sub(r" {2,}", ": ", z[4:].strip()))
         elif z.strip() == _(WARTEN):
             self.gerade = z.strip()
+        elif z.startswith("  … "):
+            self.gerade = z[4:].strip()
         elif m := re.match(r"Need to get ([\d.,]+) (\w*B)", z):
             self.geladen, self.zu_laden = 0.0, self.bytes(*m.groups())
         elif m := re.match(r"Get:\d+ \S+ \S+ \S+ (\S+) \S+ \S+ \[([\d.,]+) (\w*B)\]", z):
@@ -809,6 +812,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
         def __init__(self, app, **mehr):
             super().__init__(application=app, title="Wichtel", icon_name=APP_ID + "-symbolic", width_request=340, height_request=320, **mehr)
             self.k, self.fuellt, self.quell_zeilen, self.laeuft, self.sieht_nach = S.konfiguration(), True, [], False, False
+            self.fragt_nach = False         # steht gerade „Claude deinstallieren?“ da
             # Stufen der Breite. Es gilt immer nur eine, und zwar die letzte, die passt
             self.breit, self.weit, self.knapp, self.mittel, self.schmal = self.stufen = [Adw.Breakpoint.new(Adw.BreakpointCondition.parse(b)) for b in (
                 "min-width: 1180sp",        # zwei Spalten
@@ -1010,7 +1014,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
         # ---- Programme: Haken setzen installiert, Haken entfernen fragt nach und löscht
         def programme_abschnitte(self):
             """Nach Themen gegliedert: [(Titel, Zeichen, Abschnitt)]"""
-            self.haken, self.dreher_p, self.starts = {}, {}, {}
+            self.haken, self.dreher_p, self.starts, self.zeilen_p = {}, {}, {}, {}
             return [(b["titel"], b["zeichen"], self.abschnitt(b["titel"], *[self.programm_zeile(nr, p) for nr, p in P.PROGRAMME.items() if p["bereich"] == b["id"]],
                                                               hinweis=b.get("hinweis", ""))) for b in P.BEREICHE]
 
@@ -1019,10 +1023,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             haken = Gtk.CheckButton(valign=MITTE, active=an, css_classes=["selection-mode"])
             haken.update_property([Gtk.AccessibleProperty.LABEL], [p["name"]])
             dreher = Gtk.Spinner(valign=MITTE, visible=False)
-            seite, text = P.mehr(p), p["text"]
-            if "laedt" in p:
-                text = _("{}, lädt rund {}").format(text, groesse(p["laedt"] * 1e6))
-            text = re.sub(r"(\d) (?=[GM][Bo]\b)", "\\1\u00a0", GLib.markup_escape_text(text)) + "\n" + _("Weitere Hinweise unter: {}").format(f'<a href="{seite}">{seite.removeprefix("https://").removeprefix("www.")}</a>')
+            text = self.programm_text(nr)
             if p["startbar"]:
                 z = Adw.ExpanderRow(title=p["name"], subtitle=text)
                 s = Adw.SwitchRow(title=p.get("start_titel", _("Mit dem System starten")), subtitle=p.get("start_text", ""), active=P.startet(nr))
@@ -1037,8 +1038,30 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
                 haken.set_margin_end(25)        # steht damit genau unter den Haken der aufklappbaren Zeilen
             haken.connect("toggled", self.haken_geaendert, nr)
             z.add_suffix(kasten(QUER, 10, dreher, haken))
-            self.haken[nr], self.dreher_p[nr] = haken, dreher
+            self.haken[nr], self.dreher_p[nr], self.zeilen_p[nr] = haken, dreher, z
             return mit_zeichen(z, p["zeichen"])
+
+        def programm_text(self, nr):
+            p = P.PROGRAMME[nr]
+            seite, text = P.mehr(p), p["text"]
+            if "laedt" in p and P.fehlend(nr):          # was da ist, lädt nichts mehr
+                text = _("{}, lädt rund {}").format(text, groesse(p["laedt"] * 1e6))
+            return re.sub(r"(\d) (?=[GM][Bo]\b)", "\\1\u00a0", GLib.markup_escape_text(text)) + "\n" + _("Weitere Hinweise unter: {}").format(
+                f'<a href="{seite}">{seite.removeprefix("https://").removeprefix("www.")}</a>')
+
+        def programme_zeigen(self):
+            """Programme kommen und gehen auch ohne Wichtel, zum Beispiel im Terminal. Deshalb zeigen die Haken immer, was wirklich da ist."""
+            vorher, self.fuellt = self.fuellt, True
+            for nr in P.PROGRAMME:
+                kam_dazu = P.installiert(nr) and not self.haken[nr].get_active()
+                self.haken[nr].set_active(P.installiert(nr))
+                if nr in self.starts:
+                    self.starts[nr].set_active(P.startet(nr))
+                    if kam_dazu:
+                        self.zeilen_p[nr].set_expanded(False)       # von selbst soll nichts aufklappen
+                if self.zeilen_p[nr].get_subtitle() != (text := self.programm_text(nr)):
+                    self.zeilen_p[nr].set_subtitle(text)
+            self.fuellt = vorher
 
         def haken_geaendert(self, haken, nr):
             if self.fuellt:
@@ -1081,6 +1104,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             d.set_response_appearance("ja", Adw.ResponseAppearance.DESTRUCTIVE)
 
             def antwort(_d, wahl):
+                self.fragt_nach = False
                 if wahl == "ja":
                     if nr == "drive" and self.k["google"]:
                         self.s_google.set_active(False)
@@ -1088,6 +1112,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
                 else:
                     self.haken_setzen(nr, True)
             d.connect("response", antwort)
+            self.fragt_nach = True
             d.present(self)
 
         # ---- Updates: was von allein läuft. Rechner: wie er sich verhält
@@ -1414,6 +1439,11 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             tasten.add_shortcut(Gtk.Shortcut.new(Gtk.ShortcutTrigger.parse_string("Escape"), Gtk.CallbackAction.new(lambda *_x: bool(self.ki.laeuft_seit) and (self.ki.anhalten() or True))))
             self.add_controller(tasten)
             self.connect("notify::is-active", lambda *_x: self.auffrischen())
+            # Kommt oder geht ein Programm, stimmen die Haken sofort, auch wenn das Terminal daneben offen ist
+            self.waechter = [Gio.File.new_for_path(str(P.PAKETLISTE)).monitor_file(Gio.FileMonitorFlags.NONE, None),
+                             Gio.File.new_for_path("/snap/bin").monitor_directory(Gio.FileMonitorFlags.NONE, None)]
+            for w in self.waechter:
+                w.connect("changed", lambda *_x: self.bald_nachsehen())
             self.connect("close-request", self.wird_geschlossen)
 
         def wird_geschlossen(self, *_x):
@@ -1440,6 +1470,8 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             self.updates_stand()
             self.schutz_zeigen()
             self.kacheln_zeigen()
+            if not any(d.get_visible() for d in self.dreher_p.values()) and not self.fragt_nach:       # sonst spränge ein Haken zurück, um den es gerade geht
+                self.programme_zeigen()
             self.r_ordner.set_sensitive(S.ziel_da(self.k))
 
         # ---- Seite „Überblick“: ein Blick, und du weißt, wie es dem Rechner geht
@@ -1798,12 +1830,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
                     g.set_sensitive(True)
                 self.dreher_p[nr].stop()
                 self.dreher_p[nr].set_visible(False)
-                for i in P.PROGRAMME:           # alle, denn Chrome kommt und geht mit den Web-Apps
-                    self.haken_setzen(i, P.installiert(i))
-                vorher, self.fuellt = self.fuellt, True
-                if nr in self.starts:
-                    self.starts[nr].set_active(P.startet(nr))
-                self.fuellt = vorher
+                self.programme_zeigen()         # alle, denn Chrome kommt und geht mit den Web-Apps
                 warnung = next((z.strip(" !") for z in reversed(text.splitlines()) if z.startswith("  !")), "")
                 self.toast(_("{} ist da" if an else "{} ist weg").format(name) if rc == 0 else _("Nichts geändert.") if rc == P.ABGEBROCHEN
                            else warnung or _("{} ließ sich nicht installieren" if an else "{} ließ sich nicht entfernen").format(name))
@@ -3103,12 +3130,13 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             GLib.timeout_add(400, self.nachsehen)
 
         def seite_lauf(self):
-            self.l_titel = beschriftung("stand", label=_("Wichtel richtet alles ein"))
+            self.l_titel = beschriftung("stand", label=_("Wichtel wird aktualisiert") if self.schon_da else _("Wichtel richtet alles ein"))
             self.l_text = beschriftung(label=_("Gleich geht es los."), margin_top=14)
             self.balken = Gtk.ProgressBar(margin_top=10, margin_bottom=8, width_request=280, halign=MITTE, css_classes=["duenn"])
             self.l_gerade = Gtk.Label(css_classes=["leise", "caption"], ellipsize=Pango.EllipsizeMode.MIDDLE, max_width_chars=60)      # wechselt oft, soll nicht springen
             self.l_dazu = beschriftung("leise", "caption", margin_top=14,
-                                       label=_("Das dauert ein paar Minuten. Du kannst solange weiterarbeiten,\nnur das Terminal bitte offen lassen.") if self.schon_da else
+                                       label=_("Deine Programme bleiben, wie sie sind. Geladen wird nur, was es neuer gibt. Das dauert ein paar Minuten. "
+                                               "Du kannst solange weiterarbeiten, nur das Terminal bitte offen lassen.") if self.schon_da else
                                        _("Beim ersten Mal dauert es länger, weil Ubuntu auch seine eigenen Updates lädt und installiert. "
                                          "Du kannst weiterarbeiten und dieses Fenster im Hintergrund lassen. Lass nur das Terminal offen und den Rechner an. Ich melde mich, wenn alles fertig ist."))
             self.l_unten = kasten(HOCH, 20, margin_top=24)

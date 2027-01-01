@@ -184,7 +184,9 @@ If the external disk is not connected, nothing happens. When you plug it in, Wic
 - **Unfold a row:** There you set whether an app starts with the system.
 - **More information:** Below every app you find the official page of its provider. There you can read what it does, what it costs and which rules apply.
 
-The apps are sorted by topic. Wherever something is installed or deleted, Ubuntu asks for your password. Whatever was there before Wichtel is ticked from the start.
+The apps are sorted by topic. Wherever something is installed or deleted, Ubuntu asks for your password. Whatever was there before Wichtel is ticked from the start. Whatever you install later without him is ticked too.
+
+When you update Wichtel, your apps stay as they are. Only what is missing or has a newer version is downloaded.
 
 ### Browsers
 

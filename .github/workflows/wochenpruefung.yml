@@ -7,7 +7,7 @@ on:
   schedule:
     - cron: "17 5 * * 5"
   push:
-    paths: [".github/workflows/wochenpruefung.yml", "dateien/systempflege-verwalten", "dateien/gemeinsam.sh", "dateien/chatgpt.asc", "dateien/openoffice.desktop"]
+    paths: [".github/workflows/wochenpruefung.yml", "dateien/systempflege-verwalten", "dateien/systempflege-programme", "dateien/gemeinsam.sh", "dateien/chatgpt.asc", "dateien/openoffice.desktop"]
   workflow_dispatch:
 
 permissions:
@@ -75,6 +75,11 @@ jobs:
           if [ -n "$SNAP" ]; then snap list "$SNAP"; compgen -G "/snap/bin/$SNAP*"
           elif [ -n "$DATEI" ]; then test -x "$DATEI"
           else dpkg-query -W -f='${Package} ${Version} ${Status}\n' "$PAKET" | grep 'install ok installed'; fi
+      - name: Wichtel erkennt es als installiert
+        run: python3 -B dateien/systempflege-programme --da "$PROGRAMM" || { echo "::error::$PROGRAMM ist da, aber Wichtel zeigt es als nicht installiert"; exit 1; }
+      - name: Der Befehl von Alias führt zum Programm
+        if: matrix.programm == 'alias'
+        run: test -x "$(readlink -f /usr/bin/slowautomatics-alias)"
       - name: Es ist die neueste Fassung von Alias
         if: matrix.programm == 'alias'
         run: |
@@ -90,6 +95,7 @@ jobs:
           elif [ -n "$DATEI" ]; then test -e "$DATEI" && da=ja
           else dpkg-query -W -f='${Status}' "$PAKET" 2>/dev/null | grep -q 'install ok installed' && da=ja; fi
           if [ -n "$da" ]; then echo "::error::$PROGRAMM ist noch da"; exit 1; fi
+          if python3 -B dateien/systempflege-programme --da "$PROGRAMM"; then echo "::error::$PROGRAMM ist weg, aber Wichtel zeigt es als installiert"; exit 1; fi
 
   # Ein Lauf nach Zeitplan hat keinen Zuschauer: Schlägt er fehl, steht es als Issue im Repository
   # (eines, das offen bleibt, bis es jemand schließt). Einzelheiten stehen nur im Lauf.

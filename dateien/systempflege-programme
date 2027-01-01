@@ -10,6 +10,8 @@
                                              (--mit-auch oder --ohne-auch: was sich Claude und ChatGPT mit ihren
                                              Terminal-Programmen teilen, also ~/.claude und ~/.codex)
   systempflege-programme --wurzel            Bausteine, die root für die Auswahl installieren muss (für die Einrichtung)
+  systempflege-programme --wurzel-neu        davon die, die noch fehlen. Nur sie lädt die Einrichtung herunter
+  systempflege-programme --da <baustein>     Ist er installiert? Ergibt 0 oder 1 (für die Wochenprüfung)
   systempflege-programme --wurzel-weg        Bausteine, die laut Auswahl weg sollen (für die Einrichtung)
   systempflege-programme --retten            eigene Dateien aus Programmen holen, die laut Auswahl weg sollen (für die Einrichtung)
   systempflege-programme --von-wichtel       was Wichtel installiert hat, in der Reihenfolge, in der es sich entfernen lässt
@@ -48,7 +50,7 @@ PAKETE = Path("/var/lib/systempflege/pakete")
 VERWALTEN = "/usr/local/sbin/systempflege-verwalten"
 CHROME = "/usr/bin/google-chrome-stable"
 CLAUDE = "/usr/lib/claude-desktop/claude-desktop"
-ALIAS = "/opt/SlowAutomatics Alias/slowautomatics-alias"
+ALIAS = "/usr/bin/slowautomatics-alias"          # diesen Verweis legt das Paket an. Der Ordner unter /opt heißt je nach Fassung anders
 MERKMAL = {"claude": [CLAUDE], "chatgpt": ["/usr/lib/chatgpt/ChatGPT"], "alias": [ALIAS], "chrome": [CHROME], "firefox": ["/snap/bin/firefox", "/usr/lib/firefox/firefox"],
            "gemma": ["/snap/gemma4/current"], "opencode": ["/snap/bin/opencode"], "pdf": ["/usr/local/bin/dokument-als-pdf"], "virenschutz": ["/usr/bin/clamscan"],
            "libreoffice": ["/usr/share/applications/libreoffice-writer.desktop", "/snap/bin/libreoffice"], "openoffice": ["/opt/openoffice4/program/soffice"],
@@ -56,6 +58,10 @@ MERKMAL = {"claude": [CLAUDE], "chatgpt": ["/usr/lib/chatgpt/ChatGPT"], "alias":
            "signal": ["/opt/Signal/signal-desktop", "/snap/bin/signal-desktop"], "nextcloud": ["/usr/bin/nextcloud"], "localsend": ["/snap/bin/localsend"],
            "gimp": ["/snap/bin/gimp", "/usr/bin/gimp"], "inkscape": ["/snap/bin/inkscape", "/usr/bin/inkscape"], "vlc": ["/snap/bin/vlc", "/usr/bin/vlc"],
            "code": ["/snap/bin/code", "/usr/share/code/code"], "keepassxc": ["/usr/bin/keepassxc"]}      # woran man erkennt, dass ein Baustein da ist. Eines genügt
+# So heißen die Pakete dazu. Die Paketverwaltung weiß auch dann noch, dass etwas da ist, wenn eine neue Fassung ihre Dateien anders ablegt
+PAKETNAME = {"claude": "claude-desktop", "chatgpt": "chatgpt", "alias": "slowautomatics-alias", "chrome": "google-chrome-stable", "publisher": "publisher",
+             "signal": "signal-desktop", "nextcloud": "nextcloud-desktop", "keepassxc": "keepassxc", "libreoffice": "libreoffice-writer"}
+PAKETLISTE = Path("/var/lib/dpkg/status")
 # Was ein Programm im Benutzerkonto hinterlässt, wenn dafür sonst nichts zu tun ist. Snaps räumt Snap selbst auf
 SPUREN = {"libreoffice": [KONFIG / "libreoffice"], "openoffice": [HEIM / ".openoffice"],
           "thunderbird": [HEIM / "snap/thunderbird", HEIM / ".thunderbird", CACHE / "thunderbird"],
@@ -130,8 +136,20 @@ def bausteine(nr):
     return ["chrome"] * ("eigenes_fenster" not in p) + p.get("dazu", []) if p["art"] == "web" else [nr]
 
 
+def pakete_da(_gemerkt={}):       # noqa: B006, hier soll der Wert von Aufruf zu Aufruf bleiben
+    """Namen aller installierten Pakete. Gelesen wird nur, wenn sich die Liste geändert hat, denn das Fenster fragt oft."""
+    try:
+        stand = PAKETLISTE.stat().st_mtime_ns
+        if _gemerkt.get("stand") != stand:
+            namen = set(re.findall(r"^Package: (\S+)\nStatus: \S+ ok installed$", PAKETLISTE.read_text(errors="replace"), re.M))
+            _gemerkt.update(stand=stand, namen=namen)
+    except OSError:
+        return set()
+    return _gemerkt["namen"]
+
+
 def fehlend(nr):
-    return [b for b in bausteine(nr) if not any(Path(m).exists() for m in MERKMAL[b])]
+    return [b for b in bausteine(nr) if not any(Path(m).exists() for m in MERKMAL[b]) and PAKETNAME.get(b) not in pakete_da()]
 
 
 def hindernis(nr):
@@ -213,7 +231,7 @@ def start_setzen(nr, an):
         startdatei(nr).unlink(missing_ok=True)
         return
     p = PROGRAMME[nr]
-    befehl = {"claude": f'"{CLAUDE}" --startup', "chatgpt": "/usr/bin/chatgpt", "alias": f'"{ALIAS}" {ALIAS_X11}'}.get(nr) or web_befehl(p)
+    befehl = {"claude": f'"{CLAUDE}" --startup', "chatgpt": "/usr/bin/chatgpt", "alias": ALIAS}.get(nr) or web_befehl(p)
     AUTOSTART.mkdir(parents=True, exist_ok=True)
     startdatei(nr).write_text(f"[Desktop Entry]\nType=Application\nName={p['name']}\nExec={befehl}\nX-GNOME-Autostart-enabled=true\n")
 
@@ -258,16 +276,17 @@ def web_einrichten(p):
 
 
 # ------------------------------------------------------------------ Alias
-# Bis 0.35.1 bleibt das Fenster von Alias unter Wayland, Ubuntus Standard, unsichtbar (electron/electron#48859). Über
-# XWayland erscheint es. Zeigt Alias sein Fenster eines Tages selbst, kann beides hier weg.
-ALIAS_X11 = "--ozone-platform=x11"
 ALIAS_EINTRAG = "slowautomatics-alias.desktop"
 
 
 def alias_einrichten():
-    text = Path("/usr/share/applications", ALIAS_EINTRAG).read_text()
-    EINTRAEGE.mkdir(parents=True, exist_ok=True)
-    (EINTRAEGE / ALIAS_EINTRAG).write_text(re.sub(r'^Exec=("[^"]+"|\S+)', rf"Exec=\1 {ALIAS_X11}", text, flags=re.M))
+    """Bis 1.8.2 schrieb Wichtel einen eigenen Eintrag ins Startmenü, weil das Fenster von Alias unter Wayland sonst unsichtbar blieb. Alias
+    zeigt es längst selbst, und seit sein Ordner anders heißt, führten dieser Eintrag und der Autostart ins Leere."""
+    eigener = EINTRAEGE / ALIAS_EINTRAG
+    if eigener.is_file() and "--ozone-platform=x11" in eigener.read_text(errors="replace"):
+        eigener.unlink()
+    if startet("alias"):
+        start_setzen("alias", True)
 
 
 def schluessel_loeschen(**woran):
@@ -607,8 +626,8 @@ def lokal_loeschen(nr, auch):
         weg(ZUSTAND / "codex")
         standard_austragen(r"chatgpt\.desktop")
     elif nr == "alias":
-        weg(KONFIG / "ArtifactDock")            # so hieß Alias zuerst
-        weg(KONFIG / "SlowAutomatics Alias")
+        for name in ("ArtifactDock", "SlowAutomatics Alias", "Alias"):         # so hieß Alias nacheinander, seine Daten liegen noch unter dem ersten Namen
+            weg(KONFIG / name)
         weg(EINTRAEGE / ALIAS_EINTRAG)
         schluessel_loeschen(application="SlowAutomatics Alias")
     elif nr == "firefox":           # als Snap, als Paket und in den Ordnern, die neuere Fassungen benutzen
@@ -765,6 +784,11 @@ if __name__ == "__main__":
     if a == ["--wurzel"]:
         print(*dict.fromkeys(b for i in gewaehlt() if not hindernis(i) for b in bausteine(i)))
         sys.exit(0)
+    if a == ["--wurzel-neu"]:
+        print(*dict.fromkeys(b for i in gewaehlt() if not hindernis(i) for b in fehlend(i)))
+        sys.exit(0)
+    if len(a) == 2 and a[0] == "--da" and a[1] in MERKMAL:
+        sys.exit(a[1] in fehlend(a[1]))
     if a == ["--wurzel-weg"]:
         loeschen = zu_loeschen()
         unterbau = web(loeschen) and chrome_nur_unterbau()

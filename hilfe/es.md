@@ -184,7 +184,9 @@ Si el disco externo no está conectado, no pasa nada. Cuando lo conectas, Wichte
 - **Desplegar una fila:** Ahí decides si un programa se inicia con el sistema.
 - **Más información:** Debajo de cada programa está la página oficial de su proveedor. Ahí puedes leer qué hace, cuánto cuesta y qué reglas valen.
 
-Los programas están ordenados por temas. Cuando se instala o se borra algo, Ubuntu pide tu contraseña. Lo que ya estaba antes de Wichtel aparece marcado desde el principio.
+Los programas están ordenados por temas. Cuando se instala o se borra algo, Ubuntu pide tu contraseña. Lo que ya estaba antes de Wichtel aparece marcado desde el principio. Lo que instales después sin él también.
+
+Cuando actualizas Wichtel, tus programas se quedan como están. Solo se descarga lo que falta o lo que tiene una versión más nueva.
 
 ### Navegadores
 

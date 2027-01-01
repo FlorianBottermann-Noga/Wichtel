@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
 # Root-Teil der Einrichtung für Ubuntu 24.04 und neuer. Wird von einrichten.sh per sudo aufgerufen.
 # Aufruf: sudo bash root-einrichtung.sh <benutzer> <projektordner> <desktop> [SCHLÜSSEL=Wert …]
-#   BAUSTEINE="claude chrome …"  was installiert wird        WEG="claude …"  was entfernt wird (in der Auswahl bestätigt)
+#   BAUSTEINE="claude chrome …"  was ausgewählt ist          NEU="chrome …"  was davon noch fehlt, nur das wird geladen
+#   WEG="claude …"               was entfernt wird (in der Auswahl bestätigt)
 #   ENERGIE=…  UPDATES=ja|nein  NEUSTART=nachts|nein  VIRENSCAN=…  SPERRE=ja|nein  DRUCKER=ja|nein  SCHLANK=ja|nein
 #                                                            nur direkt nach der Auswahl, sonst gilt /etc/systempflege.conf
 # Prüft jeden Teil vorher und ergänzt nur, was fehlt. Ein erneuter Lauf schadet nicht.
 set -u
 BENUTZER="${1:?Benutzer fehlt}"; HIER="${2:?Ordner fehlt}"; DESKTOP="${3:-}"
-BAUSTEINE="pdf virenschutz"; WEG=""; ENERGIE=""; UPDATES_NEU=""; NEUSTART=""; VIRENSCAN_NEU=""; SPERRE_NEU=""; DRUCKER_NEU=""; SCHLANK_NEU=""
+BAUSTEINE="pdf virenschutz"; NEU=$BAUSTEINE; WEG=""; ENERGIE=""; UPDATES_NEU=""; NEUSTART=""; VIRENSCAN_NEU=""; SPERRE_NEU=""; DRUCKER_NEU=""; SCHLANK_NEU=""
 for a in "${@:4}"; do case "$a" in
-  BAUSTEINE=*) BAUSTEINE="${a#*=}" ;; WEG=*) WEG="${a#*=}" ;; ENERGIE=*) ENERGIE="${a#*=}" ;;
+  BAUSTEINE=*) BAUSTEINE="${a#*=}" ;; NEU=*) NEU="${a#*=}" ;; WEG=*) WEG="${a#*=}" ;; ENERGIE=*) ENERGIE="${a#*=}" ;;
   UPDATES=*) UPDATES_NEU="${a#*=}" ;; NEUSTART=*) NEUSTART="${a#*=}" ;;
   SPERRE=ja|SPERRE=nein) SPERRE_NEU="${a#*=}" ;; DRUCKER=ja|DRUCKER=nein) DRUCKER_NEU="${a#*=}" ;; SCHLANK=ja|SCHLANK=nein) SCHLANK_NEU="${a#*=}" ;;
   VIRENSCAN=taeglich|VIRENSCAN=woechentlich|VIRENSCAN=monatlich|VIRENSCAN=nie) VIRENSCAN_NEU="${a#*=}" ;; esac; done
@@ -336,7 +337,13 @@ beschreibung() { # beschreibung <baustein> → Name|Größe in MB aus programme.
 p = {p["id"]: p for p in json.load(open(sys.argv[1]))["programme"]}.get(sys.argv[2], {})
 print(p.get("name", ""), "" if len(p.get("dazu", [])) > 1 else p.get("laedt", ""), sep="|")' "$HIER/dateien/programme.json" "$1"
 }
-for b in $BAUSTEINE; do
+# Was schon da ist, wird nur geprüft und steht gemeinsam in einem Schritt. Ein eigener Schritt mit „lädt rund …“ sähe so aus, als käme alles noch einmal
+vorhanden=(); for b in $BAUSTEINE; do case " $NEU " in *" $b "*) ;; *) vorhanden+=("$b") ;; esac; done
+if [ ${#vorhanden[@]} -gt 0 ]; then
+  schritt "Programme, die schon da sind"
+  "$VERWALTEN" installieren "${vorhanden[@]}"
+fi
+for b in $NEU; do
   IFS='|' read -r name laedt < <(beschreibung "$b"); [ -n "$name" ] || continue
   name=$(t "$name"); [ -z "$laedt" ] || name=$(t "%s, lädt rund %s" "$name" "$([ "$laedt" -lt 1000 ] && echo "$laedt $(t "MB")" || echo "$((laedt / 1000)) $(t "GB")")")
   schritt "$name"

@@ -197,7 +197,7 @@ def vertraut(p, text):
         return str(p).startswith("/etc/")
     if p.name.startswith("wichtel-") or p.name == "claude-desktop.desktop":
         return bool(re.search(r'^Exec="?(/usr/bin/google-chrome-stable|/usr/local/bin/systempflege-programme|/usr/lib/claude-desktop/claude-desktop|/usr/bin/chatgpt'
-                              r'|/opt/SlowAutomatics Alias/slowautomatics-alias)"?( |$)', text, re.M))
+                              r'|/usr/bin/slowautomatics-alias|/opt/SlowAutomatics Alias/slowautomatics-alias)"?( |$)', text, re.M))
     if "nextcloud" in p.name.lower():           # trägt sich selbst ein
         return re.findall(r"^Exec\s*=\s*(.*)$", text, re.M) == ['"/usr/bin/nextcloud" --background']
     if p == Path("/etc/xdg/autostart/de.systempflege.Symbol.desktop"):

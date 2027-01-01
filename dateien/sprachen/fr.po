@@ -313,6 +313,10 @@ msgid "Abgewählte Programme entfernen"
 msgstr "Suppression des programmes décochés"
 
 #: lib/root-einrichtung.sh
+msgid "Programme, die schon da sind"
+msgstr "Programmes déjà présents"
+
+#: lib/root-einrichtung.sh
 #, c-format
 msgid "%s, lädt rund %s"
 msgstr "%s, télécharge environ %s"
@@ -1967,10 +1971,6 @@ msgid "Privat kostenlos, längere Sicherheitsupdates, mit Ubuntu-Konto"
 msgstr "Gratuit en privé, sécurité plus longtemps, avec un compte Ubuntu"
 
 #: systempflege-app
-msgid "Wichtel richtet alles ein"
-msgstr "Wichtel installe tout"
-
-#: systempflege-app
 msgid "Gleich geht es los."
 msgstr "Ça commence tout de suite."
 
@@ -2327,8 +2327,16 @@ msgid "Die Vorauswahl passt für die meisten. Später änderst du alles im Fenst
 msgstr "La présélection convient à la plupart. Tu pourras tout changer plus tard dans la fenêtre."
 
 #: systempflege-app
-msgid "Das dauert ein paar Minuten. Du kannst solange weiterarbeiten,\nnur das Terminal bitte offen lassen."
-msgstr "Cela prend quelques minutes. Tu peux continuer à travailler,\nlaisse seulement le terminal ouvert."
+msgid "Wichtel wird aktualisiert"
+msgstr "Wichtel se met à jour"
+
+#: systempflege-app
+msgid "Wichtel richtet alles ein"
+msgstr "Wichtel installe tout"
+
+#: systempflege-app
+msgid "Deine Programme bleiben, wie sie sind. Geladen wird nur, was es neuer gibt. Das dauert ein paar Minuten. Du kannst solange weiterarbeiten, nur das Terminal bitte offen lassen."
+msgstr "Tes programmes restent comme ils sont. Seul ce qui existe en version plus récente est téléchargé. Cela prend quelques minutes. Tu peux continuer à travailler, laisse juste le terminal ouvert."
 
 #: systempflege-app
 msgid "Beim ersten Mal dauert es länger, weil Ubuntu auch seine eigenen Updates lädt und installiert. Du kannst weiterarbeiten und dieses Fenster im Hintergrund lassen. Lass nur das Terminal offen und den Rechner an. Ich melde mich, wenn alles fertig ist."
@@ -2717,10 +2725,6 @@ msgid "{} geladen"
 msgstr "{} téléchargés"
 
 #: systempflege-app
-msgid "Liest, was es Neues gibt"
-msgstr "Recherche des nouveautés"
-
-#: systempflege-app
 msgid "Auf eigenes Risiko"
 msgstr "À tes propres risques"
 
@@ -2808,9 +2812,8 @@ msgid "Ich sammle keine Daten über dich."
 msgstr "Je ne collecte aucune donnée sur toi."
 
 #: systempflege-app
-#, python-brace-format
-msgid "Lädt {} ({} von {})"
-msgstr "Téléchargement de {} ({} sur {})"
+msgid "Liest, was es Neues gibt"
+msgstr "Recherche des nouveautés"
 
 #: systempflege-app systempflege-programme
 #, python-brace-format
@@ -2831,6 +2834,11 @@ msgstr "jusqu’ici {}"
 #, python-brace-format
 msgid "„{}“ ist lang. Ich lese den Anfang und das Ende."
 msgstr "« {} » est long. Je lis le début et la fin."
+
+#: systempflege-app
+#, python-brace-format
+msgid "Lädt {} ({} von {})"
+msgstr "Téléchargement de {} ({} sur {})"
 
 #: systempflege-app
 #, python-brace-format
@@ -4336,6 +4344,11 @@ msgid "Alias ist gerade nicht abrufbar."
 msgstr "Alias n’est pas téléchargeable pour le moment."
 
 #: systempflege-verwalten
+#, c-format
+msgid "Alias %s wird geladen, bisher ist %s da."
+msgstr "Téléchargement d’Alias %s, tu as %s pour l’instant."
+
+#: systempflege-verwalten
 msgid "Die Prüfsumme von Alias stimmt nicht oder der Download brach ab. Es wurde nichts installiert."
 msgstr "La somme de contrôle d’Alias est incorrecte ou le téléchargement a été interrompu. Rien n’a été installé."
 
@@ -4366,6 +4379,11 @@ msgstr "La signature de %s est incorrecte. Rien n’a été installé."
 #, c-format
 msgid "%s ist gerade nicht abrufbar."
 msgstr "%s n’est pas téléchargeable pour le moment."
+
+#: systempflege-verwalten
+#, c-format
+msgid "%s %s wird geladen, bisher ist %s da."
+msgstr "Téléchargement de %s %s, tu as %s pour l’instant."
 
 #: systempflege-verwalten
 #, c-format

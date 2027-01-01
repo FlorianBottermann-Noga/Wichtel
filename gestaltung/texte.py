@@ -5,7 +5,7 @@
   python3 gestaltung/texte.py --pruefen   nur prüfen: Ist alles übersetzt, stimmen Platzhalter und Schreibweise? (für pruefen.sh)
 
 Im Code stehen alle Texte auf Deutsch. Gesammelt werden sie aus Python (_, N_, mehrzahl, in_ordner, gut, hinweis, schlecht), Bash
-(t, ok, warn, sag, schritt, ende, log und die Beschreibungen abgeschalteter Dienste) und programme.json.
+(t, ok, warn, sag, tut, schritt, ende, log und die Beschreibungen abgeschalteter Dienste) und programme.json.
 """
 import ast
 import json
@@ -20,7 +20,7 @@ from sprache import ORDNER, SPRACHEN      # noqa: E402
 
 KOPF = {"en": "Englisch", "es": "Spanisch", "fr": "Französisch"}
 RUFE = {"_": (0,), "N_": (0,), "gut": (0,), "hinweis": (0,), "schlecht": (0,), "mehrzahl": (1, 2), "in_ordner": (1,)}
-BASH = re.compile(r'(?<![\w$.-])(?:(?:t|ok|warn|sag|schritt|ende|log|zeile) +|(?:dienst_aus|paket_weg|berichte_aus|aus) +[\w@.-]+ +|konf \w+ +\S+ +)"((?:[^"\\]|\\.)*)"')
+BASH = re.compile(r'(?<![\w$.-])(?:(?:t|ok|warn|sag|tut|schritt|ende|log|zeile) +|(?:dienst_aus|paket_weg|berichte_aus|aus) +[\w@.-]+ +|konf \w+ +\S+ +)"((?:[^"\\]|\\.)*)"')
 FELDER = ("titel", "hinweis", "name", "text", "loescht", "auch_text", "start_titel", "start_text")
 
 

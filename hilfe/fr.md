@@ -184,7 +184,9 @@ Si le disque externe n’est pas connecté, il ne se passe rien. Quand tu le bra
 - **Déplier une ligne :** Là, tu fixes si un programme démarre avec le système.
 - **Plus d’informations :** Sous chaque programme se trouve la page officielle de son fournisseur. Tu peux y lire ce qu’il fait, ce qu’il coûte et quelles règles s’appliquent.
 
-Les programmes sont classés par thème. Quand quelque chose est installé ou supprimé, Ubuntu demande ton mot de passe. Ce qui était là avant Wichtel est coché dès le début.
+Les programmes sont classés par thème. Quand quelque chose est installé ou supprimé, Ubuntu demande ton mot de passe. Ce qui était là avant Wichtel est coché dès le début. Ce que tu installes plus tard sans lui l’est aussi.
+
+Quand tu mets Wichtel à jour, tes programmes restent comme ils sont. Seul ce qui manque ou ce qui existe en version plus récente est téléchargé.
 
 ### Navigateurs
 
