@@ -1,0 +1,29 @@
+[Desktop Entry]
+Type=Application
+Name=OpenOffice
+GenericName=Office
+Comment=Apache OpenOffice
+Comment[de]=Texte, Tabellen und Präsentationen
+Comment[en]=Documents, spreadsheets and presentations
+Comment[es]=Textos, hojas de cálculo y presentaciones
+Comment[fr]=Textes, feuilles de calcul et présentations
+Exec=/opt/openoffice4/program/soffice %U
+Icon=openoffice
+Terminal=false
+Categories=Office;
+StartupWMClass=OpenOffice
+StartupNotify=true
+MimeType=application/vnd.oasis.opendocument.text;application/vnd.oasis.opendocument.spreadsheet;application/vnd.oasis.opendocument.presentation;application/vnd.oasis.opendocument.graphics;application/vnd.oasis.opendocument.formula;application/msword;application/vnd.ms-excel;application/vnd.ms-powerpoint;application/rtf;text/csv;
+Actions=writer;calc;impress;
+
+[Desktop Action writer]
+Name=Writer
+Exec=/opt/openoffice4/program/soffice -writer
+
+[Desktop Action calc]
+Name=Calc
+Exec=/opt/openoffice4/program/soffice -calc
+
+[Desktop Action impress]
+Name=Impress
+Exec=/opt/openoffice4/program/soffice -impress

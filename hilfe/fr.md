@@ -22,10 +22,12 @@ Wichtel est gratuit et open source. Il a été développé par Florian Botterman
 
 Wichtel est une petite icône dans la barre. Clique dessus, puis sur « Ouvrir Wichtel ». Tu le trouves aussi dans le menu des applications. Dans les contes allemands, un Wichtel est un petit lutin qui aide à la maison.
 
-- **Général :** Ici, tu vois si tout va bien et tu choisis le mode d’énergie.
+- **Général :** Ici, tu vois si tout va bien. En dessous se trouvent les réglages : mode d’énergie, mises à jour et ce que l’ordinateur doit faire d’autre.
 - **Programmes :** Cocher installe un programme, décocher le supprime.
 - **Protection :** Montre si l’ordinateur est bien protégé et ce qui manque encore.
 - **Sauvegarde :** Fixe quels dossiers sont copiés, et où.
+
+À gauche de chaque page, tu vois ce qu’elle contient. Un clic mène à la section voulue. Dans une fenêtre étroite, cette liste se trouve en haut.
 
 La croix ferme seulement la fenêtre. Les mises à jour, la protection et les sauvegardes continuent, même sans fenêtre et sans icône. L’icône disparaît avec un clic droit, puis « Quitter ». Elle revient à la prochaine ouverture de session.
 
@@ -66,14 +68,18 @@ Wichtel comprend tout de suite les phrases courantes. Pour les phrases compliqu�
 ## Mises à jour
 <!-- neu-laden -->
 
-Toutes les six heures, Wichtel regarde s’il y a du nouveau et l’installe : pour Ubuntu, pour les snaps et Flatpaks, pour Claude, ChatGPT et Chrome. Sur batterie, il attend qu’elle soit chargée à 40 % au moins.
+Toutes les six heures, Wichtel regarde s’il y a du nouveau et l’installe : pour Ubuntu, pour les snaps et Flatpaks et pour les programmes que tu as installés avec lui. Sur batterie, il attend qu’elle soit chargée à 40 % au moins.
 
-- **Redémarrage :** Certaines mises à jour n’ont d’effet qu’après un redémarrage. Il a lieu la nuit à 4 h 30, et seulement si c’est nécessaire. Si quelqu’un utilise l’ordinateur ou si une sauvegarde est en cours, il attend la nuit suivante. Enregistre quand même toujours ton travail avant de partir. Cela se désactive sous « Général ».
+Les réglages se trouvent sous « Général », dans la section « Mises à jour ». Tu y vois aussi quand a eu lieu la dernière mise à jour. « Mettre à jour » en lance une tout de suite.
+
+- **Redémarrage :** Certaines mises à jour n’ont d’effet qu’après un redémarrage. Il a lieu la nuit à 4 h 30, et seulement si c’est nécessaire. Si quelqu’un utilise l’ordinateur ou si une sauvegarde est en cours, il attend la nuit suivante. Enregistre quand même toujours ton travail avant de partir. Cela se désactive sous « Général », dans « Mises à jour ».
 - **Nouvelle version d’Ubuntu :** C’est toujours toi qui lances le changement de version, par exemple de 24.04 à 26.04. Wichtel te prévient seulement. Relance ensuite la commande d’installation et tout s’accorde à nouveau.
 - **Micrologiciel :** Là aussi, tu reçois seulement un message.
-- **Wichtel lui-même :** Une fois par semaine, il regarde sur GitHub. S’il y a une nouvelle version, elle apparaît sous « Général » avec le bouton « Mettre à jour ».
+- **Wichtel lui-même :** Une fois par semaine, il regarde sur GitHub. S’il y a une nouvelle version, elle apparaît sous « Général » avec le bouton « Mettre à jour ». « Vérifier » le fait tout de suite.
 
-Si tu désactives « Mettre à jour en continu », Ubuntu continue d’installer ses mises à jour de sécurité.
+- **Alias :** Il te dit lui-même quand il y a une nouvelle version. Tu en sauras plus sous « Programmes ».
+
+Si tu désactives « Mettre à jour en continu », Ubuntu continue d’installer ses mises à jour de sécurité. Tu récupères alors tout le reste avec « Mettre à jour », quand tu veux.
 
 ### Ubuntu Pro
 
@@ -173,7 +179,7 @@ Si le disque externe n’est pas connecté, il ne se passe rien. Quand tu le bra
 - **Déplier une ligne :** Là, tu fixes si un programme démarre avec le système.
 - **Plus d’informations :** Sous chaque programme se trouve la page officielle de son fournisseur. Tu peux y lire ce qu’il fait, ce qu’il coûte et quelles règles s’appliquent.
 
-Quand quelque chose est installé ou supprimé, Ubuntu demande ton mot de passe.
+Les programmes sont classés par thème. Quand quelque chose est installé ou supprimé, Ubuntu demande ton mot de passe. Ce qui était là avant Wichtel est coché dès le début.
 
 ### Navigateurs
 
@@ -203,6 +209,37 @@ Alias est un navigateur pour ChatGPT, Claude, Gemini et d’autres services d’
 - **Mises à jour :** Ici, elles n’arrivent pas toutes seules, car le paquet n’a pas de signature numérique. Alias te dit quand il y a une nouvelle version. Quitte-le alors et relance la commande d’installation de Wichtel.
 - **Suppression :** Les documents que tu gardes dans Alias sont supprimés aussi.
 - **Processeur :** Alias n’existe que pour les ordinateurs avec Intel ou AMD.
+
+### LibreOffice et OpenOffice
+
+Les deux écrivent des textes, calculent dans des tableaux et montrent des présentations. Ils s’entendent bien côte à côte.
+
+- **LibreOffice :** Vient d’Ubuntu et y est souvent déjà présent. Pour la plupart, c’est le bon choix.
+- **OpenOffice :** Vient directement d’Apache, avec une signature vérifiée. Il paraît plus ancien et reçoit moins souvent des mises à jour, même en cas de faille de sécurité. Ne le prends que si tu as besoin de ce programme précis.
+
+### Publisher
+
+Publisher est un atelier d’écriture qui peut faire de tes textes un site web. Il vient du même développeur que Wichtel et arrive de GitHub avec une signature vérifiée. Quand tu le supprimes, tes textes et tes sites web restent sur l’ordinateur. Ils ne partent que si tu coches la case prévue pour cela.
+
+### Thunderbird et Signal
+
+- **Thunderbird :** Le programme de messagerie de Mozilla. Sa suppression efface aussi les e-mails qui n’existent que sur cet ordinateur.
+- **Signal :** Tu le relies une fois à Signal sur ton téléphone. Tes messages y restent, même si tu supprimes le programme ici.
+
+### Nextcloud et LocalSend
+
+- **Nextcloud :** Pour tous ceux qui ont leur propre Nextcloud ou peuvent en utiliser un. À la première ouverture, tu te connectes et tu choisis les dossiers.
+- **LocalSend :** Installe-le aussi sur ton téléphone. Si les deux appareils sont sur le même Wi-Fi, ils se trouvent tout seuls. Pour cela, Wichtel ouvre une porte dans le pare-feu (port 53317), mais seulement pour les appareils de ton propre réseau. La porte se referme avec le départ du programme.
+
+### GIMP, Inkscape, VLC et Visual Studio Code
+
+Ils arrivent en snap directement de l’éditeur et se mettent à jour tout seuls. Enregistre tes fichiers dans tes propres dossiers. Si Wichtel en trouve encore dans le dossier du programme au moment de le supprimer, il les range dans « Documents ».
+
+Visual Studio Code envoie des données d’utilisation à Microsoft. Cela se désactive dans ses réglages.
+
+### KeePassXC
+
+Garde tes mots de passe, chiffrés, dans un seul fichier. Retiens bien le mot de passe principal, car sans lui, personne ne peut plus ouvrir le fichier. Enregistre-le dans un dossier qui est sauvegardé.
 
 ## IA locale
 <!-- prozessor -->
@@ -333,13 +370,13 @@ Presque tout se règle dans la fenêtre. Le reste est dans le fichier `/etc/syst
 Si tu supprimes Wichtel, il annule tout cela. Seul le pare-feu reste actif.
 
 - **Mises à jour :** Wichtel reprend l’horaire d’Ubuntu pour que rien ne se fasse deux fois. C’est le programme d’Ubuntu `unattended-upgrades` qui installe.
-- **Pare-feu :** Bloqué de l’extérieur. Ce qui était déjà utilisé à l’installation reste ouvert.
+- **Pare-feu :** Bloqué de l’extérieur. Ce qui était déjà utilisé à l’installation reste ouvert. Avec LocalSend, une porte s’ajoute, seulement pour ton propre réseau.
 - **Noyau et réseau :** renforcement modéré, protocoles réseau rares bloqués.
 - **SSH, s’il existe :** pas de connexion en tant que root, quatre essais au maximum.
 - **Journaux :** 300 Mo au maximum.
 - **Rapports à Ubuntu :** les rapports de plantage, les statistiques d’utilisation et la publicité dans le terminal sont désactivés.
 - **Mémoire :** Sans fichier d’échange, Wichtel prépare une mémoire compressée.
-- **Permis sans mot de passe :** seulement changer le mode d’énergie, activer et désactiver l’IA locale et lancer une analyse. Tout le reste demande ton mot de passe.
+- **Permis sans mot de passe :** seulement changer le mode d’énergie, activer et désactiver l’IA locale et lancer des mises à jour ou une analyse. Tout le reste demande ton mot de passe.
 
 ### Désactiver l’inutile
 
@@ -352,14 +389,14 @@ Wichtel ne collecte rien sur toi. Il n’y a ni compte, ni statistiques, ni serv
 
 Il ne se connecte à l’extérieur que pour ceci :
 
-- **Mises à jour** d’Ubuntu, Snap, Flatpak, Anthropic, OpenAI et Google
+- **Mises à jour** d’Ubuntu, Snap et Flatpak et des fournisseurs des programmes que tu as installés
 - **Base de données des virus** de ClamAV
-- **GitHub**, une fois par semaine, pour voir s’il y a une nouvelle version, et pour Alias si tu l’installes
+- **GitHub**, une fois par semaine, pour voir s’il y a une nouvelle version, et pour Alias et Publisher si tu les installes
 - **Google Drive**, si tu y sauvegardes
 - **Wikipédia et les pages dont tu écris l’adresse**, si tu autorises l’IA locale à chercher
 - **Icônes des applications web**, une fois à l’installation, de Google et des fournisseurs
 
-Pour Claude, ChatGPT, Gemini, Muse, Drive et WhatsApp, les règles des fournisseurs s’appliquent.
+Pour les programmes eux-mêmes, les règles de leurs fournisseurs s’appliquent.
 
 ## Supprimer Wichtel
 <!-- papierkorb -->
@@ -374,4 +411,4 @@ systempflege-entfernen
 - **Continue :** la sauvegarde dans Google Drive, si elle est activée. Elle se désactive dans Déjà Dup
 - **Part aussi :** l’antivirus, l’IA locale et le programme pour les fichiers Word
 - **Reste également :** quelques petits éléments d’Ubuntu comme Déjà Dup et git. Ils ne font rien d’eux-mêmes
-- **À toi de choisir :** Claude, ChatGPT, Alias et les applications web. Dans le terminal, ils partent avec `--mit-programmen`
+- **À toi de choisir :** tous les autres programmes que Wichtel a installés. Dans le terminal, ils partent avec `--mit-programmen`. Ce qui était déjà là avant reste

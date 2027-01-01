@@ -22,10 +22,12 @@ Wichtel ist kostenlos und Open Source. Entwickelt hat ihn Florian Bottermann-Nog
 
 Wichtel sitzt als kleines Symbol in der Leiste. Klick darauf und dann auf „Wichtel öffnen“. Du findest ihn auch im Startmenü.
 
-- **Allgemein:** Hier siehst du, ob alles in Ordnung ist, und stellst den Energiemodus ein.
+- **Allgemein:** Hier siehst du, ob alles in Ordnung ist. Darunter stehen die Einstellungen: Energiemodus, Updates und was der Rechner sonst tun soll.
 - **Programme:** Haken setzen installiert ein Programm, Haken entfernen löscht es.
 - **Schutz:** Zeigt, wie gut der Rechner geschützt ist und was noch fehlt.
 - **Sicherung:** Legt fest, welche Ordner wohin kopiert werden.
+
+Links auf jeder Seite steht, was es dort gibt. Ein Klick springt zum passenden Abschnitt. In einem schmalen Fenster findest du diese Liste oben.
 
 Das X schließt nur das Fenster. Updates, Schutz und Sicherungen laufen weiter, auch ohne Fenster und ohne Symbol. Das Symbol verschwindet mit einem Rechtsklick darauf und „Beenden“. Beim nächsten Anmelden ist es wieder da.
 
@@ -66,14 +68,18 @@ Er löscht nichts, installiert nichts, verschickt nichts, bezahlt nichts und sch
 ## Updates
 <!-- neu-laden -->
 
-Alle sechs Stunden sieht Wichtel nach und spielt ein, was es Neues gibt: für Ubuntu, für Snaps und Flatpaks, für Claude, ChatGPT und Chrome. Auf Akku wartet er, bis mindestens 40 % da sind.
+Alle sechs Stunden sieht Wichtel nach und spielt ein, was es Neues gibt: für Ubuntu, für Snaps und Flatpaks und für die Programme, die du mit ihm installiert hast. Auf Akku wartet er, bis mindestens 40 % da sind.
 
-- **Neustart:** Manche Updates wirken erst nach einem Neustart. Er kommt nachts um 4:30 Uhr, und nur wenn er nötig ist. Sitzt gerade jemand davor oder läuft eine Sicherung, wartet er bis zur nächsten Nacht. Speichere deine Arbeit trotzdem immer, bevor du gehst. Abschalten kannst du ihn unter „Allgemein“.
+Die Einstellungen dazu stehen unter „Allgemein“ im Abschnitt „Updates“. Dort siehst du auch, wann das letzte Update war. Mit „Aktualisieren“ startest du sofort eins.
+
+- **Neustart:** Manche Updates wirken erst nach einem Neustart. Er kommt nachts um 4:30 Uhr, und nur wenn er nötig ist. Sitzt gerade jemand davor oder läuft eine Sicherung, wartet er bis zur nächsten Nacht. Speichere deine Arbeit trotzdem immer, bevor du gehst. Abschalten kannst du ihn unter „Allgemein“ bei „Updates“.
 - **Neue Ubuntu-Version:** Den Umstieg, zum Beispiel von 24.04 auf 26.04, startest du immer selbst. Wichtel gibt nur Bescheid. Führe danach den Befehl zum Installieren noch einmal aus, dann passt wieder alles zusammen.
 - **Firmware:** Auch hier bekommst du nur eine Meldung.
-- **Wichtel selbst:** Einmal pro Woche sieht er auf GitHub nach. Gibt es eine neue Fassung, steht sie unter „Allgemein“ mit dem Knopf „Aktualisieren“.
+- **Wichtel selbst:** Einmal pro Woche sieht er auf GitHub nach. Gibt es eine neue Fassung, steht sie unter „Allgemein“ mit dem Knopf „Aktualisieren“. Mit „Nachsehen“ geht das auch sofort.
 
-Schaltest du „Dauerhaft aktualisieren“ ab, spielt Ubuntu weiterhin seine Sicherheitsupdates ein.
+- **Alias:** Sagt dir selbst, wenn es eine neue Version gibt. Mehr dazu steht unter „Programme“.
+
+Schaltest du „Dauerhaft aktualisieren“ ab, spielt Ubuntu weiterhin seine Sicherheitsupdates ein. Alles andere holst du dann mit „Aktualisieren“, wann du möchtest.
 
 ### Ubuntu Pro
 
@@ -173,7 +179,7 @@ Ist die externe Festplatte nicht angeschlossen, passiert nichts. Steckst du sie 
 - **Zeile aufklappen:** Dort legst du fest, ob ein Programm mit dem System startet.
 - **Weitere Hinweise:** Unter jedem Programm steht die offizielle Seite des Anbieters. Dort liest du nach, was es kann, was es kostet und welche Regeln gelten.
 
-Wo etwas installiert oder gelöscht wird, fragt Ubuntu nach deinem Passwort.
+Die Programme sind nach Themen sortiert. Wo etwas installiert oder gelöscht wird, fragt Ubuntu nach deinem Passwort. Was schon vor Wichtel da war, hat seinen Haken von Anfang an.
 
 ### Browser
 
@@ -203,6 +209,37 @@ Alias ist ein Browser für ChatGPT, Claude, Gemini und andere KI-Dienste. Er ers
 - **Updates:** Sie kommen hier nicht von allein, denn das Paket trägt keine digitale Unterschrift. Alias sagt dir, wenn es eine neue Version gibt. Beende es dann und führe den Befehl zum Installieren von Wichtel noch einmal aus.
 - **Entfernen:** Damit verschwinden auch die Dokumente, die du in Alias aufbewahrst.
 - **Prozessor:** Alias gibt es nur für Rechner mit Intel oder AMD.
+
+### LibreOffice und OpenOffice
+
+Beide schreiben Texte, rechnen in Tabellen und zeigen Präsentationen. Sie vertragen sich nebeneinander.
+
+- **LibreOffice:** Kommt von Ubuntu und ist dort oft schon dabei. Für die meisten ist es die richtige Wahl.
+- **OpenOffice:** Kommt direkt von Apache, mit geprüfter Unterschrift. Es sieht älter aus und bekommt seltener Updates, auch bei Sicherheitslücken. Nimm es nur, wenn du genau dieses Programm brauchst.
+
+### Publisher
+
+Publisher ist eine Schreibwerkstatt, die aus deinen Texten auf Wunsch eine Website macht. Er stammt vom selben Entwickler wie Wichtel und kommt mit geprüfter Unterschrift von GitHub. Beim Entfernen bleiben deine Texte und Websites auf dem Rechner. Nur wenn du den Haken dafür setzt, gehen sie mit.
+
+### Thunderbird und Signal
+
+- **Thunderbird:** Das Mailprogramm von Mozilla. Beim Entfernen verschwinden auch Mails, die nur auf diesem Rechner liegen.
+- **Signal:** Du verbindest es einmal mit Signal auf deinem Handy. Dort bleiben deine Nachrichten auch, wenn du das Programm hier entfernst.
+
+### Nextcloud und LocalSend
+
+- **Nextcloud:** Für alle, die selbst eine Nextcloud haben oder eine benutzen dürfen. Beim ersten Öffnen meldest du dich an und wählst die Ordner.
+- **LocalSend:** Installiere es auch auf dem Handy. Sind beide Geräte im selben WLAN, finden sie sich von allein. Dafür öffnet Wichtel in der Firewall eine Tür (Port 53317), aber nur für Geräte in deinem eigenen Netzwerk. Mit dem Programm geht auch die Tür wieder zu.
+
+### GIMP, Inkscape, VLC und Visual Studio Code
+
+Sie kommen als Snap direkt vom Hersteller und aktualisieren sich von allein. Speichere deine Dateien in deinen eigenen Ordnern. Findet Wichtel beim Entfernen noch welche im Ordner des Programms, legt er sie unter „Dokumente“ ab.
+
+Visual Studio Code schickt Nutzungsdaten an Microsoft. Das schaltest du in seinen Einstellungen ab.
+
+### KeePassXC
+
+Bewahrt deine Passwörter verschlüsselt in einer einzigen Datei auf. Merke dir das Hauptpasswort gut, denn ohne es kommt niemand mehr an die Datei. Speichere sie in einem Ordner, der gesichert wird.
 
 ## Lokale KI
 <!-- prozessor -->
@@ -333,13 +370,13 @@ Fast alles stellst du im Fenster ein. Der Rest steht in der Datei `/etc/systempf
 Entfernst du Wichtel, nimmt er das alles wieder zurück. Nur die Firewall bleibt an.
 
 - **Updates:** Wichtel übernimmt Ubuntus Zeitplan, damit nichts doppelt läuft. Eingespielt wird mit Ubuntus eigenem Programm `unattended-upgrades`.
-- **Firewall:** Von außen gesperrt. Was beim Einrichten schon benutzt wurde, bleibt offen.
+- **Firewall:** Von außen gesperrt. Was beim Einrichten schon benutzt wurde, bleibt offen. Mit LocalSend kommt eine Tür dazu, nur für dein eigenes Netzwerk.
 - **Kernel und Netz:** maßvolle Härtung, seltene Netzprotokolle gesperrt.
 - **SSH, falls vorhanden:** keine Anmeldung als root, höchstens vier Versuche.
 - **Protokolle:** höchstens 300 MB.
 - **Berichte an Ubuntu:** Absturzberichte, Nutzungsstatistik und Werbung im Terminal sind aus.
 - **Arbeitsspeicher:** Ohne Auslagerungsdatei richtet Wichtel einen komprimierten Puffer ein.
-- **Ohne Passwort erlaubt:** nur den Energiemodus umschalten, die lokale KI an- und ausschalten und eine Prüfung starten. Alles andere braucht dein Passwort.
+- **Ohne Passwort erlaubt:** nur den Energiemodus umschalten, die lokale KI an- und ausschalten und Updates oder eine Prüfung starten. Alles andere braucht dein Passwort.
 
 ### Unnötiges abschalten
 
@@ -352,14 +389,14 @@ Wichtel sammelt nichts über dich. Es gibt kein Konto, keine Statistik und keine
 
 Verbindungen nach außen gibt es nur hierfür:
 
-- **Updates** von Ubuntu, Snap, Flatpak, Anthropic, OpenAI und Google
+- **Updates** von Ubuntu, Snap und Flatpak und von den Anbietern der Programme, die du installiert hast
 - **Virendatenbank** von ClamAV
-- **GitHub**, einmal pro Woche, um nach einer neuen Fassung zu sehen, und für Alias, wenn du es installierst
+- **GitHub**, einmal pro Woche, um nach einer neuen Fassung zu sehen, und für Alias und Publisher, wenn du sie installierst
 - **Google Drive**, wenn du dorthin sicherst
 - **Wikipedia und Seiten, deren Adresse du schreibst**, wenn du der lokalen KI das Nachschlagen erlaubst
 - **Symbole der Web-Apps**, einmal beim Einrichten, von Google und den Anbietern
 
-Für Claude, ChatGPT, Gemini, Muse, Drive und WhatsApp gelten die Regeln der Anbieter.
+Für die Programme selbst gelten die Regeln ihrer Anbieter.
 
 ## Wichtel entfernen
 <!-- papierkorb -->
@@ -374,4 +411,4 @@ systempflege-entfernen
 - **Läuft weiter:** die Sicherung nach Google Drive, falls eingeschaltet. Abschalten kannst du sie in Déjà Dup
 - **Geht mit:** Virenscanner, lokale KI und das Programm für Word-Dateien
 - **Bleibt ebenfalls:** ein paar kleine Bausteine aus Ubuntu wie Déjà Dup und git. Sie tun von allein nichts
-- **Deine Wahl:** Claude, ChatGPT, Alias und die Web-Apps. Im Terminal gehen sie mit `--mit-programmen`
+- **Deine Wahl:** alle anderen Programme, die Wichtel installiert hat. Im Terminal gehen sie mit `--mit-programmen`. Was schon vorher da war, bleibt

@@ -1,4 +1,4 @@
-<p align="center"><img src="bilder/de/wichtel.png" width="960" alt="Drei Fenster von Wichtel: die Begrüßung, die Übersicht und die Seite Schutz im dunklen Design"></p>
+<p align="center"><img src="bilder/de/wichtel.png" width="960" alt="Zwei Fenster von Wichtel: die Programme nach Themen, daneben die Übersicht in einem schmalen Fenster im dunklen Design"></p>
 
 <p align="center"><a href="README.md">English</a> · <b>Deutsch</b> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a></p>
 
@@ -6,7 +6,7 @@
 
 **Der gute Geist für deinen Ubuntu-Rechner.** Er spielt Updates ein, schützt, sichert und hilft, wenn du etwas brauchst. Du richtest ihn einmal ein und vergisst ihn dann.
 
-- **Aktuell:** Ubuntu, Snaps, Flatpaks, Claude, ChatGPT und Chrome auf dem neuesten Stand, ohne einen Klick
+- **Aktuell:** Ubuntu und deine Programme auf dem neuesten Stand, ohne einen Klick
 - **Geschützt:** Firewall, Virenprüfung, acht tägliche Prüfungen und ein Wächter, der meldet, wenn sich etwas heimlich einnistet
 - **Gesichert:** deine Ordner auf einer externen Festplatte oder verschlüsselt in Google Drive, mit älteren Fassungen
 - **Hilfsbereit:** Super + W drücken und in normalen Worten schreiben, was du möchtest
@@ -58,7 +58,14 @@ Mit einem zweiten Haken kommt OpenCode dazu, eine quelloffene Programmierhilfe m
 
 ## Was sonst noch drin ist
 
-- **Programme mit einem Haken** installieren und restlos löschen: Claude, ChatGPT, Google Gemini, Meta Muse, [Alias](https://github.com/FlorianBottermann-Noga/Alias/blob/main/README.de.md), Firefox, Google Chrome, GitHub, Google Drive, WhatsApp Web, OpenCode, Virenscanner. Bei jedem steht ein Link zur offiziellen Seite des Anbieters
+- **Programme mit einem Haken** installieren und restlos löschen, nach Themen sortiert und mit einem Link zur offiziellen Seite:
+  - KI: Claude, ChatGPT, Google Gemini, Meta Muse, [Alias](https://github.com/FlorianBottermann-Noga/Alias/blob/main/README.de.md), lokale KI, OpenCode
+  - Büro und Schreiben: LibreOffice, OpenOffice, [Publisher](https://github.com/FlorianBottermann-Noga/Publisher)
+  - Internet und Nachrichten: Firefox, Google Chrome, Thunderbird, Signal, WhatsApp Web
+  - Datenaustausch: Google Drive, Nextcloud, LocalSend
+  - Bild, Ton und Video: GIMP, Inkscape, VLC
+  - Programmieren: GitHub, Visual Studio Code
+  - Sicherheit: KeePassXC, Virenscanner
 - **Drei Energiemodi:** volle Leistung, ausgewogen, sparen
 - **Word-Dateien** mit einem Doppelklick als PDF öffnen
 - **Akku schonen:** lädt nur bis 80 %, wenn der Laptop es kann
@@ -69,7 +76,7 @@ Alles ist in der [Hilfe](hilfe/de.md) erklärt, kurz und in einfachen Worten.
 ## Kann ich ihm vertrauen?
 
 - **Offen:** Du kannst jede Zeile nachlesen. Es sind Skripte in Bash und Python, nichts ist vorgefertigt oder versteckt.
-- **Nur geprüfte Quellen:** Programme kommen aus Ubuntu oder direkt vom Hersteller, mit geprüftem Schlüssel. Nur Alias kommt stattdessen mit geprüfter Prüfsumme von GitHub und wird deshalb nie von allein aktualisiert.
+- **Nur geprüfte Quellen:** Programme kommen aus Ubuntu oder direkt vom Hersteller, mit geprüftem Schlüssel oder geprüfter Unterschrift. Nur Alias kommt stattdessen mit geprüfter Prüfsumme von GitHub und wird deshalb nie von allein aktualisiert.
 - **Wenig Rechte:** Alles Wichtige braucht dein Passwort. Das Fenster darf nur einen einzigen Verwaltungsbefehl starten, und der kennt nur feste Wörter.
 - **Keine Daten:** Wichtel hat keinen eigenen Server. Womit er sich verbindet, steht unter [Deine Daten](hilfe/de.md#deine-daten).
 - **Umkehrbar:** Beim Entfernen nimmt er seine Änderungen zurück.
@@ -78,7 +85,7 @@ Eine Sicherheitslücke gefunden? Bitte so melden: [SECURITY.md](SECURITY.md)
 
 ## Gut zu wissen
 
-- **Getestet** mit Ubuntu 24.04 und 26.04 mit der normalen GNOME-Oberfläche. Die lokale KI und OpenCode sind bisher nur mit 24.04 getestet, ChatGPT und Alias nur ohne Anmeldung. Kubuntu und andere Varianten sind vorgesehen, aber noch nicht geprüft.
+- **Getestet** mit Ubuntu 24.04 und 26.04 mit der normalen GNOME-Oberfläche. Die lokale KI und OpenCode sind bisher nur mit 24.04 getestet, ChatGPT, Alias und Signal nur ohne Anmeldung, die neuen Programme aus Version 1.7 nur mit 24.04. Kubuntu und andere Varianten sind vorgesehen, aber noch nicht geprüft.
 - **Sprachen:** Befehle und Einstellungsdateien behalten ihre deutschen Namen. Die englischen, spanischen und französischen Texte hat noch niemand geprüft, der die Sprache von klein auf spricht. Korrekturen sind sehr willkommen, siehe [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Eigene Sicherung:** Kein Programm ersetzt eine Kopie deiner wichtigsten Dateien an einem zweiten Ort.
 

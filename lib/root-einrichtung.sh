@@ -56,10 +56,10 @@ if ufw status 2>/dev/null | grep -q 'Status: active' || systemctl is-active -q f
   ok "Firewall läuft bereits."
 else
   FW=neu
-  # Lauschende, nach außen offene Ports merken, damit nichts kaputtgeht
+  # Lauschende, nach außen offene Ports merken, damit nichts kaputtgeht. 68 und 546 braucht nur die eigene Anfrage nach einer Adresse, die Antwort kommt auch so an
   mapfile -t OFFENE_PORTS < <(ss -tulnH 2>/dev/null | awk '{
       split($5,a,":"); port=a[length(a)]; addr=substr($5,1,length($5)-length(port)-1);
-      if (addr !~ /^(127\.|\[::1\]|::1|\[::ffff:127)/ && port ~ /^[0-9]+$/ && ($1=="tcp" || port+0 < 1024 || port==51820)) print port "/" $1 }' | sort -u)
+      if (addr !~ /^(127\.|\[::1\]|::1|\[::ffff:127)/ && port ~ /^[0-9]+$/ && port != 68 && port != 546 && ($1=="tcp" || port+0 < 1024 || port==51820)) print port "/" $1 }' | sort -u)
 fi
 
 # Datensicherung: Déjà Dup (Google Drive) und rsync (eigener Ordner), Fenster mit GTK – alles aus Ubuntus Quellen
@@ -110,7 +110,7 @@ konf VIRENSCAN woechentlich "taeglich (nachts neue Dateien, einmal pro Woche all
 konf NETZWERKDRUCKER ja "ja = Drucker und andere Geräte im Netzwerk finden (Avahi); nein = nicht danach suchen"
 konf SCHLANK ja "ja = nicht nötige Hintergrunddienste abschalten; nein = alles so lassen, wie Ubuntu es ausliefert"
 konf BLUETOOTH ja "nein = Bluetooth-Dienst abschalten"
-konf ZUSATZ_QUELLEN '""' "Weitere fremde Paketquellen (Rechnername), deren Updates automatisch kommen, mehrere mit Leerzeichen; Claude, ChatGPT und Chrome sind immer dabei"
+konf ZUSATZ_QUELLEN '""' "Weitere fremde Paketquellen (Rechnername), deren Updates automatisch kommen, mehrere mit Leerzeichen; Claude, ChatGPT, Chrome und Signal sind immer dabei"
 for n in "VIRENSCAN=$VIRENSCAN_NEU" "BILDSCHIRM_SPERRE=$SPERRE_NEU" "NETZWERKDRUCKER=$DRUCKER_NEU" "SCHLANK=$SCHLANK_NEU"; do
   [ -z "${n#*=}" ] || sed -i "s/^${n%%=*}=.*/$n/" /etc/systempflege.conf
 done
@@ -135,7 +135,7 @@ mkdir -p /usr/local/share/systempflege; rm -rf /usr/local/share/systempflege/{sp
 install -m644 "$HIER"/dateien/{gemeinsam.sh,texte.sh,sprache.py} /usr/local/share/systempflege/
 cp -R "$HIER/dateien/sprachen" "$HIER/hilfe" /usr/local/share/systempflege/; chmod -R u=rwX,go=rX /usr/local/share/systempflege/{sprachen,hilfe}
 install -Dm755 "$HIER/installieren.sh" /usr/local/share/systempflege/installieren.sh
-install -m644 "$HIER/LICENSE" "$HIER/dateien/chatgpt.asc" /usr/local/share/systempflege/
+install -m644 "$HIER/LICENSE" "$HIER/dateien/chatgpt.asc" "$HIER/dateien/openoffice.desktop" /usr/local/share/systempflege/
 # Woher diese Fassung stammt, damit Wichtel auf neue hinweisen kann
 runuser -u "$BENUTZER" -- git -C "$HIER" config --get remote.origin.url 2>/dev/null | sed -nE 's#^https://github\.com/([^/]+/[^/]+)$#\1#p' | sed 's/\.git$//' > /usr/local/share/systempflege/quelle
 
@@ -155,9 +155,9 @@ install -m644 "$HIER"/dateien/symbole/*-symbolic.svg "$SYMBOLE/"
 for f in extension.js metadata.json; do
   install -Dm644 "$HIER/dateien/leiste-unten/$f" "/usr/share/gnome-shell/extensions/leiste-unten@systempflege/$f"
 done
-# Ohne Passwort darf ein Verwalter dieses Rechners nur genau diese Aufrufe: Energiemodus, Dienst der lokalen KI und das Anstoßen einer Prüfung
+# Ohne Passwort darf ein Verwalter dieses Rechners nur genau diese Aufrufe: Energiemodus, Dienst der lokalen KI und das Anstoßen von Updates und Prüfungen
 regel=$(mktemp)
-printf '%%sudo ALL=(root) NOPASSWD: /usr/local/sbin/systempflege-energie leistung, /usr/local/sbin/systempflege-energie ausgewogen, /usr/local/sbin/systempflege-energie sparen, /usr/local/sbin/systempflege-verwalten ki an, /usr/local/sbin/systempflege-verwalten ki aus, /usr/local/sbin/systempflege-verwalten ki immer, /usr/local/sbin/systempflege-verwalten ki bedarf, /usr/local/sbin/systempflege-verwalten virenscan jetzt, /usr/local/sbin/systempflege-verwalten sicherheit pruefen\n' > "$regel"
+printf '%%sudo ALL=(root) NOPASSWD: /usr/local/sbin/systempflege-energie leistung, /usr/local/sbin/systempflege-energie ausgewogen, /usr/local/sbin/systempflege-energie sparen, /usr/local/sbin/systempflege-verwalten ki an, /usr/local/sbin/systempflege-verwalten ki aus, /usr/local/sbin/systempflege-verwalten ki immer, /usr/local/sbin/systempflege-verwalten ki bedarf, /usr/local/sbin/systempflege-verwalten updates jetzt, /usr/local/sbin/systempflege-verwalten virenscan jetzt, /usr/local/sbin/systempflege-verwalten sicherheit pruefen\n' > "$regel"
 if visudo -cqf "$regel"; then install -m440 "$regel" /etc/sudoers.d/systempflege-energie; ok "Wichtel ist installiert: Fenster und Symbol in der Leiste."
 else warn "Regel zum Umschalten ohne Passwort fehlerhaft, nicht übernommen."; fi
 rm -f "$regel"
@@ -324,8 +324,15 @@ if [ -n "$WEG" ]; then
   schritt "Abgewählte Programme entfernen"
   "$VERWALTEN" entfernen $WEG
 fi
+beschreibung() { # beschreibung <baustein> → Name|Größe in MB aus programme.json. Was noch einen Baustein braucht, lädt selbst nur wenig
+  python3 -I -c 'import json, sys
+p = {p["id"]: p for p in json.load(open(sys.argv[1]))["programme"]}.get(sys.argv[2], {})
+print(p.get("name", ""), "" if len(p.get("dazu", [])) > 1 else p.get("laedt", ""), sep="|")' "$HIER/dateien/programme.json" "$1"
+}
 for b in $BAUSTEINE; do
-  case "$b" in claude) schritt "Claude" ;; chatgpt) schritt "ChatGPT, lädt rund 540 MB" ;; alias) schritt "Alias, lädt rund 200 MB" ;; firefox) schritt "Firefox" ;; chrome) schritt "Google Chrome" ;; gemma) schritt "Lokale KI, lädt rund 7 GB" ;; opencode) schritt "OpenCode" ;; pdf) schritt "Dokument als PDF" ;; virenschutz) schritt "Virenscanner" ;; *) continue ;; esac
+  IFS='|' read -r name laedt < <(beschreibung "$b"); [ -n "$name" ] || continue
+  name=$(t "$name"); [ -z "$laedt" ] || name=$(t "%s, lädt rund %s" "$name" "$([ "$laedt" -lt 1000 ] && echo "$laedt $(t "MB")" || echo "$((laedt / 1000)) $(t "GB")")")
+  schritt "$name"
   "$VERWALTEN" installieren "$b"
 done
 

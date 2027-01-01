@@ -21,7 +21,7 @@ from sprache import ORDNER, SPRACHEN      # noqa: E402
 KOPF = {"en": "Englisch", "es": "Spanisch", "fr": "Französisch"}
 RUFE = {"_": (0,), "N_": (0,), "gut": (0,), "hinweis": (0,), "schlecht": (0,), "mehrzahl": (1, 2), "in_ordner": (1,)}
 BASH = re.compile(r'(?<![\w$.-])(?:(?:t|ok|warn|sag|schritt|ende|log|zeile) +|(?:dienst_aus|paket_weg|berichte_aus|aus) +[\w@.-]+ +|konf \w+ +\S+ +)"((?:[^"\\]|\\.)*)"')
-FELDER = ("name", "text", "loescht", "auch_text", "start_titel", "start_text")
+FELDER = ("titel", "hinweis", "name", "text", "loescht", "auch_text", "start_titel", "start_text")
 
 
 def aus_python(pfad, melde):
@@ -68,7 +68,8 @@ def sammeln(melde):
         if not pfad.is_file():
             continue
         if pfad.name == "programme.json":
-            funde = ((p[f], 0) for p in json.loads(pfad.read_text()) for f in FELDER if f in p)
+            liste = json.loads(pfad.read_text())
+            funde = ((e[f], 0) for e in (*liste["bereiche"], *liste["programme"]) for f in FELDER if f in e)
         else:
             anfang = pfad.read_bytes()[:60]
             funde = (aus_python(pfad, melde) if b"python3" in anfang.split(b"\n")[0] else

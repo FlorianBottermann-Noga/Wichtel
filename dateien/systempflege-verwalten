@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # systempflege-verwalten – alles, was an Wichtel root braucht. Nimmt nur die festen Wörter an, die hier stehen.
 #
-#   systempflege-verwalten installieren <claude|chatgpt|alias|firefox|chrome|gemma|opencode|pdf|virenschutz> …
-#   systempflege-verwalten entfernen    <claude|chatgpt|alias|firefox|chrome|gemma|opencode|pdf|virenschutz> …
-#   systempflege-verwalten updates      an | aus
+#   systempflege-verwalten installieren <programm> …      welche es gibt, steht in ALLE
+#   systempflege-verwalten entfernen    <programm> …
+#   systempflege-verwalten auffrischen                    Programme ohne Paketquelle auf den neuesten Stand bringen, nur mit geprüfter Unterschrift
+#   systempflege-verwalten updates      an | aus | jetzt
 #   systempflege-verwalten neustart     nachts | nein
 #   systempflege-verwalten firewall     an
 #   systempflege-verwalten sperre       ja | nein         Bildschirm automatisch sperren
@@ -15,7 +16,7 @@
 #   systempflege-verwalten wichtel-entfernen              Wichtel vom Rechner nehmen, Ubuntu wieder wie vorher
 #
 # Aufgerufen von der Einrichtung (sudo) und vom Fenster (pkexec mit Passwortabfrage). Ohne Passwort gehen nur „ki …“,
-# „virenscan jetzt“ und „sicherheit pruefen“, siehe /etc/sudoers.d/systempflege-energie.
+# „updates jetzt“, „virenscan jetzt“ und „sicherheit pruefen“, siehe /etc/sudoers.d/systempflege-energie.
 # Was dabei neu installiert wird, steht in /var/lib/systempflege/pakete/. Nur das wird später auch wieder entfernt.
 set -u
 PATH=/usr/sbin:/usr/bin:/sbin:/bin
@@ -23,6 +24,12 @@ PATH=/usr/sbin:/usr/bin:/sbin:/bin
 [ "$(id -u)" -eq 0 ] || { sag "Muss als root laufen."; exit 1; }
 PAKETE=$STAND/pakete; AUS=$STAND/abgeschaltet      # AUS: welche Dienste und Pakete Wichtel abgeschaltet hat, für den Rückweg
 mkdir -p "$PAKETE"
+
+# Diese Programme brauchen keine eigenen Schritte: aus Ubuntus Quellen oder als Snap, das der Hersteller selbst pflegt. Kennung → Name|Art|Paket
+declare -A SCHLICHT=(
+  [nextcloud]="Nextcloud|paket|nextcloud-desktop" [keepassxc]="KeePassXC|paket|keepassxc" [thunderbird]="Thunderbird|snap|thunderbird"
+  [localsend]="LocalSend|snap|localsend" [gimp]="GIMP|snap|gimp" [inkscape]="Inkscape|snap|inkscape" [vlc]="VLC|snap|vlc" [code]="Visual Studio Code|snap|code --classic")
+ALLE=" claude chatgpt alias firefox chrome gemma opencode pdf virenschutz libreoffice openoffice publisher signal ${!SCHLICHT[*]} "
 
 setze() { # setze <schlüssel> <wert> – in /etc/systempflege.conf
   if grep -q "^$1=" "$KONF" 2>/dev/null; then sed -i "s|^$1=.*|$1=$2|" "$KONF"; else printf '%s=%s\n' "$1" "$2" >> "$KONF"; fi
@@ -35,10 +42,14 @@ quelle_pruefen() { # quelle_pruefen <schlüssel-adresse> <fingerabdruck> <zielda
   fi
   rm -f "$tmp"; return 1
 }
+listen() { # Paketlisten auffrischen, wenn sie älter als zwölf Stunden sind. Sonst fehlt, was Ubuntu inzwischen durch eine neuere Fassung ersetzt hat
+  [ -n "$(find /var/lib/apt/periodic/update-success-stamp -mmin -720 2>/dev/null)" ] || "${APT[@]}" update >/dev/null 2>&1 || true
+}
 installiere() { # installiere <merkname> <paket> … – merkt sich, was vorher nicht da war
   local name="$1" p neu=(); shift
   for p in "$@"; do hat "$p" || neu+=("$p"); done
   [ ${#neu[@]} -eq 0 ] && return 0
+  listen
   "${APT[@]}" install "${neu[@]}" || return 1
   "${APT[@]}" clean      # die geladenen Pakete braucht niemand mehr, ChatGPT allein belegt 540 MB
   printf '%s\n' "${neu[@]}" >> "$PAKETE/$name"; sort -uo "$PAKETE/$name" "$PAKETE/$name"
@@ -63,12 +74,37 @@ snap_installieren() { # snap_installieren <merkname> <snap> [option …] – mer
 snap_ruhig() { # Snap lehnt ab, solange es am selben Programm noch etwas tut, zum Beispiel gerade den Dienst anhält
   for _ in {1..60}; do snap changes "$1" 2>/dev/null | grep -qE ' (Do|Doing|Undoing|Wait) ' || return 0; sleep 2; done
 }
+snap_beenden() { # alles beenden, was aus diesem Snap noch läuft. Seine Dienste hält Snap selbst an
+  local g; for g in $(grep -lsE "/snap\.$1\.[^/]*\.scope$" /proc/[0-9]*/cgroup); do g=${g#/proc/}; kill "${g%/cgroup}" 2>/dev/null; done; sleep 1
+}
 snap_entfernen() { # snap_entfernen <merkname> <snap>
-  local s; snap_ruhig "$2"; snap remove --purge "$2" || return 1
+  local s; snap_beenden "$2"; snap_ruhig "$2"; snap remove --purge "$2" || return 1
   # Grundlagen, die nur dafür dazukamen. Was ein anderes Snap noch braucht, gibt Snap von selbst nicht her
   for s in $(grep -vx "$2" "$PAKETE/$1" 2>/dev/null); do snap remove --purge "$s" >/dev/null 2>&1; done
   find /var/lib/snapd/cache -type f -links 1 -delete 2>/dev/null      # Geladenes, das niemand mehr benutzt
   rm -f "$PAKETE/$1"
+}
+
+schlicht_installieren() { # schlicht_installieren <kennung>
+  local name art was; IFS='|' read -r name art was <<<"${SCHLICHT[$1]}"
+  # shellcheck disable=SC2086
+  if [ "$art" = paket ]; then installiere "$1" $was; else snap_da "${was%% *}" || snap_installieren "$1" $was; fi || { warn "%s ließ sich nicht installieren." "$name"; return 1; }
+  [ "$art" = paket ] || snap connect "${was%% *}:removable-media" >/dev/null 2>&1      # sonst sieht es keine USB-Sticks
+  [ "$1" != localsend ] || heimnetz auf
+  ok "%s ist da, Updates kommen von allein." "$name"
+}
+schlicht_entfernen() { # auch, wenn es auf dem anderen Weg auf den Rechner kam
+  local name art was; IFS='|' read -r name art was <<<"${SCHLICHT[$1]}"; was=${was%% *}
+  ! hat "$was" || { pkill -x "${was%-desktop}" 2>/dev/null; sleep 1; }
+  entferne "$was" && { ! snap_da "$was" || snap_entfernen "$1" "$was"; } || { warn "%s ließ sich nicht entfernen." "$name"; return 1; }
+  [ "$1" != localsend ] || heimnetz zu
+  rm -f "$PAKETE/$1"; ok "%s entfernt." "$name"
+}
+heimnetz() { # heimnetz auf | zu – LocalSend braucht einen offenen Eingang. Er gilt nur für Geräte im eigenen Netzwerk, aus dem Internet kommt niemand herein
+  local n; command -v ufw >/dev/null || return 0
+  for n in 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16; do
+    if [ "$1" = auf ]; then ufw allow from "$n" to any port 53317 comment "Wichtel: LocalSend"; else ufw delete allow from "$n" to any port 53317; fi >/dev/null 2>&1
+  done
 }
 
 # ---------------------------------------------------------------- Claude Desktop, offizielle Quelle von Anthropic
@@ -159,6 +195,140 @@ alias_entfernen() {
   pkill -f '^/opt/SlowAutomatics Alias/' 2>/dev/null; sleep 1
   entferne slowautomatics-alias || return 1
   rm -f "$PAKETE/alias"; ok "Alias entfernt."
+}
+
+# ---------------------------------------------------------------- Publisher, fertiges Paket aus dem Release auf GitHub
+# Die Liste der Pakete trägt eine Unterschrift (Ed25519), der Schlüssel steht hier fest. Stimmen Unterschrift oder Prüfsumme nicht, wird nichts
+# installiert. Deshalb darf Wichtel neue Fassungen auch von allein einspielen.
+PUBLISHER=https://github.com/FlorianBottermann-Noga/Publisher/releases/latest/download
+PUBLISHER_KEY=MCowBQYDK2VwAyEAezhsAUfGLbwmVB9sqaEtwNLhIoEAsijFrC9m1G0D+gY=
+publisher_laeuft() { pgrep -x publisher >/dev/null; }
+publisher_installieren() { # holt auch eine neuere Fassung
+  local tmp neueste="" datei="" summe="" jetzt=""
+  [ "$(dpkg --print-architecture)" = amd64 ] || { warn "%s gibt es nur für Prozessoren von Intel und AMD." Publisher; return 1; }
+  ! hat publisher || jetzt=$(dpkg-query -W -f='${Version}' publisher)
+  installiere publisher-openssl openssl
+  tmp=$(mktemp -d); chmod 755 "$tmp"      # apt liest das Paket als eigener Benutzer
+  printf -- '-----BEGIN PUBLIC KEY-----\n%s\n-----END PUBLIC KEY-----\n' "$PUBLISHER_KEY" > "$tmp/schluessel"
+  if curl -fsSL --proto '=https' -m 120 -o "$tmp/liste" "$PUBLISHER/werkstatt.json" && curl -fsSL --proto '=https' -m 120 -o "$tmp/unterschrift" "$PUBLISHER/werkstatt.json.sig"; then
+    openssl pkeyutl -verify -pubin -inkey "$tmp/schluessel" -rawin -in "$tmp/liste" -sigfile "$tmp/unterschrift" >/dev/null 2>&1 \
+      || { warn "Die Unterschrift von %s stimmt nicht. Es wurde nichts installiert." Publisher; rm -rf "$tmp"; return 1; }
+    read -r neueste datei summe < <(python3 -I -c 'import json, re, sys
+d = json.load(open(sys.argv[1])); p = d["dateien"]["linux-x86_64-deb"]
+ok = d["produkt"] == "publisher" and re.fullmatch(r"\d+(\.\d+){1,3}", d["fassung"]) and re.fullmatch(r"[A-Za-z0-9_+-][A-Za-z0-9._+-]*\.deb", p["datei"]) and re.fullmatch(r"[0-9a-f]{64}", p["sha256"])
+print(*([d["fassung"], p["datei"], p["sha256"]] if ok else []))' "$tmp/liste" 2>/dev/null)
+  fi
+  if [ -z "$neueste" ]; then rm -rf "$tmp"; [ -n "$jetzt" ] && return 0; warn "%s ist gerade nicht abrufbar." Publisher; return 1; fi
+  if [ -z "$jetzt" ] || { dpkg --compare-versions "$neueste" gt "$jetzt" && ! publisher_laeuft; }; then
+    if ! curl -fsSL --proto '=https' -o "$tmp/$datei" "$PUBLISHER/$datei" || ! echo "$summe  $tmp/$datei" | sha256sum -c --status \
+       || [ "$(dpkg-deb -f "$tmp/$datei" Package 2>/dev/null)" != publisher ]; then
+      warn "Die Prüfsumme von %s stimmt nicht oder der Download brach ab. Es wurde nichts installiert." Publisher; rm -rf "$tmp"; return 1
+    fi
+    listen; "${APT[@]}" install "$tmp/$datei" || { warn "%s ließ sich nicht installieren." Publisher; rm -rf "$tmp"; return 1; }
+    [ -n "$jetzt" ] || echo publisher > "$PAKETE/publisher"
+  fi
+  rm -rf "$tmp"; ok "%s %s ist da, neue Fassungen kommen von allein." Publisher "$(dpkg-query -W -f='${Version}' publisher)"
+}
+publisher_entfernen() {
+  pkill -x publisher 2>/dev/null; sleep 1
+  entferne publisher || return 1
+  rm -f "$PAKETE"/publisher{,-openssl}; ok "%s entfernt." Publisher
+}
+
+# ---------------------------------------------------------------- LibreOffice aus Ubuntus Quellen, mit den Texten in der Sprache des Benutzers
+libreoffice_installieren() {
+  local s teile=(libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-draw libreoffice-math)
+  { ! hat libreoffice-writer && ! snap_da libreoffice; } || { ok "%s ist da, Updates kommen von allein." LibreOffice; return 0; }
+  if hat plasma-desktop; then teile+=(libreoffice-plasma); else teile+=(libreoffice-gnome); fi
+  s=$(python3 -B "$GETEILT/sprache.py"); [ "$s" = en ] || teile+=("libreoffice-l10n-$s")
+  installiere libreoffice "${teile[@]}" || { warn "%s ließ sich nicht installieren." LibreOffice; return 1; }
+  ok "%s ist da, Updates kommen von allein." LibreOffice
+}
+libreoffice_entfernen() {
+  pkill -f '^/usr/lib/libreoffice/program/' 2>/dev/null; sleep 1
+  # shellcheck disable=SC2046
+  entferne $(dpkg-query -W -f='${db:Status-Abbrev} ${Package}\n' 'libreoffice*' 2>/dev/null | awk '$1=="ii" && $2 !~ /-nogui$/ {print $2}') || return 1
+  ! snap_da libreoffice || snap_entfernen libreoffice libreoffice || { warn "%s ließ sich nicht entfernen." LibreOffice; return 1; }
+  rm -f "$PAKETE/libreoffice"; ok "%s entfernt." LibreOffice
+  [ ! -x /usr/local/bin/dokument-als-pdf ] || command -v soffice >/dev/null || pdf_installieren      # der unsichtbare Umwandler musste der vollen Fassung weichen
+}
+
+# ---------------------------------------------------------------- OpenOffice von Apache. Eine Paketquelle gibt es nicht, aber jede Datei ist unterschrieben
+# Der Schlüssel, mit dem Apache seine Fassungen unterschreibt, steht hier fest. Als Pakete vertragen sich OpenOffice und LibreOffice nicht. Alle Dateien
+# liegen aber in einem einzigen Ordner, deshalb wird nur ausgepackt. Was ins Startmenü gehört, kommt von Wichtel.
+OFFEN=https://downloads.apache.org/openoffice
+OFFEN_FPR=A93D62ECC3C8EA12DB220EC934EA76E6791485A8
+OFFEN_ZIEL=/opt/openoffice4
+OFFEN_EINTRAG=/usr/local/share/applications/openoffice.desktop; OFFEN_BILD=/usr/local/share/icons/hicolor/128x128/apps/openoffice.png
+openoffice_da() { [ -x "$OFFEN_ZIEL/program/soffice" ]; }
+openoffice_wert() { sed -n "s/^$1=//p" "$OFFEN_ZIEL/program/versionrc" 2>/dev/null; }
+openoffice_laeuft() { pgrep -f "^$OFFEN_ZIEL/program/soffice" >/dev/null; }
+openoffice_installieren() { # holt auch eine neuere Fassung
+  local tmp neueste datei s jetzt p
+  [ "$(dpkg --print-architecture)" = amd64 ] || { warn "%s gibt es nur für Prozessoren von Intel und AMD." OpenOffice; return 1; }
+  ! hat openoffice || { ok "%s ist da." OpenOffice; return 0; }      # als Paket, also selbst eingerichtet
+  jetzt=$(openoffice_wert OOOPackageVersion)
+  neueste=$(curl -fsSL --proto '=https' -m 120 "$OFFEN/" 2>/dev/null | sed -nE 's#.*href="([0-9]+\.[0-9]+\.[0-9]+)/".*#\1#p' | sort -V | tail -1)
+  if [ -z "$neueste" ]; then openoffice_da && return 0; warn "%s ist gerade nicht abrufbar." OpenOffice; return 1; fi
+  if ! openoffice_da || { dpkg --compare-versions "$neueste" gt "${jetzt:-0}" && ! openoffice_laeuft; }; then
+    s=$(openoffice_wert AllLanguages)      # bei einer neuen Fassung bleibt die Sprache
+    case "$s" in de|es|fr|en-US) ;; *) s=$(python3 -B "$GETEILT/sprache.py"); [ "$s" != en ] || s=en-US ;; esac
+    datei=Apache_OpenOffice_${neueste}_Linux_x86-64_install-deb_$s.tar.gz
+    tmp=$(mktemp -d -p /var/tmp)
+    if ! curl -fsSL --proto '=https' -o "$tmp/$datei" "$OFFEN/$neueste/binaries/$s/$datei" || ! curl -fsSL --proto '=https' -o "$tmp/$datei.asc" "$OFFEN/$neueste/binaries/$s/$datei.asc" \
+       || ! curl -fsSL --proto '=https' -o "$tmp/KEYS" "$OFFEN/KEYS"; then warn "%s ist gerade nicht abrufbar." OpenOffice; rm -rf "$tmp"; return 1; fi
+    mkdir -m700 "$tmp/gpg"; gpg --homedir "$tmp/gpg" --batch --import "$tmp/KEYS" >/dev/null 2>&1
+    if ! gpg --homedir "$tmp/gpg" --batch --status-fd 1 --verify "$tmp/$datei.asc" "$tmp/$datei" 2>/dev/null | grep -E "^\[GNUPG:\] VALIDSIG .* $OFFEN_FPR\$" >/dev/null; then
+      warn "Die Unterschrift von %s stimmt nicht. Es wurde nichts installiert." OpenOffice; rm -rf "$tmp"; return 1
+    fi
+    mkdir "$tmp/pakete" "$tmp/wurzel"; tar -xzf "$tmp/$datei" -C "$tmp/pakete" --no-same-owner; rm -f "$tmp/$datei"
+    # Ohne die Teile, die selbst nach Updates suchen oder mit Ubuntus Oberfläche nichts mehr anfangen können
+    while IFS= read -r p; do dpkg-deb -x "$p" "$tmp/wurzel" || break; done < <(find "$tmp/pakete" -name 'openoffice*.deb' ! -name '*-onlineupdate_*' ! -name '*-gnome-integration_*')
+    if ! [ -x "$tmp/wurzel$OFFEN_ZIEL/program/soffice" ] || ! grep -qx "OOOPackageVersion=$neueste" "$tmp/wurzel$OFFEN_ZIEL/program/versionrc"; then
+      warn "%s ließ sich nicht installieren." OpenOffice; rm -rf "$tmp"; return 1
+    fi
+    rm -rf "$OFFEN_ZIEL"; cp -a "$tmp/wurzel$OFFEN_ZIEL" "$OFFEN_ZIEL"; chown -R root:root "$OFFEN_ZIEL"
+    p=$tmp/wurzel/usr/share/icons/hicolor/128x128/apps/openoffice4-startcenter.png; [ ! -s "$p" ] || install -Dm644 "$p" "$OFFEN_BILD"
+    install -Dm644 "$GETEILT/openoffice.desktop" "$OFFEN_EINTRAG"; sed -i "s/^StartupWMClass=.*/StartupWMClass=OpenOffice $neueste/" "$OFFEN_EINTRAG"
+    update-desktop-database -q /usr/local/share/applications 2>/dev/null
+    rm -rf "$tmp"; echo openoffice > "$PAKETE/openoffice"
+  fi
+  ok "%s %s ist da, neue Fassungen kommen von allein." OpenOffice "$(openoffice_wert OOOPackageVersion)"
+}
+openoffice_entfernen() {
+  pkill -f "^$OFFEN_ZIEL/program/" 2>/dev/null; sleep 1
+  # shellcheck disable=SC2046
+  entferne $(dpkg-query -W -f='${db:Status-Abbrev} ${Package}\n' 'openoffice*' 2>/dev/null | awk '$1=="ii"{print $2}') || return 1
+  rm -rf "$OFFEN_ZIEL" "$OFFEN_EINTRAG" "$OFFEN_BILD" "$PAKETE/openoffice"; update-desktop-database -q /usr/local/share/applications 2>/dev/null
+  ok "%s entfernt." OpenOffice
+}
+auffrischen() { # läuft eines davon gerade, kommt die neue Fassung beim nächsten Mal
+  ! hat publisher || publisher_laeuft || publisher_installieren
+  ! openoffice_da || hat openoffice || openoffice_laeuft || openoffice_installieren
+}
+
+# ---------------------------------------------------------------- Signal, offizielle Quelle von Signal
+SIGNAL_FPR=DBA36B5181D0C816F630E889D980A17457F6FB06
+SIGNAL_KEY=/usr/share/keyrings/signal-desktop-keyring.gpg
+SIGNAL_LISTE=/etc/apt/sources.list.d/signal-desktop.sources
+signal_installieren() {
+  [ "$(dpkg --print-architecture)" = amd64 ] || { warn "%s gibt es nur für Prozessoren von Intel und AMD." Signal; return 1; }
+  ! snap_da signal-desktop || { ok "%s ist da, Updates kommen von allein." Signal; return 0; }
+  if ! hat signal-desktop; then
+    quelle_pruefen https://updates.signal.org/desktop/apt/keys.asc "$SIGNAL_FPR" "$SIGNAL_KEY" \
+      || { warn "Der Schlüssel von Signal ist nicht abrufbar oder falsch. Signal wird ausgelassen."; return 1; }
+    printf 'Types: deb\nURIs: https://updates.signal.org/desktop/apt\nSuites: xenial\nComponents: main\nArchitectures: amd64\nSigned-By: %s\n' "$SIGNAL_KEY" > "$SIGNAL_LISTE"
+    ok "Paketquelle von Signal eingerichtet (Schlüssel geprüft: %s)." "$SIGNAL_FPR"
+    "${APT[@]}" update >/dev/null 2>&1
+    installiere signal signal-desktop || { rm -f "$SIGNAL_LISTE" "$SIGNAL_KEY"; warn "%s ließ sich nicht installieren." Signal; return 1; }
+  fi
+  ok "%s ist da, Updates kommen von allein." Signal
+}
+signal_entfernen() {
+  pkill -f '^/opt/Signal/' 2>/dev/null; sleep 1
+  entferne signal-desktop || return 1
+  ! snap_da signal-desktop || snap_entfernen signal signal-desktop || { warn "%s ließ sich nicht entfernen." Signal; return 1; }
+  rm -rf "$SIGNAL_LISTE" "$SIGNAL_KEY" /opt/Signal "$PAKETE/signal"; ok "%s entfernt." Signal
 }
 
 # ---------------------------------------------------------------- Firefox. Bei Ubuntu meist schon dabei, als Snap von Mozilla
@@ -307,6 +477,7 @@ virenscan() { # virenscan <takt>
 firewall_an() {
   hat ufw || "${APT[@]}" install ufw || return 1
   ufw default deny incoming >/dev/null; ufw default allow outgoing >/dev/null
+  ! snap_da localsend || heimnetz auf
   ufw --force enable >/dev/null 2>&1; systemctl enable --now ufw.service >/dev/null 2>&1
   ufw status 2>/dev/null | grep 'Status: active' >/dev/null || { warn "Die Firewall ließ sich nicht einschalten."; return 1; }
   ok "Firewall an."
@@ -317,7 +488,7 @@ updates_an() {
   setze UPDATES ja
   # Ubuntus eigene Zeitpläne abschalten, Wichtel ist der einzige Taktgeber (keine doppelten Läufe)
   printf 'APT::Periodic::Update-Package-Lists "0";\nAPT::Periodic::Unattended-Upgrade "0";\nAPT::Periodic::Download-Upgradeable-Packages "0";\nAPT::Periodic::AutocleanInterval "0";\n' > /etc/apt/apt.conf.d/21systempflege-zeitplan
-  # Was Ubuntus unattended-upgrades einspielt: alles von Ubuntu, Claude, ChatGPT, Chrome und die Zusatzquellen
+  # Was Ubuntus unattended-upgrades einspielt: alles von Ubuntu, Claude, ChatGPT, Chrome, Signal und die Zusatzquellen
   {
     echo '// Wichtel: wird bei jeder Einrichtung neu geschrieben, Einstellungen in /etc/systempflege.conf'
     echo 'Unattended-Upgrade::Origins-Pattern {'
@@ -326,7 +497,7 @@ updates_an() {
     echo '  "origin=Ubuntu,archive=${distro_codename}-updates";'
     echo '  "origin=UbuntuESMApps,archive=${distro_codename}-apps-security";'
     echo '  "origin=UbuntuESM,archive=${distro_codename}-infra-security";'
-    for q in $(printf '%s\n' downloads.claude.ai persistent.oaistatic.com dl.google.com ${ZUSATZ_QUELLEN:-} | sort -u); do echo "  \"site=$q\";"; done
+    for q in $(printf '%s\n' downloads.claude.ai persistent.oaistatic.com dl.google.com updates.signal.org ${ZUSATZ_QUELLEN:-} | sort -u); do echo "  \"site=$q\";"; done
     echo '};'
     echo 'Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";'
     echo 'Unattended-Upgrade::Remove-New-Unused-Dependencies "true";'
@@ -433,6 +604,7 @@ wichtel_entfernen() {
   command -v pro >/dev/null && pro config set apt_news=true >/dev/null 2>&1
   for b in /sys/class/power_supply/BAT*; do
     [ -f /etc/systemd/system/systempflege-akkuschutz.service ] && [ -w "$b/charge_control_end_threshold" ] && echo 100 > "$b/charge_control_end_threshold" 2>/dev/null
+    [ -f /etc/systemd/system/systempflege-akkuschutz.service ] && [ -w "$b/charge_control_start_threshold" ] && echo 0 > "$b/charge_control_start_threshold" 2>/dev/null
   done
   if [ "${AUTO_ANMELDUNG:-nein}" = ja ]; then
     [ ! -f /etc/gdm3/custom.conf ] || sed -i '/^AutomaticLoginEnable=true$/d;/^AutomaticLogin=/d' /etc/gdm3/custom.conf
@@ -459,14 +631,15 @@ rc=0
 case "$tat" in
   installieren|entfernen)
     [ $# -gt 0 ] || { sag "Welches Programm?"; exit 2; }
-    for p in "$@"; do case "$p" in claude|chatgpt|alias|firefox|chrome|gemma|opencode|pdf|virenschutz) ;; *) sag "Unbekannt: %s" "$p"; exit 2 ;; esac; done
+    for p in "$@"; do [[ "$p" =~ ^[a-z]+$ && "$ALLE" == *" $p "* ]] || { sag "Unbekannt: %s" "$p"; exit 2; }; done
     # Der Wächter soll nur melden, was nicht von hier kommt: vorher nachsehen, danach den neuen Bestand merken
     waechter=/usr/local/bin/systempflege-sicherheit; [ -x "$waechter" ] && [ -f "$STAND/waechter.json" ] || waechter=true
     "$waechter" --pruefen
-    for p in "$@"; do "${p}_$tat" || rc=1; done
+    for p in "$@"; do if [ -n "${SCHLICHT[$p]:-}" ]; then "schlicht_$tat" "$p"; else "${p}_$tat"; fi || rc=1; done
     "$waechter" --pruefen --still ;;
+  auffrischen) auffrischen || rc=1 ;;
   ki)       case "${1:-}" in an|aus|immer|bedarf) ki "$1" || rc=1 ;; *) echo "ki an | aus | immer | bedarf"; exit 2 ;; esac ;;
-  updates)  case "${1:-}" in an) updates_an ;; aus) updates_aus ;; *) echo "updates an | aus"; exit 2 ;; esac ;;
+  updates)  case "${1:-}" in an) updates_an ;; aus) updates_aus ;; jetzt) systemctl start --no-block systempflege-update.service || rc=1 ;; *) echo "updates an | aus | jetzt"; exit 2 ;; esac ;;
   neustart) case "${1:-}" in nachts|nein) setze AUTO_NEUSTART "$1"; [ "$1" = nein ] && systemctl stop systempflege-neustart.timer 2>/dev/null; if [ "$1" = nein ]; then ok "Nach Updates wird nie von selbst neu gestartet."; else ok "Braucht ein Update einen Neustart, kommt er nachts."; fi ;;
                              *) echo "neustart nachts | nein"; exit 2 ;; esac ;;
   firewall) case "${1:-}" in an) firewall_an || rc=1 ;; *) echo "firewall an"; exit 2 ;; esac ;;
@@ -480,5 +653,5 @@ case "$tat" in
   wichtel-entfernen) wichtel_entfernen; exit 0 ;;
   *) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
-case "$tat" in updates|firewall|virenscan) [ -f "$STAND/sicherheit.json" ] && /usr/local/bin/systempflege-sicherheit --pruefen ;; esac
+case "$tat ${1:-}" in "updates an"|"updates aus"|firewall*|virenscan*) [ -f "$STAND/sicherheit.json" ] && /usr/local/bin/systempflege-sicherheit --pruefen ;; esac
 exit "$rc"

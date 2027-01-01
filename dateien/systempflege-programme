@@ -11,6 +11,8 @@
                                              Terminal-Programmen teilen, also ~/.claude und ~/.codex)
   systempflege-programme --wurzel            Bausteine, die root für die Auswahl installieren muss (für die Einrichtung)
   systempflege-programme --wurzel-weg        Bausteine, die laut Auswahl weg sollen (für die Einrichtung)
+  systempflege-programme --retten            eigene Dateien aus Programmen holen, die laut Auswahl weg sollen (für die Einrichtung)
+  systempflege-programme --von-wichtel       was Wichtel installiert hat, in der Reihenfolge, in der es sich entfernen lässt
   systempflege-programme --sprache           Einträge in den Menüs nach einem Wechsel der Sprache neu schreiben
   systempflege-programme --einrichten        die gespeicherte Auswahl im Benutzerkonto herstellen (für die Einrichtung)
 
@@ -47,14 +49,31 @@ VERWALTEN = "/usr/local/sbin/systempflege-verwalten"
 CHROME = "/usr/bin/google-chrome-stable"
 CLAUDE = "/usr/lib/claude-desktop/claude-desktop"
 ALIAS = "/opt/SlowAutomatics Alias/slowautomatics-alias"
-MERKMAL = {"claude": CLAUDE, "chatgpt": "/usr/lib/chatgpt/ChatGPT", "alias": ALIAS, "firefox": ("/snap/bin/firefox", "/usr/lib/firefox/firefox"), "chrome": CHROME, "gemma": "/snap/gemma4/current", "opencode": "/snap/bin/opencode", "pdf": "/usr/local/bin/dokument-als-pdf",
-           "virenschutz": "/usr/bin/clamscan"}      # woran man erkennt, dass ein Baustein da ist. Bei mehreren genügt eines
+MERKMAL = {"claude": [CLAUDE], "chatgpt": ["/usr/lib/chatgpt/ChatGPT"], "alias": [ALIAS], "chrome": [CHROME], "firefox": ["/snap/bin/firefox", "/usr/lib/firefox/firefox"],
+           "gemma": ["/snap/gemma4/current"], "opencode": ["/snap/bin/opencode"], "pdf": ["/usr/local/bin/dokument-als-pdf"], "virenschutz": ["/usr/bin/clamscan"],
+           "libreoffice": ["/usr/share/applications/libreoffice-writer.desktop", "/snap/bin/libreoffice"], "openoffice": ["/opt/openoffice4/program/soffice"],
+           "publisher": ["/usr/bin/publisher"], "thunderbird": ["/snap/bin/thunderbird", "/usr/lib/thunderbird/thunderbird"],
+           "signal": ["/opt/Signal/signal-desktop", "/snap/bin/signal-desktop"], "nextcloud": ["/usr/bin/nextcloud"], "localsend": ["/snap/bin/localsend"],
+           "gimp": ["/snap/bin/gimp", "/usr/bin/gimp"], "inkscape": ["/snap/bin/inkscape", "/usr/bin/inkscape"], "vlc": ["/snap/bin/vlc", "/usr/bin/vlc"],
+           "code": ["/snap/bin/code", "/usr/share/code/code"], "keepassxc": ["/usr/bin/keepassxc"]}      # woran man erkennt, dass ein Baustein da ist. Eines genügt
+# Was ein Programm im Benutzerkonto hinterlässt, wenn dafür sonst nichts zu tun ist. Snaps räumt Snap selbst auf
+SPUREN = {"libreoffice": [KONFIG / "libreoffice"], "openoffice": [HEIM / ".openoffice"],
+          "thunderbird": [HEIM / "snap/thunderbird", HEIM / ".thunderbird", CACHE / "thunderbird"],
+          "signal": [KONFIG / "Signal", HEIM / "snap/signal-desktop"], "nextcloud": [KONFIG / "Nextcloud", DATEN / "Nextcloud", CACHE / "Nextcloud"],
+          "keepassxc": [KONFIG / "keepassxc", CACHE / "keepassxc"], "localsend": [HEIM / "snap/localsend"],
+          "gimp": [HEIM / "snap/gimp", KONFIG / "GIMP", CACHE / "gimp"], "inkscape": [HEIM / "snap/inkscape", KONFIG / "inkscape", CACHE / "inkscape"],
+          "vlc": [HEIM / "snap/vlc", KONFIG / "vlc", DATEN / "vlc", CACHE / "vlc"], "code": [HEIM / "snap/code", KONFIG / "Code", HEIM / ".vscode"]}
+BEI_DATEIEN = {"libreoffice": r"libreoffice.*", "openoffice": r"openoffice", "thunderbird": r"(thunderbird|org\.mozilla\.Thunderbird).*", "gimp": r"(gimp|org\.gimp).*",
+               "inkscape": r"(inkscape|org\.inkscape).*", "vlc": r"vlc.*", "code": r"code.*", "signal": r"signal-desktop.*", "nextcloud": r".*nextcloud.*",
+               "keepassxc": r"org\.keepassxc\..*"}       # so heißen ihre Einträge, wenn sie ein Standardprogramm waren
+GEHT_MIT = ("opencode", "gemma", "pdf", "virenschutz")         # gehören zu Wichtel und gehen mit ihm
 KI_DIENST = Path("/etc/systemd/system/multi-user.target.wants/snap.gemma4.server.service")
 ABGEBROCHEN = 3
 _datei = HIER / "programme.json"
 TEXTFELDER = ("name", "text", "loescht", "auch_text", "start_titel", "start_text")       # stehen in programme.json auf Deutsch
-PROGRAMME = {p["id"]: {feld: _(w) if feld in TEXTFELDER else w for feld, w in p.items()}
-             for p in json.loads((_datei if _datei.is_file() else GETEILT / "programme.json").read_text())}
+_liste = json.loads((_datei if _datei.is_file() else GETEILT / "programme.json").read_text())
+PROGRAMME = {p["id"]: {feld: _(w) if feld in TEXTFELDER else w for feld, w in p.items()} for p in _liste["programme"]}
+BEREICHE = [{feld: _(w) if feld in ("titel", "hinweis") else w for feld, w in b.items()} for b in _liste["bereiche"]]      # so gegliedert zeigt sie das Fenster
 
 
 def ok(text):
@@ -68,6 +87,14 @@ def gewaehlt():
         return [i for i in json.loads(AUSWAHL.read_text())["programme"] if i in PROGRAMME]
     except (OSError, ValueError, KeyError, TypeError):
         return [i for i, p in PROGRAMME.items() if p.get("vorgabe", True)]
+
+
+def zu_loeschen():
+    """Was in der Auswahl zum Entfernen bestätigt wurde"""
+    try:
+        return [i for i in json.loads(AUSWAHL.read_text()).get("loeschen", []) if i in PROGRAMME and i not in gewaehlt()]
+    except (OSError, ValueError, AttributeError):
+        return []
 
 
 def speichern(programme, **einmalig):
@@ -104,7 +131,7 @@ def bausteine(nr):
 
 
 def fehlend(nr):
-    return [b for b in bausteine(nr) if not any(Path(m).exists() for m in ([MERKMAL[b]] if isinstance(MERKMAL[b], str) else MERKMAL[b]))]
+    return [b for b in bausteine(nr) if not any(Path(m).exists() for m in MERKMAL[b])]
 
 
 def hindernis(nr):
@@ -152,8 +179,14 @@ def letzter_browser(nr):
 
 
 def von_wichtel(nr):
-    """Ein Browser, der schon vorher da war, bleibt, wenn Wichtel geht."""
-    return nr not in BROWSER or (PAKETE / nr).is_file()
+    """Was schon vorher da war, bleibt, wenn Wichtel geht. Die Web-Apps und „Dokument als PDF“ gibt es nur durch ihn."""
+    return PROGRAMME[nr]["art"] == "web" or nr == "pdf" or (PAKETE / nr).is_file()
+
+
+def installiert_von_wichtel():
+    """Zuerst, was zu Wichtel gehört, zuletzt, was andere noch brauchen"""
+    da = [i for i in PROGRAMME if installiert(i) and von_wichtel(i)]
+    return sorted(da, key=lambda i: (bool(gebraucht_von(i)), i not in GEHT_MIT, i != "opencode"))
 
 
 # ------------------------------------------------------------------ Mit dem System starten
@@ -237,13 +270,13 @@ def alias_einrichten():
     (EINTRAEGE / ALIAS_EINTRAG).write_text(re.sub(r'^Exec=("[^"]+"|\S+)', rf"Exec=\1 {ALIAS_X11}", text, flags=re.M))
 
 
-def schluessel_loeschen(anwendung):
-    """Den Schlüssel, mit dem ein Programm seine Daten verschlüsselt hat, aus dem Schlüsselbund nehmen"""
+def schluessel_loeschen(**woran):
+    """Die Schlüssel und Passwörter eines Programms aus dem Schlüsselbund nehmen"""
     from gi.repository import Gio, GLib
     def ruf(pfad, stelle, was, werte=None):
         return Gio.bus_get_sync(Gio.BusType.SESSION).call_sync("org.freedesktop.secrets", pfad, f"org.freedesktop.Secret.{stelle}", was, werte, None, 0, 5000).unpack()
     try:
-        for pfad in sum(ruf("/org/freedesktop/secrets", "Service", "SearchItems", GLib.Variant("(a{ss})", ({"application": anwendung},))), []):
+        for pfad in sum(ruf("/org/freedesktop/secrets", "Service", "SearchItems", GLib.Variant("(a{ss})", (woran,))), []):
             ruf(pfad, "Item", "Delete")
     except GLib.Error:
         pass            # kein Schlüsselbund
@@ -411,7 +444,7 @@ def code_fenster():
                 umgebung = {**os.environ, "OPENCODE_PASSWORD": kennwort, "OPENCODE_CONFIG_CONTENT": json.dumps(code_vorgaben()), "OPENCODE_DISABLE_FREE_MODELS": "1",
                             "OPENCODE_DISABLE_MODELS_FETCH": "1", "OPENCODE_DISABLE_CLAUDE_CODE": "1"}     # Anleitungen für Claude sind für Gemma zu lang
                 port = CODE_ADRESSE.rstrip("/").rpartition(":")[2]
-                server = subprocess.Popen([MERKMAL["opencode"], "serve", "--hostname", "127.0.0.1", "--port", port], env=umgebung, cwd=HEIM, stdout=subprocess.DEVNULL)
+                server = subprocess.Popen([MERKMAL["opencode"][0], "serve", "--hostname", "127.0.0.1", "--port", port], env=umgebung, cwd=HEIM, stdout=subprocess.DEVNULL)
                 beginn = time.time()
                 while not code_frage("api/info", kennwort):
                     if server.poll() is not None or time.time() > beginn + 60:
@@ -479,6 +512,29 @@ def standard_austragen(muster):
         datei.write_text("\n".join(zeilen) + "\n")
 
 
+def eigenes_retten(nr):
+    """Ein Snap hält seinen eigenen Ordner unter ~/snap für den persönlichen Ordner. Wer dort versehentlich etwas gespeichert hat, soll es behalten, denn Snap
+    löscht den Ordner mit dem Programm. Ergibt die Kopien unter „Dokumente“."""
+    kopien = []
+    for ordner in (HEIM / "snap" / nr).glob("*"):
+        for f in ordner.iterdir() if ordner.is_dir() and not ordner.is_symlink() else ():
+            if f.name.startswith(".") or f.is_symlink() or not f.is_file() or not f.stat().st_size:
+                continue
+            dokumente = subprocess.run(["xdg-user-dir", "DOCUMENTS"], capture_output=True, text=True, check=False).stdout.strip() if shutil.which("xdg-user-dir") else ""
+            ziel = Path(dokumente or HEIM) / _("Aus {}").format(PROGRAMME[nr]["name"])
+            ziel.mkdir(parents=True, exist_ok=True)
+            neu, zahl = ziel / f.name, 2
+            while neu.exists():
+                neu, zahl = ziel / f"{f.stem} ({zahl}){f.suffix}", zahl + 1
+            kopien.append(shutil.copy2(f, neu))
+    return kopien
+
+
+def gerettet(nr, kopien):
+    if kopien:
+        melden(_("Deine Dateien aus {} sind noch da").format(PROGRAMME[nr]["name"]), _("Du findest sie in: {}").format(kopien[0].parent))
+
+
 # ------------------------------------------------------------------ Lokale Dateien löschen
 def weg(pfad):
     """Löscht einen Ordner oder eine Datei. Nur innerhalb des persönlichen Ordners und nie über eine Verknüpfung hinaus."""
@@ -506,7 +562,7 @@ def chrome_reste():
                     b.unlink()
             f.unlink()
     standard_austragen(BROWSER["chrome"] + r"\.desktop")
-    schluessel_loeschen("chrome")
+    schluessel_loeschen(application="chrome")
 
 
 def lokal_loeschen(nr, auch):
@@ -553,7 +609,7 @@ def lokal_loeschen(nr, auch):
         weg(KONFIG / "ArtifactDock")            # so hieß Alias zuerst
         weg(KONFIG / "SlowAutomatics Alias")
         weg(EINTRAEGE / ALIAS_EINTRAG)
-        schluessel_loeschen("SlowAutomatics Alias")
+        schluessel_loeschen(application="SlowAutomatics Alias")
     elif nr == "firefox":           # als Snap, als Paket und in den Ordnern, die neuere Fassungen benutzen
         for ordner in (HEIM / "snap/firefox", HEIM / ".mozilla/firefox", HEIM / ".mozilla/extensions", KONFIG / "mozilla/firefox", CACHE / "mozilla/firefox"):
             weg(ordner)
@@ -567,8 +623,20 @@ def lokal_loeschen(nr, auch):
         PDF_MARKE.unlink(missing_ok=True)
         weg(CACHE / "dokument-als-pdf")
         standard_austragen(r"dokument-als-pdf\.desktop")
+    for pfad in SPUREN.get(nr, []):
+        weg(pfad)
+    if nr in BEI_DATEIEN:
+        standard_austragen(BEI_DATEIEN[nr] + r"\.desktop")
+    if nr == "nextcloud":
+        for f in AUTOSTART.glob("*[Nn]extcloud*.desktop"):
+            f.unlink()
+        schluessel_loeschen(server="Nextcloud")
+    if nr == "signal":
+        schluessel_loeschen(application="Signal")
     if auch and "auch" in p:
         weg(HEIM / p["auch"])
+        if nr == "publisher":       # ohne seine Websites braucht niemand mehr die Passwörter dazu
+            schluessel_loeschen(service="SlowAutomatics Publisher")
 
 
 # ------------------------------------------------------------------ Einzelne Programme ändern (vom Fenster aufgerufen)
@@ -615,6 +683,7 @@ def entfernen(nr, auch):
     if noch := gebraucht_von(nr):
         print("  !", _("{} wird noch gebraucht, und zwar für: {}.").format(PROGRAMME[nr]["name"], ", ".join(PROGRAMME[i]["name"] for i in noch)), flush=True)
         return 1
+    kopien = eigenes_retten(nr)
     if PROGRAMME[nr]["art"] == "web":
         letzte = chrome_ueberfluessig(nr)
         andere = {b for i in web(PROGRAMME) if i != nr and installiert(i) for b in bausteine(i)}
@@ -622,7 +691,11 @@ def entfernen(nr, auch):
         rc = verwalten("entfernen", *bau) if bau else 0
     else:
         rc = verwalten("entfernen", nr) if installiert(nr) else 0
-    if rc == 0:
+    if rc:
+        for k in kopien:            # es bleibt alles, wie es war
+            k.unlink()
+    else:
+        gerettet(nr, kopien)
         lokal_loeschen(nr, auch)
         if PROGRAMME[nr]["art"] == "web" and letzte:
             chrome_reste()
@@ -677,6 +750,13 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if a == ["--status"]:
         sys.exit(status())
+    if a == ["--retten"]:
+        for i in zu_loeschen():
+            gerettet(i, eigenes_retten(i))
+        sys.exit(0)
+    if a == ["--von-wichtel"]:
+        print(*installiert_von_wichtel())
+        sys.exit(0)
     if a == ["--sprache"]:
         sys.exit(sprache_uebernehmen())
     if len(a) == 2 and a[0] == "--ist" and a[1] in PROGRAMME:
@@ -685,10 +765,7 @@ if __name__ == "__main__":
         print(*dict.fromkeys(b for i in gewaehlt() if not hindernis(i) for b in bausteine(i)))
         sys.exit(0)
     if a == ["--wurzel-weg"]:
-        try:
-            loeschen = [i for i in json.loads(AUSWAHL.read_text()).get("loeschen", []) if i in PROGRAMME and i not in gewaehlt()]
-        except (OSError, ValueError):
-            loeschen = []
+        loeschen = zu_loeschen()
         unterbau = web(loeschen) and chrome_nur_unterbau()
         behalten = {b for i in gewaehlt() for b in bausteine(i)} | ({"chrome"} if not unterbau and "chrome" not in loeschen else set())
         print(*[b for b in dict.fromkeys([b for i in loeschen for b in bausteine(i)] + ["chrome"] * bool(unterbau)) if b not in behalten])

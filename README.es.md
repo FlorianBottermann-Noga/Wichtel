@@ -1,4 +1,4 @@
-<p align="center"><img src="bilder/es/wichtel.png" width="960" alt="Tres ventanas de Wichtel: la bienvenida, el resumen y la página de protección en estilo oscuro"></p>
+<p align="center"><img src="bilder/es/wichtel.png" width="960" alt="Dos ventanas de Wichtel: los programas ordenados por temas y, al lado, el resumen en una ventana estrecha en estilo oscuro"></p>
 
 <p align="center"><a href="README.md">English</a> · <a href="README.de.md">Deutsch</a> · <b>Español</b> · <a href="README.fr.md">Français</a></p>
 
@@ -6,7 +6,7 @@
 
 **El duende bueno para tu equipo con Ubuntu.** Instala actualizaciones, protege, hace copias de seguridad y ayuda cuando necesitas algo. Lo instalas una vez y te olvidas de él. En los cuentos alemanes, un Wichtel es un duende pequeño que ayuda en casa.
 
-- **Al día:** Ubuntu, snaps, Flatpaks, Claude, ChatGPT y Chrome en su última versión, sin un solo clic
+- **Al día:** Ubuntu y tus programas en su última versión, sin un solo clic
 - **Protegido:** cortafuegos, antivirus, ocho revisiones diarias y un vigilante que avisa si algo se instala a escondidas
 - **Con copia:** tus carpetas en un disco externo o cifradas en Google Drive, con versiones anteriores
 - **Servicial:** pulsa Super + W y escribe con palabras normales lo que quieres
@@ -58,7 +58,14 @@ Con una segunda marca llega OpenCode, un asistente de programación de código a
 
 ## Qué más trae
 
-- **Programas con una marca**, para instalar y borrar sin restos: Claude, ChatGPT, Google Gemini, Meta Muse, [Alias](https://github.com/FlorianBottermann-Noga/Alias), Firefox, Google Chrome, GitHub, Google Drive, WhatsApp Web, OpenCode, antivirus. Cada uno lleva un enlace a la página oficial de su proveedor
+- **Programas con una marca**, para instalar y borrar sin restos, ordenados por temas y con un enlace a la página oficial:
+  - IA: Claude, ChatGPT, Google Gemini, Meta Muse, [Alias](https://github.com/FlorianBottermann-Noga/Alias), IA local, OpenCode
+  - Oficina y escritura: LibreOffice, OpenOffice, [Publisher](https://github.com/FlorianBottermann-Noga/Publisher)
+  - Internet y mensajes: Firefox, Google Chrome, Thunderbird, Signal, WhatsApp Web
+  - Intercambio de archivos: Google Drive, Nextcloud, LocalSend
+  - Imagen, sonido y vídeo: GIMP, Inkscape, VLC
+  - Programación: GitHub, Visual Studio Code
+  - Seguridad: KeePassXC, antivirus
 - **Tres modos de energía:** máximo rendimiento, equilibrado, ahorrar energía
 - **Archivos de Word** que se abren como PDF con doble clic
 - **Cuidado de la batería:** solo carga hasta el 80 % si el portátil lo permite
@@ -69,7 +76,7 @@ Todo está explicado en la [ayuda](hilfe/es.md), de forma breve y con palabras s
 ## ¿Puedo confiar en él?
 
 - **Abierto:** Puedes leer cada línea. Son scripts en Bash y Python, nada viene precompilado ni escondido. Los comentarios del código están en alemán.
-- **Solo fuentes comprobadas:** Los programas vienen de Ubuntu o directamente del fabricante, con clave comprobada. Solo Alias viene de GitHub con una suma comprobada, y por eso nunca se actualiza solo.
+- **Solo fuentes comprobadas:** Los programas vienen de Ubuntu o directamente del fabricante, con clave o firma comprobada. Solo Alias viene de GitHub con una suma comprobada, y por eso nunca se actualiza solo.
 - **Pocos permisos:** Todo lo importante necesita tu contraseña. La ventana solo puede iniciar una única orden de administración, y esa solo conoce palabras fijas.
 - **Sin datos:** Wichtel no tiene servidor propio. A qué se conecta está en [Tus datos](hilfe/es.md#tus-datos).
 - **Reversible:** Al quitarlo, deshace sus cambios.
@@ -78,7 +85,7 @@ Todo está explicado en la [ayuda](hilfe/es.md), de forma breve y con palabras s
 
 ## Conviene saber
 
-- **Probado** con Ubuntu 24.04 y 26.04 con el escritorio GNOME normal. La IA local y OpenCode solo se han probado con 24.04, ChatGPT y Alias solo sin iniciar sesión. Kubuntu y otras variantes están previstas, pero aún sin comprobar.
+- **Probado** con Ubuntu 24.04 y 26.04 con el escritorio GNOME normal. La IA local y OpenCode solo se han probado con 24.04, ChatGPT, Alias y Signal solo sin iniciar sesión, los programas nuevos de la versión 1.7 solo con 24.04. Kubuntu y otras variantes están previstas, pero aún sin comprobar.
 - **Idiomas:** Las órdenes y los archivos de ajustes conservan sus nombres en alemán. Los textos en español, inglés y francés aún no los ha revisado ningún hablante nativo. Las correcciones son muy bienvenidas, mira [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Tu propia copia:** Ningún programa sustituye una copia de tus archivos más importantes en un segundo lugar.
 

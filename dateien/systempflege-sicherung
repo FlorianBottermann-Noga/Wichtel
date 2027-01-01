@@ -24,7 +24,7 @@ import uuid
 from pathlib import Path
 
 sys.path.append("/usr/local/share/systempflege")          # dort liegt sprache.py nach der Installation
-from sprache import _, in_ordner, wann
+from sprache import N_, _, in_ordner, satz, wann
 
 HEIM = Path.home()
 KONF = Path(os.environ.get("XDG_CONFIG_HOME") or HEIM / ".config") / "systempflege/sicherung.json"
@@ -33,6 +33,7 @@ PROTOKOLL = STAND.with_name("sicherung.log")
 KENNUNG = ".systempflege-sicherung"
 VERSIONEN_TAGE = 90
 ZEITFORMAT = "%Y-%m-%d_%H-%M-%S"
+ALLES_GUT = N_("Alles gesichert.")
 
 
 # ------------------------------------------------------------------ Einstellungen und Stand
@@ -188,10 +189,16 @@ def kann_linux_rechte(ziel):
         return False
 
 
+def meldung(st):
+    """Was beim letzten Mal nicht glattlief, in der jetzigen Sprache. Gespeichert ist der deutsche Text mit seinen Werten, vor 1.7 der fertige Satz."""
+    m = st.get("ordner_meldung") or ""
+    return satz(m[0], *m[1:]) if isinstance(m, list) else m
+
+
 def ordner_sichern(k):
-    """Spiegelt alle Quellen ins Ziel. Rückgabe: (gelungen, Meldung)"""
+    """Spiegelt alle Quellen ins Ziel. Rückgabe: (gelungen, deutscher Text, Werte …)"""
     if not ziel_da(k):
-        return False, _("Das Laufwerk mit dem Sicherungsordner ist nicht angeschlossen.")
+        return False, N_("Das Laufwerk mit dem Sicherungsordner ist nicht angeschlossen.")
     ziel, stempel = Path(k["ziel"]), dt.datetime.now().strftime(ZEITFORMAT)
     aktuell, alte = in_ordner(ziel, "Aktuell"), frueher(k)
     art = ["-a"] if kann_linux_rechte(ziel) else ["-rt", "--modify-window=2"]
@@ -218,8 +225,8 @@ def ordner_sichern(k):
             elif rc:
                 text = PROTOKOLL.read_text(errors="replace")
                 if "No space left" in text:
-                    return False, _("Der Sicherungsordner ist voll. Bitte Platz schaffen oder ein größeres Laufwerk wählen.")
-                return False, _("Beim Sichern von „{}“ ist ein Fehler aufgetreten (rsync {}).").format(q.name, rc)
+                    return False, N_("Der Sicherungsordner ist voll. Bitte Platz schaffen oder ein größeres Laufwerk wählen.")
+                return False, N_("Beim Sichern von „{}“ ist ein Fehler aufgetreten (rsync {})."), q.name, rc
     os.sync()
     # Alte Fassungen erst nach gelungenem Lauf aufräumen, und nur Ordner mit unserem Zeitstempel
     grenze = dt.datetime.now() - dt.timedelta(days=VERSIONEN_TAGE)
@@ -228,10 +235,10 @@ def ordner_sichern(k):
                 and dt.datetime.strptime(alt.name, ZEITFORMAT) < grenze:
             shutil.rmtree(alt, ignore_errors=True)
     if fehlend:
-        return True, _("Gesichert, aber nicht gefunden: {}.").format(", ".join(fehlend))
+        return True, N_("Gesichert, aber nicht gefunden: {}."), ", ".join(fehlend)
     if unvollstaendig:
-        return True, _("Gesichert, einzelne Dateien ließen sich nicht kopieren. Liste: {}").format(PROTOKOLL)
-    return True, _("Alles gesichert.")
+        return True, N_("Gesichert, einzelne Dateien ließen sich nicht kopieren. Liste: {}"), str(PROTOKOLL)
+    return True, ALLES_GUT
 
 
 def lauf(sofort=False):
@@ -250,18 +257,18 @@ def lauf(sofort=False):
         # 1 Stunde Spielraum, damit „täglich“ nicht jeden Tag eine Stunde später wird
         if sofort or alter is None or alter >= k["tage"] - 1 / 24:
             if sofort or ziel_da(k):
-                gut, text = ordner_sichern(k)
-                print(text)
+                gut, *was = ordner_sichern(k)
+                print(satz(*was))
                 if gut:
                     if alter is None and not sofort:
                         melden(_("Erste Sicherung fertig"), _("Gespeichert in {}").format(k["ziel"]))
-                    st.update(ordner_zuletzt=jetzt.isoformat(timespec="seconds"), ordner_meldung="" if text == _("Alles gesichert.") else text)
+                    st.update(ordner_zuletzt=jetzt.isoformat(timespec="seconds"), ordner_meldung=[] if was == [ALLES_GUT] else was)
                 else:
                     rc = 1
-                    st["ordner_meldung"] = text
+                    st["ordner_meldung"] = was
                     if not sofort and st.get("ordner_gewarnt") != heute:
                         st["ordner_gewarnt"] = heute
-                        melden(_("Datensicherung nicht gelungen"), text, True)
+                        melden(_("Datensicherung nicht gelungen"), satz(*was), True)
             else:
                 print(_("Sicherungslaufwerk nicht angeschlossen."))
 

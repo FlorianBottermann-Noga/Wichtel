@@ -1,13 +1,13 @@
 name: Wochenprüfung
 
-# Wichtel holt Programme bei ihren Anbietern: Claude, ChatGPT, Firefox, Chrome, OpenCode und Alias. Ändert dort jemand einen Schlüssel,
+# Wichtel holt Programme bei ihren Anbietern, als Paket, als Snap oder als Datei mit Unterschrift. Ändert dort jemand einen Schlüssel,
 # eine Paketquelle oder den Namen einer Datei, merkt das hier sonst niemand. Deshalb jede Woche und nach jeder Änderung
 # am Verwalter: jedes Programm auf einem frischen Ubuntu installieren und wieder entfernen, mit Wichtels eigenem Weg.
 on:
   schedule:
     - cron: "17 5 * * 5"
   push:
-    paths: [".github/workflows/wochenpruefung.yml", "dateien/systempflege-verwalten", "dateien/gemeinsam.sh", "dateien/chatgpt.asc"]
+    paths: [".github/workflows/wochenpruefung.yml", "dateien/systempflege-verwalten", "dateien/gemeinsam.sh", "dateien/chatgpt.asc", "dateien/openoffice.desktop"]
   workflow_dispatch:
 
 permissions:
@@ -30,11 +30,25 @@ jobs:
           - { programm: claude, paket: claude-desktop }
           - { programm: chatgpt, paket: chatgpt }
           - { programm: chrome, paket: google-chrome-stable }
-          - { programm: firefox, paket: firefox }      # kommt als Snap, ebenso OpenCode
-          - { programm: opencode, paket: opencode }
+          - { programm: signal, paket: signal-desktop }
+          - { programm: publisher, paket: publisher }
+          - { programm: libreoffice, paket: libreoffice-writer }
+          - { programm: nextcloud, paket: nextcloud-desktop }
+          - { programm: keepassxc, paket: keepassxc }
+          - { programm: openoffice, datei: /opt/openoffice4/program/soffice }
+          - { programm: firefox, snap: firefox }
+          - { programm: opencode, snap: opencode }
+          - { programm: thunderbird, snap: thunderbird }
+          - { programm: localsend, snap: localsend }
+          - { programm: gimp, snap: gimp }
+          - { programm: inkscape, snap: inkscape }
+          - { programm: vlc, snap: vlc }
+          - { programm: code, snap: code }
     env:
       PROGRAMM: ${{ matrix.programm }}
       PAKET: ${{ matrix.paket }}
+      SNAP: ${{ matrix.snap }}
+      DATEI: ${{ matrix.datei }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -58,7 +72,8 @@ jobs:
         run: |
           set -euo pipefail
           sudo bash dateien/systempflege-verwalten installieren "$PROGRAMM"
-          if [ "$PROGRAMM" = firefox ] || [ "$PROGRAMM" = opencode ]; then snap list "$PROGRAMM"; test -e "/snap/bin/$PROGRAMM"
+          if [ -n "$SNAP" ]; then snap list "$SNAP"; compgen -G "/snap/bin/$SNAP*"
+          elif [ -n "$DATEI" ]; then test -x "$DATEI"
           else dpkg-query -W -f='${Package} ${Version} ${Status}\n' "$PAKET" | grep 'install ok installed'; fi
       - name: Es ist die neueste Fassung von Alias
         if: matrix.programm == 'alias'
@@ -70,7 +85,11 @@ jobs:
         run: |
           set -euo pipefail
           sudo bash dateien/systempflege-verwalten entfernen "$PROGRAMM"
-          if dpkg-query -W -f='${Status}' "$PAKET" 2>/dev/null | grep -q 'install ok installed' || snap list "$PAKET" 2>/dev/null; then echo "::error::$PAKET ist noch da"; exit 1; fi
+          da=""
+          if [ -n "$SNAP" ]; then snap list "$SNAP" 2>/dev/null && da=ja
+          elif [ -n "$DATEI" ]; then test -e "$DATEI" && da=ja
+          else dpkg-query -W -f='${Status}' "$PAKET" 2>/dev/null | grep -q 'install ok installed' && da=ja; fi
+          if [ -n "$da" ]; then echo "::error::$PROGRAMM ist noch da"; exit 1; fi
 
   # Ein Lauf nach Zeitplan hat keinen Zuschauer: Schlägt er fehl, steht es als Issue im Repository
   # (eines, das offen bleibt, bis es jemand schließt). Einzelheiten stehen nur im Lauf.

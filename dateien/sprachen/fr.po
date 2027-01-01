@@ -285,8 +285,8 @@ msgid "nein = Bluetooth-Dienst abschalten"
 msgstr "nein (non) = désactiver le service Bluetooth"
 
 #: lib/root-einrichtung.sh
-msgid "Weitere fremde Paketquellen (Rechnername), deren Updates automatisch kommen, mehrere mit Leerzeichen; Claude, ChatGPT und Chrome sind immer dabei"
-msgstr "Autres sources de paquets tierces (nom du serveur) dont les mises à jour viennent automatiquement, plusieurs séparées par des espaces ; Claude, ChatGPT et Chrome sont toujours inclus"
+msgid "Weitere fremde Paketquellen (Rechnername), deren Updates automatisch kommen, mehrere mit Leerzeichen; Claude, ChatGPT, Chrome und Signal sind immer dabei"
+msgstr "Autres sources de paquets tierces (nom du serveur) dont les mises à jour viennent automatiquement, plusieurs séparées par des espaces ; Claude, ChatGPT, Chrome et Signal sont toujours inclus"
 
 #: lib/root-einrichtung.sh
 msgid "Wichtel ist installiert: Fenster und Symbol in der Leiste."
@@ -312,41 +312,18 @@ msgstr "Les horaires pour les mises à jour, la session et la sauvegarde sont pr
 msgid "Abgewählte Programme entfernen"
 msgstr "Suppression des programmes décochés"
 
-#: lib/root-einrichtung.sh programme.json
-msgid "Claude"
-msgstr "Claude"
-
 #: lib/root-einrichtung.sh
-msgid "ChatGPT, lädt rund 540 MB"
-msgstr "ChatGPT, télécharge environ 540 Mo"
+#, c-format
+msgid "%s, lädt rund %s"
+msgstr "%s, télécharge environ %s"
 
-#: lib/root-einrichtung.sh
-msgid "Alias, lädt rund 200 MB"
-msgstr "Alias, télécharge environ 200 Mo"
+#: lib/root-einrichtung.sh sprache.py
+msgid "MB"
+msgstr "Mo"
 
-#: lib/root-einrichtung.sh programme.json
-msgid "Firefox"
-msgstr "Firefox"
-
-#: lib/root-einrichtung.sh programme.json
-msgid "Google Chrome"
-msgstr "Google Chrome"
-
-#: lib/root-einrichtung.sh
-msgid "Lokale KI, lädt rund 7 GB"
-msgstr "IA locale, télécharge environ 7 Go"
-
-#: lib/root-einrichtung.sh programme.json
-msgid "OpenCode"
-msgstr "OpenCode"
-
-#: dokument-als-pdf lib/root-einrichtung.sh programme.json
-msgid "Dokument als PDF"
-msgstr "Document en PDF"
-
-#: lib/root-einrichtung.sh programme.json
-msgid "Virenscanner"
-msgstr "Antivirus"
+#: lib/root-einrichtung.sh sprache.py
+msgid "GB"
+msgstr "Go"
 
 #: lib/root-einrichtung.sh
 msgid "Firewall (ufw)"
@@ -444,6 +421,10 @@ msgstr "Vérifié. Désormais chaque jour, et tout élément suspect est signal�
 msgid "Wichtel läuft."
 msgstr "Wichtel est en marche."
 
+#: dokument-als-pdf programme.json
+msgid "Dokument als PDF"
+msgstr "Document en PDF"
+
 #: dokument-als-pdf
 msgid "LibreOffice fehlt. Bitte die Einrichtung von Wichtel erneut ausführen."
 msgstr "LibreOffice est absent. Relance l’installation de Wichtel."
@@ -474,6 +455,54 @@ msgid "Konnte nicht umgewandelt werden:"
 msgstr "Conversion impossible :"
 
 #: programme.json
+msgid "KI in der Cloud"
+msgstr "IA dans le cloud"
+
+#: programme.json
+msgid "Was du eingibst, geht an den Anbieter."
+msgstr "Ce que tu saisis est envoyé au fournisseur."
+
+#: programme.json
+msgid "KI auf diesem Rechner"
+msgstr "IA sur cet ordinateur"
+
+#: programme.json
+msgid "Was du eingibst, bleibt auf diesem Rechner. Ins Internet geht nur, was du vorher erlaubst."
+msgstr "Ce que tu saisis reste sur cet ordinateur. Seul ce que tu autorises avant part sur Internet."
+
+#: programme.json
+msgid "Büro und Schreiben"
+msgstr "Bureautique et écriture"
+
+#: programme.json
+msgid "Internet"
+msgstr "Internet"
+
+#: programme.json
+msgid "Nachrichten"
+msgstr "Messages"
+
+#: programme.json
+msgid "Datenaustausch"
+msgstr "Échange de fichiers"
+
+#: programme.json
+msgid "Bild, Ton und Video"
+msgstr "Image, son et vidéo"
+
+#: programme.json
+msgid "Programmieren"
+msgstr "Programmation"
+
+#: programme.json
+msgid "Passwörter und Viren"
+msgstr "Mots de passe et virus"
+
+#: programme.json
+msgid "Claude"
+msgstr "Claude"
+
+#: programme.json
 msgid "KI-Assistent von Anthropic"
 msgstr "Assistant IA d’Anthropic"
 
@@ -490,8 +519,8 @@ msgid "ChatGPT"
 msgstr "ChatGPT"
 
 #: programme.json
-msgid "KI-Assistent von OpenAI, noch eine Vorschau, lädt rund 540 MB"
-msgstr "Assistant IA d’OpenAI, encore en préversion, télécharge environ 540 Mo"
+msgid "KI-Assistent von OpenAI, noch eine Vorschau"
+msgstr "Assistant IA d’OpenAI, encore en préversion"
 
 #: programme.json
 msgid "Das Programm, die Anmeldung und alle lokalen Dateien werden gelöscht. Was in deinem OpenAI-Konto liegt, bleibt."
@@ -525,13 +554,25 @@ msgstr "Assistant IA de Google, fonctionne dans Google Chrome"
 msgid "Das Programm, die Anmeldung und alle lokalen Dateien werden gelöscht. Was in deinem Google-Konto liegt, bleibt."
 msgstr "Le programme, la connexion et tous les fichiers locaux seront supprimés. Ce qui se trouve dans ton compte Google reste."
 
+#: programme.json
+msgid "Alias"
+msgstr "Alias"
+
+#: programme.json
+msgid "Browser für KI-Dienste, ersetzt persönliche Daten durch Platzhalter"
+msgstr "Navigateur pour services d’IA, remplace les données personnelles par des marqueurs"
+
+#: programme.json
+msgid "Das Programm, alle Anmeldungen darin und alle lokalen Dateien werden gelöscht, auch die Dokumente in der Bibliothek von Alias. Sie liegen nur auf diesem Rechner und sind danach weg."
+msgstr "Le programme, toutes ses connexions et tous les fichiers locaux sont supprimés, y compris les documents de la bibliothèque d’Alias. Ils n’existent que sur cet ordinateur et seront perdus."
+
 #: programme.json systempflege-app systempflege-programme
 msgid "Lokale KI"
 msgstr "IA locale"
 
 #: programme.json
-msgid "Beantwortet Fragen und liest Dateien, mit Gemma 4 auf diesem Rechner, lädt rund 7 GB"
-msgstr "Répond aux questions et lit des fichiers, avec Gemma 4 sur cet ordinateur, télécharge environ 7 Go"
+msgid "Beantwortet Fragen und liest Dateien, mit Gemma 4 auf diesem Rechner"
+msgstr "Répond aux questions et lit des fichiers, avec Gemma 4 sur cet ordinateur"
 
 #: programme.json
 msgid "Das Programm, das Sprachmodell und alle Gespräche mit der lokalen KI werden gelöscht. Sie liegen nur auf diesem Rechner und sind danach weg. Bereits abgelegte Belege bleiben."
@@ -546,24 +587,64 @@ msgid "Belegt rund 5 GB Arbeitsspeicher. Sonst läuft sie nur, solange ihr Fenst
 msgstr "Occupe environ 5 Go de mémoire. Sinon, elle ne tourne que lorsque sa fenêtre est ouverte."
 
 #: programme.json
-msgid "Programmieren mit der lokalen KI, dein Code bleibt auf diesem Rechner, lädt rund 7 GB"
-msgstr "Programmer avec l’IA locale, ton code reste sur cet ordinateur, télécharge environ 7 Go"
+msgid "OpenCode"
+msgstr "OpenCode"
+
+#: programme.json
+msgid "Programmieren mit der lokalen KI, dein Code bleibt auf diesem Rechner"
+msgstr "Programmer avec l’IA locale, ton code reste sur cet ordinateur"
 
 #: programme.json
 msgid "Das Programm, alle Gespräche und alle Einstellungen von OpenCode werden gelöscht. Deine Projekte bleiben. Das Sprachmodell bleibt nur, wenn auch „Lokale KI“ ausgewählt ist."
 msgstr "Le programme, toutes les discussions et tous les réglages d’OpenCode sont supprimés. Tes projets restent. Le modèle de langage ne reste que si « IA locale » est aussi cochée."
 
 #: programme.json
-msgid "Alias"
-msgstr "Alias"
+msgid "LibreOffice"
+msgstr "LibreOffice"
 
 #: programme.json
-msgid "Browser für KI-Dienste, ersetzt persönliche Daten durch Platzhalter, lädt rund 200 MB"
-msgstr "Navigateur pour services d’IA, remplace les données personnelles par des marqueurs, télécharge environ 200 Mo"
+msgid "Texte, Tabellen und Präsentationen, öffnet auch Dateien aus Word, Excel und PowerPoint"
+msgstr "Textes, tableaux et présentations, ouvre aussi les fichiers de Word, Excel et PowerPoint"
 
 #: programme.json
-msgid "Das Programm, alle Anmeldungen darin und alle lokalen Dateien werden gelöscht, auch die Dokumente in der Bibliothek von Alias. Sie liegen nur auf diesem Rechner und sind danach weg."
-msgstr "Le programme, toutes ses connexions et tous les fichiers locaux sont supprimés, y compris les documents de la bibliothèque d’Alias. Ils n’existent que sur cet ordinateur et seront perdus."
+msgid "Das Programm und seine Einstellungen werden gelöscht. Deine Dateien bleiben."
+msgstr "Le programme et ses réglages seront supprimés. Tes fichiers restent."
+
+#: programme.json
+msgid "OpenOffice"
+msgstr "OpenOffice"
+
+#: programme.json
+msgid "Ähnlich wie LibreOffice, bekommt aber seltener Updates. Für die meisten ist LibreOffice die bessere Wahl"
+msgstr "Proche de LibreOffice, mais mis à jour moins souvent. Pour la plupart, LibreOffice est le meilleur choix"
+
+#: programme.json
+msgid "Publisher"
+msgstr "Publisher"
+
+#: programme.json
+msgid "Texte schreiben und daraus eine eigene Website machen, ohne Cloud und ohne KI"
+msgstr "Écrire des textes et en faire ton propre site web, sans cloud et sans IA"
+
+#: programme.json
+msgid "Das Programm wird gelöscht. Deine Texte und Websites bleiben auf diesem Rechner."
+msgstr "Le programme sera supprimé. Tes textes et tes sites web restent sur cet ordinateur."
+
+#: programme.json
+msgid "Auch alle Texte, Websites und Sicherungen in Publisher löschen. Sie liegen nur auf diesem Rechner und sind danach weg (~/.local/share/publisher)"
+msgstr "Supprimer aussi tous les textes, sites web et sauvegardes de Publisher. Ils n’existent que sur cet ordinateur et seront perdus (~/.local/share/publisher)"
+
+#: programme.json
+msgid "Öffnet Word-Dateien als PDF und wandelt sie um, mit LibreOffice"
+msgstr "Ouvre les fichiers Word en PDF et les convertit, avec LibreOffice"
+
+#: programme.json
+msgid "Das Programm und der unsichtbare Umwandler im Hintergrund werden gelöscht. Deine Dokumente bleiben."
+msgstr "Le programme et le convertisseur invisible en arrière-plan seront supprimés. Tes documents restent."
+
+#: programme.json
+msgid "Firefox"
+msgstr "Firefox"
 
 #: programme.json
 msgid "Browser von Mozilla, bei Ubuntu meist schon dabei"
@@ -574,6 +655,10 @@ msgid "Das Programm, Lesezeichen, gespeicherte Passwörter, Verlauf und Anmeldun
 msgstr "Le programme, les favoris, les mots de passe enregistrés, l’historique et les connexions sont supprimés. Seul ce que tu as synchronisé avec ton compte Mozilla est conservé. Ton dossier « Téléchargements » reste."
 
 #: programme.json
+msgid "Google Chrome"
+msgstr "Google Chrome"
+
+#: programme.json
 msgid "Browser von Google, darin laufen auch die Web-Apps"
 msgstr "Navigateur de Google, les applications web y fonctionnent aussi"
 
@@ -582,16 +667,40 @@ msgid "Das Programm, Lesezeichen, gespeicherte Passwörter, Verlauf und Anmeldun
 msgstr "Le programme, les favoris, les mots de passe enregistrés, l’historique et les connexions sont supprimés. Seul ce que tu as synchronisé avec ton compte Google est conservé. Ton dossier « Téléchargements » reste."
 
 #: programme.json
-msgid "GitHub"
-msgstr "GitHub"
+msgid "Thunderbird"
+msgstr "Thunderbird"
 
 #: programme.json
-msgid "Code, Pull Requests und Releases, läuft in Google Chrome"
-msgstr "Code, pull requests et releases, fonctionne dans Google Chrome"
+msgid "E-Mails, Kalender und Kontakte, von Mozilla, bei Ubuntu oft schon dabei"
+msgstr "E-mails, agenda et contacts, de Mozilla, souvent déjà présent dans Ubuntu"
 
 #: programme.json
-msgid "Das Programm, die Anmeldung und alle lokalen Dateien werden gelöscht. Was in deinem GitHub-Konto liegt, bleibt."
-msgstr "Le programme, la connexion et tous les fichiers locaux sont supprimés. Ce qui se trouve dans ton compte GitHub reste."
+msgid "Das Programm, alle Konten und die Mails auf diesem Rechner werden gelöscht. Erhalten bleibt nur, was auch bei deinem Mailanbieter liegt."
+msgstr "Le programme, tous les comptes et les e-mails sur cet ordinateur seront supprimés. Seul reste ce qui se trouve aussi chez ton fournisseur de messagerie."
+
+#: programme.json
+msgid "Signal"
+msgstr "Signal"
+
+#: programme.json
+msgid "Verschlüsselte Nachrichten und Anrufe, wird mit dem Handy verbunden"
+msgstr "Messages et appels chiffrés, se relie à ton téléphone"
+
+#: programme.json
+msgid "Das Programm und alle Nachrichten auf diesem Rechner werden gelöscht. Auf deinem Handy bleiben sie."
+msgstr "Le programme et tous les messages sur cet ordinateur seront supprimés. Ils restent sur ton téléphone."
+
+#: programme.json
+msgid "WhatsApp Web"
+msgstr "WhatsApp Web"
+
+#: programme.json
+msgid "Nachrichten und Anrufe, läuft in Google Chrome"
+msgstr "Messages et appels, fonctionne dans Google Chrome"
+
+#: programme.json
+msgid "Das Programm, die Verknüpfung mit dem Handy und alle lokalen Dateien werden gelöscht. Deine Chats auf dem Handy bleiben."
+msgstr "Le programme, le lien avec le téléphone et tous les fichiers locaux seront supprimés. Tes discussions sur le téléphone restent."
 
 #: programme.json systempflege-app
 msgid "Google Drive"
@@ -606,24 +715,88 @@ msgid "Das Programm, die Anmeldung und alle lokalen Dateien werden gelöscht. De
 msgstr "Le programme, la connexion et tous les fichiers locaux seront supprimés. Tes fichiers dans Google Drive restent, y compris les sauvegardes existantes."
 
 #: programme.json
-msgid "WhatsApp Web"
-msgstr "WhatsApp Web"
+msgid "Nextcloud"
+msgstr "Nextcloud"
 
 #: programme.json
-msgid "Nachrichten und Anrufe, läuft in Google Chrome"
-msgstr "Messages et appels, fonctionne dans Google Chrome"
+msgid "Hält Ordner mit deiner Nextcloud gleich"
+msgstr "Garde des dossiers synchronisés avec ton Nextcloud"
 
 #: programme.json
-msgid "Das Programm, die Verknüpfung mit dem Handy und alle lokalen Dateien werden gelöscht. Deine Chats auf dem Handy bleiben."
-msgstr "Le programme, le lien avec le téléphone et tous les fichiers locaux seront supprimés. Tes discussions sur le téléphone restent."
+msgid "Das Programm und die Anmeldung werden gelöscht. Deine abgeglichenen Ordner bleiben."
+msgstr "Le programme et la connexion seront supprimés. Tes dossiers synchronisés restent."
 
 #: programme.json
-msgid "Öffnet Word-Dateien als PDF und wandelt sie um, mit LibreOffice"
-msgstr "Ouvre les fichiers Word en PDF et les convertit, avec LibreOffice"
+msgid "LocalSend"
+msgstr "LocalSend"
 
 #: programme.json
-msgid "Das Programm und der unsichtbare Umwandler im Hintergrund werden gelöscht. Deine Dokumente bleiben."
-msgstr "Le programme et le convertisseur invisible en arrière-plan seront supprimés. Tes documents restent."
+msgid "Schickt Dateien zwischen Handy und Rechner, nur im eigenen Netzwerk"
+msgstr "Envoie des fichiers entre téléphone et ordinateur, seulement sur ton réseau"
+
+#: programme.json
+msgid "GIMP"
+msgstr "GIMP"
+
+#: programme.json
+msgid "Fotos und Bilder bearbeiten"
+msgstr "Retoucher des photos et des images"
+
+#: programme.json
+msgid "Inkscape"
+msgstr "Inkscape"
+
+#: programme.json
+msgid "Zeichnungen, Logos und Plakate gestalten"
+msgstr "Créer des dessins, des logos et des affiches"
+
+#: programme.json
+msgid "VLC"
+msgstr "VLC"
+
+#: programme.json
+msgid "Spielt fast jede Musik und jedes Video ab"
+msgstr "Lit presque toutes les musiques et toutes les vidéos"
+
+#: programme.json
+msgid "GitHub"
+msgstr "GitHub"
+
+#: programme.json
+msgid "Code, Pull Requests und Releases, läuft in Google Chrome"
+msgstr "Code, pull requests et releases, fonctionne dans Google Chrome"
+
+#: programme.json
+msgid "Das Programm, die Anmeldung und alle lokalen Dateien werden gelöscht. Was in deinem GitHub-Konto liegt, bleibt."
+msgstr "Le programme, la connexion et tous les fichiers locaux sont supprimés. Ce qui se trouve dans ton compte GitHub reste."
+
+#: programme.json
+msgid "Visual Studio Code"
+msgstr "Visual Studio Code"
+
+#: programme.json
+msgid "Editor zum Programmieren, von Microsoft"
+msgstr "Éditeur pour programmer, de Microsoft"
+
+#: programme.json
+msgid "Das Programm, seine Einstellungen und alle Erweiterungen werden gelöscht. Deine Projekte bleiben."
+msgstr "Le programme, ses réglages et toutes les extensions seront supprimés. Tes projets restent."
+
+#: programme.json
+msgid "KeePassXC"
+msgstr "KeePassXC"
+
+#: programme.json
+msgid "Speichert Passwörter verschlüsselt in einer Datei auf diesem Rechner"
+msgstr "Enregistre les mots de passe, chiffrés, dans un fichier sur cet ordinateur"
+
+#: programme.json
+msgid "Das Programm und seine Einstellungen werden gelöscht. Deine Passwortdatei bleibt, wo du sie gespeichert hast."
+msgstr "Le programme et ses réglages seront supprimés. Ton fichier de mots de passe reste là où tu l’as enregistré."
+
+#: programme.json
+msgid "Virenscanner"
+msgstr "Antivirus"
 
 #: programme.json
 msgid "Prüft deine Dateien auf Schadsoftware, mit ClamAV"
@@ -640,14 +813,6 @@ msgstr "o"
 #: sprache.py
 msgid "KB"
 msgstr "Ko"
-
-#: sprache.py
-msgid "MB"
-msgstr "Mo"
-
-#: sprache.py
-msgid "GB"
-msgstr "Go"
 
 #: sprache.py
 msgid "TB"
@@ -734,6 +899,18 @@ msgid "Schreib mir, was du brauchst. Zum Beispiel: Erinnere mich in 20 Minuten a
 msgstr "Écris-moi ce qu’il te faut. Par exemple : Rappelle-moi dans 20 minutes de regarder les pâtes."
 
 #: systempflege-app
+msgid "Von außen"
+msgstr "De l’extérieur"
+
+#: systempflege-app
+msgid "Programme"
+msgstr "Programmes"
+
+#: systempflege-app
+msgid "Zugang zum Gerät"
+msgstr "Accès à l’appareil"
+
+#: systempflege-app
 msgid "Täglich"
 msgstr "Chaque jour"
 
@@ -764,6 +941,30 @@ msgstr "Seulement quand tu la lances"
 #: systempflege-app
 msgid "Alles auf dem neuesten Stand"
 msgstr "Tout est à jour"
+
+#: systempflege-app
+msgid "Noch keins. Das erste kommt von selbst."
+msgstr "Aucune pour l’instant. La première viendra d’elle-même."
+
+#: systempflege-app
+msgid "Auf Akku verschoben, sie kommen am Netzteil von selbst."
+msgstr "Reportées sur batterie. Elles viendront toutes seules sur secteur."
+
+#: systempflege-app
+msgid "Ohne Internet verschoben, der nächste Versuch kommt von selbst."
+msgstr "Reportées faute d’internet. Le prochain essai est automatique."
+
+#: systempflege-app
+msgid "Das hat nicht geklappt. Der nächste Versuch kommt von selbst."
+msgstr "Cela n’a pas fonctionné. Le prochain essai viendra de lui-même."
+
+#: systempflege-app
+msgid "Eingespielt, wirkt aber erst nach einem Neustart."
+msgstr "Installée, mais elle ne prend effet qu’après un redémarrage."
+
+#: systempflege-app
+msgid "Alles eingespielt"
+msgstr "Tout est installé"
 
 #: systempflege-app systempflege-status
 msgid "Verdächtige Dateien gefunden"
@@ -830,14 +1031,6 @@ msgid "Updates warten"
 msgstr "Des mises à jour attendent"
 
 #: systempflege-app
-msgid "Auf Akku verschoben, sie kommen am Netzteil von selbst."
-msgstr "Reportées sur batterie. Elles viendront toutes seules sur secteur."
-
-#: systempflege-app
-msgid "Ohne Internet verschoben, der nächste Versuch kommt von selbst."
-msgstr "Reportées faute d’internet. Le prochain essai est automatique."
-
-#: systempflege-app
 msgid "Das letzte Update hat nicht geklappt"
 msgstr "La dernière mise à jour a échoué"
 
@@ -869,6 +1062,10 @@ msgstr "Cela n’a pas marché."
 msgid "Hilfe"
 msgstr "Aide"
 
+#: systempflege-app systempflege-status
+msgid "Virenprüfung"
+msgstr "Analyse antivirus"
+
 #: systempflege-app
 #, python-brace-format
 msgid "Zuletzt geprüft {}"
@@ -887,6 +1084,10 @@ msgid "Deinstallieren"
 msgstr "Désinstaller"
 
 #: systempflege-app
+msgid "Rechner"
+msgstr "Ordinateur"
+
+#: systempflege-app
 msgid "Jetzt sichern"
 msgstr "Sauvegarder"
 
@@ -902,13 +1103,21 @@ msgstr "Annuler"
 msgid "Übernehmen"
 msgstr "Appliquer"
 
+#: systempflege-app
+msgid "Einstellungen"
+msgstr "Réglages"
+
+#: systempflege-app
+msgid "Aktualisieren"
+msgstr "Mettre à jour"
+
+#: systempflege-app systempflege-sicherheit
+msgid "Updates"
+msgstr "Mises à jour"
+
 #: systempflege-app systempflege-gespraech
 msgid "Ich denke nach …"
 msgstr "Je réfléchis …"
-
-#: systempflege-app
-msgid "Haken setzen installiert. Haken entfernen löscht das Programm mit allen lokalen Dateien."
-msgstr "Cocher installe. Décocher supprime le programme avec tous ses fichiers locaux."
 
 #: systempflege-app
 msgid "Neu prüfen"
@@ -917,6 +1126,10 @@ msgstr "Revérifier"
 #: systempflege-app
 msgid "Jetzt prüfen"
 msgstr "Analyser maintenant"
+
+#: systempflege-app
+msgid "Zurückholen"
+msgstr "Récupérer"
 
 #: systempflege-app
 #, python-brace-format
@@ -985,6 +1198,14 @@ msgid "Speichern und loslegen"
 msgstr "Enregistrer et démarrer"
 
 #: systempflege-app
+msgid "Updates und Schutz"
+msgstr "Mises à jour et protection"
+
+#: systempflege-app systempflege-sicherung
+msgid "Sicherung"
+msgstr "Sauvegarde"
+
+#: systempflege-app
 msgid "Fertig"
 msgstr "Terminé"
 
@@ -1029,6 +1250,10 @@ msgid "Ich kümmere mich um Ubuntu, damit du es nicht musst."
 msgstr "Je m’occupe d’Ubuntu pour que tu n’aies pas à le faire."
 
 #: systempflege-app
+msgid "Abschnitte dieser Seite"
+msgstr "Sections de cette page"
+
+#: systempflege-app
 msgid "Das Wichtigste"
 msgstr "L’essentiel"
 
@@ -1051,10 +1276,6 @@ msgstr "J’ai lu la GPL 3 et je l’accepte."
 #: systempflege-app
 msgid "Deine Zustimmung"
 msgstr "Ton accord"
-
-#: systempflege-app
-msgid "Programme"
-msgstr "Programmes"
 
 #: systempflege-app
 msgid "Die automatische Sicherung nach Google Drive wird ausgeschaltet."
@@ -1129,6 +1350,10 @@ msgid "Solange du angemeldet bist"
 msgstr "Quand tu es connecté"
 
 #: systempflege-app
+msgid "Wie oft"
+msgstr "À quelle fréquence"
+
+#: systempflege-app
 msgid "Verschlüsselt, mit älteren Fassungen"
 msgstr "Chiffrée, avec les anciennes versions"
 
@@ -1143,6 +1368,10 @@ msgstr "Ton propre dossier"
 #: systempflege-app
 msgid "Normale Kopie, am besten auf einer externen Festplatte"
 msgstr "Copie normale, de préférence sur un disque externe"
+
+#: systempflege-app
+msgid "Wohin"
+msgstr "Où"
 
 #: systempflege-app
 msgid "Noch keine. Einmal anmelden und ein Passwort festlegen."
@@ -1188,10 +1417,6 @@ msgstr "Général"
 msgid "Schutz"
 msgstr "Protection"
 
-#: systempflege-app systempflege-sicherung
-msgid "Sicherung"
-msgstr "Sauvegarde"
-
 #: systempflege-app
 msgid "Wichtel läuft weiter"
 msgstr "Wichtel continue de tourner"
@@ -1201,8 +1426,28 @@ msgid "Du findest das Symbol rechts in der Leiste. Ganz beenden: Rechtsklick dar
 msgstr "L’icône se trouve à droite dans la barre. Pour quitter complètement : clic droit, puis « Quitter »."
 
 #: systempflege-app
-msgid "Aktualisieren"
-msgstr "Mettre à jour"
+msgid "Deine Einstellungen bleiben, wie sie sind"
+msgstr "Tes réglages restent tels quels"
+
+#: systempflege-app
+msgid "Die neueste Fassung, soweit ich weiß"
+msgstr "La version la plus récente, à ma connaissance"
+
+#: systempflege-app
+msgid "Nachsehen"
+msgstr "Vérifier"
+
+#: systempflege-app
+msgid "Überblick"
+msgstr "Aperçu"
+
+#: systempflege-app
+msgid "Fragen und Belege"
+msgstr "Questions et papiers"
+
+#: systempflege-app
+msgid "Läuft gerade …"
+msgstr "En cours …"
 
 #: systempflege-app
 msgid "Kein Terminal gefunden"
@@ -1244,10 +1489,6 @@ msgstr "Sauvegarde : non configurée"
 msgid "Einschalten"
 msgstr "Activer"
 
-#: systempflege-app
-msgid "Viren"
-msgstr "Virus"
-
 #: systempflege-app systempflege-sicherheit
 msgid "Neu auf diesem Rechner"
 msgstr "Nouveau sur cet ordinateur"
@@ -1259,14 +1500,6 @@ msgstr "Si ce n’était pas toi, regarde de plus près."
 #: systempflege-app
 msgid "noch keine"
 msgstr "pas encore"
-
-#: systempflege-app
-msgid "Läuft gerade …"
-msgstr "En cours …"
-
-#: systempflege-app
-msgid "Zurückholen"
-msgstr "Récupérer"
 
 #: systempflege-app
 msgid "Belege"
@@ -1503,6 +1736,14 @@ msgid "Lass das Terminal bitte offen, bis dort „Fertig“ steht."
 msgstr "Laisse le terminal ouvert jusqu’à ce qu’il affiche « Terminé »."
 
 #: systempflege-app
+msgid "Ubuntu Pro"
+msgstr "Ubuntu Pro"
+
+#: systempflege-app
+msgid "Privat kostenlos, längere Sicherheitsupdates, mit Ubuntu-Konto"
+msgstr "Gratuit en privé, sécurité plus longtemps, avec un compte Ubuntu"
+
+#: systempflege-app
 msgid "Wichtel richtet alles ein"
 msgstr "Wichtel installe tout"
 
@@ -1513,10 +1754,6 @@ msgstr "Ça commence tout de suite."
 #: systempflege-app
 msgid "Alles mitlesen"
 msgstr "Voir tous les détails"
-
-#: systempflege-app
-msgid "Ubuntu Pro"
-msgstr "Ubuntu Pro"
 
 #: systempflege-app
 msgid "Letzter Schritt: diesen Code auf der Seite von Ubuntu Pro eingeben."
@@ -1584,12 +1821,18 @@ msgid "Lies bitte die Bedingungen und die Lizenz. Ohne deine Zustimmung richte i
 msgstr "Lis les conditions et la licence. Sans ton accord, je n’installe rien."
 
 #: systempflege-app
-msgid "Dafür reicht der Rechner nicht"
-msgstr "L’ordinateur n’est pas assez puissant pour cela"
+#, python-brace-format
+msgid "{}, lädt rund {}"
+msgstr "{}, télécharge environ {}"
 
 #: systempflege-app
-msgid "Privat kostenlos, längere Sicherheitsupdates, mit Ubuntu-Konto"
-msgstr "Gratuit en privé, sécurité plus longtemps, avec un compte Ubuntu"
+#, python-brace-format
+msgid "Weitere Hinweise unter: {}"
+msgstr "Plus d’informations sur : {}"
+
+#: systempflege-app
+msgid "Dafür reicht der Rechner nicht"
+msgstr "L’ordinateur n’est pas assez puissant pour cela"
 
 #: systempflege-app
 msgid "Leiste unten"
@@ -1600,28 +1843,12 @@ msgid "Uhr und Symbole am unteren Bildschirmrand"
 msgstr "Heure et icônes en bas de l’écran"
 
 #: systempflege-app
-msgid "Pflege"
-msgstr "Entretien"
-
-#: systempflege-app
-msgid "Rechner"
-msgstr "Ordinateur"
-
-#: systempflege-app systempflege-status
-msgid "Virenprüfung"
-msgstr "Analyse antivirus"
-
-#: systempflege-app
 msgid "Speicherort"
 msgstr "Emplacement"
 
 #: systempflege-app
 msgid "Letzte Sicherung"
 msgstr "Dernière sauvegarde"
-
-#: systempflege-app
-msgid "Wohin"
-msgstr "Où"
 
 #: systempflege-app
 msgid "Das Programm fehlt"
@@ -1652,9 +1879,17 @@ msgstr "La sauvegarde a échoué."
 msgid "Wichtel {} ist da"
 msgstr "Wichtel {} est disponible"
 
+#: systempflege-app systempflege-status
+msgid "Letztes Update"
+msgstr "Dernière mise à jour"
+
+#: systempflege-app systempflege-helfer
+msgid "Dafür braucht es ein Verwalterkonto."
+msgstr "Il faut un compte administrateur."
+
 #: systempflege-app
-msgid "Deine Einstellungen bleiben, wie sie sind"
-msgstr "Tes réglages restent tels quels"
+msgid "Die Updates laufen im Hintergrund. Das Fenster darfst du schließen."
+msgstr "Les mises à jour tournent en arrière-plan. Tu peux fermer la fenêtre."
 
 #: systempflege-app
 msgid "Im Ordner zeigen"
@@ -1686,10 +1921,6 @@ msgstr "Il manque une protection"
 msgid "Gut geschützt"
 msgstr "Bien protégé"
 
-#: systempflege-app systempflege-helfer
-msgid "Dafür braucht es ein Verwalterkonto."
-msgstr "Il faut un compte administrateur."
-
 #: systempflege-app
 msgid "Alles neu geprüft."
 msgstr "Tout a été revérifié."
@@ -1697,10 +1928,6 @@ msgstr "Tout a été revérifié."
 #: systempflege-app
 msgid "Die Prüfung läuft im Hintergrund. Das Fenster darfst du schließen."
 msgstr "L’analyse tourne en arrière-plan. Tu peux fermer la fenêtre."
-
-#: systempflege-app
-msgid "Einstellungen"
-msgstr "Réglages"
 
 #: systempflege-app
 msgid "Noch keine Vorschläge"
@@ -1847,9 +2074,8 @@ msgid "{} lesen"
 msgstr "Lire : {}"
 
 #: systempflege-app
-#, python-brace-format
-msgid "Weitere Hinweise unter: {}"
-msgstr "Plus d’informations sur : {}"
+msgid "Mit dem System starten"
+msgstr "Lancer avec le système"
 
 #: systempflege-app
 #, python-brace-format
@@ -1872,6 +2098,14 @@ msgstr "Choisir les dossiers à sauvegarder"
 #: systempflege-app
 msgid "Hinzufügen"
 msgstr "Ajouter"
+
+#: systempflege-app
+msgid "GitHub ist gerade nicht erreichbar."
+msgstr "GitHub est injoignable pour le moment."
+
+#: systempflege-app
+msgid "Du hast schon die neueste Fassung."
+msgstr "Tu as déjà la version la plus récente."
 
 #: systempflege-app
 msgid "Freier sprechen"
@@ -1919,8 +2153,8 @@ msgstr "Rien de nouveau"
 
 #: systempflege-app
 #, python-brace-format
-msgid "{} lädt mehrere GB. Das Fenster darfst du schließen."
-msgstr "{} télécharge plusieurs Go. Tu peux fermer la fenêtre."
+msgid "{} lädt rund {}. Das Fenster darfst du schließen."
+msgstr "{} télécharge environ {}. Tu peux fermer la fenêtre."
 
 #: systempflege-app
 msgid "Aus dem eigenen Ordner"
@@ -2039,14 +2273,6 @@ msgid "Entfernt {}"
 msgstr "Suppression de {}"
 
 #: systempflege-app
-msgid "Programme, die in Google Chrome laufen, bringen Chrome mit."
-msgstr "Les programmes qui fonctionnent dans Google Chrome installent aussi Chrome."
-
-#: systempflege-app
-msgid "Mit dem System starten"
-msgstr "Lancer avec le système"
-
-#: systempflege-app
 #, python-brace-format
 msgid "{} wird noch gebraucht"
 msgstr "{} est encore nécessaire"
@@ -2087,6 +2313,10 @@ msgstr "Le mode « {} » est actif, seul le processeur ne le connaît pas."
 #, python-brace-format
 msgid "Energiemodus „{}“ ist eingeschaltet."
 msgstr "Le mode « {} » est actif."
+
+#: systempflege-app
+msgid "Programme, die in Google Chrome laufen, bringen Chrome mit."
+msgstr "Les programmes qui fonctionnent dans Google Chrome installent aussi Chrome."
 
 #: systempflege-app systempflege-programme
 #, python-brace-format
@@ -2218,6 +2448,10 @@ msgid "Du darfst Wichtel kostenlos benutzen, verändern und weitergeben. Beim We
 msgstr "Tu peux utiliser, modifier et partager Wichtel gratuitement. En le partageant, la GPL 3 s’applique de nouveau."
 
 #: systempflege-app
+msgid "Haken setzen installiert. Haken entfernen löscht das Programm mit allen lokalen Dateien."
+msgstr "Cocher installe. Décocher supprime le programme avec tous ses fichiers locaux."
+
+#: systempflege-app
 #, python-brace-format
 msgid "{}, {}, bisher {}"
 msgstr "{}, {}, avant {}"
@@ -2282,10 +2516,6 @@ msgstr "Impossible d’installer {}"
 #, python-brace-format
 msgid "{} ließ sich nicht entfernen"
 msgstr "Impossible de supprimer {}"
-
-#: systempflege-app systempflege-sicherung
-msgid "Alles gesichert."
-msgstr "Tout est sauvegardé."
 
 #: systempflege-app
 #, python-brace-format
@@ -2981,12 +3211,27 @@ msgstr "Le modèle de langage se charge, puis la fenêtre s’ouvre."
 
 #: systempflege-programme
 #, python-brace-format
+msgid "Deine Dateien aus {} sind noch da"
+msgstr "Tes fichiers de {} sont toujours là"
+
+#: systempflege-programme
+#, python-brace-format
+msgid "Du findest sie in: {}"
+msgstr "Tu les trouves dans : {}"
+
+#: systempflege-programme
+#, python-brace-format
 msgid "{} wird noch gebraucht, und zwar für: {}."
 msgstr "{} est encore nécessaire pour ces programmes : {}."
 
 #: systempflege-programme
 msgid "OpenCode startet nicht. Bitte die Einrichtung erneut ausführen."
 msgstr "OpenCode ne démarre pas. Relance l’installation."
+
+#: systempflege-programme
+#, python-brace-format
+msgid "Aus {}"
+msgstr "De {}"
 
 #: systempflege-programme
 #, python-brace-format
@@ -3059,6 +3304,11 @@ msgstr "Activé. Docker ouvre quand même le port {} aux autres appareils du ré
 #, python-brace-format
 msgid "Von außen offen: nur {}"
 msgstr "Ouvert de l’extérieur : seulement {}"
+
+#: systempflege-sicherheit
+#, python-brace-format
+msgid "Aus dem Internet kommt niemand herein. Im eigenen Netzwerk offen: {}"
+msgstr "Personne n’entre depuis Internet. Ouvert sur ton propre réseau : {}"
 
 #: systempflege-sicherheit
 msgid "Von außen kommt niemand herein."
@@ -3142,10 +3392,6 @@ msgstr "Sans ton mot de passe, le disque est illisible."
 #: systempflege-sicherheit systempflege-status
 msgid "Firewall"
 msgstr "Pare-feu"
-
-#: systempflege-sicherheit
-msgid "Updates"
-msgstr "Mises à jour"
 
 #: systempflege-sicherheit
 msgid "Virenschutz"
@@ -3252,6 +3498,10 @@ msgid "Warst du das nicht selbst, sieh in Wichtel unter „Schutz“ nach."
 msgstr "Si ce n’était pas toi, regarde dans Wichtel sous « Protection »."
 
 #: systempflege-sicherung
+msgid "Alles gesichert."
+msgstr "Tout est sauvegardé."
+
+#: systempflege-sicherung
 msgid "Frühere Fassungen"
 msgstr "Versions précédentes"
 
@@ -3274,6 +3524,16 @@ msgstr "Google Drive a son propre bouton plus haut. Choisis ici un dossier sur u
 #: systempflege-sicherung
 msgid "Das Laufwerk mit dem Sicherungsordner ist nicht angeschlossen."
 msgstr "Le disque avec le dossier de sauvegarde n’est pas connecté."
+
+#: systempflege-sicherung
+#, python-brace-format
+msgid "Gesichert, aber nicht gefunden: {}."
+msgstr "Sauvegardé, mais introuvable : {}."
+
+#: systempflege-sicherung
+#, python-brace-format
+msgid "Gesichert, einzelne Dateien ließen sich nicht kopieren. Liste: {}"
+msgstr "Sauvegardé, mais certains fichiers n’ont pas pu être copiés. Liste : {}"
 
 #: systempflege-sicherung
 msgid "Eine Sicherung läuft bereits."
@@ -3305,16 +3565,6 @@ msgid "Sicherung im eigenen Ordner"
 msgstr "Sauvegarde dans ton dossier"
 
 #: systempflege-sicherung
-#, python-brace-format
-msgid "Gesichert, aber nicht gefunden: {}."
-msgstr "Sauvegardé, mais introuvable : {}."
-
-#: systempflege-sicherung
-#, python-brace-format
-msgid "Gesichert, einzelne Dateien ließen sich nicht kopieren. Liste: {}"
-msgstr "Sauvegardé, mais certains fichiers n’ont pas pu être copiés. Liste : {}"
-
-#: systempflege-sicherung
 msgid "Sicherungslaufwerk nicht angeschlossen."
 msgstr "Disque de sauvegarde non connecté."
 
@@ -3338,6 +3588,11 @@ msgid "In diesen Ordner lässt sich nicht schreiben ({})."
 msgstr "Impossible d’écrire dans ce dossier ({})."
 
 #: systempflege-sicherung
+#, python-brace-format
+msgid "Beim Sichern von „{}“ ist ein Fehler aufgetreten (rsync {})."
+msgstr "Une erreur est survenue pendant la sauvegarde de « {} » (rsync {})."
+
+#: systempflege-sicherung
 msgid "Laufwerk nicht angeschlossen"
 msgstr "disque non connecté"
 
@@ -3359,11 +3614,6 @@ msgstr "La sauvegarde n’a pas marché"
 
 #: systempflege-sicherung
 #, python-brace-format
-msgid "Beim Sichern von „{}“ ist ein Fehler aufgetreten (rsync {})."
-msgstr "Une erreur est survenue pendant la sauvegarde de « {} » (rsync {})."
-
-#: systempflege-sicherung
-#, python-brace-format
 msgid "Gespeichert in {}"
 msgstr "Enregistrée dans {}"
 
@@ -3378,10 +3628,6 @@ msgstr "reportée faute d’internet"
 #: systempflege-status
 msgid "nicht geklappt"
 msgstr "a échoué"
-
-#: systempflege-status
-msgid "Letztes Update"
-msgstr "Dernière mise à jour"
 
 #: systempflege-status
 msgid "Neustart nötig"
@@ -3530,6 +3776,26 @@ msgid "Nicht entfernt, weil dabei auch verschwinden würde: %s"
 msgstr "Non supprimé, car ceci disparaîtrait aussi : %s"
 
 #: systempflege-verwalten
+#, c-format
+msgid "%s ließ sich nicht installieren."
+msgstr "%s n’a pas pu être installé."
+
+#: systempflege-verwalten
+#, c-format
+msgid "%s ist da, Updates kommen von allein."
+msgstr "%s est prêt, les mises à jour viennent toutes seules."
+
+#: systempflege-verwalten
+#, c-format
+msgid "%s ließ sich nicht entfernen."
+msgstr "%s n’a pas pu être retiré."
+
+#: systempflege-verwalten
+#, c-format
+msgid "%s entfernt."
+msgstr "%s retiré."
+
+#: systempflege-verwalten
 msgid "Der Schlüssel von Anthropic ist nicht abrufbar oder falsch. Claude wird ausgelassen."
 msgstr "La clé d’Anthropic est introuvable ou fausse. Claude est ignoré."
 
@@ -3614,6 +3880,45 @@ msgstr "Alias %s est prêt. Alias signale lui-même les nouvelles versions."
 #: systempflege-verwalten
 msgid "Alias entfernt."
 msgstr "Alias supprimé."
+
+#: systempflege-verwalten
+#, c-format
+msgid "%s gibt es nur für Prozessoren von Intel und AMD."
+msgstr "%s n’existe que pour les processeurs Intel et AMD."
+
+#: systempflege-verwalten
+#, c-format
+msgid "Die Unterschrift von %s stimmt nicht. Es wurde nichts installiert."
+msgstr "La signature de %s est incorrecte. Rien n’a été installé."
+
+#: systempflege-verwalten
+#, c-format
+msgid "%s ist gerade nicht abrufbar."
+msgstr "%s n’est pas téléchargeable pour le moment."
+
+#: systempflege-verwalten
+#, c-format
+msgid "Die Prüfsumme von %s stimmt nicht oder der Download brach ab. Es wurde nichts installiert."
+msgstr "La somme de contrôle de %s est incorrecte ou le téléchargement a été interrompu. Rien n’a été installé."
+
+#: systempflege-verwalten
+#, c-format
+msgid "%s %s ist da, neue Fassungen kommen von allein."
+msgstr "%s %s est prêt, les nouvelles versions viennent toutes seules."
+
+#: systempflege-verwalten
+#, c-format
+msgid "%s ist da."
+msgstr "%s est prêt."
+
+#: systempflege-verwalten
+msgid "Der Schlüssel von Signal ist nicht abrufbar oder falsch. Signal wird ausgelassen."
+msgstr "La clé de Signal est inaccessible ou incorrecte. Signal est laissé de côté."
+
+#: systempflege-verwalten
+#, c-format
+msgid "Paketquelle von Signal eingerichtet (Schlüssel geprüft: %s)."
+msgstr "Source de paquets de Signal configurée (clé vérifiée : %s)."
 
 #: systempflege-verwalten
 msgid "Firefox ließ sich nicht installieren."

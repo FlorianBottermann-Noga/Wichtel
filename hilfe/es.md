@@ -22,10 +22,12 @@ Wichtel es gratis y de código abierto. Lo ha desarrollado Florian Bottermann-No
 
 Wichtel es un pequeño icono en la barra. Haz clic en él y luego en “Abrir Wichtel”. También lo encuentras en el menú de aplicaciones. En los cuentos alemanes, un Wichtel es un duende pequeño que ayuda en casa.
 
-- **General:** Aquí ves si todo está bien y eliges el modo de energía.
+- **General:** Aquí ves si todo está bien. Debajo están los ajustes: modo de energía, actualizaciones y qué más debe hacer el equipo.
 - **Programas:** Marcar instala un programa, desmarcar lo borra.
 - **Protección:** Muestra lo protegido que está el equipo y lo que falta.
 - **Copias:** Decide qué carpetas se copian y a dónde.
+
+A la izquierda de cada página ves lo que contiene. Un clic salta a la sección correspondiente. En una ventana estrecha esta lista está arriba.
 
 La X solo cierra la ventana. Las actualizaciones, la protección y las copias siguen, también sin ventana y sin icono. El icono desaparece con un clic derecho y “Salir”. Vuelve en el próximo inicio de sesión.
 
@@ -66,14 +68,18 @@ Wichtel entiende al momento las frases habituales. Para frases complicadas puede
 ## Actualizaciones
 <!-- neu-laden -->
 
-Cada seis horas Wichtel mira si hay novedades y las instala: para Ubuntu, para snaps y Flatpaks, para Claude, ChatGPT y Chrome. Con batería espera hasta que haya al menos un 40 %.
+Cada seis horas Wichtel mira si hay novedades y las instala: para Ubuntu, para snaps y Flatpaks y para los programas que has instalado con él. Con batería espera hasta que haya al menos un 40 %.
 
-- **Reinicio:** Algunas actualizaciones solo tienen efecto después de reiniciar. Se hace a las 4:30 de la noche y solo si hace falta. Si alguien usa el equipo o hay una copia en curso, espera a la noche siguiente. Guarda siempre tu trabajo antes de irte. Se desactiva en “General”.
+Los ajustes están en “General”, en la sección “Actualizaciones”. Ahí ves también cuándo fue la última actualización. Con “Actualizar” inicias una enseguida.
+
+- **Reinicio:** Algunas actualizaciones solo tienen efecto después de reiniciar. Se hace a las 4:30 de la noche y solo si hace falta. Si alguien usa el equipo o hay una copia en curso, espera a la noche siguiente. Guarda siempre tu trabajo antes de irte. Se desactiva en “General”, en “Actualizaciones”.
 - **Nueva versión de Ubuntu:** El cambio de versión, por ejemplo de 24.04 a 26.04, siempre lo inicias tú. Wichtel solo avisa. Después ejecuta otra vez la orden de instalación y todo vuelve a encajar.
 - **Firmware:** También aquí recibes solo un aviso.
-- **El propio Wichtel:** Una vez por semana mira en GitHub. Si hay una versión nueva, aparece en “General” con el botón “Actualizar”.
+- **El propio Wichtel:** Una vez por semana mira en GitHub. Si hay una versión nueva, aparece en “General” con el botón “Actualizar”. Con “Comprobar” se mira enseguida.
 
-Si desactivas “Actualizar siempre”, Ubuntu sigue instalando sus actualizaciones de seguridad.
+- **Alias:** Te avisa él mismo cuando hay una versión nueva. Hay más sobre esto en “Programas”.
+
+Si desactivas “Actualizar siempre”, Ubuntu sigue instalando sus actualizaciones de seguridad. Todo lo demás lo traes con “Actualizar” cuando quieras.
 
 ### Ubuntu Pro
 
@@ -173,7 +179,7 @@ Si el disco externo no está conectado, no pasa nada. Cuando lo conectas, Wichte
 - **Desplegar una fila:** Ahí decides si un programa se inicia con el sistema.
 - **Más información:** Debajo de cada programa está la página oficial de su proveedor. Ahí puedes leer qué hace, cuánto cuesta y qué reglas valen.
 
-Cuando se instala o se borra algo, Ubuntu pide tu contraseña.
+Los programas están ordenados por temas. Cuando se instala o se borra algo, Ubuntu pide tu contraseña. Lo que ya estaba antes de Wichtel aparece marcado desde el principio.
 
 ### Navegadores
 
@@ -203,6 +209,37 @@ Alias es un navegador para ChatGPT, Claude, Gemini y otros servicios de IA. Sust
 - **Actualizaciones:** Aquí no llegan solas, porque el paquete no lleva firma digital. Alias te avisa cuando hay una versión nueva. Entonces ciérralo y ejecuta otra vez la orden de instalación de Wichtel.
 - **Quitarlo:** También se borran los documentos que guardas en Alias.
 - **Procesador:** Alias solo existe para equipos con Intel o AMD.
+
+### LibreOffice y OpenOffice
+
+Los dos escriben textos, calculan en hojas y muestran presentaciones. Pueden convivir en el mismo equipo.
+
+- **LibreOffice:** Viene de Ubuntu y a menudo ya está incluido. Para la mayoría es la elección correcta.
+- **OpenOffice:** Viene directamente de Apache, con firma comprobada. Tiene un aspecto más antiguo y recibe actualizaciones con menos frecuencia, también cuando hay fallos de seguridad. Elígelo solo si necesitas justo este programa.
+
+### Publisher
+
+Publisher es un taller de escritura que, si quieres, convierte tus textos en un sitio web. Es del mismo desarrollador que Wichtel y llega de GitHub con firma comprobada. Al quitarlo, tus textos y sitios web se quedan en el equipo. Solo se borran si marcas la casilla para ello.
+
+### Thunderbird y Signal
+
+- **Thunderbird:** El programa de correo de Mozilla. Al quitarlo desaparecen también los correos que solo están en este equipo.
+- **Signal:** Lo vinculas una vez con Signal en tu móvil. Allí se conservan tus mensajes aunque quites el programa aquí.
+
+### Nextcloud y LocalSend
+
+- **Nextcloud:** Para quien tiene una Nextcloud propia o puede usar una. Al abrirlo por primera vez inicias sesión y eliges las carpetas.
+- **LocalSend:** Instálalo también en el móvil. Si los dos aparatos están en la misma red wifi, se encuentran solos. Para eso Wichtel abre una puerta en el cortafuegos (puerto 53317), pero solo para aparatos de tu propia red. Con el programa se cierra también la puerta.
+
+### GIMP, Inkscape, VLC y Visual Studio Code
+
+Llegan como snap directamente del fabricante y se actualizan solos. Guarda tus archivos en tus propias carpetas. Si al quitarlos Wichtel todavía encuentra alguno en la carpeta del programa, lo deja en “Documentos”.
+
+Visual Studio Code envía datos de uso a Microsoft. Se desactiva en sus ajustes.
+
+### KeePassXC
+
+Guarda tus contraseñas cifradas en un solo archivo. Recuerda bien la contraseña maestra, porque sin ella nadie puede abrir el archivo. Guárdalo en una carpeta de la que se haga copia.
 
 ## IA local
 <!-- prozessor -->
@@ -333,13 +370,13 @@ Casi todo se ajusta en la ventana. El resto está en el archivo `/etc/systempfle
 Si quitas Wichtel, deshace todo esto. Solo el cortafuegos sigue activo.
 
 - **Actualizaciones:** Wichtel se encarga del horario de Ubuntu para que nada se haga dos veces. Las instala el propio programa de Ubuntu, `unattended-upgrades`.
-- **Cortafuegos:** Bloqueado desde fuera. Lo que ya se usaba al instalar sigue abierto.
+- **Cortafuegos:** Bloqueado desde fuera. Lo que ya se usaba al instalar sigue abierto. Con LocalSend se añade una puerta, solo para tu propia red.
 - **Núcleo y red:** refuerzo moderado, protocolos de red poco usados bloqueados.
 - **SSH, si existe:** sin acceso como root, cuatro intentos como máximo.
 - **Registros:** 300 MB como máximo.
 - **Informes a Ubuntu:** los informes de fallos, las estadísticas de uso y la publicidad en el terminal están desactivados.
 - **Memoria:** Si no hay archivo de intercambio, Wichtel prepara una memoria comprimida.
-- **Permitido sin contraseña:** solo cambiar el modo de energía, encender y apagar la IA local e iniciar una revisión. Todo lo demás necesita tu contraseña.
+- **Permitido sin contraseña:** solo cambiar el modo de energía, encender y apagar la IA local e iniciar actualizaciones o una revisión. Todo lo demás necesita tu contraseña.
 
 ### Desactivar lo innecesario
 
@@ -352,14 +389,14 @@ Wichtel no recopila nada sobre ti. No hay cuenta, ni estadísticas, ni servidor 
 
 Solo se conecta hacia fuera para esto:
 
-- **Actualizaciones** de Ubuntu, Snap, Flatpak, Anthropic, OpenAI y Google
+- **Actualizaciones** de Ubuntu, Snap y Flatpak y de los proveedores de los programas que has instalado
 - **Base de datos de virus** de ClamAV
-- **GitHub**, una vez por semana, para ver si hay una versión nueva, y para Alias si lo instalas
+- **GitHub**, una vez por semana, para ver si hay una versión nueva, y para Alias y Publisher si los instalas
 - **Google Drive**, si haces ahí tus copias
 - **Wikipedia y páginas cuya dirección escribas**, si permites que la IA local consulte
 - **Iconos de las aplicaciones web**, una vez al instalar, de Google y los proveedores
 
-Para Claude, ChatGPT, Gemini, Muse, Drive y WhatsApp valen las reglas de sus proveedores.
+Para los propios programas valen las reglas de sus proveedores.
 
 ## Quitar Wichtel
 <!-- papierkorb -->
@@ -374,4 +411,4 @@ systempflege-entfernen
 - **Sigue funcionando:** la copia en Google Drive, si está activada. Se desactiva en Déjà Dup
 - **También se quita:** el antivirus, la IA local y el programa para archivos de Word
 - **También se queda:** algunas piezas pequeñas de Ubuntu como Déjà Dup y git. Por sí solas no hacen nada
-- **Tú eliges:** Claude, ChatGPT, Alias y las aplicaciones web. En el terminal se quitan con `--mit-programmen`
+- **Tú eliges:** todos los demás programas que ha instalado Wichtel. En el terminal se quitan con `--mit-programmen`. Lo que ya estaba antes se queda

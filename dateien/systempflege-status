@@ -26,8 +26,11 @@ fi
 if { grep -qs '^ENABLED=yes' /etc/ufw/ufw.conf && systemctl is-active -q ufw; } || systemctl is-active -q firewalld; then zeile "Firewall" "$(t "an")"
 else zeile "Firewall" "$(t "aus, einschalten mit: %s" "sudo ufw enable")"; fi
 systempflege-programme --status 2>/dev/null
-for p in claude-desktop chatgpt slowautomatics-alias google-chrome-stable; do dpkg-query -W -f='${Package} ${Version}\n' $p 2>/dev/null; done
-snap list firefox 2>/dev/null | awk 'NR==2{print $1, $2}'
+for p in claude-desktop chatgpt slowautomatics-alias google-chrome-stable libreoffice-writer publisher signal-desktop nextcloud-desktop keepassxc; do
+  dpkg-query -W -f='${db:Status-Abbrev} ${Package} ${Version}\n' $p 2>/dev/null | sed -n 's/^ii *//p'
+done
+sed -n 's/^OOOPackageVersion=/openoffice /p' /opt/openoffice4/program/versionrc 2>/dev/null
+snap list 2>/dev/null | awk '$1 ~ /^(firefox|thunderbird|localsend|gimp|inkscape|vlc|code|gemma4|opencode)$/ {print $1, $2}'
 systempflege-sicherung --status 2>/dev/null
 systempflege-sicherheit 2>/dev/null
 zeile "Ausstehende Pakete" "$(LC_ALL=C apt list --upgradable 2>/dev/null | grep -c '/')"

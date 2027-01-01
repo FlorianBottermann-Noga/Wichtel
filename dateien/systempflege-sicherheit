@@ -90,7 +90,10 @@ def firewall():
               if "docker-proxy" in z and not z.split()[3].startswith(("127.", "[::1]"))}
     if docker:
         return hinweis("An. Docker öffnet trotzdem Port {} für andere Geräte im Netz.", ', '.join(sorted(docker, key=int)))
-    return gut("Von außen offen: nur {}", ", ".join(offen)) if offen else gut("Von außen kommt niemand herein.")
+    if offen:
+        return gut("Von außen offen: nur {}", ", ".join(offen))
+    daheim = sorted({m[1] for m in re.finditer(r"^(\S+)(?: \(v6\))?\s+(?:ALLOW|LIMIT) IN\s+(?:10\.|172\.16\.|192\.168\.)", text, re.M)})
+    return gut("Aus dem Internet kommt niemand herein. Im eigenen Netzwerk offen: {}", ", ".join(daheim)) if daheim else gut("Von außen kommt niemand herein.")
 
 
 def updates():
@@ -195,6 +198,8 @@ def vertraut(p, text):
     if p.name.startswith("wichtel-") or p.name == "claude-desktop.desktop":
         return bool(re.search(r'^Exec="?(/usr/bin/google-chrome-stable|/usr/local/bin/systempflege-programme|/usr/lib/claude-desktop/claude-desktop|/usr/bin/chatgpt'
                               r'|/opt/SlowAutomatics Alias/slowautomatics-alias)"?( |$)', text, re.M))
+    if "nextcloud" in p.name.lower():           # trägt sich selbst ein
+        return re.findall(r"^Exec\s*=\s*(.*)$", text, re.M) == ['"/usr/bin/nextcloud" --background']
     if p == Path("/etc/xdg/autostart/de.systempflege.Symbol.desktop"):
         return re.findall(r"^Exec\s*=\s*(.*)$", text, re.M) == ["/usr/local/bin/systempflege-app --symbol"]
     return p.name in ("90-systempflege-aus.conf", "docker")

@@ -74,6 +74,8 @@ OHNE_ANTWORT = 3               # Fenster der Einrichtung vorzeitig geschlossen. 
 NACHRICHT_LAENGE = 3000        # im Kontaktformular. Mehr passt nicht sicher in eine Adresse, wie sie Mailprogramm und Browser bekommen
 WARTEN = N_("Ubuntu lädt gerade selbst Updates. Ich warte, bis das fertig ist. Das kann einige Minuten dauern …")      # diese beiden schreiben auch die Skripte
 UPDATE_SCHRITT = N_("Systemupdate und benötigte Pakete")
+SCHUTZ = [(N_("Von außen"), "browser", ("firewall", "fernzugang")), (N_("Programme"), "programme", ("updates", "viren", "abschottung")),
+          (N_("Zugang zum Gerät"), "schloss", ("anmeldung", "start", "platte"))]           # so gegliedert stehen die Prüfungen auf der Seite „Schutz“
 VIREN_TAKTE = [("taeglich", N_("Täglich"), N_("Nachts neue Dateien, einmal pro Woche alles")), ("woechentlich", N_("Wöchentlich"), N_("Nachts, alle Dateien")),
                ("monatlich", N_("Monatlich"), N_("Nachts, alle Dateien")), ("nie", N_("Von Hand"), N_("Nur wenn du es anstößt"))]
 
@@ -118,6 +120,18 @@ def zustand():
     if text_aus(PFLEGE / "neustart-noetig"):
         return _("Ein Neustart steht an"), _("Damit die letzten Updates wirken."), True
     return _("Alles auf dem neuesten Stand"), zuletzt_geprueft(zeit), True
+
+
+def update_text():
+    """Für die Zeile „Letztes Update“: wann, und was dabei herauskam"""
+    lauf = text_aus(PFLEGE / "letzter-lauf")
+    if not lauf or S.alter_tage(lauf[:19]) is None:
+        return _("Noch keins. Das erste kommt von selbst.")
+    was = lauf[19:].strip()
+    return gross(S.zeit_text(lauf[:19])) + "\n" + _(
+        "Auf Akku verschoben, sie kommen am Netzteil von selbst." if was == "verschoben akku" else "Ohne Internet verschoben, der nächste Versuch kommt von selbst." if was == "verschoben netz"
+        else "Das hat nicht geklappt. Der nächste Versuch kommt von selbst." if was.startswith("pakete=nein")
+        else "Eingespielt, wirkt aber erst nach einem Neustart." if text_aus(PFLEGE / "neustart-noetig") else "Alles eingespielt")
 
 
 def viren_text(was):
@@ -265,6 +279,10 @@ def snap_geladen():
 def webadresse():
     quelle = text_aus(GETEILT / "quelle")
     return f"https://github.com/{quelle}" if re.fullmatch(r"[\w.-]+/[\w.-]+", quelle) else ""
+
+
+def dienst_laeuft(*dienste):
+    return "activating" in subprocess.run(["systemctl", "is-active", *dienste], capture_output=True, text=True, check=False).stdout
 
 
 def im_terminal(befehl):
@@ -487,6 +505,16 @@ button.pille:checked {{ background: mix({flaeche}, {akzent}, 0.14); color: {akze
 .blase {{ background: {rand}; border-radius: 16px; padding: 9px 15px; }}
 .marke {{ background: {rand}; border-radius: 10px; padding: 4px 10px; }}
 .befehl {{ background: {flaeche}; border: 1px solid {rand}; border-radius: 10px; padding: 6px 6px 6px 14px; }}
+.leiste {{ border-right: 1px solid {rand}; }}
+.leiste list {{ background: none; padding: 10px 0; }}
+.leiste row {{ min-height: 36px; }}
+.leiste row image {{ color: {leise}; }}
+.leiste row:selected image {{ color: {akzent}; }}
+.leiste row:selected label {{ font-weight: 600; }}
+.leiste label.ueber {{ font-size: 0.8em; font-weight: 600; color: {leise}; margin-top: 10px; }}
+.sprungreihe {{ border-bottom: 1px solid {rand}; }}
+.heading {{ transition: color 300ms; }}
+.ziel .heading {{ color: {akzent}; }}
 progressbar.duenn trough, progressbar.duenn progress {{ min-height: 4px; border-radius: 2px; }}
 """
 
@@ -542,7 +570,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
     import gi
     gi.require_version("Gtk", "4.0")
     gi.require_version("Adw", "1")
-    from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk, Pango
+    from gi.repository import Adw, Gdk, Gio, GLib, GObject, Graphene, Gtk, Pango
     if not maske_datei:         # erst hier, damit das Symbol in der Leiste schlank bleibt
         G = laden("gespraech")
         B, H = G.B, G.H
@@ -645,15 +673,130 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
         punkte = gruppe(*[mit_zeichen(Adw.ActionRow(title=_(titel), subtitle=_(text)), zeichen) for zeichen, titel, text in BEGRUESSUNG])
         return kasten(HOCH, 26, kopf, punkte, *vorher, beschriftung("leise", label=schluss), valign=MITTE)
 
+    def fenstergroesse(breite, hoehe):
+        """Groß genug für Leiste und zwei Spalten, aber nie größer als der Bildschirm"""
+        m = Gdk.Display.get_default().get_monitors().get_item(0)
+        platz = m.get_geometry() if m else None
+        return {"default_width": min(breite, int(platz.width * 0.9)) if platz else breite, "default_height": min(hoehe, int(platz.height * 0.85)) if platz else hoehe}
+
+    class Sprungseite(Gtk.Box):
+        """Eine Seite mit Sprungmarken: links eine feste Leiste, im schmalen Fenster stattdessen eine Reihe über dem Inhalt. Ein Klick rollt zum Abschnitt,
+        und beim Rollen wandert die Markierung mit. teile: (Titel, Zeichen, Abschnitt) oder nur ein Text, der in der Leiste als Überschrift steht."""
+        OBEN = 20           # so viel Luft bleibt über einem angesprungenen Abschnitt
+
+        def __init__(self, fenster, *teile, kopf=None):
+            super().__init__(orientation=HOCH)
+            self.ziele, self.nr, self.springt, self.leuchtet = [], -1, None, None
+            self.liste = Gtk.ListBox(css_classes=["navigation-sidebar"], selection_mode=Gtk.SelectionMode.SINGLE)
+            self.liste.update_property([Gtk.AccessibleProperty.LABEL], [_("Abschnitte dieser Seite")])
+            self.pillen = kasten(QUER, 6, margin_start=12, margin_end=12, margin_top=8, margin_bottom=8)
+            inhalt = kasten(HOCH, 26, *([kopf] if kopf else []))
+            for teil in teile:
+                if isinstance(teil, str):
+                    self.liste.append(Gtk.ListBoxRow(child=Gtk.Label(label=teil, xalign=0, css_classes=["ueber"]), selectable=False, activatable=False, can_focus=False))
+                    continue
+                titel, zeichen, ding = teil
+                zeile = Gtk.ListBoxRow(child=kasten(QUER, 12, Gtk.Image(icon_name=f"wichtel-{zeichen}-symbolic", pixel_size=18),
+                                                    Gtk.Label(label=titel, xalign=0, hexpand=True, ellipsize=Pango.EllipsizeMode.END)), tooltip_text=titel)
+                zeile.nr = len(self.ziele)
+                pille = Gtk.ToggleButton(label=titel, css_classes=["pille", "flat"], group=self.ziele[0][2] if self.ziele else None)
+                pille.connect("clicked", lambda _b, nr=zeile.nr: self.springen(nr))
+                for marke in (zeile, pille):
+                    ding.bind_property("visible", marke, "visible", GObject.BindingFlags.SYNC_CREATE)
+                self.liste.append(zeile)
+                self.pillen.append(pille)
+                inhalt.append(ding)
+                self.ziele.append((ding, zeile, pille))
+            self.liste.connect("row-activated", lambda _l, zeile: self.springen(zeile.nr))
+
+            klammer, self.rollen = Grund.seite(inhalt, 720)
+            self.rollen.set_hexpand(True)
+            for stufe, breite in ((fenster.breit, 1280), (fenster.weit, 1840)):
+                fenster.ab((stufe,), klammer, maximum_size=breite, tightening_threshold=breite, margin_start=32, margin_end=32)
+            leiste = Gtk.ScrolledWindow(child=self.liste, hscrollbar_policy=Gtk.PolicyType.NEVER, width_request=236, css_classes=["leiste"])
+            self.reihe = Gtk.ScrolledWindow(child=self.pillen, vscrollbar_policy=Gtk.PolicyType.NEVER, hscrollbar_policy=Gtk.PolicyType.EXTERNAL, css_classes=["sprungreihe"], visible=False)
+            rad = Gtk.EventControllerScroll.new(Gtk.EventControllerScrollFlags.VERTICAL)       # das Mausrad schiebt die Reihe seitwärts
+            rad.connect("scroll", lambda _r, _dx, dy: self.reihe.get_hadjustment().set_value(self.reihe.get_hadjustment().get_value() + dy * 60) or True)
+            self.reihe.add_controller(rad)
+            fenster.ab(fenster.eng, leiste, visible=False)
+            fenster.ab(fenster.eng, self.reihe, visible=True)
+            self.append(self.reihe)
+            self.append(kasten(QUER, 0, leiste, self.rollen))
+            rand = self.rollen.get_vadjustment()
+            rand.connect("value-changed", self.mitlesen)
+            rand.connect("changed", self.mitlesen)          # auch, wenn sich die Höhe ändert
+            self.markieren(0)
+
+        def hoehe(self, ding):
+            """Wie weit der Abschnitt unter dem oberen Rand des sichtbaren Teils beginnt"""
+            da, punkt = ding.compute_point(self.rollen, Graphene.Point())
+            return punkt.y if da else 0
+
+        def markieren(self, nr):
+            if nr == self.nr:
+                return
+            self.nr = nr
+            _ding, zeile, pille = self.ziele[nr]
+            self.liste.select_row(zeile)
+            pille.set_active(True)
+            if self.reihe.get_visible():
+                self.reihe.get_child().scroll_to(pille, None)
+
+        def springen(self, nr):
+            ding, rand = self.ziele[nr][0], self.rollen.get_vadjustment()
+            ziel = max(0, min(rand.get_value() + self.hoehe(ding) - self.OBEN, rand.get_upper() - rand.get_page_size()))
+            if self.springt:
+                self.springt.pause()
+            self.springt = Adw.TimedAnimation.new(self.rollen, rand.get_value(), ziel, 280, Adw.PropertyAnimationTarget.new(rand, "value"))
+            self.springt.connect("done", self.angekommen)
+            self.markieren(nr)
+            self.leuchten(ding)
+            self.springt.play()
+
+        def angekommen(self, lauf):
+            if lauf is self.springt:
+                self.springt = None
+
+        def leuchten(self, ding):
+            """Ganz unten rückt der Abschnitt nicht bis nach oben. Seine Überschrift wird deshalb kurz farbig."""
+            if self.leuchtet:
+                GLib.source_remove(self.leuchtet[0])
+                self.leuchtet[1].remove_css_class("ziel")
+            ding.add_css_class("ziel")
+            self.leuchtet = GLib.timeout_add(1400, self.aus), ding
+
+        def aus(self):
+            self.leuchtet[1].remove_css_class("ziel")
+            self.leuchtet = None
+            return False
+
+        def mitlesen(self, rand):
+            if self.springt or not self.get_mapped():
+                return
+            da = [(nr, self.hoehe(ding)) for nr, (ding, *_x) in enumerate(self.ziele) if ding.get_visible()]
+            if rand.get_value() > 0 and rand.get_value() + rand.get_page_size() >= rand.get_upper() - 2:
+                self.markieren(da[-1][0])
+            else:
+                self.markieren(next((nr for nr, y in reversed(da) if y <= self.OBEN + 60), da[0][0]))
+
     class Grund(Adw.ApplicationWindow):
         """Alles, was das Fenster und die Auswahl vor dem ersten Lauf gemeinsam haben."""
 
         def __init__(self, app, **mehr):
             super().__init__(application=app, title="Wichtel", icon_name=APP_ID + "-symbolic", width_request=340, height_request=320, **mehr)
-            self.k, self.fuellt, self.quell_zeilen, self.laeuft = S.konfiguration(), True, [], False
-            self.schmal = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 520sp"))
-            self.mittel = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 710sp"))      # vier Umschalter passen nicht mehr nach oben
-            self.breit = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("min-width: 900sp"))
+            self.k, self.fuellt, self.quell_zeilen, self.laeuft, self.sieht_nach = S.konfiguration(), True, [], False, False
+            # Stufen der Breite. Es gilt immer nur eine, und zwar die letzte, die passt
+            self.breit, self.weit, self.knapp, self.mittel, self.schmal = self.stufen = [Adw.Breakpoint.new(Adw.BreakpointCondition.parse(b)) for b in (
+                "min-width: 1180sp",        # zwei Spalten
+                "min-width: 1640sp",        # drei Spalten
+                "max-width: 860sp",         # keine Leiste mehr, die Sprungmarken stehen über dem Inhalt
+                "max-width: 710sp",         # vier Umschalter passen nicht mehr nach oben
+                "max-width: 520sp")]        # Kacheln untereinander
+            self.eng = (self.knapp, self.mittel, self.schmal)
+            self.raster, breite = [], self.get_default_size()[0]
+            self.spalten = 3 if breite >= 1640 else 2 if breite >= 1180 else 1          # so wird es wohl, dann springt beim Öffnen nichts
+            for ereignis in ("notify::current-breakpoint", "map"):
+                self.connect(ereignis, lambda *_x: GLib.idle_add(self.spalten_anpassen, priority=GLib.PRIORITY_HIGH_IDLE))
             self.toasts = Adw.ToastOverlay()
             self.entwurf = Gtk.TextBuffer()         # die angefangene Nachricht im Kontaktformular, bleibt bis das Fenster zugeht
 
@@ -663,12 +806,51 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
                                 margin_top=20, margin_bottom=28)
             return klammer, Gtk.ScrolledWindow(child=klammer, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
 
-        def spalten(self, links, rechts, abstand=28):
-            """Untereinander, ab 900 Punkten Breite nebeneinander."""
-            k = kasten(HOCH, abstand, links, rechts)
-            for eigenschaft, wert in (("orientation", QUER), ("homogeneous", True), ("spacing", 24)):
-                self.breit.add_setter(k, eigenschaft, wert)
+        @staticmethod
+        def ab(stufen, ding, **werte):
+            """Auf diesen Stufen der Breite gilt etwas anderes"""
+            for stufe in stufen:
+                for name, wert in werte.items():
+                    stufe.add_setter(ding, name.replace("_", "-"), GObject.Value(GObject.TYPE_STRV, wert) if isinstance(wert, list) else wert)
+
+        def reihen(self, *zeilen):
+            """Eine Liste, im breiten Fenster bis zu drei nebeneinander. So muss man dort viel weniger rollen."""
+            k = kasten(QUER, 20, *[Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, valign=Gtk.Align.START) for _i in range(3)], homogeneous=True)
+            self.raster.append(k)
+            self.fuellen(k, zeilen)
             return k
+
+        def fuellen(self, k, zeilen):
+            """Die Zeilen auf die Spalten verteilen. Was vorher da war und nicht mehr dabei ist, verschwindet."""
+            for z in {*getattr(k, "zeilen", ()), *zeilen}:
+                if z.get_parent():
+                    z.get_parent().remove(z)
+            k.zeilen = zeilen
+            jede, mehr, von = *divmod(len(zeilen), self.spalten), 0
+            liste = k.get_first_child()
+            for i in range(3):
+                teil = zeilen[von:(von := von + jede + (i < mehr))]
+                for z in teil:
+                    liste.append(z)
+                liste.set_css_classes(["boxed-list"] if teil else [])
+                liste.set_visible(i < self.spalten)          # eine leere Spalte behält ihren Platz, dann stehen alle Abschnitte im selben Raster
+                liste = liste.get_next_sibling()
+
+        def spalten_anpassen(self):
+            """Erst, wenn GTK mit dem Anordnen fertig ist, denn dabei ziehen Zeilen um"""
+            zahl = {self.breit: 2, self.weit: 3}.get(self.get_current_breakpoint(), 1)
+            if zahl != self.spalten:
+                self.spalten, fokus = zahl, self.get_focus()
+                for k in self.raster:
+                    self.fuellen(k, k.zeilen)
+                if fokus and fokus.get_mapped():
+                    fokus.grab_focus()
+            return False
+
+        def abschnitt(self, titel, *zeilen, hinweis=""):
+            g = Adw.PreferencesGroup(title=titel, description=hinweis)
+            g.add(self.reihen(*zeilen))
+            return g
 
         def toast(self, text):
             self.toasts.add_toast(Adw.Toast(title=GLib.markup_escape_text(text), timeout=6))
@@ -716,15 +898,11 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
         def energie_gruppe(self):
             self.modus_knoepfe, erster = {}, None
             kacheln = kasten(QUER, 12, homogeneous=True)
-            self.schmal.add_setter(kacheln, "orientation", HOCH)
-            self.schmal.add_setter(kacheln, "spacing", 8)
-            self.schmal.add_setter(kacheln, "css-classes", GObject.Value(GObject.TYPE_STRV, ["schmal"]))
+            self.ab((self.schmal,), kacheln, orientation=HOCH, spacing=8, css_classes=["schmal"])
             for name, titel, bild, text in MODI:
                 innen = kasten(HOCH, 10, Gtk.Image(icon_name=bild, pixel_size=32), beschriftung(label=_(titel)), halign=MITTE, valign=MITTE)
-                self.schmal.add_setter(innen, "orientation", QUER)
-                self.schmal.add_setter(innen, "spacing", 14)
-                self.schmal.add_setter(innen, "halign", Gtk.Align.START)
-                self.schmal.add_setter(innen.get_first_child(), "pixel-size", 24)
+                self.ab((self.schmal,), innen, orientation=QUER, spacing=14, halign=Gtk.Align.START)
+                self.ab((self.schmal,), innen.get_first_child(), pixel_size=24)
                 b = Gtk.ToggleButton(child=innen, group=erster, css_classes=["kachel"], tooltip_text=_(text))
                 erster = erster or b
                 b.connect("toggled", lambda b, n: not self.fuellt and b.get_active() and self.modus_waehlen(n), name)
@@ -743,34 +921,37 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             self.fuellt = vorher
 
         # ---- Programme: Haken setzen installiert, Haken entfernen fragt nach und löscht
-        def programme_gruppe(self, text="", **mehr):
-            g = Adw.PreferencesGroup(title=_("Programme"), description=(text + " " + _("Programme, die in Google Chrome laufen, bringen Chrome mit.")).strip(), **mehr)
+        def programme_abschnitte(self):
+            """Nach Themen gegliedert: [(Titel, Zeichen, Abschnitt)]"""
             self.haken, self.dreher_p, self.starts = {}, {}, {}
-            da = P.gewaehlt()
-            for nr, p in P.PROGRAMME.items():
-                an = P.installiert(nr) if not self.maske else nr in da or P.installiert(nr) and not (nr == "chrome" and P.chrome_nur_unterbau())
-                haken = Gtk.CheckButton(valign=MITTE, active=an, css_classes=["selection-mode"])
-                haken.update_property([Gtk.AccessibleProperty.LABEL], [p["name"]])
-                dreher = Gtk.Spinner(valign=MITTE, visible=False)
-                seite = P.mehr(p)
-                text = re.sub(r"(\d) (?=[GM][Bo]\b)", "\\1\u00a0", GLib.markup_escape_text(p["text"])) + "\n" + _("Weitere Hinweise unter: {}").format(f'<a href="{seite}">{seite.removeprefix("https://").removeprefix("www.")}</a>')
-                if p["startbar"]:
-                    z = Adw.ExpanderRow(title=p["name"], subtitle=text)
-                    s = Adw.SwitchRow(title=p.get("start_titel", _("Mit dem System starten")), subtitle=p.get("start_text", ""), active=P.startet(nr))
-                    s.connect("notify::active", lambda s, _x, n: not self.fuellt and self.start_waehlen(n, s.get_active()), nr)
-                    haken.bind_property("active", z, "enable-expansion", GObject.BindingFlags.SYNC_CREATE)
-                    z.add_row(darunter(s))
-                    pfeil_ersetzen(z)
-                    z.set_expanded(False)       # wer einen Haken setzt, sieht die Zeile darunter von selbst
-                    self.starts[nr] = s
-                else:
-                    z = Adw.ActionRow(title=p["name"], subtitle=text, activatable_widget=haken)
-                    haken.set_margin_end(25)        # steht damit genau unter den Haken der aufklappbaren Zeilen
-                haken.connect("toggled", self.haken_geaendert, nr)
-                z.add_suffix(kasten(QUER, 10, dreher, haken))
-                g.add(mit_zeichen(z, p["zeichen"]))
-                self.haken[nr], self.dreher_p[nr] = haken, dreher
-            return g
+            return [(b["titel"], b["zeichen"], self.abschnitt(b["titel"], *[self.programm_zeile(nr, p) for nr, p in P.PROGRAMME.items() if p["bereich"] == b["id"]],
+                                                              hinweis=b.get("hinweis", ""))) for b in P.BEREICHE]
+
+        def programm_zeile(self, nr, p):
+            an = P.installiert(nr) if not self.maske else nr in P.gewaehlt() or P.installiert(nr) and not (nr == "chrome" and P.chrome_nur_unterbau())
+            haken = Gtk.CheckButton(valign=MITTE, active=an, css_classes=["selection-mode"])
+            haken.update_property([Gtk.AccessibleProperty.LABEL], [p["name"]])
+            dreher = Gtk.Spinner(valign=MITTE, visible=False)
+            seite, text = P.mehr(p), p["text"]
+            if "laedt" in p:
+                text = _("{}, lädt rund {}").format(text, groesse(p["laedt"] * 1e6))
+            text = re.sub(r"(\d) (?=[GM][Bo]\b)", "\\1\u00a0", GLib.markup_escape_text(text)) + "\n" + _("Weitere Hinweise unter: {}").format(f'<a href="{seite}">{seite.removeprefix("https://").removeprefix("www.")}</a>')
+            if p["startbar"]:
+                z = Adw.ExpanderRow(title=p["name"], subtitle=text)
+                s = Adw.SwitchRow(title=p.get("start_titel", _("Mit dem System starten")), subtitle=p.get("start_text", ""), active=P.startet(nr))
+                s.connect("notify::active", lambda s, _x: not self.fuellt and self.start_waehlen(nr, s.get_active()))
+                haken.bind_property("active", z, "enable-expansion", GObject.BindingFlags.SYNC_CREATE)
+                z.add_row(darunter(s))
+                pfeil_ersetzen(z)
+                z.set_expanded(False)       # wer einen Haken setzt, sieht die Zeile darunter von selbst
+                self.starts[nr] = s
+            else:
+                z = Adw.ActionRow(title=p["name"], subtitle=text, activatable_widget=haken)
+                haken.set_margin_end(25)        # steht damit genau unter den Haken der aufklappbaren Zeilen
+            haken.connect("toggled", self.haken_geaendert, nr)
+            z.add_suffix(kasten(QUER, 10, dreher, haken))
+            self.haken[nr], self.dreher_p[nr] = haken, dreher
+            return mit_zeichen(z, p["zeichen"])
 
         def haken_geaendert(self, haken, nr):
             if self.fuellt:
@@ -822,33 +1003,32 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             d.connect("response", antwort)
             d.present(self)
 
-        # ---- Pflege: was von allein läuft. Rechner: wie er sich verhält
-        def pflege_gruppen(self):
-            konf, self.pflege = systemkonf(), {}
+        # ---- Updates: was von allein läuft. Rechner: wie er sich verhält
+        def schalter(self, schluessel, titel, text, zeichen, an):
+            z = Adw.SwitchRow(title=titel, subtitle=text, active=an)
+            z.connect("notify::active", lambda z, _x: not self.fuellt and self.pflege_waehlen(schluessel, z.get_active()))
+            self.pflege[schluessel] = z
+            return mit_zeichen(z, zeichen)
 
-            def schalter(schluessel, titel, text, zeichen, an):
-                z = Adw.SwitchRow(title=titel, subtitle=text, active=an)
-                z.connect("notify::active", lambda z, _x: not self.fuellt and self.pflege_waehlen(schluessel, z.get_active()))
-                self.pflege[schluessel] = z
-                return mit_zeichen(z, zeichen)
-            pflege = [schalter("updates", _("Dauerhaft aktualisieren"), _("Ubuntu und deine Programme, alle sechs Stunden"), "neu-laden",
-                               konf.get("UPDATES", "ja") != "nein"),
-                      schalter("neustart", _("Nachts neu starten"), _("Nur wenn ein Update es braucht, um {} Uhr").format(konf.get("NEUSTART_UHRZEIT", "04:30")), "mond",
-                               konf.get("AUTO_NEUSTART", "nachts") != "nein")]
-            if self.maske:
-                pflege += [self.viren_takt(), schalter("pro", _("Ubuntu Pro"), _("Privat kostenlos, längere Sicherheitsupdates, mit Ubuntu-Konto"), "uhr", False)]
-            rechner = [schalter("sperre", _("Bildschirm automatisch sperren"), _("Geht er aus, braucht es danach dein Passwort"), "schloss",
-                                konf.get("BILDSCHIRM_SPERRE", "nein") == "ja"),
-                       schalter("drucker", _("Drucker im Netzwerk finden"), _("Auch Fernseher und andere Geräte"), "drucker", konf.get("NETZWERKDRUCKER", "ja") != "nein"),
-                       schalter("schlank", _("Unnötiges abschalten"), _("Hintergrunddienste, die kaum jemand braucht"), "zeilen", konf.get("SCHLANK", "ja") != "nein"),
-                       schalter("symbol", _("Wichtel mit dem System starten"), _("Das kleine Symbol in der Leiste"), "einschalten", symbol_startet())]
+        def updates_schalter(self):
+            konf = systemkonf()
+            return [self.schalter("updates", _("Dauerhaft aktualisieren"), _("Ubuntu und deine Programme, alle sechs Stunden"), "neu-laden", konf.get("UPDATES", "ja") != "nein"),
+                    self.schalter("neustart", _("Nachts neu starten"), _("Nur wenn ein Update es braucht, um {} Uhr").format(konf.get("NEUSTART_UHRZEIT", "04:30")), "mond",
+                                  konf.get("AUTO_NEUSTART", "nachts") != "nein")]
+
+        def rechner_abschnitt(self):
+            konf = systemkonf()
+            zeilen = [self.schalter("sperre", _("Bildschirm automatisch sperren"), _("Geht er aus, braucht es danach dein Passwort"), "schloss",
+                                    konf.get("BILDSCHIRM_SPERRE", "nein") == "ja"),
+                      self.schalter("drucker", _("Drucker im Netzwerk finden"), _("Auch Fernseher und andere Geräte"), "drucker", konf.get("NETZWERKDRUCKER", "ja") != "nein"),
+                      self.schalter("schlank", _("Unnötiges abschalten"), _("Hintergrunddienste, die kaum jemand braucht"), "zeilen", konf.get("SCHLANK", "ja") != "nein"),
+                      self.schalter("symbol", _("Wichtel mit dem System starten"), _("Das kleine Symbol in der Leiste"), "einschalten", symbol_startet())]
             if not self.maske:          # vor dem ersten Lauf steht sie auf der Begrüßungsseite
-                rechner.insert(0, mit_zeichen(self.sprachwahl(Adw.ComboRow(title=_("Sprache"))), "sprache"))
+                zeilen.insert(0, mit_zeichen(self.sprachwahl(Adw.ComboRow(title=_("Sprache"))), "sprache"))
             if self.leiste_moeglich():
                 self.shell = Gio.Settings.new("org.gnome.shell")
-                an = LEISTE in self.shell.get_strv("enabled-extensions")
-                rechner.append(schalter("leiste", _("Leiste unten"), _("Uhr und Symbole am unteren Bildschirmrand"), "bildschirm", an))
-            return gruppe(*pflege, titel=_("Pflege")), gruppe(*rechner, titel=_("Rechner"))
+                zeilen.append(self.schalter("leiste", _("Leiste unten"), _("Uhr und Symbole am unteren Bildschirmrand"), "bildschirm", LEISTE in self.shell.get_strv("enabled-extensions")))
+            return self.abschnitt(_("Rechner"), *zeilen)
 
         def sprachwahl(self, ding, wie_ubuntu=True):
             """Für eine Zeile im Fenster oder die Auswahl in der Kopfleiste. Eine neue Sprache braucht ein neues Fenster."""
@@ -868,8 +1048,8 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             sys.stdout.flush()
             os.execv(sys.executable, [sys.executable, "-B", str(HIER / "systempflege-app"), *(sys.argv[1:] if self.maske else [])])        # dasselbe Programm von vorn, mit gleicher Nummer
 
-        def viren_takt(self):
-            z = mit_zeichen(Adw.ComboRow(title=_("Virenprüfung"), model=Gtk.StringList.new([_(t) for _nr, t, _text in VIREN_TAKTE])), "schild")
+        def viren_takt(self, titel=_("Virenprüfung")):
+            z = mit_zeichen(Adw.ComboRow(title=titel, model=Gtk.StringList.new([_(t) for _nr, t, _text in VIREN_TAKTE])), "schild")
             self.c_viren = z
             z.connect("notify::selected", lambda *_x: (z.set_subtitle(_(VIREN_TAKTE[z.get_selected()][2])), self.fuellt or self.viren_takt_waehlen()))
             z.set_selected(1)
@@ -890,13 +1070,15 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
 
         # ---- Sicherung: was und wohin
         def sicherung_was(self):
-            self.g_was = Adw.PreferencesGroup(title=_("Was gesichert wird"))
             self.z_plus = oeffner(mit_zeichen(Adw.ActionRow(title=_("Ordner hinzufügen")), "mappe-plus"), self.quelle_waehlen)
+            self.r_was = self.reihen(self.z_plus)
+            was = Adw.PreferencesGroup(title=_("Was gesichert wird"))
+            was.add(self.r_was)
             self.c_takt = Adw.ComboRow(title=_("Automatisch"), model=Gtk.StringList.new([t for _x, t in TAKTE]),
                                        subtitle=_("Solange du angemeldet bist"))
             self.c_takt.set_selected(next((i for i, (t, _x) in enumerate(TAKTE) if t == self.k["tage"]), 0))
             self.c_takt.connect("notify::selected", self.takt_aendern)
-            return kasten(HOCH, 12, self.g_was, gruppe(mit_zeichen(self.c_takt, "uhr")), valign=Gtk.Align.START)
+            return was, self.abschnitt(_("Wie oft"), mit_zeichen(self.c_takt, "uhr"))
 
         def sicherung_wohin(self):
             self.dd, self.dd_google = S.dejadup(), S.dejadup(".Google")
@@ -916,8 +1098,11 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             self.z_ordner = darunter(Adw.ActionRow(title=_("Letzte Sicherung")), self.dreher, self.b_ordner)
             self.s_google.connect("notify::active", self.google_umschalten)
             self.s_ordner.connect("notify::active", self.ordner_umschalten)
-            return kasten(HOCH, 12, gruppe(mit_zeichen(self.s_google, "wolke"), self.o_google, self.z_google, titel=_("Wohin")),
-                          gruppe(mit_zeichen(self.s_ordner, "festplatte"), self.z_ziel, self.z_ordner), valign=Gtk.Align.START)
+            g = Adw.PreferencesGroup(title=_("Wohin"))
+            k = kasten(HOCH, 12, gruppe(mit_zeichen(self.s_google, "wolke"), self.o_google, self.z_google), gruppe(mit_zeichen(self.s_ordner, "festplatte"), self.z_ziel, self.z_ordner))
+            self.ab((self.breit, self.weit), k, orientation=QUER, homogeneous=True, spacing=20)
+            g.add(k)
+            return g
 
         def starten(self, *befehl):
             try:
@@ -949,17 +1134,14 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
                 text += "\n" + _("Achtung: liegt auf derselben Festplatte wie deine Daten und schützt nicht, wenn sie ausfällt.")
             self.z_ziel.set_subtitle(GLib.markup_escape_text(text))
             self.b_ziel.set_label(_("Ändern") if hat_ziel else _("Auswählen"))
-            meldung = st.get("ordner_meldung", "")
+            meldung = S.meldung(st)
             self.z_ordner.set_subtitle(GLib.markup_escape_text(
                 _("Läuft gerade …") if self.laeuft else gross(S.zeit_text(st.get("ordner_zuletzt")))
-                + (f"\n{meldung}" if meldung and meldung not in (_("Alles gesichert."), _("Alles gesichert.")) else "")))
+                + (f"\n{meldung}" if meldung else "")))
             self.b_ordner.set_sensitive(da and not self.laeuft and bool(self.k["quellen"]))
             self.b_google.set_sensitive(bool(self.k["quellen"]))
 
         def quellen_zeigen(self):
-            for z in (*self.quell_zeilen, self.z_plus):
-                if z.get_parent():
-                    self.g_was.remove(z)
             self.quell_zeilen = []
             for q in self.k["quellen"]:
                 p = Path(q)
@@ -971,9 +1153,8 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
                 weg.connect("clicked", self.quelle_entfernen, q)
                 z.add_suffix(z.gr)
                 z.add_suffix(weg)
-                self.g_was.add(z)
                 self.quell_zeilen.append(z)
-            self.g_was.add(self.z_plus)
+            self.fuellen(self.r_was, [*self.quell_zeilen, self.z_plus])
             threading.Thread(target=self.messen, args=(list(self.k["quellen"]), list(self.quell_zeilen)), daemon=True).start()
 
         def messen(self, quellen, zeilen):
@@ -1106,7 +1287,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
         maske = False
 
         def __init__(self, app):
-            super().__init__(app, default_width=740, default_height=760)
+            super().__init__(app, **fenstergroesse(1240, 860))
             self.seiten = Adw.ViewStack()
             for inhalt, nr, titel, zeichen in ((self.seite_allgemein(), "allgemein", _("Allgemein"), "zahnrad"),
                                                (self.seite_programme(), "programme", _("Programme"), "programme"),
@@ -1119,10 +1300,9 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             oben = Adw.ViewSwitcher(stack=self.seiten, policy=Adw.ViewSwitcherPolicy.WIDE)
             name = Adw.WindowTitle(title="Wichtel", visible=False)
             unten = Adw.ViewSwitcherBar(stack=self.seiten)
-            for stufe in (self.mittel, self.schmal):
-                stufe.add_setter(oben, "visible", False)
-                stufe.add_setter(name, "visible", True)
-                stufe.add_setter(unten, "reveal", True)
+            self.ab((self.mittel, self.schmal), oben, visible=False)
+            self.ab((self.mittel, self.schmal), name, visible=True)
+            self.ab((self.mittel, self.schmal), unten, reveal=True)
             self.toasts.set_child(self.seiten)
             ansicht = Adw.ToolbarView(content=self.toasts)
             kopf = Adw.HeaderBar(title_widget=kasten(QUER, 0, oben, name, halign=MITTE))
@@ -1131,7 +1311,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             ansicht.add_top_bar(kopf)
             ansicht.add_bottom_bar(unten)
             self.set_content(ansicht)
-            for stufe in (self.breit, self.mittel, self.schmal):        # es gilt immer die letzte, die passt
+            for stufe in self.stufen:
                 self.add_breakpoint(stufe)
 
             self.fuellt = False
@@ -1158,6 +1338,10 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             neu = neue_fassung()
             self.g_fassung.set_visible(bool(neu))
             self.z_fassung.set_title(_("Wichtel {} ist da").format(neu))
+            self.z_wichtel.set_title(_("Wichtel {} ist da").format(neu) if neu else f"Wichtel {text_aus(GETEILT / 'version')}")
+            self.z_wichtel.set_subtitle(_("Deine Einstellungen bleiben, wie sie sind") if neu else _("Die neueste Fassung, soweit ich weiß"))
+            self.b_wichtel.set_label(_("Aktualisieren") if neu else _("Nachsehen"))
+            self.updates_stand()
             self.belege_zeile()
             self.schutz_zeigen()
             self.r_ordner.set_sensitive(S.ziel_da(self.k))
@@ -1171,14 +1355,63 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
 
         # ---- Seite „Allgemein“
         def seite_allgemein(self):
+            self.pflege = {}
             self.stand, self.stand_text = beschriftung("stand"), beschriftung("leise")
-            kopf = kasten(HOCH, 4, logo(88, 10), self.stand, self.stand_text)
-            fassung = text_aus(GETEILT / "version")
             self.z_fassung = mit_zeichen(Adw.ActionRow(subtitle=_("Deine Einstellungen bleiben, wie sie sind")), "neu-laden")
             self.z_fassung.add_suffix(knopf(_("Aktualisieren"), self.fassung_holen))
             self.g_fassung = gruppe(self.z_fassung)
-            return self.seite(kasten(HOCH, 28, kopf, self.g_fassung, self.frage_gruppe(), self.energie_gruppe(), *self.pflege_gruppen(),
-                                     beschriftung("leise", "caption", label=f"Wichtel {fassung}")), 620)[1]
+            kopf = kasten(HOCH, 24, kasten(HOCH, 4, logo(80, 8), self.stand, self.stand_text), self.g_fassung)
+            return Sprungseite(self, (_("Überblick"), "tacho", kopf), (_("Fragen und Belege"), "gespraech", self.frage_gruppe()), _("Einstellungen"),
+                               (_("Energiemodus"), "blitz", self.energie_gruppe()), (_("Updates"), "neu-laden", self.updates_abschnitt()), (_("Rechner"), "bildschirm", self.rechner_abschnitt()))
+
+        # ---- Updates: was von allein kommt, wann zuletzt, und alles auf Knopfdruck
+        def updates_abschnitt(self):
+            self.d_lauf = Gtk.Spinner(valign=MITTE, visible=False)
+            self.b_lauf = knopf(_("Aktualisieren"), self.updates_holen)
+            self.z_lauf = mit_zeichen(Adw.ActionRow(title=_("Letztes Update")), "uhr")
+            self.z_lauf.add_suffix(kasten(QUER, 10, self.d_lauf, self.b_lauf))
+            self.b_wichtel = knopf("", lambda *_x: self.fassung_holen() if neue_fassung() else self.fassung_suchen())
+            self.z_wichtel = Adw.ActionRow()
+            self.z_wichtel.add_prefix(Gtk.Image(icon_name=ZEICHEN_NAME, pixel_size=20, css_classes=["zeichen"]))
+            self.z_wichtel.add_suffix(self.b_wichtel)
+            return self.abschnitt(_("Updates"), *self.updates_schalter(), self.z_lauf, self.z_wichtel)
+
+        def updates_holen(self, *_x):
+            def fertig(rc, _text):
+                self.toast(_("Dafür braucht es ein Verwalterkonto.") if rc else _("Die Updates laufen im Hintergrund. Das Fenster darfst du schließen."))
+                self.auffrischen()
+            self.im_hintergrund(["sudo", "-n", P.VERWALTEN, "updates", "jetzt"], fertig)
+
+        def updates_stand(self):
+            laeuft = dienst_laeuft("systempflege-update.service")
+            self.z_lauf.set_subtitle(_("Läuft gerade …") if laeuft else update_text())
+            self.d_lauf.set_visible(laeuft)
+            (self.d_lauf.start if laeuft else self.d_lauf.stop)()
+            self.b_lauf.set_sensitive(not laeuft)
+            if laeuft:
+                self.bald_nachsehen()
+
+        def bald_nachsehen(self):
+            """Solange im Hintergrund etwas läuft, alle paar Sekunden auffrischen"""
+            if self.sieht_nach:
+                return
+            self.sieht_nach = True
+
+            def nochmal():
+                self.sieht_nach = False
+                self.auffrischen()
+                return False
+            GLib.timeout_add_seconds(5, nochmal)
+
+        def fassung_suchen(self):
+            self.b_wichtel.set_sensitive(False)
+
+            def fertig(rc, _text):
+                self.b_wichtel.set_sensitive(True)
+                if rc or not neue_fassung():
+                    self.toast(_("GitHub ist gerade nicht erreichbar.") if rc else _("Du hast schon die neueste Fassung."))
+                self.auffrischen()
+            self.im_hintergrund([str(HIER / "systempflege-benutzer"), "--fassung"], fertig)
 
         def fassung_holen(self, *_x):
             if im_terminal(f"bash {GETEILT}/installieren.sh"):
@@ -1394,8 +1627,10 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
 
         # ---- Seite „Programme“
         def seite_programme(self):
-            self.g_programme = self.programme_gruppe(_("Haken setzen installiert. Haken entfernen löscht das Programm mit allen lokalen Dateien."))
-            return self.seite(self.g_programme, 620)[1]
+            teile = self.programme_abschnitte()
+            self.g_programme = [g for _titel, _zeichen, g in teile]
+            return Sprungseite(self, *teile, kopf=Gtk.Label(css_classes=["leise"], wrap=True, xalign=0, label=_(
+                "Haken setzen installiert. Haken entfernen löscht das Programm mit allen lokalen Dateien.") + " " + _("Programme, die in Google Chrome laufen, bringen Chrome mit.")))
 
         def start_waehlen(self, nr, an):
             P.start_setzen(nr, an)
@@ -1408,14 +1643,16 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
 
         def programm_aendern(self, nr, *befehl):
             name, an = P.PROGRAMME[nr]["name"], befehl[0] == "hinzufuegen"
-            self.g_programme.set_sensitive(False)
+            for g in self.g_programme:
+                g.set_sensitive(False)
             self.dreher_p[nr].set_visible(True)
             self.dreher_p[nr].start()
-            if an and P.PROGRAMME[nr].get("braucht_ram_gb"):
-                self.toast(_("{} lädt mehrere GB. Das Fenster darfst du schließen.").format(name))
+            if an and "laedt" in P.PROGRAMME[nr]:
+                self.toast(_("{} lädt rund {}. Das Fenster darfst du schließen.").format(name, groesse(P.PROGRAMME[nr]["laedt"] * 1e6)))
 
             def fertig(rc, text):
-                self.g_programme.set_sensitive(True)
+                for g in self.g_programme:
+                    g.set_sensitive(True)
                 self.dreher_p[nr].stop()
                 self.dreher_p[nr].set_visible(False)
                 for i in P.PROGRAMME:           # alle, denn Chrome kommt und geht mit den Web-Apps
@@ -1431,7 +1668,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
 
         # ---- Seite „Schutz“
         def seite_schutz(self):
-            self.punkte, self.neu_zeilen, self.sieht_nach = {}, [], False
+            self.punkte = {}
             self.b_schutz = knopf(_("Neu prüfen"), self.schutz_pruefen)
             self.g_schutz = Adw.PreferencesGroup(header_suffix=self.b_schutz)
             for nr, titel, _tat in W.PRUEFUNGEN:
@@ -1440,14 +1677,17 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
                 z = Adw.ActionRow(title=_(titel))
                 z.add_prefix(bild)
                 z.add_suffix(b)
-                self.g_schutz.add(z)
                 self.punkte[nr] = [z, bild, b, ""]
+            themen = [(_(titel), zeichen, self.abschnitt(_(titel), *[self.punkte[nr][0] for nr in dabei])) for titel, zeichen, dabei in SCHUTZ]
             self.d_viren = Gtk.Spinner(valign=MITTE)
             self.b_viren = knopf(_("Jetzt prüfen"), self.viren_pruefen)
-            self.z_viren = darunter(Adw.ActionRow(title=_("Letzte Prüfung")), self.d_viren, self.b_viren)
-            self.g_viren = gruppe(self.viren_takt(), self.z_viren, titel=_("Viren"))
+            self.z_viren = mit_zeichen(Adw.ActionRow(title=_("Letzte Prüfung")), "uhr")
+            self.z_viren.add_suffix(kasten(QUER, 10, self.d_viren, self.b_viren))
+            self.g_viren = self.abschnitt(_("Virenprüfung"), self.viren_takt(_("Wie oft")), self.z_viren)
+            self.r_neu = self.reihen()
             self.g_neu = Adw.PreferencesGroup(title=_("Neu auf diesem Rechner"), description=_("Warst du das nicht selbst, sieh es dir genauer an."))
-            return self.seite(kasten(HOCH, 28, self.g_schutz, self.g_viren, self.g_neu), 620)[1]
+            self.g_neu.add(self.r_neu)
+            return Sprungseite(self, (_("Überblick"), "schild", self.g_schutz), *themen, (_("Virenprüfung"), "lupe", self.g_viren), (_("Neu auf diesem Rechner"), "achtung", self.g_neu))
 
         def schutz_zeigen(self):
             e = W.ergebnis()
@@ -1463,17 +1703,13 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
                 z.set_subtitle(GLib.markup_escape_text(W.satz(p["text"], *p.get("werte", []))))
                 b.set_visible(bool(p["beheben"]))
                 self.punkte[nr][3] = p["beheben"]
-            for z in self.neu_zeilen:
-                self.g_neu.remove(z)
-            self.neu_zeilen = []
+            neu = []
             for n in e.get("neues", [])[:10]:
                 ordner = str(Path(n.get("ort", "")).parent).replace(str(S.HEIM), "~") if n.get("ort") else ""
                 zeit = gross(S.zeit_text(GLib.DateTime.new_from_unix_local(n["zeit"]).format("%Y-%m-%d %H:%M:%S")))
-                self.neu_zeilen.append(Adw.ActionRow(title=GLib.markup_escape_text(W.was_neu(n["text"])),
-                                                     subtitle=GLib.markup_escape_text(zeit + (f", {ordner}" if ordner else ""))))
-            for z in self.neu_zeilen:
-                self.g_neu.add(z)
-            self.g_neu.set_visible(bool(self.neu_zeilen))
+                neu.append(Adw.ActionRow(title=GLib.markup_escape_text(W.was_neu(n["text"])), subtitle=GLib.markup_escape_text(zeit + (f", {ordner}" if ordner else ""))))
+            self.fuellen(self.r_neu, neu)
+            self.g_neu.set_visible(bool(neu))
             self.g_viren.set_visible(P.installiert("virenschutz"))
             self.viren_takt_zeigen()
             self.viren_stand()
@@ -1505,23 +1741,15 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             self.im_hintergrund(["sudo", "-n", P.VERWALTEN, "virenscan", "jetzt"], fertig)
 
         def viren_stand(self):
-            """Solange eine Prüfung läuft, alle paar Sekunden nachsehen."""
-            laeuft = P.installiert("virenschutz") and "activating" in subprocess.run(
-                ["systemctl", "is-active", "systempflege-virenscan.service", "systempflege-virenscan-jetzt.service"], capture_output=True, text=True, check=False).stdout
+            laeuft = P.installiert("virenschutz") and dienst_laeuft("systempflege-virenscan.service", "systempflege-virenscan-jetzt.service")
             zeile = text_aus(PFLEGE / "virenfunde.txt").split("\n")[0]
             zuletzt, was = S.zeit_text(zeile[:19]) if zeile else _("noch keine"), viren_text(zeile[19:].strip(" ,"))
             self.z_viren.set_subtitle(_("Läuft gerade …") if laeuft else gross(zuletzt) + (f"\n{was}" if was else ""))
-            self.d_viren.set_visible(bool(laeuft))
+            self.d_viren.set_visible(laeuft)
             (self.d_viren.start if laeuft else self.d_viren.stop)()
             self.b_viren.set_sensitive(not laeuft)
-            if laeuft and not self.sieht_nach:
-                self.sieht_nach = True
-
-                def nochmal():
-                    self.sieht_nach = False
-                    self.auffrischen()
-                    return False
-                GLib.timeout_add_seconds(5, nochmal)
+            if laeuft:
+                self.bald_nachsehen()
 
         # ---- Seite „Sicherung“
         def seite_sicherung(self):
@@ -1530,12 +1758,10 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
                 return mit_zeichen(zeile, "zurueckholen")
             self.r_ordner = oeffner(extern(Adw.ActionRow(title=_("Aus dem eigenen Ordner"),
                                                          subtitle=_("Öffnet ihn im Dateimanager"))), self.ziel_oeffnen)
-            zurueck = gruppe(oeffner(extern(Adw.ActionRow(title=_("Aus Google Drive"), subtitle=_("In Déjà Dup auf „Wiederherstellen“"))),
-                                     lambda: self.starten("deja-dup")), self.r_ordner, titel=_("Zurückholen"))
-            klammer, seite = self.seite(kasten(HOCH, 28, self.spalten(self.sicherung_was(), self.sicherung_wohin()), zurueck), 620)
-            self.breit.add_setter(klammer, "maximum-size", 1080)
-            self.breit.add_setter(klammer, "tightening-threshold", 1080)
-            return seite
+            zurueck = self.abschnitt(_("Zurückholen"), oeffner(extern(Adw.ActionRow(title=_("Aus Google Drive"), subtitle=_("In Déjà Dup auf „Wiederherstellen“"))),
+                                                               lambda: self.starten("deja-dup")), self.r_ordner)
+            was, wie_oft = self.sicherung_was()
+            return Sprungseite(self, (_("Was gesichert wird"), "mappe", was), (_("Wie oft"), "uhr", wie_oft), (_("Wohin"), "festplatte", self.sicherung_wohin()), (_("Zurückholen"), "zurueckholen", zurueck))
 
         def ziel_oeffnen(self):
             Gio.AppInfo.launch_default_for_uri(Gio.File.new_for_path(self.k["ziel"]).get_uri())
@@ -2285,7 +2511,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
         maske = True
 
         def __init__(self, app):
-            super().__init__(app, default_width=1000, default_height=760)
+            super().__init__(app, **fenstergroesse(1240, 860))
             self.modus, self.weg, self.auch, self.gezeigt = modus_lesen(), set(), set(), 0
             self.schon_da = weiter and Path(log_datei).with_name("diagnose-nachher.txt").exists()       # schon einmal bis zum Ende eingerichtet, also nur ein Update
             self.b_weiter = Gtk.Button(label=_("Weiter"), css_classes=["pill", "suggested-action"], halign=MITTE, margin_top=12, margin_bottom=16)
@@ -2309,8 +2535,8 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             ansicht.add_top_bar(kopf)
             ansicht.add_bottom_bar(self.unten)
             self.set_content(ansicht)
-            self.add_breakpoint(self.breit)
-            self.add_breakpoint(self.schmal)
+            for stufe in self.stufen:
+                self.add_breakpoint(stufe)
             self.fuellt = False
             self.quellen_zeigen()
             self.auffrischen()
@@ -2352,14 +2578,14 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
         def seite_auswahl(self):
             kopf = kasten(HOCH, 4, logo(72, 8), beschriftung("stand", label=_("Was soll ich tun?")),
                           beschriftung("leise", label=_("Die Vorauswahl passt für die meisten. Später änderst du alles im Fenster.")), margin_bottom=4)
-            programme = self.programme_gruppe(margin_top=7)       # zuerst, denn an ihren Haken hängt die Virenprüfung. Abstand: beide Spalten beginnen gleich hoch
-            pflege, rechner = self.pflege_gruppen()
-            links = kasten(HOCH, 28, programme, self.energie_gruppe(), rechner, valign=Gtk.Align.START)
-            rechts = kasten(HOCH, 28, self.sicherung_was(), self.sicherung_wohin(), pflege, valign=Gtk.Align.START)
-            klammer, seite = self.seite(kasten(HOCH, 24, kopf, self.spalten(links, rechts)), 620)
-            self.breit.add_setter(klammer, "maximum-size", 1080)
-            self.breit.add_setter(klammer, "tightening-threshold", 1080)
-            return seite
+            self.pflege = {}
+            programme = self.programme_abschnitte()       # zuerst, denn an ihren Haken hängt die Virenprüfung
+            updates = self.abschnitt(_("Updates und Schutz"), *self.updates_schalter(), self.viren_takt(),
+                                     self.schalter("pro", _("Ubuntu Pro"), _("Privat kostenlos, längere Sicherheitsupdates, mit Ubuntu-Konto"), "uhr", False))
+            was, wie_oft = self.sicherung_was()
+            return Sprungseite(self, _("Programme"), *programme, _("Einstellungen"), (_("Energiemodus"), "blitz", self.energie_gruppe()), (_("Updates und Schutz"), "neu-laden", updates),
+                               (_("Rechner"), "bildschirm", self.rechner_abschnitt()), _("Sicherung"), (_("Was gesichert wird"), "mappe", was), (_("Wie oft"), "uhr", wie_oft),
+                               (_("Wohin"), "festplatte", self.sicherung_wohin()), kopf=kopf)
 
         # Hier wird nur gemerkt, nichts ausgeführt
         def modus_waehlen(self, name):

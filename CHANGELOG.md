@@ -1,5 +1,31 @@
 # Changes / Änderungen
 
+## 1.7
+
+More room, clear sections and many new apps.
+
+- **More room:** On a big screen the window uses the full width and shows up to three columns. You scroll far less. In a narrow window everything moves below each other.
+- **Sections on the left:** Every page now has a list of its sections on the left. A click jumps there, and the list shows where you are. In a narrow window it is at the top. The selection during setup works the same way.
+- **Updates in one place:** Under “General” there is a section of its own. It shows when the last update was. You can start one right away and check for a new version of Wichtel.
+- **Apps sorted by topic:** AI in the cloud, AI on this computer, office, internet, messages, file sharing, pictures and video, coding, passwords and viruses.
+- **New apps:** LibreOffice, OpenOffice, Publisher, Thunderbird, Signal, Nextcloud, LocalSend, GIMP, Inkscape, VLC, Visual Studio Code and KeePassXC.
+- **Publisher and OpenOffice** have no package source, but every version is signed. Wichtel checks the signature and then keeps them up to date by himself.
+- **Nothing of yours gets lost:** If you remove an app and there are still files of yours in its folder, Wichtel puts them under “Documents”.
+- **Whatever was there before Wichtel stays** when you remove him together with his apps. Until now this was only true for browsers.
+- **Fixed:** Installing an app could fail if the package lists were old. Charging laptops did not fully go back to normal after removing Wichtel. Messages about the backup stayed in the old language after a change of language. The firewall left a port open that nobody needs.
+
+**Deutsch:** Mehr Platz, klare Abschnitte und viele neue Programme.
+
+- **Mehr Platz:** Auf einem großen Bildschirm nutzt das Fenster die ganze Breite und zeigt bis zu drei Spalten. Du musst viel weniger rollen. In einem schmalen Fenster rückt alles untereinander.
+- **Abschnitte links:** Jede Seite hat jetzt links eine Liste ihrer Abschnitte. Ein Klick springt dorthin, und die Liste zeigt, wo du gerade bist. In einem schmalen Fenster steht sie oben. Die Auswahl bei der Einrichtung funktioniert genauso.
+- **Updates an einem Ort:** Unter „Allgemein“ gibt es dafür einen eigenen Abschnitt. Er zeigt, wann das letzte Update war. Du kannst sofort eines starten und nach einer neuen Fassung von Wichtel sehen.
+- **Programme nach Themen:** KI in der Cloud, KI auf diesem Rechner, Büro, Internet, Nachrichten, Datenaustausch, Bild und Video, Programmieren, Passwörter und Viren.
+- **Neue Programme:** LibreOffice, OpenOffice, Publisher, Thunderbird, Signal, Nextcloud, LocalSend, GIMP, Inkscape, VLC, Visual Studio Code und KeePassXC.
+- **Publisher und OpenOffice** haben keine Paketquelle, aber jede Fassung trägt eine Unterschrift. Wichtel prüft sie und hält die beiden dann von allein aktuell.
+- **Von dir geht nichts verloren:** Liegen beim Entfernen noch eigene Dateien im Ordner eines Programms, legt Wichtel sie unter „Dokumente“ ab.
+- **Was schon vor Wichtel da war, bleibt,** wenn du ihn samt seinen Programmen entfernst. Bisher galt das nur für Browser.
+- **Behoben:** Ein Programm ließ sich manchmal nicht installieren, wenn die Paketlisten alt waren. Laptops luden nach dem Entfernen von Wichtel nicht ganz wie vorher. Meldungen zur Sicherung blieben nach einem Wechsel der Sprache in der alten. Die Firewall ließ einen Port offen, den niemand braucht.
+
 ## 1.6
 
 The local AI gets much smarter.

@@ -45,7 +45,8 @@ MUSTER+='|BEGIN [A-Z ]*PRIVATE KEY|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z
 MUSTER+='|/home/[a-z][a-z0-9_-]+'
 OHNE='@[a-z0-9]+\.(service|socket|timer)'     # systemd-Dienste wie name@geraet.service sind keine Adressen
 KONTAKT='mail@bottermann-noga\.com'            # öffentliche Kontaktadresse des Urhebers, nur diese eine
-fremd() { sed -E "s#$KONTAKT##g" | grep -E "$MUSTER" | grep -vE "$OHNE"; }
+NETZE='10\.0\.0\.0/8|172\.16\.0\.0/12|192\.168\.0\.0/16'      # so heißen alle Heimnetze der Welt zusammen
+fremd() { sed -E "s#$KONTAKT|$NETZE##g" | grep -E "$MUSTER" | grep -vE "$OHNE"; }
 t=$("${G[@]}" grep --cached -nIE "$MUSTER" -- ':!pruefen.sh' | fremd); [ -z "$t" ] || schlecht "Verdächtige Stellen:" "$t"
 alle=$("${G[@]}" rev-list --all 2>/dev/null)
 if [ -n "$alle" ]; then

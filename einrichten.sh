@@ -89,6 +89,7 @@ bash "$HIER/diagnose.sh" "$BERICHTE/diagnose-vorher.txt" && echo "  ✓ $BERICHT
 # Der Rechner schläft dabei nicht ein, auch nicht bei zugeklapptem Deckel. Ohne Anmeldedienst geht es auch so weiter
 wach=(systemd-inhibit --what=shutdown:sleep:handle-lid-switch --who=Wichtel --why="$(t "Einrichtung von Wichtel")")
 sudo "${wach[@]}" true 2>/dev/null || wach=()
+python3 -B "$HIER/dateien/systempflege-programme" --retten
 sudo "${wach[@]}" bash "$HIER/lib/root-einrichtung.sh" "$USER" "$HIER" "${XDG_CURRENT_DESKTOP:-}" \
   BAUSTEINE="$(python3 -B "$HIER/dateien/systempflege-programme" --wurzel)" \
   WEG="$(python3 -B "$HIER/dateien/systempflege-programme" --wurzel-weg)" \

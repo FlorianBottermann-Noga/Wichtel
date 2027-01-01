@@ -2,8 +2,7 @@
 # systempflege-entfernen – nimmt Wichtel wieder vom Rechner und stellt Ubuntus Einstellungen her.
 #
 #   systempflege-entfernen                   fragt vorher nach
-#   systempflege-entfernen --mit-programmen  entfernt auch Claude, ChatGPT, Alias, die Web-Apps und Browser, die Wichtel installiert hat,
-#                                            mit Anmeldungen und lokalen Dateien
+#   systempflege-entfernen --mit-programmen  entfernt auch alle Programme, die Wichtel installiert hat, mit Anmeldungen und lokalen Dateien
 #   … --ja                                   ohne Rückfrage (so ruft es das Fenster auf)
 #
 # Eigene Dateien, Sicherungen und abgelegte Belege bleiben immer, die Sicherung nach Google Drive führt Déjà Dup allein
@@ -15,7 +14,7 @@ cfg="${XDG_CONFIG_HOME:-$HOME/.config}"; stand="${XDG_STATE_HOME:-$HOME/.local/s
 
 haupt() { # als Funktion, weil das Skript sich am Ende selbst löscht
   local alles="" ja="" a p s k pfad ordner
-  for a in "$@"; do case "$a" in --mit-programmen) alles=ja ;; --ja) ja=ja ;; *) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; return 2 ;; esac; done
+  for a in "$@"; do case "$a" in --mit-programmen) alles=ja ;; --ja) ja=ja ;; *) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; return 2 ;; esac; done
   [ "$(id -u)" -ne 0 ] || { sag "Bitte ohne sudo starten."; return 1; }
   if [ -z "$ja" ]; then
     if [ -n "$alles" ]; then sag "Wichtel wird entfernt, mit allen Programmen, die über ihn installiert sind. Eigene Dateien und Sicherungen bleiben."
@@ -25,9 +24,8 @@ haupt() { # als Funktion, weil das Skript sich am Ende selbst löscht
   fi
 
   # ---- Programme. Zuerst, denn hier fragt das System nach dem Passwort. Bricht man ab, ist noch nichts verändert
-  for p in opencode gemma pdf virenschutz ${alles:+claude chatgpt alias muse gemini github drive whatsapp firefox chrome}; do
-    systempflege-programme --ist "$p" || continue
-    case "$p" in firefox|chrome) [ -f "/var/lib/systempflege/pakete/$p" ] || continue ;; esac      # war schon vorher da
+  for p in $(systempflege-programme --von-wichtel); do
+    case "$p" in opencode|gemma|pdf|virenschutz) ;; *) [ -n "$alles" ] || continue ;; esac
     systempflege-programme entfernen "$p" || { [ $? -eq 3 ] && { sag "Nichts geändert."; return 3; }; }
   done
   # ---- Systemteil. Was danach noch gebraucht wird, vorher beiseitelegen

@@ -9,7 +9,8 @@ Wichtel trae casi solo código propio. Todo lo demás lo descarga en tu equipo d
 - **ufw** (GPL 3): cortafuegos
 - **ClamAV** (GPL 2): antivirus
 - **Déjà Dup** (GPL 3 o posterior), **PyDrive2** (Apache 2.0), **rclone** (MIT), **restic** (BSD 2) y **rsync** (GPL 3 o posterior): copias de seguridad
-- **LibreOffice** (MPL 2.0): convierte documentos en PDF
+- **LibreOffice** (MPL 2.0): convierte documentos en PDF, si quieres también como programa completo
+- **Nextcloud** (GPL 2 o posterior) y **KeePassXC** (GPL 2 o 3), solo si los eliges
 - **Evince, Papers u Okular** (GPL 2 o posterior): muestran archivos PDF
 - **Poppler** (GPL 2 o 3): lee el texto de los PDF
 - **Liberation, Carlito y Caladea:** tipos de letra libres
@@ -19,8 +20,12 @@ Wichtel trae casi solo código propio. Todo lo demás lo descarga en tu equipo d
 
 - **Claude Desktop** de Anthropic, valen las condiciones de Anthropic
 - **ChatGPT** de OpenAI, valen las condiciones de OpenAI. La clave pública con la que Ubuntu comprueba los paquetes viene con Wichtel
-- **Alias** (GPL 3) del mismo desarrollador, con su propia lista de componentes ajenos
-- **Firefox** de Mozilla (MPL 2.0) como snap, normalmente ya incluido en Ubuntu
+- **Alias** y **Publisher** (ambos GPL 3) del mismo desarrollador, cada uno con su propia lista de componentes ajenos
+- **OpenOffice** de la Apache Software Foundation (Apache 2.0)
+- **Signal** (AGPL 3), valen las condiciones de Signal
+- **Firefox** y **Thunderbird** de Mozilla (ambos MPL 2.0) como snap, normalmente ya incluidos en Ubuntu
+- **GIMP** (GPL 3 o posterior), **Inkscape** (GPL 3), **VLC** (GPL 2 o posterior) y **LocalSend** (Apache 2.0) como snap
+- **Visual Studio Code** de Microsoft como snap, valen las condiciones de Microsoft
 - **Google Chrome** de Google, valen las condiciones de Google
 - **Gemma 4** de Google (Apache 2.0) en el snap “gemma4” de Ubuntu
 - **OpenCode** de Anomaly (MIT) en el snap “opencode” de Ubuntu
@@ -35,6 +40,6 @@ Los iconos de Wichtel son dibujos propios. Para dibujarlos ayuda la herramienta 
 
 ## Nombres y marcas
 
-Wichtel es un proyecto independiente. No pertenece a Canonical, Anthropic, OpenAI, Google, Meta, Mozilla, GitHub ni a ninguna otra empresa nombrada, y ninguna de ellas lo apoya ni lo ha revisado. Ubuntu, Claude, ChatGPT, Firefox, Chrome, Gemini, Gemma, GitHub, Google Drive, OpenCode, Muse, WhatsApp y todos los demás nombres pertenecen a sus dueños y solo se usan aquí para nombrar los programas.
+Wichtel es un proyecto independiente. No pertenece a Canonical, Anthropic, OpenAI, Google, Meta, Mozilla, Microsoft, GitHub, Apache ni a ninguna otra empresa nombrada, y ninguna de ellas lo apoya ni lo ha revisado. Ubuntu, Claude, ChatGPT, Firefox, Chrome, Gemini, Gemma, GitHub, Google Drive, OpenCode, Muse, WhatsApp, LibreOffice, OpenOffice, Thunderbird, Signal, Nextcloud, LocalSend, GIMP, Inkscape, VLC, Visual Studio Code, KeePassXC y todos los demás nombres pertenecen a sus dueños y solo se usan aquí para nombrar los programas.
 
 Wichtel se ha hecho con ayuda de Claude (Anthropic).
