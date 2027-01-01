@@ -14,7 +14,7 @@ Wichtel is an independent project and free of charge. He does not belong to Cano
 - **Back up your data** before you set up Wichtel, and regularly after that. Try now and then whether a backup can be restored.
 - **Ask first** if the computer is not yours. Only set up Wichtel if you are allowed to do so on this computer.
 - **Stay careful.** Updates, the firewall and virus scans lower the risk. There is no complete protection.
-- **Check what an AI suggests.** This applies to “Ask Wichtel”, to “Paperwork” and to OpenCode. AI makes mistakes.
+- **Check what an AI suggests.** This applies to “Ask Wichtel”, to the “Workshop” and to OpenCode. AI makes mistakes.
 - **Not for use where a lot is at stake.** Wichtel is not made for computers that lives, health or important facilities depend on.
 
 ## 3. Disclaimer of liability

@@ -10,6 +10,7 @@
 - **Protégé :** pare-feu, antivirus, huit vérifications par jour et un gardien qui prévient si quelque chose s’installe en cachette
 - **Sauvegardé :** tes dossiers sur un disque externe ou chiffrés dans Google Drive, avec les anciennes versions
 - **Serviable :** appuie sur Super + W et écris avec des mots simples ce que tu veux
+- **Ordonné :** un atelier qui trie et nomme tes fichiers, sur proposition et d’un clic
 
 Pas de compte, pas de statistiques, aucune connaissance du terminal. Open source et gratuit pour tous. Parle français, anglais, allemand et espagnol.
 
@@ -31,7 +32,7 @@ Tu veux savoir avant ce qui se passe ? Lis [Ce que Wichtel change dans Ubuntu](
 
 ## Demande à Wichtel
 
-![Demande à Wichtel : écrire, confirmer, terminé](bilder/fr/frag-wichtel.gif)
+![Demande à Wichtel : écris, et il demande avant chaque changement](bilder/fr/frag-wichtel.gif)
 
 | Tu écris | Wichtel fait |
 |---|---|
@@ -44,18 +45,21 @@ Tu veux savoir avant ce qui se passe ? Lis [Ce que Wichtel change dans Ubuntu](
 
 Avant de changer quelque chose, il demande. Par ce moyen, il ne peut pas supprimer, installer, payer, envoyer des messages ni désactiver la protection.
 
-## IA locale, si tu veux
+## Assistance IA locale, si tu veux
 
-Avec une coche, tu ajoutes Gemma 4, un modèle de langage qui tourne entièrement sur ton ordinateur. Wichtel comprend alors aussi les phrases compliquées et lit les factures, contrats et lettres. `scan_0042.pdf` devient la proposition `2026-03-14 Eaux de Villemodèle Facture 84,81 EUR.pdf` dans le bon dossier. Rien n’est classé sans ton accord.
+Avec une coche, tu ajoutes Gemma 4, un modèle de langage qui tourne entièrement sur ton ordinateur. Tu obtiens une assistance comme tu en as l’habitude : à gauche tes discussions, à droite la conversation. Elle écrit des textes, explique, traduit et lit les PDF, les fichiers Word et les photos. Elle vérifie les faits sur Wikipédia si tu l’autorises et cite la source. Calculer et compter les jours, Wichtel s’en charge lui-même. Tes discussions restent sur l’ordinateur.
 
-Elle a sa propre fenêtre pour toutes sortes de questions. Elle vérifie les faits sur Wikipédia si tu l’autorises et cite la source. Wichtel fait lui-même les calculs et compte les jours, et l’IA lit aussi les PDF, les fichiers Word et les photos. Tes conversations restent sur l’ordinateur.
+![L’assistance IA locale : à gauche les discussions, à droite un fait avec sa source, une question sur des jours et une courte lettre](bilder/fr/assistenz.png)
 
-![Une conversation avec l’IA locale : un fait avec sa source, une question sur des jours et une courte lettre](bilder/fr/gespraech.png)
+Elle te dit clairement ce qu’elle sait faire et ce qu’elle ne sait pas : elle est petite, ses connaissances s’arrêtent début 2025, et elle ne fait jamais rien d’elle-même. Si tu lui demandes de changer quelque chose sur l’ordinateur, elle le propose, et seul ton clic l’exécute. Si un fichier cache des instructions adressées à une IA, Wichtel les retire et te dit ce qu’il a laissé de côté.
+
+### Atelier
+
+L’atelier met de l’ordre dans tes fichiers : classer les papiers, donner des noms, ranger la boîte d’entrée, classer les photos par année, trouver les doublons. `scan_0042.pdf` devient la proposition `2026-03-14 Eaux de Villemodèle Facture 84,81 EUR.pdf` dans le bon dossier. Rien n’est déplacé sans ton accord, rien n’est jamais supprimé, et chaque étape peut être annulée.
+
+![Propositions de l’atelier, avec des coches pour confirmer](bilder/fr/werkstatt.png)
 
 Une deuxième coche ajoute OpenCode, un assistant de programmation open source avec sa propre fenêtre. Il n’utilise que ce modèle, ton code reste donc sur l’ordinateur. Pour de petites tâches, cela suffit.
-
-![Propositions de noms et de dossiers, avec des coches pour confirmer](bilder/fr/belege.png)
-
 ## Ce qu’il y a d’autre
 
 - **Des programmes en une coche**, à installer et à supprimer sans restes, classés par thème et avec un lien vers la page officielle :

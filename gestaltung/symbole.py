@@ -111,6 +111,8 @@ SYMBOLE = {
     "abspielen": rechteck(3.5, 4.5, 17, 15, 2.5) + p("M10 9.1v5.8a.5.5 0 0 0 .76.43l4.7-2.9a.5.5 0 0 0 0-.86l-4.7-2.9a.5.5 0 0 0-.76.43Z"),
     "schluessel": kreis(8, 16, 4) + p("m10.9 13.1 8.6-8.6", "m16 8 2.75 2.75"),
     "idee": p("M9.5 17.25v-1.2a5.75 5.75 0 1 1 5 0v1.2Z", "M10.25 20.25h3.5"),
+    "pin": p("M9 4.5h6l-.75 5.25 3 3v1.5H6.75v-1.5l3-3Z", "M12 14.25v5.25"),
+    "werkstatt": p("M14.6 4.6a4.25 4.25 0 0 1 5.3 5.3l-9 9-4.4 1.6a1 1 0 0 1-1.3-1.3l1.6-4.4Z", "m13.2 6 4.8 4.8"),
 }
 GROSS = ("blitz", "tacho", "blatt")       # stehen groß auf den Tasten und bekommen eine feinere Linie
 FEIN = 40                                 # rechnet vergrößert, das macht die Kanten genauer

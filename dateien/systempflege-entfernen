@@ -30,7 +30,7 @@ haupt() { # als Funktion, weil das Skript sich am Ende selbst löscht
   done
   # ---- Systemteil. Was danach noch gebraucht wird, vorher beiseitelegen
   mkdir -p "$stand"; cp /usr/local/bin/systempflege-autostart "$stand/autostart"; cp -R /usr/local/share/systempflege/{texte.sh,sprache.py,sprachen} "$stand/"
-  systemctl --user stop systempflege-{belege,benutzer,sicherung}.timer 'wichtel-erinnerung-*' >/dev/null 2>&1
+  systemctl --user stop systempflege-{automation,belege,benutzer,sicherung}.timer 'wichtel-erinnerung-*' >/dev/null 2>&1
   if [ -t 0 ]; then sudo /usr/local/sbin/systempflege-verwalten wichtel-entfernen; else pkexec /usr/local/sbin/systempflege-verwalten wichtel-entfernen; fi
   a=$?; [ "$a" -ne 126 ] && [ "$a" -ne 127 ] || { sag "Abgebrochen."; systemctl --user start systempflege-{benutzer,sicherung}.timer; return 3; }
   [ "$a" -eq 0 ] || { warn "Der Systemteil ließ sich nicht entfernen."; return 1; }

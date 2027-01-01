@@ -14,7 +14,7 @@ Wichtel ist ein unabhängiges, kostenloses Projekt. Er gehört nicht zu Canonica
 - **Sichere deine Daten,** bevor du Wichtel einrichtest, und danach regelmäßig. Probiere ab und zu aus, ob sich eine Sicherung zurückholen lässt.
 - **Frag vorher,** wenn der Rechner nicht dir gehört. Richte Wichtel nur ein, wenn du das auf diesem Rechner darfst.
 - **Bleib vorsichtig.** Updates, Firewall und Virenprüfung senken das Risiko. Vollständigen Schutz gibt es nicht.
-- **Prüfe, was eine KI vorschlägt.** Das gilt für „Frag Wichtel“, für „Belege“ und für OpenCode. KI macht Fehler.
+- **Prüfe, was eine KI vorschlägt.** Das gilt für „Frag Wichtel“, für die „Werkstatt“ und für OpenCode. KI macht Fehler.
 - **Kein Einsatz, bei dem viel auf dem Spiel steht.** Wichtel ist nicht für Rechner gemacht, von denen Leben, Gesundheit oder wichtige Anlagen abhängen.
 
 ## 3. Haftungsausschluss

@@ -10,6 +10,7 @@
 - **Protegido:** cortafuegos, antivirus, ocho revisiones diarias y un vigilante que avisa si algo se instala a escondidas
 - **Con copia:** tus carpetas en un disco externo o cifradas en Google Drive, con versiones anteriores
 - **Servicial:** pulsa Super + W y escribe con palabras normales lo que quieres
+- **Ordenado:** un taller que ordena y nombra tus archivos, a propuesta y con un botón
 
 Sin cuenta, sin estadísticas, sin saber usar el terminal. Código abierto y gratis para todos. Habla español, inglés, alemán y francés.
 
@@ -31,7 +32,7 @@ El terminal pide tu contraseña una vez. Después se abre una ventana. Allí lee
 
 ## Pregunta a Wichtel
 
-![Pregunta a Wichtel: escribir, confirmar, listo](bilder/es/frag-wichtel.gif)
+![Pregunta a Wichtel: escribe, y él pregunta antes de cada cambio](bilder/es/frag-wichtel.gif)
 
 | Tú escribes | Wichtel hace |
 |---|---|
@@ -44,18 +45,21 @@ El terminal pide tu contraseña una vez. Después se abre una ventana. Allí lee
 
 Antes de cambiar algo, pregunta. Por esta vía no puede borrar, instalar, pagar, enviar mensajes ni desactivar la protección.
 
-## IA local, si quieres
+## Asistencia de IA local, si quieres
 
-Con una marca añades Gemma 4, un modelo de lenguaje que funciona por completo en tu equipo. Con él, Wichtel también entiende frases complicadas y lee facturas, contratos y cartas. `scan_0042.pdf` se convierte en la propuesta `2026-03-14 Aguas de Villaejemplo Factura 84,81 EUR.pdf` en la carpeta adecuada. No se archiva nada hasta que lo aceptas.
+Con una marca añades Gemma 4, un modelo de lenguaje que funciona por completo en tu equipo. Tienes una asistencia como las que ya conoces: a la izquierda tus chats, a la derecha la conversación. Escribe textos, explica, traduce y lee PDF, archivos de Word y fotos. Consulta los datos en Wikipedia si se lo permites y nombra la fuente. Calcular y contar los días lo hace Wichtel mismo. Tus chats se quedan en el equipo.
 
-Tiene su propia ventana para todo tipo de preguntas. Consulta los datos en Wikipedia si se lo permites y nombra la fuente. Wichtel mismo calcula y cuenta los días, y la IA también lee PDF, archivos de Word y fotos. Tus conversaciones se quedan en el equipo.
+![La asistencia de IA local: a la izquierda los chats, a la derecha un dato con su fuente, una pregunta sobre días y una carta breve](bilder/es/assistenz.png)
 
-![Una conversación con la IA local: un dato con su fuente, una pregunta sobre días y una carta breve](bilder/es/gespraech.png)
+Te dice con claridad lo que sabe hacer y lo que no: es pequeña, su conocimiento termina a principios de 2025 y nunca hace nada por su cuenta. Si le pides cambiar algo en el equipo, lo propone, y solo tu clic lo ejecuta. Si un archivo esconde instrucciones dirigidas a una IA, Wichtel las quita y te dice qué ha dejado fuera.
+
+### Taller
+
+El taller pone orden en tus archivos: clasificar documentos, poner nombres, ordenar la bandeja, guardar fotos por año, buscar duplicados. `scan_0042.pdf` se convierte en la propuesta `2026-03-14 Aguas de Villaejemplo Factura 84,81 EUR.pdf` en la carpeta adecuada. No se mueve nada hasta que lo aceptas, no se borra nunca nada y cada paso se puede deshacer.
+
+![Propuestas del taller, con marcas para confirmar](bilder/es/werkstatt.png)
 
 Con una segunda marca llega OpenCode, un asistente de programación de código abierto con su propia ventana. Solo usa este modelo, así que tu código se queda en el equipo. Para tareas pequeñas basta.
-
-![Propuestas de nombres y carpetas, con marcas para confirmar](bilder/es/belege.png)
-
 ## Qué más trae
 
 - **Programas con una marca**, para instalar y borrar sin restos, ordenados por temas y con un enlace a la página oficial:

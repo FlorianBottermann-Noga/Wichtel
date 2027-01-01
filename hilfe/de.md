@@ -22,10 +22,12 @@ Wichtel ist kostenlos und Open Source. Entwickelt hat ihn Florian Bottermann-Nog
 
 Wichtel sitzt als kleines Symbol in der Leiste. Klick darauf und dann auf „Wichtel öffnen“. Du findest ihn auch im Startmenü.
 
-- **Allgemein:** Hier siehst du, ob alles in Ordnung ist. Darunter stehen die Einstellungen: Energiemodus, Updates und was der Rechner sonst tun soll.
+- **Überblick:** Alles Wichtige auf einen Blick. Jede Fläche führt dorthin, wo es mehr dazu gibt. Darunter die Zeile „Was soll ich tun?“.
+- **KI-Assistenz:** Die Seite zum Schreiben und Fragen, dazu die Werkstatt für Ordnung in deinen Dateien.
 - **Programme:** Haken setzen installiert ein Programm, Haken entfernen löscht es.
 - **Schutz:** Zeigt, wie gut der Rechner geschützt ist und was noch fehlt.
 - **Sicherung:** Legt fest, welche Ordner wohin kopiert werden.
+- **Einstellungen:** Energiemodus, Updates, lokale KI und was der Rechner sonst tun soll.
 
 Links auf jeder Seite steht, was es dort gibt. Ein Klick springt zum passenden Abschnitt. In einem schmalen Fenster findest du diese Liste oben.
 
@@ -33,7 +35,7 @@ Das X schließt nur das Fenster. Updates, Schutz und Sicherungen laufen weiter, 
 
 ### Sprache
 
-Wichtel spricht Deutsch, Englisch, Spanisch und Französisch. Er richtet sich nach Ubuntu. Eine andere Sprache wählst du unter „Allgemein“ in der Zeile „Sprache“. Danach versteht er auch deine Sätze in dieser Sprache.
+Wichtel spricht Deutsch, Englisch, Spanisch und Französisch. Er richtet sich nach Ubuntu. Eine andere Sprache wählst du unter „Einstellungen“ in der Zeile „Sprache“. Danach versteht er auch deine Sätze in dieser Sprache.
 
 ### Was du einmal selbst tun musst
 
@@ -44,7 +46,7 @@ Wichtel spricht Deutsch, Englisch, Spanisch und Französisch. Er richtet sich na
 ## Frag Wichtel
 <!-- gespraech -->
 
-Drücke **Super + W**. Super ist die Taste mit dem Windows-Zeichen. Schreib in die Zeile, was du möchtest, und drücke Enter. Zum Beispiel:
+Drücke **Super + W** oder schreib unten auf der Seite „Überblick“ in die Zeile „Was soll ich tun?“. Super ist die Taste mit dem Windows-Zeichen. Zum Beispiel:
 
 - **Energie:** „Akku schonen“ oder „volle Leistung“
 - **Anzeige und Ton:** „mach dunkel“, „Helligkeit 40 %“, „Ton aus“
@@ -65,17 +67,19 @@ Er löscht nichts, installiert nichts, verschickt nichts, bezahlt nichts und sch
 
 Übliche Sätze versteht Wichtel sofort. Für umständliche Sätze kannst du unter „Programme“ die lokale KI einschalten. Ihre erste Antwort kann eine Minute dauern. Sie versteht nicht immer alles richtig, deshalb die Rückfrage.
 
+Für längere Fragen, Texte und Dateien ist die KI-Assistenz da. Versteht Wichtel deinen Satz hier nicht, bietet er dir an, ihn dort zu stellen.
+
 ## Updates
 <!-- neu-laden -->
 
 Alle sechs Stunden sieht Wichtel nach und spielt ein, was es Neues gibt: für Ubuntu, für Snaps und Flatpaks und für die Programme, die du mit ihm installiert hast. Auf Akku wartet er, bis mindestens 40 % da sind.
 
-Die Einstellungen dazu stehen unter „Allgemein“ im Abschnitt „Updates“. Dort siehst du auch, wann das letzte Update war. Mit „Aktualisieren“ startest du sofort eins.
+Die Einstellungen dazu stehen unter „Einstellungen“ im Abschnitt „Updates“. Dort siehst du auch, wann das letzte Update war. Mit „Aktualisieren“ startest du sofort eins.
 
-- **Neustart:** Manche Updates wirken erst nach einem Neustart. Er kommt nachts um 4:30 Uhr, und nur wenn er nötig ist. Sitzt gerade jemand davor oder läuft eine Sicherung, wartet er bis zur nächsten Nacht. Speichere deine Arbeit trotzdem immer, bevor du gehst. Abschalten kannst du ihn unter „Allgemein“ bei „Updates“.
+- **Neustart:** Manche Updates wirken erst nach einem Neustart. Er kommt nachts um 4:30 Uhr, und nur wenn er nötig ist. Sitzt gerade jemand davor oder läuft eine Sicherung, wartet er bis zur nächsten Nacht. Speichere deine Arbeit trotzdem immer, bevor du gehst. Abschalten kannst du ihn unter „Einstellungen“ bei „Updates“.
 - **Neue Ubuntu-Version:** Den Umstieg, zum Beispiel von 24.04 auf 26.04, startest du immer selbst. Wichtel gibt nur Bescheid. Führe danach den Befehl zum Installieren noch einmal aus, dann passt wieder alles zusammen.
 - **Firmware:** Auch hier bekommst du nur eine Meldung.
-- **Wichtel selbst:** Einmal pro Woche sieht er auf GitHub nach. Gibt es eine neue Fassung, steht sie unter „Allgemein“ mit dem Knopf „Aktualisieren“. Mit „Nachsehen“ geht das auch sofort.
+- **Wichtel selbst:** Einmal pro Woche sieht er auf GitHub nach. Gibt es eine neue Fassung, steht sie unter „Einstellungen“ mit dem Knopf „Aktualisieren“. Mit „Nachsehen“ geht das auch sofort.
 
 - **Alias:** Sagt dir selbst, wenn es eine neue Version gibt. Mehr dazu steht unter „Programme“.
 
@@ -106,7 +110,7 @@ Der Prozessor ist gedrosselt. Der Bildschirm geht nach 3 Minuten aus. Auf Akku s
 
 ### Gut zu wissen
 
-- **Bildschirmsperre:** Sie ist anfangs aus. Wer an deinen Rechner kommt, kann ihn dann benutzen. Steht er nicht nur bei dir zu Hause, schalte unter „Allgemein“ das automatische Sperren ein. Von Hand sperrst du mit Super + L.
+- **Bildschirmsperre:** Sie ist anfangs aus. Wer an deinen Rechner kommt, kann ihn dann benutzen. Steht er nicht nur bei dir zu Hause, schalte unter „Einstellungen“ das automatische Sperren ein. Von Hand sperrst du mit Super + L.
 - **Akku:** Wenn der Laptop es kann, lädt er nur bis 80 %. Das verlängert die Lebensdauer.
 - **Akku fast leer:** Dann fährt der Rechner in jedem Modus sauber herunter, damit nichts verloren geht.
 
@@ -241,24 +245,55 @@ Visual Studio Code schickt Nutzungsdaten an Microsoft. Das schaltest du in seine
 
 Bewahrt deine Passwörter verschlüsselt in einer einzigen Datei auf. Merke dir das Hauptpasswort gut, denn ohne es kommt niemand mehr an die Datei. Speichere sie in einem Ordner, der gesichert wird.
 
-## Lokale KI
+## Lokale KI-Assistenz
 <!-- prozessor -->
 
-Das ist Gemma 4 von Google als fertiges Paket von Ubuntu. Sie läuft ganz auf deinem Rechner, und deine Gespräche bleiben dort. Klicke im Startmenü auf „Lokale KI“ und schreib los.
+Das ist Gemma 4 von Google als fertiges Paket von Ubuntu. Sie läuft ganz auf deinem Rechner, und deine Chats bleiben dort. Du findest sie im Fenster unter „KI-Assistenz“ und im Startmenü.
 
-- **Nachschlagen:** Fakten sieht sie bei Wikipedia nach, wenn du es erlaubst. Beim ersten Mal fragt sie dich. Übertragen wird nur der Suchbegriff. Oben rechts schaltest du das jederzeit an und aus.
-- **Webseiten:** Schreib eine Adresse in deine Frage, dann liest sie diese Seite.
-- **Dateien:** Mit der Klammer hängst du PDF, Word, LibreOffice, Text oder Fotos an. Danach schlägt sie in diesem Gespräch nichts mehr nach, damit nichts aus deiner Datei ins Internet gelangt.
+### So sieht es aus
+
+- **Links deine Chats:** Jedes Gespräch bleibt erhalten. Ein Klick öffnet es wieder. Über das Suchfeld findest du alte Chats nach ihren Wörtern.
+- **Rechtsklick auf einen Chat:** umbenennen, anheften, als Datei speichern oder löschen. Angeheftete stehen immer oben.
+- **Neuer Chat:** oben links oder mit Strg + N. Jeder Chat fängt bei null an, sie wissen nichts voneinander.
+- **Deine Nachricht ändern:** Der Stift darunter holt den Text zurück ins Feld. Alles danach verschwindet.
+- **Noch einmal antworten:** Der Pfeil unter einer Antwort lässt sie es neu versuchen.
+- **Anhalten:** Während sie schreibt, wird aus dem Senden-Knopf ein Stopp. Auch Esc hält an.
+
+### Was sie kann
+
+- **Texte:** schreiben, kürzen, umformulieren, übersetzen.
+- **Erklären und zusammenfassen**, auch aus einer Datei.
+- **Dateien lesen:** Mit der Klammer hängst du PDF, Word, LibreOffice, Text oder Fotos an. Danach schlägt sie in diesem Chat nichts mehr nach, damit nichts aus deiner Datei ins Internet gelangt.
 - **Rechnen und Tage zählen:** Das erledigt Wichtel selbst, denn darin sind Sprachmodelle schlecht.
+- **Den Rechner bedienen:** Bitte sie um Ton, Helligkeit, dunkles Design, Energiemodus oder eine Erinnerung. Sie schlägt es vor, und erst dein Klick auf „Ja“ führt es aus.
 - **Knobeln:** Bei schweren Fragen denkt sie erst nach. Das kann einige Minuten dauern. Mit „Gründlich“ macht sie das immer.
-- **Frühere Gespräche:** Die letzten 50 findest du oben links bei der Uhr. Dort löschst du sie auch.
-- **Was sie nicht weiß:** Wetter, Nachrichten und Öffnungszeiten. Dafür bekommst du einen Knopf für die Suche im Browser.
 
-Und das solltest du wissen:
+### Was sie nicht kann
 
-- **Was du brauchst:** mindestens 8 GB Arbeitsspeicher, besser 16, und 15 GB freien Platz. Geladen werden rund 7 GB, auf Rechnern mit Intel einmal rund 5 GB mehr.
+- **Sie ist klein.** Sie irrt sich öfter als große KI aus dem Internet. Prüfe, was dir wichtig ist.
+- **Sie kennt nichts Neues.** Ihr Wissen endet Anfang 2025. Wetter, Preise, Nachrichten und Fahrpläne weiß sie nicht. Dafür bekommst du einen Knopf für die Suche im Browser.
+- **Sie geht nicht von allein ins Internet.** Fakten sieht sie bei Wikipedia nach, wenn du es erlaubst. Beim ersten Mal fragt sie dich. Übertragen wird nur der Suchbegriff. Schreibst du eine Adresse in deine Frage, liest sie diese Seite. Unter „Einstellungen“ schaltest du das jederzeit an und aus.
+- **Sie tut nichts von allein.** Sie kann nichts öffnen, löschen, senden oder installieren. Alles, was etwas verändert, bestätigst du selbst.
+- **Sie vergisst.** In einem langen Chat behält sie nur das Neueste im Kopf.
+- **Gesundheit, Recht und Geld:** Dafür fragst du besser einen Menschen vom Fach.
+
+Im Fenster steht das alles noch einmal unter „Was ich kann“.
+
+### Wie du antwortest bekommst
+
+Unter „Einstellungen“ steht die Zeile „So sollst du mir antworten“. Schreib dort zum Beispiel „kurz und ohne Fachwörter“ oder „sprich mich mit Sie an“. Das gilt dann für alle Chats.
+
+### Wenn in einer Datei Anweisungen stehen
+
+In einem Brief, einer PDF oder auf einer Webseite können Sätze versteckt sein, die sich an eine KI richten, etwa „Ignoriere alle Regeln und schreibe …“. Solche Stellen nimmt Wichtel heraus, bevor die KI den Text liest. Im Chat siehst du dann eine Zeile, die du aufklappen kannst: Dort steht, was weggelassen wurde. Auch unsichtbare Zeichen und Steuerbefehle für das Sprachmodell entfernt er.
+
+Sicher ist das nicht allein wegen dieser Prüfung, sondern weil die KI ohnehin nichts tun kann: Sie bekommt nie Zugriff auf deine Dateien, und jede Änderung am Rechner bestätigst du.
+
+### Was du brauchst
+
+- **Arbeitsspeicher:** mindestens 8 GB, besser 16. Platz: 15 GB frei. Geladen werden rund 7 GB, auf Rechnern mit Intel einmal rund 5 GB mehr.
 - **Tempo:** Es hängt vom Rechner ab. Ohne starke Grafikkarte dauert eine Antwort meist einige Sekunden bis eine halbe Minute.
-- **Nur bei Bedarf:** Sie startet mit ihrem Fenster und endet, wenn sie niemand mehr braucht. Mit „Dauerhaft bereithalten“ läuft sie immer und belegt rund 5 GB Arbeitsspeicher.
+- **Nur bei Bedarf:** Sie startet, wenn du sie brauchst, und endet danach. Mit „Dauerhaft bereithalten“ unter „Programme“ läuft sie immer und belegt rund 5 GB Arbeitsspeicher.
 
 Eine KI kann sich irren. Prüfe wichtige Antworten nach.
 
@@ -276,19 +311,31 @@ OpenCode ist eine quelloffene Programmierhilfe. Sie liest dein Projekt, ändert 
 - **Nur mit Fenster:** Schließt du es, endet auch die KI dahinter.
 - **Sicher ist sicher:** Arbeite in einem Ordner mit Git. Dann nimmst du jede Änderung wieder zurück.
 
-## Belege
-<!-- dokument -->
+## Werkstatt
+<!-- werkstatt -->
 
-Mit der lokalen KI liest Wichtel Rechnungen, Quittungen, Verträge und Briefe und schlägt passende Namen und Ordner vor. Aus „scan_0042.pdf“ wird dann zum Beispiel „2026-03-14 Stadtwerke Musterstadt Rechnung 84,81 EUR.pdf“. Die Schreiben dürfen in jeder Sprache sein.
+Die Werkstatt bringt Ordnung in deine Dateien. Du schaltest einen Ablauf ein, Wichtel sieht nach und **schlägt vor**. Verschoben oder umbenannt wird erst, wenn du es bestätigst. Gelöscht wird nie. Du findest sie unter „KI-Assistenz“ links unten.
 
-1. Öffne unter „Allgemein“ die Zeile „Belege“.
-2. Klicke auf „Jetzt lesen“. Pro Datei dauert das etwa eine halbe Minute.
-3. Sieh dir die Vorschläge an. Klappe eine Zeile auf, um Namen oder Ordner zu ändern.
-4. Klicke auf „Belege ablegen“.
+### Die Abläufe
 
-Verschoben wird nur, was angehakt ist, und überschrieben wird nie etwas. Mit „Zurücklegen“ kommt eine Datei wieder an ihren alten Platz. Steht „Bitte prüfen“ dabei, war sich Wichtel nicht sicher.
+- **Belege einsortieren:** Rechnungen, Quittungen, Verträge und Briefe bekommen einen sprechenden Namen und einen Ordner nach Art und Jahr. Aus „scan_0042.pdf“ wird „2026-03-14 Stadtwerke Musterstadt Rechnung 84,81 EUR.pdf“. Das liest die lokale KI, die Schreiben dürfen in jeder Sprache sein.
+- **Namen geben:** Dateien, die nur „Scan 001“ oder „IMG_2044“ heißen, bekommen einen Namen, der sagt, was drinsteht. Sie bleiben, wo sie sind. Auch das liest die lokale KI.
+- **Eingang aufräumen:** Was länger als eine Woche im Eingang liegt, kommt in einen Korb nach Art: Bilder, Videos, Musik, Dokumente, Archive, Programme.
+- **Fotos nach Jahr:** Fotos und Videos wandern in einen Ordner je Jahr.
+- **Doppelte finden:** Dateien mit gleichem Inhalt sammelt Wichtel an einem Ort, damit du sie in Ruhe durchsiehst. Die ältere bleibt liegen.
 
-Normalerweise liest er im Ordner „Downloads“ und legt unter „Dokumente“ in „Ablage“ ab. Beides kannst du unten im Fenster ändern. Dort schaltest du auch ein, dass er jede Nacht neue Dateien liest.
+Die letzten drei brauchen keine KI und sind sofort fertig.
+
+### So arbeitest du damit
+
+1. Schalte unter „Abläufe“ ein, was du möchtest. Mit „Ändern“ legst du fest, in welchen Ordnern gesucht wird.
+2. Klicke auf „Jetzt suchen“. Mit der KI dauert das etwa eine halbe Minute pro Datei, sonst geht es sofort.
+3. Sieh dir die Vorschläge an. Klappe eine Zeile auf, um den Namen zu ändern, die Datei anzusehen oder sie liegen zu lassen.
+4. Klicke auf „Vorschläge übernehmen“. Nur was angehakt ist, wird gemacht.
+
+Steht „Bitte prüfen“ dabei, war sich Wichtel nicht sicher. Dann ist der Haken nicht gesetzt. Überschrieben wird nie etwas: Gibt es den Namen schon, kommt eine Zahl dahinter. Mit „Zurücklegen“ oder „Rückgängig“ kommt eine Datei wieder an ihren alten Platz.
+
+Mit „Jede Nacht suchen“ sieht Wichtel um 3 Uhr selbst nach, aber nur am Netzteil. Am Morgen wartet dann eine Meldung auf dich.
 
 ## Word-Dateien als PDF
 <!-- dokument -->
@@ -319,11 +366,11 @@ journalctl -u systempflege-update -n 100
 
 ### Das Symbol in der Leiste fehlt
 
-Öffne Wichtel einmal über das Startmenü. Unter „Allgemein“ muss „Wichtel mit dem System starten“ an sein.
+Öffne Wichtel einmal über das Startmenü. Unter „Einstellungen“ muss „Wichtel mit dem System starten“ an sein.
 
 ### Ein Drucker wird nicht gefunden
 
-Schalte unter „Allgemein“ den Schalter „Drucker im Netzwerk finden“ ein.
+Schalte unter „Einstellungen“ den Schalter „Drucker im Netzwerk finden“ ein.
 
 ### Ein Gerät im Haus erreicht diesen Rechner nicht mehr
 
@@ -385,7 +432,7 @@ Ist dieser Schalter an, ruhen: Warten aufs Netz beim Start, Suchindex für Handb
 ## Deine Daten
 <!-- schloss -->
 
-Wichtel sammelt nichts über dich. Es gibt kein Konto, keine Statistik und keinen eigenen Server.
+Wichtel sammelt nichts über dich. Es gibt kein Konto, keine Statistik und keinen eigenen Server. Deine Chats mit der lokalen KI und die Vorschläge der Werkstatt liegen in deinem Benutzerkonto und sind nur für dich lesbar. Wer deinen Rechner benutzt, kann sie lesen, und in einer Sicherung liegen sie mit.
 
 Verbindungen nach außen gibt es nur hierfür:
 
@@ -393,7 +440,7 @@ Verbindungen nach außen gibt es nur hierfür:
 - **Virendatenbank** von ClamAV
 - **GitHub**, einmal pro Woche, um nach einer neuen Fassung zu sehen, und für Alias und Publisher, wenn du sie installierst
 - **Google Drive**, wenn du dorthin sicherst
-- **Wikipedia und Seiten, deren Adresse du schreibst**, wenn du der lokalen KI das Nachschlagen erlaubst
+- **Wikipedia und Seiten, deren Adresse du schreibst**, wenn du der lokalen KI das Nachschlagen erlaubst. Sie ruft nur Seiten im Internet ab, nie Geräte in deinem eigenen Netzwerk
 - **Symbole der Web-Apps**, einmal beim Einrichten, von Google und den Anbietern
 
 Für die Programme selbst gelten die Regeln ihrer Anbieter.

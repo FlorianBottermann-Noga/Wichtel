@@ -1,5 +1,31 @@
 # Changes / Änderungen
 
+## 1.8
+
+A real assistant for the local AI, a workshop for your files, and an overview at a glance.
+
+- **Local AI assistant:** Your chats on the left, the conversation on the right, as you know it from other assistants. Search, rename, pin, save as a file. Edit your message and ask again, or let it answer once more.
+- **It says what it can do:** A page of its own tells you plainly what this small model can and cannot do, so you know what to expect.
+- **It can work the computer:** Ask for sound, brightness or a reminder. The AI suggests it, and only your click carries it out. Nothing else changed: it still cannot delete, install, send or pay.
+- **Guard rails:** Hidden instructions to an AI in a file, a letter or a web page are taken out before the model reads them, and you are told what was left aside. Invisible characters and control tokens go too. Pages are only fetched from the internet, never from your own network.
+- **Help where it matters:** If someone writes about taking their own life, Wichtel answers himself with the crisis lines, not the AI. The same for instructions that would harm people.
+- **Workshop:** Five jobs that bring order to your files: sort paperwork, give names, tidy the inbox, photos by year, find duplicates. Everything is a suggestion, nothing is deleted, and every step can be undone. The old “Paperwork” is one of them.
+- **Overview:** The start page is a dashboard now. Protection, updates, backup, disk space, the AI, the workshop, energy and apps, each a tile that takes you there.
+- **Settings of their own:** Energy mode, updates, local AI and the computer now have their own page.
+- **How you want the answers:** One line in the settings, for example “short and without jargon”, and every chat follows it.
+
+**Deutsch:** Eine echte Assistenz für die lokale KI, eine Werkstatt für deine Dateien und ein Überblick auf einen Blick.
+
+- **Lokale KI-Assistenz:** Links deine Chats, rechts das Gespräch, so wie du es von anderen Assistenten kennst. Suchen, umbenennen, anheften, als Datei speichern. Deine Nachricht ändern und neu fragen, oder noch einmal antworten lassen.
+- **Sie sagt, was sie kann:** Eine eigene Seite sagt dir klar, was dieses kleine Modell kann und was nicht. So weißt du, woran du bist.
+- **Sie kann den Rechner bedienen:** Bitte um Ton, Helligkeit oder eine Erinnerung. Die KI schlägt es vor, erst dein Klick führt es aus. Sonst ändert sich nichts: Löschen, Installieren, Senden und Bezahlen kann sie weiterhin nicht.
+- **Leitplanken:** Versteckte Anweisungen an eine KI in einer Datei, einem Brief oder auf einer Webseite nimmt Wichtel heraus, bevor das Modell sie liest, und sagt dir, was weggelassen wurde. Unsichtbare Zeichen und Steuerbefehle gehen mit. Abgerufen werden nur Seiten im Internet, nie Geräte in deinem Netzwerk.
+- **Hilfe, wo es zählt:** Schreibt jemand, dass er sich das Leben nehmen will, antwortet Wichtel selbst mit den Nummern der Telefonseelsorge, nicht die KI. Ebenso bei Anleitungen, die Menschen schaden.
+- **Werkstatt:** Fünf Abläufe für Ordnung in deinen Dateien: Belege einsortieren, Namen geben, Eingang aufräumen, Fotos nach Jahr, Doppelte finden. Alles nur als Vorschlag, gelöscht wird nie, und jeder Schritt lässt sich zurücknehmen. Die bisherigen „Belege“ sind einer davon.
+- **Überblick:** Die Startseite ist jetzt ein Dashboard. Schutz, Updates, Sicherung, Speicherplatz, KI, Werkstatt, Energie und Programme, jeweils eine Fläche, die dich dorthin bringt.
+- **Eigene Einstellungen:** Energiemodus, Updates, lokale KI und Rechner haben jetzt eine eigene Seite.
+- **Wie du antwortest bekommst:** Eine Zeile in den Einstellungen, zum Beispiel „kurz und ohne Fachwörter“, und jeder Chat hält sich daran.
+
 ## 1.7
 
 More room, clear sections and many new apps.

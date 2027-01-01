@@ -10,6 +10,7 @@
 - **Geschützt:** Firewall, Virenprüfung, acht tägliche Prüfungen und ein Wächter, der meldet, wenn sich etwas heimlich einnistet
 - **Gesichert:** deine Ordner auf einer externen Festplatte oder verschlüsselt in Google Drive, mit älteren Fassungen
 - **Hilfsbereit:** Super + W drücken und in normalen Worten schreiben, was du möchtest
+- **Ordentlich:** eine Werkstatt, die deine Dateien sortiert und benennt, auf Vorschlag und auf Knopfdruck
 
 Kein Konto, keine Statistik, kein Terminal-Wissen nötig. Open Source und kostenlos für alle. Spricht Deutsch, Englisch, Spanisch und Französisch.
 
@@ -31,7 +32,7 @@ Du willst vorher wissen, was passiert? Das steht in der Hilfe unter [Was Wichtel
 
 ## Frag Wichtel
 
-![Frag Wichtel: tippen, bestätigen, fertig](bilder/de/frag-wichtel.gif)
+![Frag Wichtel: tippen, und er fragt vor jeder Änderung nach](bilder/de/frag-wichtel.gif)
 
 | Du schreibst | Wichtel macht |
 |---|---|
@@ -44,17 +45,21 @@ Du willst vorher wissen, was passiert? Das steht in der Hilfe unter [Was Wichtel
 
 Bevor sich etwas ändert, fragt er nach. Löschen, installieren, bezahlen, Nachrichten schicken und den Schutz abschalten kann er auf diesem Weg nicht.
 
-## Lokale KI, wenn du willst
+## Lokale KI-Assistenz, wenn du willst
 
-Mit einem Haken holst du dir Gemma 4 dazu, ein Sprachmodell, das ganz auf deinem Rechner läuft. Wichtel versteht damit auch umständliche Sätze und liest Rechnungen, Verträge und Briefe. Aus `scan_0042.pdf` wird der Vorschlag `2026-03-14 Stadtwerke Musterstadt Rechnung 84,81 EUR.pdf` im passenden Ordner. Abgelegt wird erst, wenn du zustimmst.
+Mit einem Haken holst du dir Gemma 4 dazu, ein Sprachmodell, das ganz auf deinem Rechner läuft. Du bekommst eine Assistenz wie gewohnt: links deine Chats, rechts das Gespräch. Sie schreibt Texte, erklärt, übersetzt und liest PDF, Word-Dateien und Fotos. Fakten schlägt sie bei Wikipedia nach, wenn du es erlaubst, und nennt die Quelle. Rechnen und Tage zählen übernimmt Wichtel selbst. Deine Chats bleiben auf dem Rechner.
 
-Sie hat ein eigenes Fenster für Fragen aller Art. Fakten schlägt sie bei Wikipedia nach, wenn du es erlaubst, und nennt die Quelle. Rechnungen und Tage rechnet Wichtel selbst aus, und PDF, Word-Dateien und Fotos liest sie auch. Deine Gespräche bleiben auf dem Rechner.
+![Die lokale KI-Assistenz: links die Chats, rechts eine Tatsache mit Quelle, eine Frage nach Tagen und ein kurzer Brief](bilder/de/assistenz.png)
 
-![Das Gespräch mit der lokalen KI: eine Tatsache mit Quelle, eine Frage nach Tagen und ein kurzer Brief](bilder/de/gespraech.png)
+Sie sagt dir klar, was sie kann und was nicht: Sie ist klein, ihr Wissen endet Anfang 2025, und sie tut nie etwas von allein. Bittest du sie, etwas am Rechner zu ändern, schlägt sie es vor, und erst dein Klick führt es aus. Stehen in einer Datei versteckte Anweisungen an eine KI, nimmt Wichtel sie heraus und sagt dir, was er weggelassen hat.
+
+### Werkstatt
+
+Die Werkstatt bringt Ordnung in deine Dateien: Belege einsortieren, Dateien benennen, den Eingang aufräumen, Fotos nach Jahr ablegen, Doppelte finden. Aus `scan_0042.pdf` wird der Vorschlag `2026-03-14 Stadtwerke Musterstadt Rechnung 84,81 EUR.pdf` im passenden Ordner. Verschoben wird erst, wenn du zustimmst, gelöscht wird nie, und jeder Schritt lässt sich zurücknehmen.
+
+![Vorschläge der Werkstatt mit Haken zum Bestätigen](bilder/de/werkstatt.png)
 
 Mit einem zweiten Haken kommt OpenCode dazu, eine quelloffene Programmierhilfe mit eigenem Fenster. Sie nutzt nur dieses Modell, dein Code bleibt also auf dem Rechner. Für kleine Aufgaben reicht das gut.
-
-![Vorschläge für Namen und Ordner, mit Haken zum Bestätigen](bilder/de/belege.png)
 
 ## Was sonst noch drin ist
 

@@ -14,7 +14,7 @@ Wichtel est un projet indépendant et gratuit. Il n’appartient ni à Canonical
 - **Sauvegarde tes données** avant d’installer Wichtel, puis régulièrement. Vérifie de temps en temps qu’une sauvegarde peut être restaurée.
 - **Demande avant** si l’ordinateur n’est pas à toi. N’installe Wichtel que si tu en as le droit sur cet ordinateur.
 - **Reste prudent.** Les mises à jour, le pare-feu et l’analyse antivirus réduisent le risque. Il n’existe pas de protection totale.
-- **Vérifie ce qu’une IA propose.** Cela vaut pour « Demande à Wichtel », pour « Papiers » et pour OpenCode. L’IA fait des erreurs.
+- **Vérifie ce qu’une IA propose.** Cela vaut pour « Demande à Wichtel », pour l’« Atelier » et pour OpenCode. L’IA fait des erreurs.
 - **Pas d’utilisation quand l’enjeu est grand.** Wichtel n’est pas fait pour des ordinateurs dont dépendent des vies, la santé ou des installations importantes.
 
 ## 3. Exclusion de responsabilité

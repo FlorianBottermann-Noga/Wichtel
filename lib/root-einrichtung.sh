@@ -128,7 +128,7 @@ if [ -f /usr/local/share/systempflege/version ] && [ ! -f /var/lib/systempflege/
   done > /var/lib/systempflege/abgeschaltet
 fi
 for s in systempflege-update systempflege-virenscan systempflege-energie systempflege-verwalten; do install -Dm755 "$HIER/dateien/$s" "/usr/local/sbin/$s"; done
-for s in systempflege-status systempflege-programme systempflege-benutzer systempflege-desktop systempflege-autostart systempflege-sicherung systempflege-sicherheit systempflege-helfer systempflege-belege systempflege-gespraech systempflege-entfernen systempflege-app; do install -Dm755 "$HIER/dateien/$s" "/usr/local/bin/$s"; done
+for s in systempflege-status systempflege-programme systempflege-benutzer systempflege-desktop systempflege-autostart systempflege-sicherung systempflege-sicherheit systempflege-helfer systempflege-leitplanken systempflege-belege systempflege-automation systempflege-gespraech systempflege-entfernen systempflege-app; do install -Dm755 "$HIER/dateien/$s" "/usr/local/bin/$s"; done
 mkdir -p /var/lib/systempflege
 [ ! -f /var/lib/systempflege/virenfunde.txt ] || sed -i -E '1s/  keine Funde, ([0-9]+) neue Dateien.*/  sauber-neu \1/; 1s/  keine Funde, ([0-9]+) Dateien.*/  sauber \1/' /var/lib/systempflege/virenfunde.txt      # Wortlaut von 1.0
 mkdir -p /usr/local/share/systempflege; rm -rf /usr/local/share/systempflege/{sprachen,hilfe,programmname,HILFE.md,DRITTE.md,LICENSE.md}
@@ -272,21 +272,21 @@ Persistent=true
 [Install]
 WantedBy=timers.target
 EOF
-cat > /etc/systemd/user/systempflege-belege.service <<'EOF'
+cat > /etc/systemd/user/systempflege-automation.service <<'EOF'
 [Unit]
-Description=Wichtel: read new paperwork with the local AI and suggest names
+Description=Wichtel: run the chosen workshop jobs and collect suggestions
 
 [Service]
 Type=oneshot
-ExecStart=/usr/local/bin/systempflege-belege --nachts
+ExecStart=/usr/local/bin/systempflege-automation --nachts
 Nice=19
 IOSchedulingClass=idle
 TimeoutStartSec=4h
 EOF
-# Wird nur eingeschaltet, wenn das im Fenster unter „Belege“ gewählt ist
-cat > /etc/systemd/user/systempflege-belege.timer <<'EOF'
+# Wird nur eingeschaltet, wenn das im Fenster unter „Werkstatt“ gewählt ist
+cat > /etc/systemd/user/systempflege-automation.timer <<'EOF'
 [Unit]
-Description=Wichtel: read new paperwork at 3 in the night
+Description=Wichtel: look for things to tidy at 3 in the night
 
 [Timer]
 OnCalendar=*-*-* 03:00:00
@@ -294,6 +294,13 @@ OnCalendar=*-*-* 03:00:00
 [Install]
 WantedBy=timers.target
 EOF
+# Bis 1.7 hieß der Ablauf „Belege“. Wer ihn eingeschaltet hatte, bekommt ihn unter dem neuen Namen zurück
+heim=$(getent passwd "$BENUTZER" | cut -d: -f6)
+if [ -n "$heim" ] && [ -e "$heim/.config/systemd/user/timers.target.wants/systempflege-belege.timer" ]; then
+  runuser -u "$BENUTZER" -- systemctl --user enable --now systempflege-automation.timer >/dev/null 2>&1 || true
+fi
+runuser -u "$BENUTZER" -- systemctl --user disable --now systempflege-belege.timer >/dev/null 2>&1 || true
+rm -f /etc/systemd/user/systempflege-belege.{service,timer} /usr/local/bin/systempflege-belege.alt
 cat > /etc/systemd/user/systempflege-sicherung.service <<EOF
 [Unit]
 Description=Wichtel: backup to your own folder, watch the Google Drive backup

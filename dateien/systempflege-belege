@@ -1,21 +1,16 @@
 #!/usr/bin/env python3
 """systempflege-belege – liest Rechnungen, Briefe und Verträge mit der lokalen KI und schlägt Namen und Ordner vor.
 
-  systempflege-belege            offene Vorschläge zeigen
-  systempflege-belege --lesen    neue Dateien im Eingang jetzt lesen
-  systempflege-belege --nachts   dasselbe vom Zeitplan aus, nur wenn eingeschaltet und genug Speicher und Strom da ist
-  systempflege-belege --vergessen  Vorschläge, Merkliste und Einstellungen löschen (abgelegte Dateien bleiben)
+Die Ablaufsteuerung, die Vorschläge und der Zeitplan stehen in systempflege-automation, das dieses Modul benutzt. Hier steht nur, wie ein
+Schreiben gelesen und jede Angabe gegengeprüft wird.
 
-Beim Lesen wird nichts verändert. Verschoben wird erst, was im Fenster bestätigt ist, und jede Ablage lässt sich zurücknehmen.
-Die KI bekommt nur den Text und liefert fünf Angaben: Art, Absender, Datum, Betrag, Währung. Sie hat keinen Zugriff auf Dateien. Steht in
-einem Schreiben eine versteckte Anweisung, kann daraus schlimmstenfalls ein falscher Vorschlag werden.
+Beim Lesen wird nichts verändert. Die KI bekommt nur den Text und liefert fünf Angaben: Art, Absender, Datum, Betrag, Währung. Sie hat keinen
+Zugriff auf Dateien. Stellen, die sich an eine KI richten, bekommt sie gar nicht erst zu lesen, und der Vorschlag ist dann nicht angehakt.
 Datum, Betrag und Absender müssen so im Schreiben stehen, sonst ist der Vorschlag als unsicher markiert und nicht angehakt.
 """
 import base64
-import contextlib
 import datetime as dt
 import errno
-import fcntl
 import importlib.machinery
 import importlib.util
 import json
@@ -31,7 +26,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.append("/usr/local/share/systempflege")          # dort liegt sprache.py nach der Installation
-from sprache import N_, _, in_ordner, komma, mehrzahl
+from sprache import N_, _, komma
 
 HIER = Path(os.path.realpath(__file__)).parent
 
@@ -44,12 +39,10 @@ def laden(name):
 
 
 H = laden("helfer")
-P, HEIM, ZUSTAND = H.P, H.HEIM, H.ZUSTAND
-KONF = P.KONFIG / "systempflege/belege.json"
-STAND = ZUSTAND / "belege.json"                 # Vorschläge und Ablagen, nur für den Benutzer lesbar
-ZEITPLAN = "systempflege-belege.timer"
+P, L, HEIM, ZUSTAND = H.P, H.L, H.HEIM, H.ZUSTAND
+KONF = P.KONFIG / "systempflege/belege.json"    # bis 1.7; jetzt systempflege-automation
+STAND = ZUSTAND / "belege.json"                 # dito
 ENDUNGEN = (".pdf", ".jpg", ".jpeg", ".png")
-JE_LAUF, DAUER = 40, 3 * 3600                    # höchstens so viele Dateien und Sekunden in einer Nacht
 ARTEN = {"rechnung": (N_("Rechnung"), N_("Rechnungen")), "quittung": (N_("Quittung"), N_("Quittungen")), "vertrag": (N_("Vertrag"), N_("Verträge")),
          "angebot": (N_("Angebot"), N_("Angebote")), "bescheid": (N_("Bescheid"), N_("Bescheide")), "kontoauszug": (N_("Kontoauszug"), N_("Kontoauszüge")),
          "lohnabrechnung": (N_("Lohnabrechnung"), N_("Lohnabrechnungen")), "versicherung": (N_("Versicherung"), N_("Versicherungen")), "brief": (N_("Brief"), N_("Briefe"))}
@@ -70,60 +63,6 @@ SCHEMA = {"type": "object", "properties": {"art": {"type": "string", "enum": [*A
 def benutzerordner(welcher, ersatz):
     pfad = subprocess.run(["xdg-user-dir", welcher], capture_output=True, text=True, check=False).stdout.strip() if shutil.which("xdg-user-dir") else ""
     return pfad if pfad and Path(pfad) != HEIM else str(HEIM / ersatz)
-
-
-def konfiguration():
-    k = {"nachts": False, "eingang": "", "ablage": ""}
-    try:
-        k.update({a: b for a, b in json.loads(KONF.read_text()).items() if a in k})
-    except (OSError, ValueError, AttributeError):
-        pass
-    k["eingang"] = k["eingang"] or benutzerordner("DOWNLOAD", "Downloads")
-    k["ablage"] = k["ablage"] or str(in_ordner(benutzerordner("DOCUMENTS", "Dokumente"), "Ablage"))
-    return k
-
-
-def speichern(k):
-    H.schreiben(KONF, k)
-    subprocess.run(["systemctl", "--user", "enable" if k["nachts"] else "disable", "--now", ZEITPLAN], check=False, capture_output=True)
-
-
-def stand():
-    s = {"gelesen": {}, "vorschlaege": [], "abgelegt": []}
-    with contextlib.suppress(OSError, ValueError, AttributeError):
-        s.update({a: b for a, b in json.loads(STAND.read_text()).items() if a in s})
-    return s
-
-
-@contextlib.contextmanager
-def stand_aendern():
-    """Fenster und Zeitplan dürfen sich beim Schreiben nicht in die Quere kommen."""
-    ZUSTAND.mkdir(parents=True, exist_ok=True, mode=0o700)
-    with open(STAND.with_suffix(".sperre"), "w") as sperre:
-        fcntl.flock(sperre, fcntl.LOCK_EX)
-        s = stand()
-        yield s
-        s["gelesen"] = dict(sorted(s["gelesen"].items(), key=lambda x: x[1])[-5000:])
-        s["abgelegt"] = s["abgelegt"][-200:]
-        H.schreiben(STAND, s)
-
-
-def kennung(datei):
-    st = datei.stat()
-    return f"{datei.name}|{st.st_size}|{int(st.st_mtime)}"
-
-
-def neue(s=None):
-    """Dateien im Eingang, die noch nicht gelesen sind, die jüngsten zuerst. Unterordner bleiben unberührt."""
-    s, gefunden = s or stand(), []
-    with contextlib.suppress(OSError):
-        for e in os.scandir(konfiguration()["eingang"]):
-            with contextlib.suppress(OSError):
-                st = e.stat(follow_symlinks=False)
-                if (e.is_file(follow_symlinks=False) and not e.name.startswith(".") and e.name.lower().endswith(ENDUNGEN) and 500 < st.st_size < 40_000_000
-                        and time.time() - st.st_mtime > 60 and kennung(Path(e.path)) not in s["gelesen"]):
-                    gefunden.append((st.st_mtime, Path(e.path)))
-    return [p for _, p in sorted(gefunden, reverse=True)]
 
 
 # ------------------------------------------------------------------ Lesen
@@ -161,22 +100,22 @@ def bild_lesen(datei):
 
 
 def fragen(datei):
-    """Ergibt (Angaben der KI, gelesener Text). Ohne Text stammt alles aus dem Bild und lässt sich nicht gegenprüfen."""
-    text = text_lesen(datei) if datei.suffix.lower() == ".pdf" else ""
+    """Ergibt (Angaben der KI, gelesener Text, Stellen für eine KI darin). Ohne Text stammt alles aus dem Bild und lässt sich nicht gegenprüfen."""
+    text, weg = L.pruefen(text_lesen(datei)) if datei.suffix.lower() == ".pdf" else ("", [])
     if len(re.sub(r"\W", "", text)) >= 60:
-        inhalt = "Schreiben:\n<<<\n" + text + "\n>>>"
+        inhalt = L.rahmen("Schreiben", text) + "\n\nDie Angaben zu diesem Schreiben als JSON:"
     else:
         text, bild = "", bild_lesen(datei)
         if not bild:
-            return None, ""
+            return None, "", []
         inhalt = [{"type": "text", "text": "Das Schreiben als Bild:"}, {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{bild}"}}]
     antwort = H.ki_fragen([{"role": "system", "content": ANLEITUNG}, {"role": "user", "content": inhalt}], laenge=160, frist=900,
                           response_format={"type": "json_schema", "json_schema": {"name": "beleg", "strict": True, "schema": SCHEMA}})
     try:
         angaben = json.loads(antwort[antwort.index("{"):antwort.rindex("}") + 1])
-        return (angaben if isinstance(angaben, dict) else None), text
+        return (angaben if isinstance(angaben, dict) else None), text, weg
     except ValueError:
-        return None, text
+        return None, text, weg
 
 
 # ------------------------------------------------------------------ Gegenprüfen: Steht das wirklich so im Schreiben?
@@ -232,7 +171,7 @@ def betrag_pruefen(wert, text):
 def name_saeubern(text, laenge=60):
     """Aus fremdem Text einen harmlosen Dateinamen machen."""
     text = unicodedata.normalize("NFC", str(text))
-    text = "".join(z if z.isalnum() or z in " .,&+-()" else " " for z in text if z.isprintable())
+    text = "".join(z if z.isalnum() or z in " .,&+-()_" else " " for z in text if z.isprintable())
     return re.sub(r"\s+", " ", text).strip(" .-,")[:laenge].strip(" .-,")
 
 
@@ -248,8 +187,8 @@ def dateiname(art, absender, datum, betrag, waehrung, endung):
     return " ".join(t for t in teile if t) + endung
 
 
-def vorschlag(datei, angaben, text):
-    """Ergibt einen geprüften Vorschlag, oder None, wenn es kein Beleg ist."""
+def vorschlag(datei, angaben, text, weg=()):
+    """Ergibt einen geprüften Vorschlag, oder None, wenn es kein Beleg ist. Die Ablage macht systempflege-automation."""
     art = angaben.get("art")
     if art not in ARTEN:
         return None
@@ -267,59 +206,16 @@ def vorschlag(datei, angaben, text):
             zweifel.append(N_("Datum nicht im Text gefunden") if datum else N_("kein Datum erkannt"))
         if betrag and art in MIT_BETRAG and not b_gut:
             zweifel.append(N_("Betrag nicht im Text gefunden"))
+        if weg:
+            zweifel.append(N_("enthält Anweisungen an eine KI"))
     jahr = (datum or dt.date.fromtimestamp(datei.stat().st_mtime)).year
-    return {"id": f"{time.time_ns()}", "datei": str(datei), "kennung": kennung(datei), "art": art, "jahr": jahr, "zweifel": ", ".join(zweifel),
+    return {"id": f"{time.time_ns()}", "datei": str(datei), "art": art, "jahr": jahr, "zweifel": ", ".join(zweifel),
             "name": dateiname(art, absender or name_saeubern(datei.stem), datum, betrag, waehrung, datei.suffix.lower())}
 
 
 def zweifel_text(v):
     """Gespeichert sind die Gründe deutsch, übersetzt wird beim Anzeigen."""
     return ", ".join(_(z) for z in v["zweifel"].split(", ") if z)
-
-
-def liest_gerade():
-    with contextlib.suppress(OSError), open(H.LAUF / "wichtel-belege.sperre", "a") as sperre:
-        try:
-            fcntl.flock(sperre, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            return True
-    return False
-
-
-def lesen(hoechstens=JE_LAUF, dauer=DAUER, melde=lambda fertig, alle: None):
-    """Liest neue Dateien. Ergibt (Zahl der Vorschläge, Zahl der gelesenen Dateien, Grund für einen Abbruch)."""
-    with open(H.LAUF / "wichtel-belege.sperre", "a") as sperre:
-        try:
-            fcntl.flock(sperre, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            return 0, 0, _("Es liest schon jemand.")
-        dateien = neue()[:hoechstens]
-        if not dateien:
-            return 0, 0, ""
-        if grund := H.ki_platz():
-            return 0, 0, grund
-        ende, treffer = time.time() + dauer, 0
-        with P.KiBenutzen() as ki:
-            if grund := ki.starten():
-                return 0, 0, grund
-            for nr, datei in enumerate(dateien):
-                if time.time() > ende:
-                    return treffer, nr, ""
-                melde(nr, len(dateien))
-                try:
-                    marke = kennung(datei)
-                    angaben, text = fragen(datei)
-                    v = vorschlag(datei, angaben, text) if angaben else None
-                except FileNotFoundError:           # inzwischen verschoben
-                    continue
-                except H.Geht_nicht as g:
-                    return treffer, nr, str(g)
-                with stand_aendern() as s:
-                    s["gelesen"][marke] = int(time.time())
-                    if v:
-                        s["vorschlaege"].append(v)
-                        treffer += 1
-        return treffer, len(dateien), ""
 
 
 # ------------------------------------------------------------------ Ablegen und zurücknehmen
@@ -358,86 +254,5 @@ def jahr_aus(name, sonst):
     return int(m[1]) if m else sonst
 
 
-def zielordner(art, jahr):
-    return in_ordner(konfiguration()["ablage"], ARTEN[art][1]) / str(int(jahr))
-
-
-def ablegen(auswahl):
-    """auswahl: {id: {"name", "art"}}. Ergibt (Zahl der abgelegten Dateien, Fehlertexte)."""
-    gut, fehler = 0, []
-    with stand_aendern() as s:
-        for v in [v for v in s["vorschlaege"] if v["id"] in auswahl]:
-            wahl, von = auswahl[v["id"]], Path(v["datei"])
-            art = wahl.get("art") if wahl.get("art") in ARTEN else v["art"]
-            endung = von.suffix.lower()
-            name = name_saeubern(re.sub(rf"(?i){re.escape(endung)}$", "", wahl.get("name") or v["name"]), 150) or _("Beleg")
-            try:
-                if von.is_symlink() or kennung(von) != v["kennung"]:
-                    raise OSError(errno.EIO, "inzwischen verändert")
-                nach = umziehen(von, zielordner(art, jahr_aus(name, v["jahr"])) / (name + endung))
-            except OSError as f:
-                fehler.append(f"{von.name}: " + _("nicht mehr da" if isinstance(f, FileNotFoundError) else "ließ sich nicht verschieben"))
-                if not von.exists():
-                    s["vorschlaege"].remove(v)
-                continue
-            s["vorschlaege"].remove(v)
-            s["abgelegt"].append({"zeit": int(time.time()), "von": str(von), "nach": str(nach), "vorschlag": {**v, "name": name + endung, "art": art}})
-            gut += 1
-    return gut, fehler
-
-
-def zuruecklegen(eintraege):
-    """Macht Ablagen rückgängig. eintraege: Liste der Zielpfade."""
-    gut = 0
-    with stand_aendern() as s:
-        for a in [a for a in s["abgelegt"] if a["nach"] in eintraege]:
-            nach = Path(a["nach"])
-            with contextlib.suppress(OSError):
-                zurueck = umziehen(nach, Path(a["von"]))
-                s["abgelegt"].remove(a)
-                s["gelesen"][kennung(zurueck)] = int(time.time())       # nicht noch einmal lesen, der Vorschlag kommt zurück
-                s["vorschlaege"].append({**a["vorschlag"], "id": str(time.time_ns()), "datei": str(zurueck), "kennung": kennung(zurueck), "zweifel": N_("zurückgelegt")})
-                gut += 1
-                for ordner in (nach.parent, nach.parent.parent):        # leere Ordner nicht liegen lassen
-                    ordner.rmdir()
-    return gut
-
-
-def verwerfen(nummern):
-    with stand_aendern() as s:
-        s["vorschlaege"] = [v for v in s["vorschlaege"] if v["id"] not in nummern]
-
-
-def alles_vergessen():
-    """Beim Deinstallieren der lokalen KI: Zeitplan aus, Vorschläge und Merkliste löschen. Abgelegte Dateien bleiben, wo sie sind."""
-    subprocess.run(["systemctl", "--user", "disable", "--now", ZEITPLAN], check=False, capture_output=True)
-    for f in (KONF, STAND, STAND.with_suffix(".sperre")):
-        f.unlink(missing_ok=True)
-
-
-def nachts():
-    if not konfiguration()["nachts"] or not P.installiert("gemma"):
-        return
-    if subprocess.run(["systemd-ac-power"], check=False).returncode == 1:
-        print(_("Auf Akku, deshalb erst nächste Nacht."))
-        return
-    treffer, gelesen, grund = lesen()
-    print(_("{} gelesen, Vorschläge: {}").format(gelesen, treffer), grund)
-    if treffer:
-        P.melden(mehrzahl(treffer, "{} Beleg vorsortiert", "{} Belege vorsortiert"), _("In Wichtel unter „Belege“ ansehen und ablegen."))
-
-
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--nachts"]:
-        nachts()
-    elif sys.argv[1:] == ["--vergessen"]:
-        alles_vergessen()
-    elif sys.argv[1:] == ["--lesen"]:
-        t, g, warum = lesen(melde=lambda fertig, alle: print(f"{fertig + 1}/{alle}", flush=True))
-        print(warum or _("{} gelesen, Vorschläge: {}").format(g, t))
-        sys.exit(bool(warum))
-    elif sys.argv[1:]:
-        sys.exit(__doc__)
-    else:
-        for v in stand()["vorschlaege"]:
-            print(f"{Path(v['datei']).name}\n  → {_(ARTEN[v['art']][1])}/{v['jahr']}/{v['name']}" + (f"\n  ! {zweifel_text(v)}" if v["zweifel"] else ""))
+    sys.exit(__doc__)

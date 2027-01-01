@@ -579,7 +579,8 @@ def lokal_loeschen(nr, auch):
         eintrag(p).unlink(missing_ok=True)
         if nr == "gemma":
             subprocess.run(["pkill", "-u", str(os.getuid()), "-f", "systempflege-app --gespraech"], check=False)
-            for teil in ("belege", "gespraech"):
+            subprocess.run(["systemctl", "--user", "disable", "--now", "systempflege-automation.timer"], check=False, capture_output=True)
+            for teil in ("automation", "gespraech"):
                 subprocess.run([str(HIER / f"systempflege-{teil}"), "--vergessen"], check=False)
         if nr == "opencode":
             CODE_KENNWORT.unlink(missing_ok=True)

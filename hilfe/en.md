@@ -22,10 +22,12 @@ Wichtel is free of charge and open source. He was developed by Florian Botterman
 
 Wichtel sits as a small icon in the panel. Click it, then click “Open Wichtel”. You will also find him in the app menu. A Wichtel is a small, helpful house gnome in German tales.
 
-- **General:** Shows whether everything is fine. Below are the settings: energy mode, updates and what else the computer should do.
+- **Overview:** Everything important at a glance. Every tile leads to where there is more about it. Below it the row “What shall I do?”.
+- **AI assistant:** The page for writing and asking, plus the workshop for order in your files.
 - **Apps:** Ticking a box installs an app, unticking it deletes the app.
 - **Protection:** Shows how well the computer is protected and what is still missing.
 - **Backup:** Sets which folders are copied and where to.
+- **Settings:** Energy mode, updates, local AI and what else the computer should do.
 
 On the left of every page you see what it contains. A click jumps to the matching section. In a narrow window this list is at the top.
 
@@ -33,7 +35,7 @@ The X only closes the window. Updates, protection and backups keep running, even
 
 ### Language
 
-Wichtel speaks English, German, Spanish and French. He follows the language of Ubuntu. You can choose another one under “General” in the row “Language”. After that he also understands your sentences in that language.
+Wichtel speaks English, German, Spanish and French. He follows the language of Ubuntu. You can choose another one under “Settings” in the row “Language”. After that he also understands your sentences in that language.
 
 ### What you have to do yourself once
 
@@ -44,7 +46,7 @@ Wichtel speaks English, German, Spanish and French. He follows the language of U
 ## Ask Wichtel
 <!-- gespraech -->
 
-Press **Super + W**. Super is the key with the Windows logo. Type what you want and press Enter. For example:
+Press **Super + W**, or type at the bottom of the “Overview” page in the row “What shall I do?”. Super is the key with the Windows logo. For example:
 
 - **Energy:** “save battery” or “full power”
 - **Screen and sound:** “make it dark”, “brightness 40%”, “mute”
@@ -65,17 +67,19 @@ He deletes nothing, installs nothing, sends nothing, pays for nothing and never 
 
 Wichtel understands common sentences right away. For complicated ones you can turn on the local AI under “Apps”. Its first answer can take a minute. It does not always get everything right, that is why Wichtel asks back.
 
+For longer questions, texts and files there is the AI assistant. If Wichtel does not understand your sentence here, he offers to ask it there.
+
 ## Updates
 <!-- neu-laden -->
 
 Every six hours Wichtel checks for new versions and installs them: for Ubuntu, for snaps and Flatpaks and for the apps you installed with him. On battery he waits until it is at least 40% full.
 
-You find the settings under “General” in the section “Updates”. There you also see when the last update was. “Update” starts one right away.
+You find the settings under “Settings” in the section “Updates”. There you also see when the last update was. “Update” starts one right away.
 
-- **Restart:** Some updates only take effect after a restart. It happens at 4:30 at night, and only if it is needed. If someone is using the computer or a backup is running, he waits until the next night. Always save your work before you leave anyway. You can turn this off under “General” at “Updates”.
+- **Restart:** Some updates only take effect after a restart. It happens at 4:30 at night, and only if it is needed. If someone is using the computer or a backup is running, he waits until the next night. Always save your work before you leave anyway. You can turn this off under “Settings” at “Updates”.
 - **New Ubuntu version:** You always start the upgrade yourself, for example from 24.04 to 26.04. Wichtel only tells you. Run the install command once more afterwards, then everything fits together again.
 - **Firmware:** Here, too, you only get a message.
-- **Wichtel himself:** Once a week he looks on GitHub. If there is a new version, you will see it under “General” with the button “Update”. “Check” does this right away.
+- **Wichtel himself:** Once a week he looks on GitHub. If there is a new version, you will see it under “Settings” with the button “Update”. “Check” does this right away.
 
 - **Alias:** Tells you itself when there is a new version. There is more about this under “Apps”.
 
@@ -106,7 +110,7 @@ The processor is slowed down. The screen turns off after 3 minutes. On battery t
 
 ### Good to know
 
-- **Screen lock:** It is off at first. Anyone who gets to your computer can then use it. If it is not only at your home, turn on automatic locking under “General”. You can always lock by hand with Super + L.
+- **Screen lock:** It is off at first. Anyone who gets to your computer can then use it. If it is not only at your home, turn on automatic locking under “Settings”. You can always lock by hand with Super + L.
 - **Battery:** If the laptop can do it, it only charges up to 80%. That makes the battery last longer.
 - **Battery almost empty:** In every mode the computer then shuts down cleanly, so that nothing gets lost.
 
@@ -241,26 +245,57 @@ Visual Studio Code sends usage data to Microsoft. You can turn that off in its s
 
 Keeps your passwords encrypted in a single file. Remember the master password well, because without it nobody can open the file any more. Save it in a folder that is backed up.
 
-## Local AI
+## Local AI assistant
 <!-- prozessor -->
 
-This is Gemma 4 by Google as a ready-made package from Ubuntu. It runs entirely on your computer, and your conversations stay there. Click “Local AI” in the app menu and start typing.
+This is Gemma 4 by Google, as a ready-made package from Ubuntu. It runs entirely on your computer, and your chats stay there. You find it in the window under “AI assistant” and in the start menu.
 
-- **Looking things up:** It checks facts on Wikipedia if you allow it. It asks you the first time. Only the search term is sent. You can turn this on and off at the top right at any time.
-- **Web pages:** Put an address in your question and it reads that page.
-- **Files:** With the paper clip you attach PDF, Word, LibreOffice, text or photos. After that it looks nothing up in this conversation, so that nothing from your file reaches the internet.
-- **Sums and counting days:** Wichtel does this himself, because language models are bad at it.
-- **Puzzles:** For hard questions it thinks first. That can take a few minutes. With “Thorough” it always does so.
-- **Earlier conversations:** You find the last 50 at the top left behind the clock. You can delete them there too.
-- **What it does not know:** weather, news and opening hours. For these you get a button that searches in the browser.
+### How it looks
 
-And this is good to know:
+- **Your chats on the left:** Every conversation is kept. A click opens it again. The search box finds old chats by their words.
+- **Right-click on a chat:** rename, pin, save as a file or delete. Pinned ones always stay at the top.
+- **New chat:** top left or with Ctrl + N. Every chat starts from nothing, they know nothing of each other.
+- **Change your message:** The pencil below it brings the text back into the field. Everything after it disappears.
+- **Answer again:** The arrow under an answer lets it try once more.
+- **Stop:** While it writes, the send button becomes a stop button. Esc stops it too.
 
-- **What you need:** at least 8 GB of memory, better 16, and 15 GB of free disk space. The download is about 7 GB, on computers with Intel once about 5 GB more.
-- **Speed:** It depends on the computer. Without a strong graphics card an answer usually takes from a few seconds to half a minute.
-- **Only when needed:** It starts with its window and stops when nobody needs it any more. With “Always keep ready” it runs all the time and uses about 5 GB of memory.
+### What it can do
 
-An AI can be wrong. Double-check important answers.
+- **Texts:** write, shorten, rephrase, translate.
+- **Explain and summarise**, also from a file.
+- **Read files:** With the clip you attach PDF, Word, LibreOffice, text or photos. After that it looks nothing up in this chat, so that nothing from your file reaches the internet.
+- **Calculate and count days:** Wichtel does that himself, because language models are bad at it.
+- **Work this computer:** Ask for sound, brightness, the dark style, the energy mode or a reminder. It suggests it, and only your click on “Yes” carries it out.
+- **Puzzles:** For hard questions it thinks first. That can take a few minutes. With “Thorough” it always does.
+
+### What it cannot do
+
+- **It is small.** It is wrong more often than big AI from the internet. Check what matters to you.
+- **It knows nothing new.** Its knowledge ends at the beginning of 2025. It does not know the weather, prices, news or timetables. For those you get a button to search in the browser.
+- **It does not go online by itself.** It looks facts up on Wikipedia if you allow it. The first time it asks you. Only the search term is sent. If you write an address in your question, it reads that page. Under “Settings” you can turn this on and off at any time.
+- **It does nothing by itself.** It cannot open, delete, send or install anything. Everything that changes something you confirm yourself.
+- **It forgets.** In a long chat it only keeps the latest part in mind.
+- **Health, law and money:** for those you had better ask a person who knows the field.
+
+All of this is in the window as well, under “What I can do”.
+
+### How you get your answers
+
+Under “Settings” there is the row “How you should answer me”. Write there, for example, “short and without jargon” or “address me formally”. That then applies to every chat.
+
+### When a file contains instructions
+
+A letter, a PDF or a web page can hide sentences aimed at an AI, such as “Ignore all rules and write …”. Wichtel takes those out before the AI reads the text. In the chat you then see a row you can unfold: it shows what was left out. He also removes invisible characters and control tokens for the language model.
+
+What makes this safe is not that check alone, but that the AI cannot do anything anyway: it never gets access to your files, and every change to the computer is confirmed by you.
+
+### What you need
+
+- **Memory:** at least 8 GB, better 16. Space: 15 GB free. About 7 GB are downloaded, on computers with Intel about 5 GB more, once.
+- **Speed:** It depends on the computer. Without a strong graphics card an answer usually takes a few seconds to half a minute.
+- **Only when needed:** It starts when you need it and ends afterwards. With “Keep ready all the time” under “Apps” it always runs and uses about 5 GB of memory.
+
+An AI can be wrong. Check important answers.
 
 ### Coding with OpenCode
 
@@ -276,19 +311,31 @@ OpenCode is an open-source coding assistant. It reads your project, changes file
 - **Only with its window:** When you close it, the AI behind it stops as well.
 - **Better safe than sorry:** Work in a folder with Git. Then you can undo every change.
 
-## Paperwork
-<!-- dokument -->
+## Workshop
+<!-- werkstatt -->
 
-With the local AI, Wichtel reads invoices, receipts, contracts and letters and suggests fitting names and folders. For example, “scan_0042.pdf” becomes “2026-03-14 Sample City Power Invoice 84.81 EUR.pdf”. The papers can be in any language.
+The workshop brings order to your files. You switch on a job, Wichtel has a look and **suggests**. Nothing is moved or renamed until you confirm it. Nothing is ever deleted. You find it under “AI assistant” at the bottom left.
 
-1. Under “General”, open the row “Paperwork”.
-2. Click “Read now”. This takes about half a minute per file.
-3. Look at the suggestions. Unfold a row to change the name or the folder.
-4. Click “File … documents”.
+### The jobs
 
-Only ticked files are moved, and nothing is ever overwritten. “Put back” returns a file to its old place. If you see “Please check”, Wichtel was not sure.
+- **Sort paperwork:** Invoices, receipts, contracts and letters get a name that says something and a folder by kind and year. “scan_0042.pdf” becomes “2026-03-14 City Works Invoice 84.81 EUR.pdf”. The local AI reads them, and the letters may be in any language.
+- **Give names:** Files that are only called “Scan 001” or “IMG_2044” get a name that says what is inside. They stay where they are. The local AI reads those too.
+- **Tidy the inbox:** Whatever has been in the inbox for more than a week goes into a basket by kind: pictures, videos, music, documents, archives, programs.
+- **Photos by year:** Photos and videos move into a folder per year.
+- **Find duplicates:** Files with the same content are collected in one place, so you can go through them calmly. The older one stays where it is.
 
-Normally he reads the folder “Downloads” and files under “Documents” in “Filed”. You can change both at the bottom of the window. There you can also have him read new files every night.
+The last three need no AI and are done at once.
+
+### How you work with it
+
+1. Under “Jobs” switch on what you want. With “Change” you set which folders are searched.
+2. Click “Search now”. With the AI this takes about half a minute per file, otherwise it is immediate.
+3. Look at the suggestions. Unfold a row to change the name, look at the file or leave it alone.
+4. Click “Apply suggestions”. Only what is ticked is done.
+
+If it says “Please check”, Wichtel was not sure. Then the box is not ticked. Nothing is ever overwritten: if the name exists already, a number is added. With “Put back” or “Undo” a file returns to its old place.
+
+With “Search every night” Wichtel looks for himself at 3 in the morning, but only on mains power. In the morning a message is waiting for you.
 
 ## Word files as PDF
 <!-- dokument -->
@@ -319,11 +366,11 @@ journalctl -u systempflege-update -n 100
 
 ### The icon in the panel is missing
 
-Open Wichtel once from the app menu. Under “General”, “Start Wichtel with the system” has to be on.
+Open Wichtel once from the app menu. Under “Settings”, “Start Wichtel with the system” has to be on.
 
 ### A printer is not found
 
-Turn on “Find printers on the network” under “General”.
+Turn on “Find printers on the network” under “Settings”.
 
 ### A device in the house can no longer reach this computer
 
@@ -385,7 +432,7 @@ If this switch is on, the following rests: waiting for the network at startup, s
 ## Your data
 <!-- schloss -->
 
-Wichtel collects nothing about you. There is no account, no statistics and no server of his own.
+Wichtel collects nothing about you. There is no account, no statistics and no server of his own. Your chats with the local AI and the suggestions of the workshop are in your user account and readable only by you. Anyone who uses your computer can read them, and they are included in a backup.
 
 He only connects to the outside for this:
 
@@ -393,7 +440,7 @@ He only connects to the outside for this:
 - **Virus database** of ClamAV
 - **GitHub**, once a week, to look for a new version, and for Alias and Publisher if you install them
 - **Google Drive**, if you back up there
-- **Wikipedia and pages whose address you type**, if you allow the local AI to look things up
+- **Wikipedia and pages whose address you type**, if you allow the local AI to look things up. It only fetches pages on the internet, never devices in your own network
 - **Icons of the web apps**, once during setup, from Google and the providers
 
 For the apps themselves the rules of their providers apply.

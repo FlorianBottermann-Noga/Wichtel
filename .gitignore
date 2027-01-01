@@ -38,8 +38,8 @@
 !/bilder/
 !/bilder/??/
 !/bilder/??/wichtel.png
-!/bilder/??/belege.png
-!/bilder/??/gespraech.png
+!/bilder/??/werkstatt.png
+!/bilder/??/assistenz.png
 !/bilder/??/frag-wichtel.gif
 !/dateien/
 !/dateien/chatgpt.asc
@@ -59,7 +59,9 @@
 !/dateien/systempflege-sicherung
 !/dateien/systempflege-sicherheit
 !/dateien/systempflege-helfer
+!/dateien/systempflege-automation
 !/dateien/systempflege-belege
+!/dateien/systempflege-leitplanken
 !/dateien/systempflege-gespraech
 !/dateien/systempflege-status
 !/dateien/systempflege-update

@@ -48,7 +48,7 @@ def laden(name):
     return modul
 
 
-P = laden("programme")
+P, L = laden("programme"), laden("leitplanken")
 
 
 class Geht_nicht(Exception):
@@ -598,7 +598,7 @@ def zeile_lesen(zeile):
 def ki_verstehen(satz):
     ki_wecken()
     BENUTZT.touch()
-    antwort = ki_fragen([{"role": "system", "content": ANLEITUNG}, {"role": "user", "content": satz[:300]}])
+    antwort = ki_fragen([{"role": "system", "content": ANLEITUNG}, {"role": "user", "content": L.saeubern(satz)[:300]}])
     BENUTZT.touch()
     gefunden = zeile_lesen(antwort)
     if gefunden and gefunden[0] == "erinnerung" and not re.search(rf"\d|\b({R.STUNDE}|{'|'.join(R.ZAHLWORTE)})", einfach(satz)):

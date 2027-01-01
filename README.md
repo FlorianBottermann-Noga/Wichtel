@@ -10,6 +10,7 @@
 - **Protected:** firewall, virus scan, eight daily checks and a guard that tells you when something secretly settles in
 - **Backed up:** your folders on an external disk or encrypted in Google Drive, with older versions
 - **Helpful:** press Super + W and write in plain words what you want
+- **Tidy:** a workshop that sorts and names your files, by suggestion and at the push of a button
 
 No account, no statistics, no terminal skills needed. Open source and free for everyone. Speaks English, German, Spanish and French.
 
@@ -31,7 +32,7 @@ You want to know beforehand what happens? Read [What Wichtel changes in Ubuntu](
 
 ## Ask Wichtel
 
-![Ask Wichtel: type, confirm, done](bilder/en/frag-wichtel.gif)
+![Ask Wichtel: type, and he asks before every change](bilder/en/frag-wichtel.gif)
 
 | You write | Wichtel does |
 |---|---|
@@ -44,18 +45,21 @@ You want to know beforehand what happens? Read [What Wichtel changes in Ubuntu](
 
 He asks before anything changes. He cannot delete, install, pay, send messages or turn off the protection this way.
 
-## Local AI, if you like
+## Local AI assistant, if you like
 
-With one tick you add Gemma 4, a language model that runs entirely on your computer. With it, Wichtel also understands complicated sentences and reads invoices, contracts and letters. `scan_0042.pdf` turns into the suggestion `2026-03-14 Sample City Power Invoice 84.81 EUR.pdf` in the right folder. Nothing is filed until you agree.
+With one tick you add Gemma 4, a language model that runs entirely on your computer. You get an assistant that works the way you expect: your chats on the left, the conversation on the right. It writes texts, explains, translates and reads PDF, Word files and photos. It looks up facts on Wikipedia if you allow it, and names the source. Calculating and counting days Wichtel does himself. Your chats stay on the computer.
 
-It has its own window for questions of all kinds. It looks up facts on Wikipedia if you allow it, and names the source. Wichtel does sums and counts days himself, and it also reads PDF, Word files and photos. Your conversations stay on the computer.
+![The local AI assistant: the chats on the left, on the right a fact with its source, a question about days and a short letter](bilder/en/assistenz.png)
 
-![A conversation with the local AI: a fact with its source, a question about days and a short letter](bilder/en/gespraech.png)
+It tells you plainly what it can and cannot do: it is small, its knowledge ends at the beginning of 2025, and it never does anything by itself. If you ask it to change something on the computer, it suggests it, and only your click carries it out. If a file hides instructions aimed at an AI, Wichtel takes them out and tells you what he left aside.
+
+### Workshop
+
+The workshop brings order to your files: sort paperwork, name files, tidy the inbox, file photos by year, find duplicates. `scan_0042.pdf` turns into the suggestion `2026-03-14 Sample City Power Invoice 84.81 EUR.pdf` in the right folder. Nothing is moved until you agree, nothing is ever deleted, and every step can be undone.
+
+![Suggestions of the workshop, with ticks to confirm](bilder/en/werkstatt.png)
 
 A second tick adds OpenCode, an open-source coding assistant with its own window. It only uses this model, so your code stays on the computer. That is good enough for small tasks.
-
-![Suggestions for names and folders, with ticks to confirm](bilder/en/belege.png)
-
 ## What else is in it
 
 - **Apps with one tick**, to install and to delete without leftovers, sorted by topic and with a link to the official page:

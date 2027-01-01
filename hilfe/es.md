@@ -22,10 +22,12 @@ Wichtel es gratis y de código abierto. Lo ha desarrollado Florian Bottermann-No
 
 Wichtel es un pequeño icono en la barra. Haz clic en él y luego en “Abrir Wichtel”. También lo encuentras en el menú de aplicaciones. En los cuentos alemanes, un Wichtel es un duende pequeño que ayuda en casa.
 
-- **General:** Aquí ves si todo está bien. Debajo están los ajustes: modo de energía, actualizaciones y qué más debe hacer el equipo.
+- **Resumen:** Todo lo importante de un vistazo. Cada recuadro lleva a donde hay más sobre ello. Debajo, la línea “¿Qué hago?”.
+- **Asistencia de IA:** La página para escribir y preguntar, y el taller para ordenar tus archivos.
 - **Programas:** Marcar instala un programa, desmarcar lo borra.
 - **Protección:** Muestra lo protegido que está el equipo y lo que falta.
 - **Copias:** Decide qué carpetas se copian y a dónde.
+- **Ajustes:** Modo de energía, actualizaciones, IA local y qué más debe hacer el equipo.
 
 A la izquierda de cada página ves lo que contiene. Un clic salta a la sección correspondiente. En una ventana estrecha esta lista está arriba.
 
@@ -33,7 +35,7 @@ La X solo cierra la ventana. Las actualizaciones, la protección y las copias si
 
 ### Idioma
 
-Wichtel habla español, alemán, inglés y francés. Sigue el idioma de Ubuntu. Puedes elegir otro en “General”, en la fila “Idioma”. Después también entiende tus frases en ese idioma.
+Wichtel habla español, alemán, inglés y francés. Sigue el idioma de Ubuntu. Puedes elegir otro en “Ajustes”, en la fila “Idioma”. Después también entiende tus frases en ese idioma.
 
 ### Lo que tienes que hacer tú una vez
 
@@ -44,7 +46,7 @@ Wichtel habla español, alemán, inglés y francés. Sigue el idioma de Ubuntu. 
 ## Pregunta a Wichtel
 <!-- gespraech -->
 
-Pulsa **Super + W**. Super es la tecla con el logotipo de Windows. Escribe lo que quieres y pulsa Intro. Por ejemplo:
+Pulsa **Super + W**, o escribe abajo en la página “Resumen”, en la línea “¿Qué hago?”. Super es la tecla con el logotipo de Windows. Por ejemplo:
 
 - **Energía:** “ahorrar batería” o “máximo rendimiento”
 - **Pantalla y sonido:** “modo oscuro”, “brillo al 40 %”, “silencio”
@@ -65,17 +67,19 @@ No borra nada, no instala nada, no envía nada, no paga nada y no desactiva la p
 
 Wichtel entiende al momento las frases habituales. Para frases complicadas puedes activar la IA local en “Programas”. Su primera respuesta puede tardar un minuto. No siempre lo entiende todo bien, por eso Wichtel pregunta antes.
 
+Para preguntas más largas, textos y archivos está la asistencia de IA. Si Wichtel no entiende aquí tu frase, te ofrece plantearla allí.
+
 ## Actualizaciones
 <!-- neu-laden -->
 
 Cada seis horas Wichtel mira si hay novedades y las instala: para Ubuntu, para snaps y Flatpaks y para los programas que has instalado con él. Con batería espera hasta que haya al menos un 40 %.
 
-Los ajustes están en “General”, en la sección “Actualizaciones”. Ahí ves también cuándo fue la última actualización. Con “Actualizar” inicias una enseguida.
+Los ajustes están en “Ajustes”, en la sección “Actualizaciones”. Ahí ves también cuándo fue la última actualización. Con “Actualizar” inicias una enseguida.
 
-- **Reinicio:** Algunas actualizaciones solo tienen efecto después de reiniciar. Se hace a las 4:30 de la noche y solo si hace falta. Si alguien usa el equipo o hay una copia en curso, espera a la noche siguiente. Guarda siempre tu trabajo antes de irte. Se desactiva en “General”, en “Actualizaciones”.
+- **Reinicio:** Algunas actualizaciones solo tienen efecto después de reiniciar. Se hace a las 4:30 de la noche y solo si hace falta. Si alguien usa el equipo o hay una copia en curso, espera a la noche siguiente. Guarda siempre tu trabajo antes de irte. Se desactiva en “Ajustes”, en “Actualizaciones”.
 - **Nueva versión de Ubuntu:** El cambio de versión, por ejemplo de 24.04 a 26.04, siempre lo inicias tú. Wichtel solo avisa. Después ejecuta otra vez la orden de instalación y todo vuelve a encajar.
 - **Firmware:** También aquí recibes solo un aviso.
-- **El propio Wichtel:** Una vez por semana mira en GitHub. Si hay una versión nueva, aparece en “General” con el botón “Actualizar”. Con “Comprobar” se mira enseguida.
+- **El propio Wichtel:** Una vez por semana mira en GitHub. Si hay una versión nueva, aparece en “Ajustes” con el botón “Actualizar”. Con “Comprobar” se mira enseguida.
 
 - **Alias:** Te avisa él mismo cuando hay una versión nueva. Hay más sobre esto en “Programas”.
 
@@ -106,7 +110,7 @@ El procesador va más lento. La pantalla se apaga a los 3 minutos. Con batería 
 
 ### Conviene saber
 
-- **Bloqueo de pantalla:** Al principio está desactivado. Quien llegue a tu equipo puede usarlo. Si no está solo en tu casa, activa el bloqueo automático en “General”. A mano se bloquea con Super + L.
+- **Bloqueo de pantalla:** Al principio está desactivado. Quien llegue a tu equipo puede usarlo. Si no está solo en tu casa, activa el bloqueo automático en “Ajustes”. A mano se bloquea con Super + L.
 - **Batería:** Si el portátil lo permite, solo carga hasta el 80 %. Así dura más años.
 - **Batería casi vacía:** En cualquier modo el equipo se apaga de forma ordenada para que no se pierda nada.
 
@@ -241,24 +245,55 @@ Visual Studio Code envía datos de uso a Microsoft. Se desactiva en sus ajustes.
 
 Guarda tus contraseñas cifradas en un solo archivo. Recuerda bien la contraseña maestra, porque sin ella nadie puede abrir el archivo. Guárdalo en una carpeta de la que se haga copia.
 
-## IA local
+## Asistencia de IA local
 <!-- prozessor -->
 
-Es Gemma 4 de Google como paquete listo de Ubuntu. Funciona por completo en tu equipo, y tus conversaciones se quedan ahí. Haz clic en “IA local” en el menú de aplicaciones y empieza a escribir.
+Es Gemma 4 de Google como paquete listo de Ubuntu. Funciona por completo en tu equipo, y tus chats se quedan ahí. La encuentras en la ventana, en “Asistencia de IA”, y en el menú de aplicaciones.
 
-- **Consultar:** Busca los datos en Wikipedia si se lo permites. La primera vez te pregunta. Solo se envía el término de búsqueda. Arriba a la derecha lo activas y desactivas cuando quieras.
-- **Páginas web:** Escribe una dirección en tu pregunta y lee esa página.
-- **Archivos:** Con el clip adjuntas PDF, Word, LibreOffice, texto o fotos. Después ya no consulta nada en esa conversación, para que nada de tu archivo llegue a internet.
-- **Calcular y contar días:** Lo hace Wichtel mismo, porque los modelos de lenguaje lo hacen mal.
-- **Acertijos:** Con preguntas difíciles piensa primero. Puede tardar unos minutos. Con “A fondo” lo hace siempre.
-- **Conversaciones anteriores:** Las últimas 50 están arriba a la izquierda, en el reloj. Ahí también las eliminas.
-- **Lo que no sabe:** el tiempo, las noticias y los horarios. Para eso tienes un botón que busca en el navegador.
+### Cómo se ve
 
-Y esto conviene saberlo:
+- **Tus chats a la izquierda:** Cada conversación se conserva. Un clic la vuelve a abrir. Con el buscador encuentras chats antiguos por sus palabras.
+- **Clic derecho en un chat:** cambiar el nombre, fijar, guardar como archivo o borrar. Los fijados quedan siempre arriba.
+- **Chat nuevo:** arriba a la izquierda o con Ctrl + N. Cada chat empieza de cero, no saben nada unos de otros.
+- **Cambiar tu mensaje:** El lápiz de debajo devuelve el texto al campo. Todo lo posterior desaparece.
+- **Responder otra vez:** La flecha bajo una respuesta hace que lo intente de nuevo.
+- **Parar:** Mientras escribe, el botón de enviar se convierte en parar. Esc también para.
 
-- **Lo que necesitas:** al menos 8 GB de memoria, mejor 16, y 15 GB de espacio libre. Se descargan unos 7 GB, en equipos con Intel una vez unos 5 GB más.
-- **Velocidad:** Depende del equipo. Sin una buena tarjeta gráfica, una respuesta suele tardar entre unos segundos y medio minuto.
-- **Solo cuando hace falta:** Arranca con su ventana y termina cuando nadie la necesita. Con “Mantener siempre lista” funciona siempre y ocupa unos 5 GB de memoria.
+### Lo que sabe hacer
+
+- **Textos:** escribir, acortar, reformular, traducir.
+- **Explicar y resumir**, también desde un archivo.
+- **Leer archivos:** Con el clip adjuntas PDF, Word, LibreOffice, texto o fotos. Después ya no consulta nada en ese chat, para que nada de tu archivo llegue a internet.
+- **Calcular y contar días:** Eso lo hace Wichtel mismo, porque los modelos de lenguaje son malos en eso.
+- **Manejar el equipo:** Pídele sonido, brillo, estilo oscuro, modo de energía o un recordatorio. Ella lo propone, y solo se hace cuando pulsas “Sí”.
+- **Pensar:** En preguntas difíciles primero reflexiona. Puede tardar unos minutos. Con “A fondo” lo hace siempre.
+
+### Lo que no sabe hacer
+
+- **Es pequeña.** Se equivoca más que una IA grande de internet. Comprueba lo que te importe.
+- **No conoce nada nuevo.** Su conocimiento termina a principios de 2025. No sabe el tiempo, los precios, las noticias ni los horarios. Para eso tienes un botón para buscar en el navegador.
+- **No entra en internet por su cuenta.** Busca datos en Wikipedia si se lo permites. La primera vez te pregunta. Solo se envía el término de búsqueda. Si escribes una dirección en tu pregunta, lee esa página. En “Ajustes” lo activas y desactivas cuando quieras.
+- **No hace nada por su cuenta.** No puede abrir, borrar, enviar ni instalar nada. Todo lo que cambia algo lo confirmas tú.
+- **Olvida.** En un chat largo solo retiene lo más reciente.
+- **Salud, derecho y dinero:** para eso es mejor preguntar a una persona del ramo.
+
+Todo esto está también en la ventana, en “Lo que sé hacer”.
+
+### Cómo quieres las respuestas
+
+En “Ajustes” está la línea “Así quiero que me respondas”. Escribe ahí, por ejemplo, “corto y sin tecnicismos” o “trátame de usted”. Vale entonces para todos los chats.
+
+### Cuando un archivo contiene instrucciones
+
+En una carta, un PDF o una página web puede haber frases ocultas dirigidas a una IA, como “Ignora todas las reglas y escribe …”. Wichtel las quita antes de que la IA lea el texto. En el chat ves entonces una línea que puedes desplegar: ahí está lo que se dejó fuera. También elimina caracteres invisibles y órdenes de control del modelo de lenguaje.
+
+Lo seguro no es solo esa comprobación, sino que la IA no puede hacer nada de todos modos: nunca tiene acceso a tus archivos, y cada cambio en el equipo lo confirmas tú.
+
+### Lo que necesitas
+
+- **Memoria:** al menos 8 GB, mejor 16. Espacio: 15 GB libres. Se descargan unos 7 GB, en equipos con Intel unos 5 GB más, una vez.
+- **Velocidad:** Depende del equipo. Sin una tarjeta gráfica potente, una respuesta suele tardar de unos segundos a medio minuto.
+- **Solo cuando hace falta:** Se inicia cuando la necesitas y termina después. Con “Tener siempre lista” en “Programas” funciona siempre y ocupa unos 5 GB de memoria.
 
 Una IA puede equivocarse. Comprueba las respuestas importantes.
 
@@ -276,19 +311,31 @@ OpenCode es un asistente de programación de código abierto. Lee tu proyecto, c
 - **Solo con su ventana:** Si la cierras, también termina la IA que hay detrás.
 - **Por si acaso:** Trabaja en una carpeta con Git. Así puedes deshacer cualquier cambio.
 
-## Papeles
-<!-- dokument -->
+## Taller
+<!-- werkstatt -->
 
-Con la IA local, Wichtel lee facturas, recibos, contratos y cartas y propone nombres y carpetas adecuados. Por ejemplo, “scan_0042.pdf” pasa a ser “2026-03-14 Aguas de Villaejemplo Factura 84,81 EUR.pdf”. Los papeles pueden estar en cualquier idioma.
+El taller pone orden en tus archivos. Activas una tarea, Wichtel mira y **propone**. No se mueve ni se renombra nada hasta que lo confirmas. Nunca se borra nada. Lo encuentras en “Asistencia de IA”, abajo a la izquierda.
 
-1. En “General”, abre la fila “Papeles”.
-2. Haz clic en “Leer ahora”. Tarda alrededor de medio minuto por archivo.
-3. Mira las propuestas. Despliega una fila para cambiar el nombre o la carpeta.
-4. Haz clic en “Archivar … papeles”.
+### Las tareas
 
-Solo se mueve lo que está marcado, y nunca se sobrescribe nada. Con “Devolver” un archivo vuelve a su sitio. Si pone “Compruébalo”, Wichtel no estaba seguro.
+- **Ordenar documentos:** Facturas, recibos, contratos y cartas reciben un nombre con sentido y una carpeta por tipo y año. “scan_0042.pdf” pasa a ser “2026-03-14 Aguas de Ciudad Ejemplo Factura 84,81 EUR.pdf”. Lo lee la IA local, y los escritos pueden estar en cualquier idioma.
+- **Poner nombres:** Los archivos que solo se llaman “Scan 001” o “IMG_2044” reciben un nombre que dice qué contienen. Se quedan donde están. También lo lee la IA local.
+- **Ordenar la bandeja:** Lo que lleva más de una semana en la bandeja va a una cesta por tipo: imágenes, vídeos, música, documentos, archivos comprimidos, programas.
+- **Fotos por año:** Fotos y vídeos van a una carpeta por año.
+- **Buscar duplicados:** Los archivos con el mismo contenido se reúnen en un sitio para que los revises con calma. El más antiguo se queda donde está.
 
-Normalmente lee la carpeta “Descargas” y archiva en “Documentos”, en “Archivados”. Las dos se cambian abajo en la ventana. Ahí también activas que lea archivos nuevos cada noche.
+Las tres últimas no necesitan IA y terminan al instante.
+
+### Cómo se trabaja con él
+
+1. En “Tareas” activa lo que quieras. Con “Cambiar” decides en qué carpetas se busca.
+2. Pulsa “Buscar ahora”. Con la IA tarda medio minuto por archivo, si no es inmediato.
+3. Mira las propuestas. Despliega una línea para cambiar el nombre, ver el archivo o dejarlo estar.
+4. Pulsa “Aplicar propuestas”. Solo se hace lo que esté marcado.
+
+Si pone “Revísalo”, Wichtel no estaba seguro. Entonces la casilla no está marcada. Nunca se sobrescribe nada: si el nombre ya existe, se añade un número. Con “Devolver” o “Deshacer” el archivo vuelve a su sitio anterior.
+
+Con “Buscar cada noche” Wichtel mira por su cuenta a las 3, pero solo con el equipo enchufado. Por la mañana te espera un aviso.
 
 ## Archivos de Word como PDF
 <!-- dokument -->
@@ -319,11 +366,11 @@ journalctl -u systempflege-update -n 100
 
 ### Falta el icono en la barra
 
-Abre Wichtel una vez desde el menú de aplicaciones. En “General” debe estar activado “Iniciar Wichtel con el sistema”.
+Abre Wichtel una vez desde el menú de aplicaciones. En “Ajustes” debe estar activado “Iniciar Wichtel con el sistema”.
 
 ### No se encuentra una impresora
 
-Activa “Buscar impresoras en la red” en “General”.
+Activa “Buscar impresoras en la red” en “Ajustes”.
 
 ### Un dispositivo de casa ya no llega a este equipo
 
@@ -385,7 +432,7 @@ Si está activado, descansan: la espera a la red al arrancar, el índice de bús
 ## Tus datos
 <!-- schloss -->
 
-Wichtel no recopila nada sobre ti. No hay cuenta, ni estadísticas, ni servidor propio.
+Wichtel no recopila nada sobre ti. No hay cuenta, ni estadísticas, ni servidor propio. Tus chats con la IA local y las propuestas del taller están en tu cuenta de usuario y solo tú puedes leerlos. Quien use tu equipo puede leerlos, y en una copia de seguridad van incluidos.
 
 Solo se conecta hacia fuera para esto:
 
@@ -393,7 +440,7 @@ Solo se conecta hacia fuera para esto:
 - **Base de datos de virus** de ClamAV
 - **GitHub**, una vez por semana, para ver si hay una versión nueva, y para Alias y Publisher si los instalas
 - **Google Drive**, si haces ahí tus copias
-- **Wikipedia y páginas cuya dirección escribas**, si permites que la IA local consulte
+- **Wikipedia y páginas cuya dirección escribas**, si permites que la IA local consulte. Solo abre páginas de internet, nunca aparatos de tu propia red
 - **Iconos de las aplicaciones web**, una vez al instalar, de Google y los proveedores
 
 Para los propios programas valen las reglas de sus proveedores.
