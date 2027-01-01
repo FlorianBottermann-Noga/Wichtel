@@ -323,13 +323,62 @@ GERADE = re.compile(r"(?i)\b(gerade|aktuell\w*|derzeit\w*|heute|jetzt|momentan|z
                     r"ahora|hoy|última|último|quién es|actuel\w*|maintenant|aujourd|dernière?|qui est)\b")
 
 
+ZAHL = r"\d[\d.,\u00a0\u202f ]*"
+METER = ZAHL + r"(?:k?m|ft|mi|(?:kil[oó])?m[eèé]t(?:er|re|ro)[ns]?|feet|miles?)\b(?![²³/])"
+FLAECHE = ZAHL + r"(?:k?m[²2]|ha\b|Quadrat(?:kilo)?meter|Hektar|sq|square|kil[óo]m[eè]t(?:ro|re)s? (?:cuadrados|carrés)|hect[áa]r)"
+WAS = r"(?:welche|qué|cuál es (?:la|el)|quel(?:le)? est (?:la|le|l.) ?)\s*(?:\w+ )?"           # „Welche Höhe …“, aber nicht „What is deep learning?“
+# „Wie hoch“ fragt nach der Höhe, im Artikel steht aber selten dasselbe Wort: (Frage, Wörter im Artikel, Einheit). Alle vier Sprachen zusammen
+SINN = [(re.compile(rf"(?i)\b(?:{f})\b"), re.compile(rf"(?i)(?:{a})\b"), e and re.compile(f"(?i){e}")) for f, a, e in (
+    (WAS + r"(?:höhe|altura|altitude?|hauteur)|wie (?:hoch|groß)|how (?:tall|high)|(?:height|elevation) of|cuánto mide|combien mesure",
+     r"höhe|höchste\w*|\bhohe?[nrs]?|\bhoch|\btall|\bhigh|height|elevation|altura|altitude?|\balt[oa]|hauteur|\bhaute?", METER),
+    (WAS + r"(?:länge|longitud|longueur)|wie lang|how long (?:is|are)|length of|cuánto mide|combien mesure", r"länge|\blang|\blange?[nrs]?|length|\blong|longitud|\blarg[oa]|longueur|\blongue?", METER),
+    (WAS + r"(?:tiefe|profundidad|profondeur)|wie tief|how deep|depth of", r"tiefe?|tiefste[nr]?|deep|deepest|depth|profund\w+|profonde\w*|profond", METER),
+    (WAS + r"(?:breite|anchura|largeur)|wie breit|how wide|width of", r"breite?[nr]?|\bwide|width|\banch[oa]|anchura|\blarge|largeur", METER),
+    (WAS + r"(?:entfernung|distancia|distance)|wie weit|how far|distance (?:of|from|between)|a qué distancia|à quelle distance", r"entfern\w+|abstand|distanz|distance|distancia|halbachse|axis", METER),
+    (WAS + r"(?:fläche|superficie|extensión)|wie groß|how (?:big|large)|area of", r"fläche|ausdehnung|größe|\barea|superficie|extensión|étend\w+|quadratkilometern?|square \w+", FLAECHE),
+    (WAS + r"(?:gewicht|peso|poids)|wie ?viel wiegt|wie schwer|how heavy|how much (?:does|do)\\b.*\\bweigh|weight of|cuánto pesan?|combien pèsent?", r"gewichte?|masse|wiegt|wiegen|\bwog|\bschwer|weigh\w*|\bmass|\bpes[oa]n?|\bmasa|poids|pèse\w*",
+     ZAHL + r"(?:t|kg|g|lb|Tonnen|Kilogramm|Kilo|tonn?e?s?|tons|pounds|toneladas|kilos|kilogram\w*)\b"),
+    (WAS + r"(?:geschwindigkeit|velocidad|vitesse)|wie schnell|how fast|speed of", r"geschwindigkeit\w*|schnell\w*|speed|fast\w*|velocidad|vitesse", ZAHL + r"(?:km/h|m/s|mph|Stundenkilometer|(?:\w+ )?(?:pro|per|por|par) \w+)"),
+    (WAS + r"(?:einwohnerzahl|bevölkerung|población|population)|wie ?viele einwohner|wie ?viele (?:menschen|leute) (?:leben|wohnen)|how many (?:inhabitants|people live)|population of|cuántos habitantes|cuánta gente vive|combien d.habitants", r"einwohner\w*|bevölkerung|population|inhabitants|people|habitante?s|población", r"\d[\d.,\u00a0\u202f ]*\d"),
+    (r"erf(?:and|und|ind)\w*|entwickelt\w*|entw(?:arf|orfen)|invent\w*|develop\w*|create\w*|cre[óo]|inventó|créée?", r"\berf(?:and|und|ind)\w*|entwickel\w*|entw(?:arf|orfen)|designer|invent\w*|creat\w*|develop\w*|desarrollad\w*|cread\w*|créée?|créateur|concepteur", None),
+    (r"(?:ge|er)?bau(?:t|te|ten|en)?|errichtet|built|build|construy\w+|construi\w*|construction|bâti\w*", r"bauzeit|baujahr|baubeginn|\b(?:er|ge)baut|baumeister|architekt\w*|errichtet\w*|grundstein\w*|built|construct\w*|architect\w*|construy\w+|construi\w*|construcción|arquitecto\w*", None),
+    (r"schrieb|geschrieben|autor\w*|wrote|written|author|escrib\w+|écrit\w*|auteur", r"autor\w*|schrieb|geschrieben|roman von|wrote|written|author|escrit\w*|escribió|écrit\w*|auteur", None))]
+
+
+def gemeint(frage):
+    """Was die Frage im Artikel sucht: [(Wörter, Einheit)]"""
+    return [(a, e) for f, a, e in SINN if f.search(frage)]
+
+
+def trifft(text, sucht):
+    return any(a.search(text) and (not e or e.search(text)) for a, e in sucht)
+
+
+def groesster(satz, sucht):
+    """Der größte gesuchte Wert im Satz. Wer nach der Höhe eines Doms fragt, meint den Turm und nicht den Altar."""
+    werte = [0.0]
+    for z in (m.group() for a, e in sucht if e and a.search(satz) for m in e.finditer(satz)):
+        zahl = re.sub(r"[.,\u00a0\u202f ](?=\d{3}(?!\d))", "", re.match(ZAHL, z).group()).replace(",", ".").strip(" .\u00a0\u202f")
+        try:
+            werte.append(float(zahl) * (1000 if re.search(r"\d\s*[Kk]", z) else 1))
+        except ValueError:
+            pass
+    return max(werte)
+
+
 def auszug(text, frage, titel="", grenze=2000):
     """Der Anfang und die Sätze, die am besten zur Frage passen, in der Reihenfolge des Artikels. Kurz, denn jedes Wort muss das Modell erst lesen."""
+    sucht = gemeint(frage)
     ende = SCHLUSS.search(text)
     alle = [(satz, woerter(satz), woerter(kopf), kopf) for satz, kopf in list(saetze(text[:ende.start()] if ende else text))[:3000]]
     gesucht, jetzt, jahr = woerter(frage) - woerter(titel), woerter(JETZT[KENNUNG]), dt.date.today().year
     selten = {w: 1 / (1 + sum(w in da for _s, da, _k, _t in alle)) ** 0.5 for w in gesucht | jetzt}       # was überall steht, sagt wenig
     gerade = bool(GERADE.search(frage))
+    werte = [groesster(satz, sucht) for satz, _d, _k, _t in alle]
+    mass = any(werte)                           # viele Maße verwirren, dann lieber weniger Sätze. Ohne Treffer, etwa beim Mindestlohn, zählen wieder nur die Wörter
+    hoechst = max([w for w in werte if w], default=1)
+    if mass:                                    # „hoch“ steht auch bei jedem Fenster
+        selten |= {w: 0 for w in selten if any(a.search(w) for a, _e in sucht)}
 
     def punkte(i):
         satz, da, kopf, ueber = alle[i]
@@ -338,11 +387,13 @@ def auszug(text, frage, titel="", grenze=2000):
             gut += sum(selten[w] for w in da & jetzt) + 0.4 * bool(re.search(rf"\b({jahr}|{jahr - 1})\b", satz)) * bool(da & jetzt)
         if not ueber:           # die Einleitung beantwortet die meisten Fragen
             gut += max(0.3, 0.5 - i / 40)
+        if trifft(satz, sucht):
+            gut += 1 - i / (2 * len(alle)) + werte[i] / hoechst         # vorn im Artikel geht es ums Ganze, hinten um Einzelheiten
         return gut / (1 + len(satz) / 900)
     nimm = list(range(min(2, len(alle))))
     platz = grenze - sum(len(alle[i][0]) for i in nimm)
     for i in sorted(range(2, len(alle)), key=lambda i: -punkte(i)):
-        if punkte(i) < 0.25 or len(nimm) > 12:
+        if punkte(i) < 0.25 or len(nimm) > (7 if mass else 12):
             break
         if len(alle[i][0]) <= platz:
             nimm.append(i)
@@ -350,38 +401,133 @@ def auszug(text, frage, titel="", grenze=2000):
     return "\n".join(alle[i][0][:900] for i in sorted(nimm))
 
 
+LEER = ("br", "img", "link", "meta", "hr", "wbr", "input", "col")           # haben kein Ende
+
+
+class Steckbrief(html.parser.HTMLParser):
+    """Die Zeilen aus dem Kasten am Rand eines Artikels als (Name, Wert). Im Text der Schnittstelle fehlt er."""
+
+    def __init__(self):
+        super().__init__()
+        self.tief = self.stumm = 0
+        self.zeilen, self.felder, self.offen = [], [], False
+
+    def handle_starttag(self, tag, attribute):
+        klasse = dict(attribute).get("class") or ""
+        if tag in ("table", "div") and (self.tief or "infobox" in klasse):
+            self.tief += 1
+        if tag in ("style", "script", "sup") or self.stumm and tag not in LEER:
+            self.stumm += 1
+        if self.tief and tag == "tr":
+            self.felder = []
+        if self.tief and tag in ("td", "th"):
+            self.felder.append("")
+            self.offen = True
+        if tag == "br" and self.felder:
+            self.felder[-1] += " "
+
+    def handle_endtag(self, tag):
+        self.stumm -= bool(self.stumm) and tag not in LEER
+        if not self.tief:
+            return
+        if tag in ("td", "th"):
+            self.offen = False
+        if tag == "tr" and len(self.felder) > 1:
+            name, wert = (re.sub(r"\s+", " ", f).strip(" :•\u00a0") for f in self.felder[:2])
+            if name and wert and len(name) < 60:
+                self.zeilen.append((name, wert[:160]))
+            self.felder = []
+        if tag in ("table", "div"):
+            self.tief -= 1
+
+    def handle_data(self, daten):
+        if self.offen and not self.stumm and self.felder:
+            self.felder[-1] += daten
+
+
+def namen(titel):
+    return set(re.findall(r"\w{3,}", titel.lower()))
+
+
+def deckt(gesucht, titel):
+    """Stehen alle Wörter im Titel? „Berlin“ passt zu „Berliner“, aber „Olympiaturm“ nicht zu „Olympiapark“."""
+    return all(any(a == b or min(len(a), len(b)) > 3 and abs(len(a) - len(b)) < 4 and (a.startswith(b) or b.startswith(a)) for b in titel) for a in gesucht)
+
+
 def wikipedia(begriff, frage):
     """Ergibt (Text für die KI, [(Titel, Adresse)], ausgelassene Stellen). Ein zweiter Artikel kommt nur dazu, wenn der erste nicht genau der gesuchte ist."""
-    dort = f"https://{KENNUNG}.wikipedia.org/w/api.php?format=json&formatversion=2&action=query&"
+    dort = f"https://{KENNUNG}.wikipedia.org/w/api.php?format=json&formatversion=2&"
+    sucht = [s for s in gemeint(frage) if s[1]]         # nur Maße. Ob ein Name dasteht, lässt sich so nicht prüfen
 
     def frag(**was):
+        for pause in (1, 3, 0):     # überlastet oder kurz weg. Wikipedia meldet das auch als gewöhnliche Antwort mit „error“
+            try:
+                antwort = json.loads(holen(dort + urllib.parse.urlencode(was))[0])
+                if "error" not in antwort:
+                    return antwort
+            except OSError:
+                if not pause:
+                    raise
+            time.sleep(pause)
+        raise OSError("Wikipedia ist überlastet")
+
+    def seite(titel):
+        da = (frag(action="query", titles=titel, redirects=1, prop="extracts|pageprops|info", explaintext=1, ppprop="disambiguation", inprop="url").get("query", {}).get("pages") or [{}])[0]
+        if "missing" in da or "pageprops" in da or len(da.get("extract") or "") < 40:       # auch keine Seite, die nur auf andere verweist
+            return None
+        kasten = Steckbrief()
         try:
-            roh = holen(dort + urllib.parse.urlencode(was))[0]
-        except OSError:             # überlastet oder kurz weg: ein zweiter Versuch
-            time.sleep(2)
-            roh = holen(dort + urllib.parse.urlencode(was))[0]
-        return json.loads(roh).get("query", {}).get("pages", [])
-    seiten = sorted(frag(generator="search", gsrsearch=begriff, gsrlimit=6, prop="pageprops|info", ppprop="disambiguation", inprop="url"), key=lambda s: s.get("index", 9))
-    adressen = {s["title"]: s["fullurl"] for s in seiten if "pageprops" not in s}         # ohne Seiten, die nur auf andere verweisen
-    gesucht = woerter(begriff) or {begriff.lower()}
-    # Listen bestehen aus Tabellen, und die fehlen im Text
-    passend = [t for t in adressen if (woerter(t) or {t.lower()}) & gesucht and not re.match(r"(Liste? |Anexo:)", t)]
-    genau = [t for t in passend if gesucht <= woerter(t)]
-    if genau:                   # der kürzeste Titel ist der allgemeinste: „Albert Einstein“ vor „Hans Albert Einstein“
-        passend = [t for t in passend if t.lower() == begriff.lower()] or sorted(genau, key=lambda t: len(re.sub(r" \(.*\)", "", t)))
-        passend = passend[:1]
-    elif passend:               # „Friedrich Merz Alter“ findet zuerst „Friedrich Merz“, dann genügt der Artikel
-        kern = woerter(re.sub(r" \(.*\)", "", passend[0]))
-        passend = passend[:1 if kern and kern <= gesucht and 2 * len(kern) >= len(gesucht) else 2]
+            kasten.feed(frag(action="parse", page=da["title"], section=0, prop="text", disableeditsection=1, disablelimitreport=1)["parse"]["text"])
+        except (OSError, ValueError, KeyError, AssertionError):
+            pass                    # ohne Kasten geht es auch
+        return da | {"steckbrief": kasten.zeilen}
+
+    def treffer(worte):
+        gefunden = sorted(frag(action="query", generator="search", gsrsearch=worte, gsrlimit=6, prop="pageprops", ppprop="disambiguation").get("query", {}).get("pages", []),
+                          key=lambda s: s.get("index", 9))
+        return [s["title"] for s in gefunden if "pageprops" not in s and not re.match(r"(Liste? |Anexo:)", s["title"])]     # Listen bestehen aus Tabellen, und die fehlen im Text
+
+    def suchen():
+        titel = treffer(begriff)
+        gesucht = namen(begriff) or {begriff.lower()}
+        ohne = {t: re.sub(r" \(.*\)", "", t) for t in titel}
+        # Was in Klammern steht, zählt nur, wenn es sonst nichts gibt. Der kürzeste Titel ist der allgemeinste: „Albert Einstein“ vor „Hans Albert Einstein“
+        if genau := [t for t in titel if deckt(gesucht, namen(ohne[t]))] or [t for t in titel if deckt(gesucht, namen(t))]:
+            return genau if erste else sorted(genau, key=lambda t: len(ohne[t])), 1
+        passend = [t for t in titel if any(deckt({n}, gesucht) for n in namen(t))]
+        kern = namen(ohne[passend[0]]) if passend else set()        # „Friedrich Merz Alter“ findet zuerst „Friedrich Merz“, dann genügt der Artikel
+        return passend, 1 if kern and deckt(kern, gesucht) and 2 * len(kern) >= len(gesucht) else 2
+
+    def antwortet(s):
+        return not sucht or any(trifft(f"{n} {w}", sucht) for n, w in s["steckbrief"]) or any(trifft(satz, sucht) for satz, _k in saetze(s["extract"]))
+    erste = seite(begriff)
+    nimm = [erste] if erste else []
+    if not erste or not antwortet(erste):       # „Sagrada Familia“ ist auf Spanisch zuerst die Heilige Familie, und die hat keine Höhe
+        try:
+            # „Wie hoch ist die Hamburger Michaeliskirche?“ Gesucht wurde nur „Michaeliskirche“, und die gibt es oft. Der Ort muss dann vorn im Artikel stehen
+            dazu = [w for w in re.findall(r"\w{3,}", frage)[1:] if w[0].isupper() and not deckt({w.lower()}, namen(begriff))] if sucht else []
+            genauer = [s for t in (treffer(" ".join([begriff, *dazu]))[:2] if dazu else []) if (s := seite(t)) and antwortet(s) and deckt({w.lower() for w in dazu}, namen(s["extract"][:1500]))]
+            if not (nimm := genauer[:1]):
+                titel, zahl = suchen()
+                weitere = [s for t in titel[:zahl + 2 if sucht else zahl] if (not erste or t != erste["title"]) and (s := seite(t))]
+                nimm = [s for s in weitere if antwortet(s)][:zahl] or ([erste] if erste else weitere[:zahl])
+        except OSError:
+            if not erste:
+                raise
+            nimm = [erste]
     texte, quellen, weg = [], [], []
-    for titel in passend:
-        text = "".join(s.get("extract", "") for s in frag(prop="extracts", explaintext=1, titles=titel)).strip()
-        if len(text) < 40:
-            continue
-        gut, stellen = L.pruefen(auszug(text, frage + " " + begriff, titel, 2000 // len(passend)))
-        texte.append(f"{alter(text)}\n".lstrip() + L.rahmen(f"Wikipedia, {titel}", gut))
-        quellen.append((titel, adressen[titel]))
+    for s in nimm:
+        fragt, text = gemeint(frage), s["extract"].strip()
+        worte = woerter(frage) - woerter(s["title"])
+        zeilen = sorted((z for z in s["steckbrief"] if trifft(" ".join(z), [(a, e) for a, e in fragt if a.search(z[0])]) or woerter(z[0]) & worte and not GERADE.search(frage)), key=lambda z: len(z[0]))[:6]
+        kasten = "Steckbrief: " + "; ".join(f"{n}: {w}" for n, w in zeilen) + "\n" if zeilen else ""
+        gut, stellen = L.pruefen(kasten + auszug(text, frage + " " + begriff, s["title"], (1400 if sucht and antwortet(s) else 2000) // len(nimm)))
+        texte.append(f"{alter(text)}\n".lstrip() + L.rahmen(f"Wikipedia, {s['title']}", gut))
+        quellen.append((s["title"], s["fullurl"]))
         weg += stellen
+    if texte and sucht:
+        texte.insert(0, "(Gefragt ist das Ganze, nicht ein Teil davon. Stehen mehrere Werte da, gilt der Steckbrief, sonst der größte passende. Türme zählen zur Höhe.)" if any(map(antwortet, nimm)) else
+                     "(Steht der gesuchte Wert nicht im Text, dann sag das. Weißt du ihn sicher, dann nenne ihn und sag dazu, dass er ungeprüft ist. Rate nicht und nimm keinen anderen Wert dafür.)")
     return "\n\n".join(texte), quellen, weg
 
 
@@ -675,7 +821,7 @@ class Gespraech:
         kurz = [L.saeubern(re.sub(r"\s+", " ", ("Benutzer: " if b["von"] == "du" else "Antwort: ") + (b["text"] if len(b["text"]) < 300 else b["text"][:300] + " …"))) for b in self.beitraege[-5:-1]]
         frage = L.saeubern(self.beitraege[-1]["text"])
         frage = frage if len(frage) < 1200 else frage[:800] + "\n…\n" + frage[-400:]
-        return [{"role": "system", "content": WEICHE.format(WIKI_SPRACHE[KENNUNG])}, {"role": "user", "content": ("Bisher im Gespräch:\n" + "\n".join(kurz) + "\n\n" if kurz else "") + "Nachricht:\n" + frage + "\n\nNur die eine Zeile:"}]
+        return [{"role": "system", "content": WEICHE.format(WIKI_SPRACHE[KENNUNG])}, {"role": "user", "content": ("Bisher im Gespräch:\n" + "\n".join(kurz) + "\n\n" if kurz else "") + "Nachricht:\n" + frage + "\n\nNur die eine Zeile" + (f", Titel auf {SPRACHEN[KENNUNG]}" if KENNUNG != "de" else "") + ":"}]
 
     @staticmethod
     def dazu(nachrichten, text):
@@ -716,8 +862,8 @@ class Gespraech:
                 antwort["text"] = H.AKTIONEN[gefunden[0]].satz(gefunden[1])
                 return self.dabei(antwort)
             hilfe, denken = self.werkzeug(zeile, frage, antwort, melde, darf_ins_netz, zu, denken)
-        if fremd := andere_sprache(frage):
-            hilfe = f"{hilfe}\n(Antworte auf {SPRACHEN[fremd]}.)".strip()
+        if fremd := andere_sprache(frage) or KENNUNG.replace("de", ""):        # die Vorgabe ist deutsch, ohne den Hinweis käme auch die Antwort oft auf Deutsch
+            hilfe = f"{hilfe}\n(Antworte auf {SPRACHEN[fremd]}, außer der Benutzer wünscht sich eine andere Sprache.)".strip()
         if hilfe:
             folge = self.dazu(folge, hilfe)
         gedacht = beginnt = schreibt = 0
@@ -787,7 +933,9 @@ class Gespraech:
         if wort == "TAGE":
             if ergebnis := tage(wert, frage):
                 return f"(Ausgerechnet: {ergebnis})", denken
-            return "", True
+            if zu or re.search(r"\d", wert) or not re.search(r"(?i)\b(wann|when|cuándo|quand|jahr|year|año|année)\b", frage):
+                return "", True
+            wort = "WIKI"               # „Wann wurde die Mauer gebaut?“ fragt nicht nach dem Kalender
         if wort == "SUCHE" and wert and not zu:
             antwort["suche"] = wert
             if TAEGLICH.search(wert + " " + frage):

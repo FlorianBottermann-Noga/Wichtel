@@ -1,5 +1,23 @@
 # Changes / Änderungen
 
+## 1.8.1
+
+Looking things up gives the right number now.
+
+- **Right numbers:** Asked how high Cologne Cathedral is, the AI gave the height of the nave, 69.95 metres, instead of 157. Wichtel now also finds “height” when you ask “how high”, prefers the whole over its parts and reads the fact box at the edge of an article.
+- **Right article:** If an article has no such value, or a name exists several times, Wichtel looks for a better one. The place in your question helps.
+- **Honest when something is missing:** If Wikipedia is overloaded, Wichtel tries again. If the value is not there, the AI is told not to guess.
+- **Your language:** In English, Spanish and French the AI often answered in German. Now it answers in your language.
+- **Dates from history:** “When was the Berlin Wall built?” is looked up now and no longer answered from memory.
+
+**Deutsch:** Beim Nachschlagen kommt jetzt die richtige Zahl.
+
+- **Richtige Zahlen:** Auf die Frage nach der Höhe des Kölner Doms nannte die KI das Kirchenschiff mit 69,95 Metern statt der 157 Meter. Wichtel findet jetzt auch „Höhe“, wenn du „wie hoch“ fragst, nimmt das Ganze vor seinen Teilen und liest den Steckbrief am Rand eines Artikels mit.
+- **Richtiger Artikel:** Hat ein Artikel keinen solchen Wert oder gibt es einen Namen mehrmals, sucht Wichtel einen besseren. Der Ort in deiner Frage hilft dabei.
+- **Ehrlich, wenn etwas fehlt:** Ist Wikipedia überlastet, versucht Wichtel es noch einmal. Steht der Wert nicht da, bekommt die KI gesagt, dass sie nicht raten soll.
+- **Deine Sprache:** Auf Englisch, Spanisch und Französisch antwortete die KI oft auf Deutsch. Jetzt antwortet sie in deiner Sprache.
+- **Daten aus der Geschichte:** „Wann wurde die Berliner Mauer gebaut?“ wird jetzt nachgeschlagen und nicht mehr aus dem Gedächtnis beantwortet.
+
 ## 1.8
 
 A real assistant for the local AI, a workshop for your files, and an overview at a glance.
@@ -24,7 +42,7 @@ A real assistant for the local AI, a workshop for your files, and an overview at
 - **Werkstatt:** Fünf Abläufe für Ordnung in deinen Dateien: Belege einsortieren, Namen geben, Eingang aufräumen, Fotos nach Jahr, Doppelte finden. Alles nur als Vorschlag, gelöscht wird nie, und jeder Schritt lässt sich zurücknehmen. Die bisherigen „Belege“ sind einer davon.
 - **Überblick:** Die Startseite ist jetzt ein Dashboard. Schutz, Updates, Sicherung, Speicherplatz, KI, Werkstatt, Energie und Programme, jeweils eine Fläche, die dich dorthin bringt.
 - **Eigene Einstellungen:** Energiemodus, Updates, lokale KI und Rechner haben jetzt eine eigene Seite.
-- **Wie du antwortest bekommst:** Eine Zeile in den Einstellungen, zum Beispiel „kurz und ohne Fachwörter“, und jeder Chat hält sich daran.
+- **Wie du deine Antworten möchtest:** Eine Zeile in den Einstellungen, zum Beispiel „kurz und ohne Fachwörter“, und jeder Chat hält sich daran.
 
 ## 1.7
 
