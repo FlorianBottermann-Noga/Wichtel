@@ -46,19 +46,30 @@ Wichtel spricht Deutsch, Englisch, Spanisch und Französisch. Er richtet sich na
 ## Frag Wichtel
 <!-- gespraech -->
 
-Drücke **Super + W** oder schreib unten auf der Seite „Überblick“ in die Zeile „Was soll ich tun?“. Super ist die Taste mit dem Windows-Zeichen. Zum Beispiel:
+Drücke **Super + W** oder schreib unten auf der Seite „Überblick“ in die Zeile „Was soll ich tun?“. Super ist die Taste mit dem Windows-Zeichen. Du musst keine Befehle kennen. Sag einfach, was du haben möchtest oder was dich stört. Zum Beispiel:
 
-- **Energie:** „Akku schonen“ oder „volle Leistung“
-- **Anzeige und Ton:** „mach dunkel“, „Helligkeit 40 %“, „Ton aus“
-- **Hintergrund:** „Hintergrund dunkelgrau“, „kein Hintergrundbild mehr“, „altes Hintergrundbild“
-- **Ruhe:** „nicht stören“, „bin kurz weg, sperr ab“
-- **Öffnen:** „öffne Firefox“, „neuen Drucker einrichten“
-- **Suchen:** „wo ist der Mietvertrag“
-- **Erinnern:** „erinner mich in 20 Minuten an die Nudeln“, „weck mich um 7 Uhr“
-- **Nachsehen:** „ist alles in Ordnung?“, „was braucht so viel Platz“
-- **Pflegen:** „Backup starten“, „auf Viren prüfen“
+- **Leiste und Schreibtisch:** „die Laufwerke links stören mich“, „Leiste nach unten“, „Firefox anheften“
+- **Anzeige:** „mach dunkel“, „Schrift größer“, „Hintergrund dunkelgrau“, „Nachtlicht an“
+- **Fenster, Maus und Tastatur:** „Fensterknöpfe nach links“, „die Maus ist zu schnell“, „Feststelltaste aus“
+- **Ton und Ruhe:** „leiser“, „keine Meldungen mehr von Thunderbird“, „sperr ab“
+- **Energie:** „Akku schonen“, „volle Leistung“, „Bildschirm nie ausschalten“
+- **Dateien und Laufwerke:** „wo ist der Mietvertrag“, „versteckte Dateien zeigen“, „USB-Stick auswerfen“
+- **Nachsehen:** „warum ist der Rechner langsam“, „was braucht so viel Platz“, „wie geht es dem Akku“
+- **Erinnern und pflegen:** „erinner mich in 20 Minuten an die Nudeln“, „Backup starten“, „such nach Updates“
 
-Bevor sich etwas ändert, fragt Wichtel nach. Noch einmal Enter heißt Ja.
+Ist dein Satz nicht eindeutig, stehen mehrere Vorschläge zur Auswahl. Bevor sich etwas ändert, fragt Wichtel nach. Noch einmal Enter heißt Ja.
+
+### Rückgängig
+
+Nach jeder Änderung steht daneben „Rückgängig“. Später findest du die letzten Änderungen unter „Einstellungen“ bei „Zuletzt umgestellt“.
+
+### Alles ansehen
+
+Unter „Einstellungen“ steht im Teil „Ubuntu“ alles, was Wichtel umstellen kann. Das sind fast 200 Dinge, nach Themen geordnet und mit Suchfeld. Was es auf deinem Rechner nicht gibt, fehlt dort.
+
+### Ubuntus eigene Anleitung
+
+Kann Wichtel etwas nicht für dich tun, sucht er in der Anleitung von Ubuntu und zeigt dir die passende Seite. Das Fragezeichen neben einem Vorschlag öffnet sie ebenfalls. Die Anleitung liegt auf deinem Rechner, Internet braucht es dafür nicht.
 
 ### Was Wichtel nicht tut
 
@@ -66,7 +77,7 @@ Er löscht nichts, installiert nichts, verschickt nichts, bezahlt nichts und sch
 
 ### Mit der lokalen KI
 
-Übliche Sätze versteht Wichtel sofort. Für umständliche Sätze kannst du unter „Programme“ die lokale KI einschalten. Ihre erste Antwort kann eine Minute dauern. Sie versteht nicht immer alles richtig, deshalb die Rückfrage.
+Übliche Sätze versteht Wichtel sofort. Für umständliche Sätze kannst du unter „Programme“ die lokale KI einschalten. Sie liest deinen Satz und sagt Wichtel, was du vermutlich meinst. Was er dann vorschlägt, kommt immer aus seiner festen Liste, nie aus der KI selbst. Ihre erste Antwort kann eine Minute dauern. Sie versteht nicht immer alles richtig, deshalb die Rückfrage.
 
 Für längere Fragen, Texte und Dateien ist die KI-Assistenz da. Versteht Wichtel deinen Satz hier nicht, bietet er dir an, ihn dort zu stellen.
 
@@ -268,7 +279,8 @@ Das ist Gemma 4 von Google als fertiges Paket von Ubuntu. Sie läuft ganz auf de
 - **Erklären und zusammenfassen**, auch aus einer Datei.
 - **Dateien lesen:** Mit der Klammer hängst du PDF, Word, LibreOffice, Text oder Fotos an. Danach schlägt sie in diesem Chat nichts mehr nach, damit nichts aus deiner Datei ins Internet gelangt.
 - **Rechnen und Tage zählen:** Das erledigt Wichtel selbst, denn darin sind Sprachmodelle schlecht.
-- **Den Rechner bedienen:** Bitte sie um Ton, Helligkeit, dunkles Design, Hintergrundfarbe, Energiemodus oder eine Erinnerung. Sie schlägt es vor, und erst dein Klick auf „Ja“ führt es aus.
+- **Den Rechner bedienen:** Sag ihr, was dich stört oder was du möchtest, zum Beispiel an der Leiste, an der Schrift, an der Maus oder am Ton. Wichtel kennt fast 200 Einstellungen. Die KI schlägt etwas vor, und erst dein Klick auf „Ja“ führt es aus.
+- **Fragen zu Ubuntu:** Sie liest in der Anleitung von Ubuntu nach und verlinkt die Seite unter der Antwort.
 - **Knobeln:** Bei schweren Fragen denkt sie erst nach. Das kann einige Minuten dauern. Mit „Gründlich“ macht sie das immer.
 
 ### Was sie nicht kann
@@ -469,7 +481,7 @@ Der Befehl `gemma4 chat` im Terminal nimmt keinen Schlüssel an und geht deshalb
 ## Was Wichtel an Ubuntu ändert
 <!-- zeilen -->
 
-Entfernst du Wichtel, nimmt er das alles wieder zurück. Nur die Firewall bleibt an.
+Entfernst du Wichtel, nimmt er das alles wieder zurück. Nur die Firewall bleibt an. Was du mit „Frag Wichtel“ selbst umgestellt hast, bleibt so, wie du es wolltest.
 
 - **Updates:** Wichtel übernimmt Ubuntus Zeitplan, damit nichts doppelt läuft. Eingespielt wird mit Ubuntus eigenem Programm `unattended-upgrades`.
 - **Firewall:** Von außen gesperrt. Was beim Einrichten schon benutzt wurde, bleibt offen. Mit LocalSend kommt eine Tür dazu, nur für dein eigenes Netzwerk.
@@ -479,6 +491,7 @@ Entfernst du Wichtel, nimmt er das alles wieder zurück. Nur die Firewall bleibt
 - **Berichte an Ubuntu:** Absturzberichte, Nutzungsstatistik und Werbung im Terminal sind aus.
 - **Arbeitsspeicher:** Ohne Auslagerungsdatei richtet Wichtel einen komprimierten Puffer ein.
 - **Lokale KI:** Das Sprachmodell hat kein Internet und antwortet nur mit einem Schlüssel, der auf diesem Rechner entsteht.
+- **Ubuntu-Anleitung:** Wichtel installiert sie in deiner Sprache, damit er darin nachlesen kann.
 - **Ohne Passwort erlaubt:** nur den Energiemodus umschalten, die lokale KI an- und ausschalten und Updates oder eine Prüfung starten. Alles andere braucht dein Passwort.
 
 ### Unnötiges abschalten

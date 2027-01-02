@@ -14,6 +14,7 @@ Wichtel trae casi solo código propio. Todo lo demás lo descarga en tu equipo d
 - **Evince, Papers u Okular** (GPL 2 o posterior): muestran archivos PDF
 - **Poppler** (GPL 2 o 3): lee el texto de los PDF
 - **Pillow** (HPND): lee y reduce las fotos para la IA local
+- **Guía de GNOME y Ubuntu** (`gnome-user-docs`, CC BY-SA 3.0): “Pregunta a Wichtel” busca en ella y te muestra la página. Wichtel no contiene nada de ella
 - **Liberation, Carlito y Caladea:** tipos de letra libres
 - **power-profiles-daemon** (GPL 3), **fwupd** (LGPL 2.1 o posterior), **zram-generator** (MIT) y **curl** (curl License): energía, firmware, memoria, descargas
 

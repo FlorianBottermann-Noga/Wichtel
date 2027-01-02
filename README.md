@@ -36,14 +36,19 @@ You want to know beforehand what happens? Read [What Wichtel changes in Ubuntu](
 
 | You write | Wichtel does |
 |---|---|
+| “the drives on the left bother me” | hides them in the dock |
+| “the mouse is too fast”, “move the dock to the bottom”, “bigger text” | sets it |
 | “save battery” | switches to saving energy |
-| “make it dark”, “brightness 40%”, “dark grey background” | sets it |
+| “make it dark”, “brightness 40%”, “dark grey background” | makes it so |
+| “why is my computer slow” | shows what keeps it busy |
 | “where is my lease” | finds the file |
 | “remind me in 20 minutes to check the pasta” | tells you in time |
 | “make a backup”, “check for viruses” | gets going |
 | “is everything ok?” | shows how the computer is doing |
 
-He asks before anything changes. He cannot delete, install, pay, send messages or turn off the protection this way.
+He knows almost 200 settings and facts of Ubuntu. You do not have to know their names, just say what bothers you. If something is not clear, you get several suggestions. If he does not know, he shows you the matching page in the guide of Ubuntu.
+
+He asks before anything changes, and afterwards one click on “Undo” takes it back. He cannot delete, install, pay, send messages or turn off the protection this way.
 
 ## Local AI assistant, if you like
 

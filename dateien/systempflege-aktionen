@@ -1,0 +1,1513 @@
+#!/usr/bin/env python3
+"""systempflege-aktionen – der Katalog: alles, was Wichtel an Ubuntu umstellen, öffnen und zeigen kann.
+
+  systempflege-aktionen              alle Aktionen mit ihrem jetzigen Stand
+  systempflege-aktionen --pruefen    sieht nach, ob es jede Einstellung auf diesem Rechner gibt (verändert nichts)
+
+Die Themen folgen der Ubuntu-Anleitung, „buch“ nennt jeweils die Seite dort. Jede Aktion steht fest im Programm. Aus Text oder aus einer
+Antwort der KI entsteht nie ein Befehl, sondern nur die Wahl einer Kennung und eines geprüften Wertes. Jede Einstellung wird nach dem
+Setzen zurückgelesen, und der alte Wert wird gemerkt, damit „Rückgängig“ genau ihn wiederherstellt.
+Löschen, Installieren, Geld, Nachrichten und das Abschalten des Schutzes gibt es hier nicht.
+
+„begriffe“ sagt ohne Sprache, woran man eine Aktion erkennt: Gruppen durch Leerzeichen getrennt, in jeder genügt ein Begriff („a|b“),
+„-a“ schließt aus, „?a“ zählt mit, muss aber nicht dastehen. Die Wörter dazu stehen für jede Sprache in regeln_*.py unter BEGRIFFE.
+"""
+import datetime as dt
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+sys.path.append("/usr/local/share/systempflege")          # dort liegt sprache.py nach der Installation
+from sprache import N_, _, datum, groesse, mehrzahl, paar, wann
+
+HEIM = Path.home()
+KONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or HEIM / ".config")
+ZUSTAND = Path(os.environ.get("XDG_STATE_HOME") or HEIM / ".local/state") / "systempflege"
+UMGESTELLT = ZUSTAND / "umgestellt.json"          # was sich rückgängig machen lässt, nur für den Benutzer lesbar
+EIGEN = KONFIG / "systempflege/eigen.conf"        # eigene Werte, die der Energiemodus übernimmt, statt sie zu überschreiben
+AUFHEBEN = 40
+
+
+class Geht_nicht(Exception):
+    """Mit einem Satz, der dem Menschen weiterhilft."""
+
+
+class Auswahl(Exception):
+    """Es ist noch nicht klar, was gemeint ist. vorschlaege: [(Aktion, Wert)], der Mensch sucht aus."""
+    def __init__(self, frage, vorschlaege):
+        super().__init__(frage)
+        self.vorschlaege = vorschlaege
+
+
+def rufe(*befehl, frist=30, **mehr):
+    try:
+        return subprocess.run(befehl, capture_output=True, text=True, timeout=frist, check=False, **mehr)
+    except (OSError, subprocess.TimeoutExpired):
+        return subprocess.CompletedProcess(befehl, 1, "", "")
+
+
+def schreiben(pfad, daten):
+    pfad.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    neu = pfad.with_suffix(".neu")
+    with open(os.open(neu, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as datei:
+        datei.write(daten if isinstance(daten, str) else json.dumps(daten, ensure_ascii=False, indent=1))
+    neu.replace(pfad)
+
+
+# ------------------------------------------------------------------ Einstellungen lesen, umstellen, zurücklesen
+protokoll = None            # solange eine Aktion läuft: [(Schema, Pfad, Schlüssel, alter Wert oder None)]
+
+
+def finden(schema, schluessel, pfad=None):
+    """Die Einstellung, oder None, wenn es sie auf diesem Rechner nicht gibt. Gio bräche sonst das ganze Programm ab."""
+    from gi.repository import Gio
+    quelle = Gio.SettingsSchemaSource.get_default()
+    s = quelle and quelle.lookup(schema, True)
+    if not s or not s.has_key(schluessel):
+        return None
+    return (Gio.Settings.new_with_path(schema, pfad) if pfad else Gio.Settings.new(schema)), s.get_key(schluessel)
+
+
+def gibt_es(schema, schluessel):
+    return finden(schema, schluessel, "/x/" if schema.endswith(".application") else None) is not None
+
+
+def wert_von(schema, schluessel, pfad=None):
+    """Der jetzige Wert, oder None, wenn es die Einstellung nicht gibt"""
+    gefunden = finden(schema, schluessel, pfad)
+    return gefunden[0].get_value(schluessel).unpack() if gefunden else None
+
+
+def stellen(schema, schluessel, wert, pfad=None):
+    """Stellt etwas um und liest es zurück. Erledigt ist es erst, wenn der neue Wert auch wirklich dasteht."""
+    from gi.repository import Gio, GLib
+    gefunden = finden(schema, schluessel, pfad)
+    if not gefunden:
+        raise Geht_nicht(_("Das kennt diese Oberfläche nicht."))
+    s, k = gefunden
+    art = k.get_value_type().dup_string()
+    neu = GLib.Variant(art, float(wert) if art == "d" else wert)
+    if not k.range_check(neu) or not s.is_writable(schluessel):
+        raise Geht_nicht(_("Das ließ sich nicht umstellen."))
+    vorher = s.get_user_value(schluessel)
+    if not s.get_value(schluessel).equal(neu):
+        s.set_value(schluessel, neu)
+        Gio.Settings.sync()
+        jetzt = finden(schema, schluessel, pfad)[0].get_value(schluessel)
+        if not jetzt.equal(neu):
+            raise Geht_nicht(_("Das ließ sich nicht umstellen."))
+        if protokoll is not None:
+            protokoll.append([schema, pfad, schluessel, vorher.print_(True) if vorher is not None else None])        # „falsch“ und leere Listen gelten in Python als nichts
+
+
+def zuruecksetzen(schema, schluessel):
+    """Wieder so, wie Ubuntu es ausliefert"""
+    from gi.repository import Gio
+    if gefunden := finden(schema, schluessel):
+        s, _k = gefunden
+        vorher = s.get_user_value(schluessel)
+        if vorher is not None:
+            s.reset(schluessel)
+            Gio.Settings.sync()
+            if protokoll is not None:
+                protokoll.append([schema, None, schluessel, vorher.print_(True)])
+
+
+def umgestellt():
+    """Was sich noch rückgängig machen lässt, das Neueste zuerst"""
+    try:
+        liste = json.loads(UMGESTELLT.read_text())
+        return [e for e in liste if isinstance(e, dict) and e.get("nr") and isinstance(e.get("alt"), list)]
+    except (OSError, ValueError):
+        return []
+
+
+def damals(e):
+    """Was umgestellt wurde, in der Sprache, die jetzt gilt. Bei Zahlen steht im gemerkten Satz, was vorher galt, deshalb bleibt er"""
+    a = ALLE.get(e["aktion"])
+    return a.satz(e["wert"]) if a and a.art != "zahl" else e["satz"]
+
+
+def merken(aktion, wert, satz):
+    """Nach einer Aktion: die alten Werte aufheben. Ergibt die Nummer für „Rückgängig“, oder leer, wenn sich nichts geändert hat."""
+    if not protokoll:
+        return ""
+    nr = str(time.time_ns())
+    schreiben(UMGESTELLT, [{"nr": nr, "zeit": int(time.time()), "aktion": aktion, "wert": wert, "satz": satz, "alt": protokoll}, *umgestellt()][:AUFHEBEN])
+    return nr
+
+
+def erlaubt(schema, schluessel):
+    """Zurück geht nur, was der Katalog selbst umstellt. Die Datei könnte jemand verändert haben."""
+    return schema in BEKANNT and re.fullmatch(r"[a-z0-9-]+", schluessel) is not None
+
+
+def rueckgaengig(nr):
+    """Stellt genau die Werte wieder her, die vorher galten"""
+    from gi.repository import Gio, GLib
+    alle = umgestellt()
+    e = next((e for e in alle if e["nr"] == nr), None)
+    if not e:
+        raise Geht_nicht(_("Das lässt sich nicht mehr zurücknehmen."))
+    for schema, pfad, schluessel, alt in reversed(e["alt"]):
+        if schema == "eigen":
+            eigen_setzen(schluessel, alt)
+            continue
+        if not erlaubt(schema, schluessel) or not (gefunden := finden(schema, schluessel, pfad)):
+            raise Geht_nicht(_("Das lässt sich nicht mehr zurücknehmen."))
+        s, k = gefunden
+        if alt is None:
+            s.reset(schluessel)
+        else:
+            s.set_value(schluessel, GLib.Variant.parse(k.get_value_type(), alt))
+    Gio.Settings.sync()
+    schreiben(UMGESTELLT, [x for x in alle if x["nr"] != nr])
+    return _("Zurückgenommen: {}").format(damals(e))
+
+
+# ---- Eigene Werte, die der Energiemodus sonst bei jedem Lauf wieder überschriebe. Sie gelten für den Modus, in dem sie gewählt wurden
+def eigen():
+    try:
+        return dict(m.groups() for z in EIGEN.read_text().splitlines() if (m := re.fullmatch(r"([A-Z]+_[A-Z_]*[a-z]+)=(\w+)", z)))
+    except OSError:
+        return {}
+
+
+def modus():
+    """Der Energiemodus, wie ihn systempflege-energie festgelegt hat"""
+    try:
+        m = Path("/var/lib/systempflege/energie-modus").read_text().strip()
+    except OSError:
+        m = ""
+    return m if m in ("leistung", "sparen") else "ausgewogen"
+
+
+def eigen_setzen(name, wert):
+    alle = eigen()
+    alt = alle.pop(name, None)
+    if wert is not None:
+        alle[name] = str(wert)
+    schreiben(EIGEN, "".join(f"{n}={w}\n" for n, w in sorted(alle.items())))
+    if protokoll is not None and alt != (str(wert) if wert is not None else None):
+        protokoll.append(["eigen", None, name, alt])
+    rufe(str(Path(os.path.realpath(__file__)).parent / "systempflege-desktop"))
+
+
+# ------------------------------------------------------------------ So ist eine Aktion aufgebaut
+AN_AUS = ("an", "aus")
+
+
+class Aktion:
+    """satz(w): was geschehen würde. tat(w): tut es. werte: erlaubte Werte, oder pruefen(w) ergibt den bereinigten Wert oder None.
+    fragt: erst nach dem Ja. ki: wie die KI sie aufruft, None heißt gar nicht. stand(): der jetzige Wert oder None. da(): Gibt es das hier?"""
+
+    def __init__(self, satz, tat, zeichen, werte=None, pruefen=None, fragt=True, ki="", art="tat", titel="", begriffe="", bereich="", buch="", stand=None, da=None,
+                 auswahl=None, grenzen=None, gleich=None, schritt=0, hinweis="", umgekehrt=False):
+        self.satz, self.tat, self.zeichen, self.werte, self.pruefen, self.fragt, self.ki = satz, tat, zeichen, werte, pruefen, fragt, ki
+        self.art, self.titel, self.begriffe, self.bereich, self.buch, self.hinweis = art, titel, begriffe, bereich, buch, hinweis
+        self.stand, self.da = stand or (lambda: None), da or (lambda: True)
+        self.auswahl = auswahl or {}            # {Wert: (Name, Begriffe)}
+        self.grenzen, self.schritt = grenzen, schritt
+        self.gleich = gleich or {}              # {Begriff: Wert}, wenn ein Wort den Wert schon sagt
+        self.umgekehrt = umgekehrt              # „an“ heißt hier, dass etwas ausgeht: „Touchpad beim Schreiben abschalten“
+
+    def gueltig(self, wert):
+        """Der bereinigte Wert, oder None, wenn er nicht zur Aktion passt."""
+        if self.werte is not None:
+            return wert if wert in self.werte else None
+        return self.pruefen(wert) if self.pruefen else ""
+
+
+KATALOG, BEREICHE, BEKANNT = {}, [], set()
+ALLE = KATALOG         # systempflege-helfer trägt hier auch seine eigenen Aktionen ein
+_bereich = {"id": "", "zeichen": ""}
+
+
+def bereich(nr, titel, zeichen):
+    """Ab hier gehören die Aktionen zu diesem Thema"""
+    _bereich.update(id=nr, zeichen=zeichen)
+    BEREICHE.append((nr, titel, zeichen))
+
+
+def benannt(name):
+    """Der Name eines Werts in der Sprache des Benutzers. ("nach {} Minuten", 5) bekommt seine Zahl erst nach dem Übersetzen"""
+    return _(name) if isinstance(name, str) else _(name[0]).format(*name[1:])
+
+
+def eintragen(nr, a):
+    assert nr not in KATALOG, nr
+    a.bereich = a.bereich or _bereich["id"]
+    KATALOG[nr] = a
+
+
+def geprueft(lesen, w):
+    """Auch was nicht über die Einstellungen läuft, wird zurückgelesen"""
+    if lesen and lesen() not in (w, None):
+        raise Geht_nicht(_("Das ließ sich nicht umstellen."))
+
+
+def nicht(schema, schluessel):
+    """Der Schlüssel meint das Gegenteil"""
+    return schema, schluessel, False, True
+
+
+def schalter(nr, an, aus, begriffe, *stellen_, buch="", gleich=None, lesen=None, setzen=None, da=None, zeichen="", hinweis="", ki="", umgekehrt=False):
+    """an, aus: was dann geschieht, zum Beispiel „Papierkorb in der Leiste zeigen“. stellen_: (Schema, Schlüssel[, Wert für an, Wert für aus])"""
+    orte = [(*s, True, False)[:4] if len(s) == 2 else s for s in stellen_]
+    BEKANNT.update(s[0] for s in orte)
+
+    def stand():
+        if lesen:
+            return lesen()
+        jetzt = wert_von(*orte[0][:2])
+        return None if jetzt is None else "an" if jetzt == orte[0][2] else "aus"
+
+    def tat(w):
+        if setzen:
+            setzen(w)
+            geprueft(lesen, w)
+        da_ = [o for o in orte if gibt_es(*o[:2])]
+        if orte and not da_:
+            raise Geht_nicht(_("Das kennt diese Oberfläche nicht."))
+        for schema, schluessel, wert_an, wert_aus in da_:
+            stellen(schema, schluessel, wert_an if w == "an" else wert_aus)
+        return _("Erledigt: {}").format(_(an if w == "an" else aus))
+    eintragen(nr, Aktion(lambda w: _(an if w == "an" else aus), tat, zeichen or _bereich["zeichen"], AN_AUS, art="schalter", titel=an, begriffe=begriffe, buch=buch,
+                         stand=stand, da=da or (lambda: gibt_es(*orte[0][:2]) if orte else True), gleich=gleich, hinweis=hinweis, ki=ki or "an|aus", umgekehrt=umgekehrt))
+
+
+def wahl(nr, titel, begriffe, auswahl, buch="", lesen=None, setzen=None, da=None, zeichen="", hinweis="", gleich=None, ki=""):
+    """auswahl: {Wert: (Name, Begriffe, (Schema, Schlüssel, Wert), …)}"""
+    for _n, _b, *orte in auswahl.values():
+        BEKANNT.update(o[0] for o in orte)
+    erste = next((o for _n, _b, *orte in auswahl.values() for o in orte), None)
+
+    def stand():
+        if lesen:
+            return lesen()
+        return next((w for w, (_n, _b, *orte) in auswahl.items() if orte and all(wert_von(*o[:2]) == o[2] for o in orte)), None)
+
+    def tat(w):
+        if setzen:
+            setzen(w)
+            geprueft(lesen, w)
+        for schema, schluessel, wert in auswahl[w][2:]:
+            stellen(schema, schluessel, wert)
+        return _("Erledigt: {}").format(satz(w))
+
+    def satz(w):
+        return paar(_(titel), benannt(auswahl[w][0]))
+    eintragen(nr, Aktion(satz, tat, zeichen or _bereich["zeichen"], tuple(auswahl), art="wahl", titel=titel, begriffe=begriffe, buch=buch, stand=stand,
+                         da=da or (lambda: gibt_es(*erste[:2]) if erste else True), auswahl={w: (n, b) for w, (n, b, *_o) in auswahl.items()}, hinweis=hinweis, gleich=gleich,
+                         ki=ki or "|".join(auswahl)))
+
+
+def zahl_pruefen(wert, von, bis):
+    m = re.fullmatch(r"([+-]?)(\d{1,4})\s*%?", str(wert).strip())
+    return (m[1] + str(int(m[2])) if m[1] else str(max(von, min(bis, int(m[2]))))) if m else None
+
+
+def zahl(nr, titel, begriffe, von, bis, schritt, ort=None, aus_wert=round, zu_wert=int, einheit="{}", buch="", lesen=None, setzen=None, dazu=(), da=None, zeichen="", hinweis=""):
+    """Ein Regler. aus_wert macht aus dem gespeicherten Wert die angezeigte Zahl, zu_wert umgekehrt. „+10“ und „-10“ gehen auch."""
+    BEKANNT.update(o[0] for o in (ort, *dazu) if o)
+
+    def stand():
+        if lesen:
+            return lesen()
+        jetzt = wert_von(*ort)
+        return None if jetzt is None else max(von, min(bis, int(aus_wert(jetzt))))
+
+    def ziel(w):
+        return max(von, min(bis, (stand() or von) + int(w))) if w[0] in "+-" else int(w)
+
+    def tat(w):
+        neu = ziel(w)
+        if setzen:
+            setzen(neu)
+            geprueft(lesen, neu)
+        else:
+            stellen(*ort, zu_wert(neu))
+        for schema, schluessel, wert in dazu:
+            if gibt_es(schema, schluessel):
+                stellen(schema, schluessel, wert)
+        return _("Erledigt: {}").format(paar(_(titel), _(einheit).format(neu)))
+
+    def satz(w):
+        if w[0] not in "+-":
+            return paar(_(titel), _(einheit).format(w))
+        jetzt = stand()
+        if jetzt is None:
+            return paar(_(titel), _("mehr") if w[0] == "+" else _("weniger"))
+        return paar(_(titel), _("{} statt {}").format(_(einheit).format(ziel(w)), _(einheit).format(jetzt)))
+    eintragen(nr, Aktion(satz, tat, zeichen or _bereich["zeichen"], pruefen=lambda w: zahl_pruefen(w, von, bis), art="zahl", titel=titel, begriffe=begriffe, buch=buch,
+                         stand=stand, da=da or (lambda: gibt_es(*ort) if ort else True), grenzen=(von, bis), schritt=schritt, hinweis=hinweis, ki=f"<{von}-{bis}>|+{schritt}|-{schritt}"))
+
+
+def tat(nr, satz, funktion, begriffe, buch="", fragt=True, pruefen=None, werte=None, da=None, zeichen="", titel="", ki="", hinweis="", auswahl=None, gleich=None):
+    eintragen(nr, Aktion(satz if callable(satz) else lambda _w: _(satz), funktion, zeichen or _bereich["zeichen"], werte, pruefen, fragt, ki, "tat" if fragt else "zeigen",
+                         titel or (satz if isinstance(satz, str) else ""), begriffe, buch=buch, da=da, hinweis=hinweis, auswahl=auswahl, gleich=gleich))
+
+
+# ------------------------------------------------------------------ Programme
+def alle_programme():
+    from gi.repository import Gio
+    return [a for a in Gio.AppInfo.get_all() if a.should_show()]
+
+
+def programm(kennung):
+    from gi.repository import Gio
+    return next((a for a in Gio.AppInfo.get_all() if a.get_id() == kennung), None)
+
+
+def programm_wert(wert):
+    """Die Kennung eines installierten Programms. Alles andere gilt nicht."""
+    return wert if re.fullmatch(r"[\w.+ -]{1,120}\.desktop", str(wert)) and programm(wert) else None
+
+
+def programm_name(kennung):
+    a = programm(kennung)
+    return a.get_display_name() if a else kennung.removesuffix(".desktop")
+
+
+def mit_programm(satz):
+    return lambda w: _(satz).format(programm_name(w))
+
+
+# ------------------------------------------------------------------ Leiste am Rand
+DOCK, DING = "org.gnome.shell.extensions.dash-to-dock", "org.gnome.shell.extensions.ding"
+IFACE, WM, MUTTER, SHELL = "org.gnome.desktop.interface", "org.gnome.desktop.wm.preferences", "org.gnome.mutter", "org.gnome.shell"
+TILE = "org.gnome.shell.extensions.tiling-assistant"
+
+
+def erweiterung_an(nr):
+    """Läuft diese Erweiterung? Ubuntus eigene sind an, solange sie niemand abgeschaltet hat."""
+    return nr not in (wert_von(SHELL, "disabled-extensions") or []) and not wert_von(SHELL, "disable-user-extensions")
+
+
+def erweiterung(nr):
+    def setzen(w):
+        weg = [x for x in wert_von(SHELL, "disabled-extensions") or [] if x != nr]
+        if w == "an":
+            dazu = wert_von(SHELL, "enabled-extensions") or []
+            stellen(SHELL, "disabled-extensions", weg)
+            stellen(SHELL, "enabled-extensions", dazu if nr in dazu else [*dazu, nr])
+        else:
+            stellen(SHELL, "disabled-extensions", [*weg, nr])
+    return setzen
+
+
+def vorhanden(nr):
+    return lambda: any(os.path.isdir(f"{o}/gnome-shell/extensions/{nr}") for o in ("/usr/share", HEIM / ".local/share")) and gibt_es(SHELL, "disabled-extensions")
+
+
+BEKANNT.add(SHELL)
+bereich("leiste", N_("Leiste (Dock)"), "leiste")
+schalter("leiste_laufwerke", N_("Laufwerke in der Leiste zeigen"), N_("Laufwerke in der Leiste ausblenden"), "leiste|ort_links laufwerk -netzlaufwerk -schreibtisch", (DOCK, "show-mounts"), buch="gnome-on-ubuntu",
+         hinweis=N_("USB-Sticks, Festplatten und Partitionen"))
+schalter("leiste_laufwerke_alle", N_("Auch Laufwerke in der Leiste zeigen, die nicht geöffnet sind"), N_("Nur geöffnete Laufwerke in der Leiste zeigen"), "leiste laufwerk eingehaengt",
+         nicht(DOCK, "show-mounts-only-mounted"), gleich={"nur": "aus"})
+schalter("leiste_netzlaufwerke", N_("Netzlaufwerke in der Leiste zeigen"), N_("Netzlaufwerke in der Leiste ausblenden"), "leiste netzlaufwerk", (DOCK, "show-mounts-network"))
+schalter("leiste_papierkorb", N_("Papierkorb in der Leiste zeigen"), N_("Papierkorb in der Leiste ausblenden"), "leiste papierkorb", (DOCK, "show-trash"))
+wahl("leiste_ort", N_("Platz der Leiste"), "leiste ort_links|ort_rechts|ort_unten|ort_oben|ort -symbole -laufwerk -papierkorb -groesse -ganzer_rand -klick", {
+    "links": (N_("links"), "ort_links", (DOCK, "dock-position", "LEFT")), "unten": (N_("unten"), "ort_unten", (DOCK, "dock-position", "BOTTOM")),
+    "rechts": (N_("rechts"), "ort_rechts", (DOCK, "dock-position", "RIGHT")), "oben": (N_("oben"), "ort_oben", (DOCK, "dock-position", "TOP"))}, buch="gnome-on-ubuntu")
+schalter("leiste_verstecken", N_("Leiste von allein ausblenden"), N_("Leiste immer zeigen"), "leiste verstecken|immer_sichtbar", nicht(DOCK, "dock-fixed"), (DOCK, "autohide", True, True),
+         (DOCK, "intellihide", True, False), gleich={"immer_sichtbar": "aus"}, hinweis=N_("Sie kommt zurück, wenn die Maus den Rand berührt"))
+zahl("leiste_groesse", N_("Größe der Symbole in der Leiste"), "leiste groesse ?symbole -klick", 16, 64, 8, (DOCK, "dash-max-icon-size"), dazu=[(DOCK, "icon-size-fixed", True)])
+schalter("leiste_ganz", N_("Leiste über den ganzen Rand ziehen"), N_("Leiste nur so lang wie nötig machen"), "leiste ganzer_rand|nur_noetig", (DOCK, "extend-height"), gleich={"nur_noetig": "aus"})
+schalter("leiste_bildschirme", N_("Leiste auf allen Bildschirmen zeigen"), N_("Leiste nur auf dem Hauptbildschirm zeigen"), "leiste bildschirm|hauptbildschirm alle|hauptbildschirm -fenster", (DOCK, "multi-monitor"),
+         gleich={"hauptbildschirm": "aus"})
+schalter("leiste_programmknopf", N_("Knopf „Apps anzeigen“ in der Leiste zeigen"), N_("Knopf „Apps anzeigen“ in der Leiste ausblenden"), "leiste programmknopf", (DOCK, "show-show-apps-button"))
+wahl("leiste_programmknopf_ort", N_("Platz des Knopfs „Apps anzeigen“"), "programmknopf anfang|ende -weg", {
+    "anfang": (N_("am Anfang der Leiste"), "anfang", (DOCK, "show-apps-at-top", True)), "ende": (N_("am Ende der Leiste"), "ende", (DOCK, "show-apps-at-top", False))})
+wahl("leiste_klick", N_("Klick auf ein offenes Programm in der Leiste"), "leiste klick", {
+    "verkleinern": (N_("legt das Fenster ab"), "minimieren", (DOCK, "click-action", "minimize")), "vorschau": (N_("zeigt seine Fenster als Vorschau"), "vorschau", (DOCK, "click-action", "previews")),
+    "wechseln": (N_("wechselt durch seine Fenster"), "wechseln", (DOCK, "click-action", "cycle-windows")),
+    "standard": (N_("holt es nach vorn, bei mehreren Fenstern mit Vorschau"), "standard|nach_vorn", (DOCK, "click-action", "focus-or-previews"))})
+wahl("leiste_mausrad", N_("Mausrad über der Leiste"), "leiste mausrad", {
+    "nichts": (N_("tut nichts"), "nichts", (DOCK, "scroll-action", "do-nothing")), "fenster": (N_("wechselt durch die Fenster"), "fenster", (DOCK, "scroll-action", "cycle-windows")),
+    "arbeitsflaeche": (N_("wechselt die Arbeitsfläche"), "arbeitsflaeche", (DOCK, "scroll-action", "switch-workspace"))})
+schalter("leiste_offene", N_("Offene Programme in der Leiste zeigen"), N_("Nur angeheftete Programme in der Leiste zeigen"), "leiste offen|nur programme|angeheftet", (DOCK, "show-running"), gleich={"angeheftet": "aus"})
+schalter("leiste_angeheftete", N_("Angeheftete Programme in der Leiste zeigen"), N_("Angeheftete Programme in der Leiste ausblenden"), "leiste angeheftet -offen -nur", (DOCK, "show-favorites"))
+schalter("leiste_arbeitsflaeche", N_("In der Leiste nur Fenster dieser Arbeitsfläche zeigen"), N_("In der Leiste Fenster aller Arbeitsflächen zeigen"), "leiste arbeitsflaeche -mausrad",
+         (DOCK, "isolate-workspaces"), gleich={"alle": "aus", "nur": "an"})
+schalter("leiste_je_bildschirm", N_("In jeder Leiste nur Fenster dieses Bildschirms zeigen"), N_("In jeder Leiste die Fenster aller Bildschirme zeigen"), "leiste fenster bildschirm", (DOCK, "isolate-monitors"),
+         gleich={"alle": "aus", "nur": "an"})
+zahl("leiste_deckkraft", N_("Deckkraft der Leiste"), "leiste durchsichtig|deckkraft", 0, 100, 20, (DOCK, "background-opacity"), lambda x: round(x * 100), lambda x: x / 100, N_("{} %"),
+     dazu=[(DOCK, "transparency-mode", "FIXED")], hinweis=N_("0 ist ganz durchsichtig"))
+schalter("leiste_zaehler", N_("Anzahl neuer Meldungen an den Symbolen der Leiste zeigen"), N_("Keine Zahlen an den Symbolen der Leiste zeigen"), "leiste zaehler", (DOCK, "show-icons-notifications-counter"))
+schalter("leiste_wackeln", N_("Symbole in der Leiste wackeln lassen, wenn ein Programm dich ruft"), N_("Symbole in der Leiste nicht mehr wackeln lassen"), "leiste wackeln", (DOCK, "dance-urgent-applications"))
+schalter("leiste_namen", N_("Namen zeigen, wenn die Maus über der Leiste steht"), N_("Keine Namen zeigen, wenn die Maus über der Leiste steht"), "leiste name", nicht(DOCK, "hide-tooltip"))
+schalter("leiste_tasten", N_("Programme der Leiste mit Super und einer Zahl öffnen"), N_("Super und eine Zahl öffnet keine Programme mehr"), "leiste|super taste|super nummer", (DOCK, "hot-keys"))
+schalter("leiste_mitte", N_("Symbole in der Mitte der Leiste anordnen"), N_("Symbole am Anfang der Leiste anordnen"), "leiste mitte", (DOCK, "always-center-icons"))
+wahl("leiste_punkte", N_("Zeichen für offene Programme in der Leiste"), "leiste punkte|striche", {
+    "standard": (N_("wie von Ubuntu"), "standard", (DOCK, "running-indicator-style", "DEFAULT")), "punkte": (N_("Punkte"), "punkte", (DOCK, "running-indicator-style", "DOTS")),
+    "striche": (N_("Striche"), "striche", (DOCK, "running-indicator-style", "DASHES")), "balken": (N_("ein Balken"), "balken", (DOCK, "running-indicator-style", "SOLID"))})
+
+
+def angeheftet(w, an):
+    liste = [x for x in wert_von(SHELL, "favorite-apps") or [] if x != w]
+    stellen(SHELL, "favorite-apps", [*liste, w] if an else liste)
+
+
+def anheften(w):
+    if w in (wert_von(SHELL, "favorite-apps") or []):
+        raise Geht_nicht(_("{} ist schon in der Leiste angeheftet.").format(programm_name(w)))
+    angeheftet(w, True)
+    return _("{} ist in der Leiste angeheftet.").format(programm_name(w))
+
+
+def loesen(w):
+    if w not in (wert_von(SHELL, "favorite-apps") or []):
+        raise Geht_nicht(_("{} ist nicht angeheftet. Offene Programme verschwinden aus der Leiste, wenn du sie schließt.").format(programm_name(w)))
+    angeheftet(w, False)
+    return _("{} ist nicht mehr in der Leiste angeheftet.").format(programm_name(w))
+
+
+tat("programm_anheften", mit_programm(N_("{} in der Leiste anheften")), anheften, "programm_genannt leiste|anheften -abloesen -starten", pruefen=programm_wert, zeichen="pin",
+    titel=N_("Ein Programm in der Leiste anheften"), ki="<Programm>", buch="shell-apps-favorites")
+tat("programm_loesen", mit_programm(N_("{} aus der Leiste lösen")), loesen, "programm_genannt leiste|anheften abloesen", pruefen=programm_wert, zeichen="pin",
+    titel=N_("Ein Programm aus der Leiste lösen"), ki="<Programm>", buch="shell-apps-favorites")
+
+
+# ------------------------------------------------------------------ Schreibtisch
+bereich("schreibtisch", N_("Schreibtisch"), "bildschirm")
+SYMBOLE = "@".join(("ding", "rastersoft.com"))          # so heißt die Erweiterung, eine Adresse ist das nicht
+schalter("schreibtisch_symbole", N_("Symbole auf dem Schreibtisch zeigen"), N_("Alle Symbole auf dem Schreibtisch ausblenden"), "schreibtisch symbole|dateien -groesse -sortieren -ordnen -ecke -stapel -ordner_neu",
+         lesen=lambda: "an" if erweiterung_an(SYMBOLE) else "aus", setzen=erweiterung(SYMBOLE), da=vorhanden(SYMBOLE), hinweis=N_("Deine Dateien bleiben im Ordner „Schreibtisch“"))
+schalter("schreibtisch_persoenlich", N_("Persönlichen Ordner auf dem Schreibtisch zeigen"), N_("Persönlichen Ordner auf dem Schreibtisch ausblenden"), "schreibtisch persoenlich", (DING, "show-home"))
+schalter("schreibtisch_papierkorb", N_("Papierkorb auf dem Schreibtisch zeigen"), N_("Papierkorb auf dem Schreibtisch ausblenden"), "schreibtisch papierkorb", (DING, "show-trash"))
+schalter("schreibtisch_laufwerke", N_("Laufwerke auf dem Schreibtisch zeigen"), N_("Laufwerke auf dem Schreibtisch ausblenden"), "schreibtisch laufwerk -netzlaufwerk", (DING, "show-volumes"))
+schalter("schreibtisch_netzlaufwerke", N_("Netzlaufwerke auf dem Schreibtisch zeigen"), N_("Netzlaufwerke auf dem Schreibtisch ausblenden"), "schreibtisch netzlaufwerk", (DING, "show-network-volumes"))
+wahl("schreibtisch_groesse", N_("Größe der Symbole auf dem Schreibtisch"), "schreibtisch symbole groesse|klein|gross", {
+    "winzig": (N_("sehr klein"), "winzig", (DING, "icon-size", "tiny")), "klein": (N_("klein"), "klein", (DING, "icon-size", "small")),
+    "normal": (N_("normal"), "standard", (DING, "icon-size", "standard")), "gross": (N_("groß"), "gross", (DING, "icon-size", "large"))})
+wahl("schreibtisch_ecke", N_("Neue Symbole auf dem Schreibtisch beginnen"), "schreibtisch symbole ecke|ort_links|ort_rechts", {
+    "oben_links": (N_("oben links"), "ort_links+ort_oben", (DING, "start-corner", "top-left")), "oben_rechts": (N_("oben rechts"), "ort_rechts+ort_oben", (DING, "start-corner", "top-right")),
+    "unten_links": (N_("unten links"), "ort_links+ort_unten", (DING, "start-corner", "bottom-left")),
+    "unten_rechts": (N_("unten rechts"), "ort_rechts+ort_unten", (DING, "start-corner", "bottom-right"))})
+schalter("schreibtisch_ordnen", N_("Symbole auf dem Schreibtisch immer geordnet halten"), N_("Symbole auf dem Schreibtisch frei verschieben"), "schreibtisch symbole|dateien ordnen|frei", (DING, "keep-arranged"),
+         gleich={"frei": "aus"})
+schalter("schreibtisch_stapel", N_("Gleiche Dateien auf dem Schreibtisch stapeln"), N_("Dateien auf dem Schreibtisch nicht stapeln"), "schreibtisch stapel", (DING, "keep-stacked"))
+wahl("schreibtisch_sortieren", N_("Reihenfolge auf dem Schreibtisch"), "schreibtisch sortieren", {
+    "name": (N_("nach Name"), "name", (DING, "arrangeorder", "NAME")), "datum": (N_("nach Datum"), "datum", (DING, "arrangeorder", "MODIFIEDTIME")),
+    "art": (N_("nach Art"), "art", (DING, "arrangeorder", "KIND")), "groesse": (N_("nach Größe"), "groesse", (DING, "arrangeorder", "SIZE"))})
+schalter("schreibtisch_dunkle_schrift", N_("Namen auf dem Schreibtisch in dunkler Schrift zeigen"), N_("Namen auf dem Schreibtisch in heller Schrift zeigen"), "schreibtisch schrift dunkel|hell",
+         (DING, "dark-text-in-labels"), gleich={"hell": "aus", "dunkel": "an"}, hinweis=N_("Gut lesbar auf einem hellen Hintergrund"))
+
+
+# ------------------------------------------------------------------ Uhr und obere Leiste
+AKKU = sorted(Path("/sys/class/power_supply").glob("BAT*")) if os.path.isdir("/sys/class/power_supply") else []
+KALENDER, ZEIT = "org.gnome.desktop.calendar", "org.gnome.desktop.datetime"
+GTK3, GTK4 = "org.gtk.Settings.FileChooser", "org.gtk.gtk4.Settings.FileChooser"
+bereich("uhr", N_("Uhr und obere Leiste"), "uhr")
+schalter("uhr_sekunden", N_("Sekunden in der Uhr zeigen"), N_("Keine Sekunden in der Uhr zeigen"), "sekunden ?uhr -minuten", (IFACE, "clock-show-seconds"), buch="clock")
+schalter("uhr_wochentag", N_("Wochentag neben der Uhr zeigen"), N_("Wochentag neben der Uhr ausblenden"), "wochentag ?uhr", (IFACE, "clock-show-weekday"), buch="clock")
+schalter("uhr_datum", N_("Datum neben der Uhr zeigen"), N_("Datum neben der Uhr ausblenden"), "uhr|obere_leiste datum", (IFACE, "clock-show-date"), buch="clock")
+wahl("uhr_format", N_("Uhrzeit"), "format_24|format_12 ?uhr", {
+    "24": (N_("24 Stunden, 18:30"), "format_24", (IFACE, "clock-format", "24h"), (GTK4, "clock-format", "24h")),
+    "12": (N_("12 Stunden, 6:30 PM"), "format_12", (IFACE, "clock-format", "12h"), (GTK4, "clock-format", "12h"))}, buch="clock-set")
+schalter("kalenderwochen", N_("Kalenderwochen im Kalender zeigen"), N_("Kalenderwochen im Kalender ausblenden"), "kalenderwoche -wie_spaet", (KALENDER, "show-weekdate"), buch="clock-calendar")
+wahl("woche_beginnt", N_("Die Woche im Kalender beginnt"), "woche_beginnt", {
+    "montag": (N_("am Montag"), "montag", (KALENDER, "week-start-day", "monday")), "sonntag": (N_("am Sonntag"), "sonntag", (KALENDER, "week-start-day", "sunday")),
+    "standard": (N_("wie in deinem Land üblich"), "standard", (KALENDER, "week-start-day", "default"))}, buch="clock-calendar")
+schalter("zeitzone", N_("Zeitzone von allein anpassen"), N_("Zeitzone nur von Hand ändern"), "zeitzone automatisch|von_hand", (ZEIT, "automatic-timezone"), gleich={"von_hand": "aus"}, buch="clock-timezone")
+schalter("akku_prozent", N_("Akkustand in Prozent zeigen"), N_("Akkustand nur als Symbol zeigen"), "akku prozent", (IFACE, "show-battery-percentage"), da=lambda: bool(AKKU) and gibt_es(IFACE, "show-battery-percentage"),
+         buch="power-percentage")
+schalter("heisse_ecke", N_("Übersicht öffnen, wenn die Maus in die Ecke oben links fährt"), N_("Die Ecke oben links tut nichts mehr"), "heisse_ecke", (IFACE, "enable-hot-corners"), buch="multitasking-hot-corner")
+
+
+# ------------------------------------------------------------------ Aussehen
+LICHT = "org.gnome.settings-daemon.plugins.color"
+AKZENTE = {     # Name, Begriff, Name der Farbe bei GNOME, Endung von Ubuntus Design, Farbe zum Zeigen
+    "orange": (N_("Orange"), "f_orange", "orange", ("",), "#e95420"), "blau": (N_("Blau"), "f_blau", "blue", ("-blue",), "#0073e5"), "tuerkis": (N_("Türkis"), "f_tuerkis", "teal", ("-prussiangreen",), "#308280"),
+    "gruen": (N_("Grün"), "f_gruen", "green", ("-viridian", "-olive"), "#03875b"), "gelb": (N_("Gelb"), "f_gelb", "yellow", ("-yellow",), "#c88800"), "rot": (N_("Rot"), "f_rot", "red", ("-red",), "#da3450"),
+    "pink": (N_("Pink"), "f_pink", "pink", ("-magenta",), "#b34cb3"), "lila": (N_("Lila"), "f_lila", "purple", ("-purple",), "#7764d8"), "grau": (N_("Graugrün"), "f_grau", "slate", ("-sage",), "#657b69"),
+    "braun": (N_("Braun"), "f_braun", "brown", ("-wartybrown", "-bark"), "#b39169")}
+
+
+def yaru(w):
+    """Der Name von Ubuntus Design in dieser Farbe, soweit es ihn hier gibt"""
+    return next((f"Yaru{e}" for e in AKZENTE[w][3] if os.path.isdir(f"/usr/share/themes/Yaru{e}")), None)
+
+
+def akzent_lesen():
+    if (jetzt := wert_von(IFACE, "accent-color")) is not None:
+        return next((w for w, a in AKZENTE.items() if a[2] == jetzt), None)
+    thema = (wert_von(IFACE, "gtk-theme") or "").removesuffix("-dark")
+    return next((w for w in AKZENTE if yaru(w) == thema), None)
+
+
+def akzent_setzen(w):
+    thema = wert_von(IFACE, "gtk-theme") or ""
+    if gibt_es(IFACE, "accent-color"):
+        stellen(IFACE, "accent-color", AKZENTE[w][2])
+    elif not thema.startswith("Yaru"):
+        raise Geht_nicht(_("Das kennt diese Oberfläche nicht."))
+    if thema.startswith("Yaru"):            # Ubuntu färbt Fenster und Ordner über sein eigenes Design
+        if not (neu := yaru(w)):
+            raise Geht_nicht(_("Diese Farbe gibt es in deinem Ubuntu nicht."))
+        stellen(IFACE, "gtk-theme", neu + ("-dark" if thema.endswith("-dark") else ""))
+        stellen(IFACE, "icon-theme", neu + ("-dark" if (wert_von(IFACE, "icon-theme") or "").endswith("-dark") else ""))
+
+
+bereich("aussehen", N_("Aussehen"), "pinsel")
+BEKANNT.update((IFACE, "org.gnome.desktop.background", "org.gnome.desktop.notifications"))
+wahl("akzentfarbe", N_("Farbe für Knöpfe und Ordner"), "akzentfarbe|ordner farbe|f_orange|f_blau|f_tuerkis|f_gruen|f_gelb|f_rot|f_pink|f_lila|f_grau|f_braun -hintergrund",
+     {w: a[:2] for w, a in AKZENTE.items()}, lesen=akzent_lesen, setzen=akzent_setzen, da=lambda: gibt_es(IFACE, "accent-color") or (wert_von(IFACE, "gtk-theme") or "").startswith("Yaru"),
+     buch="look-background")
+schalter("animationen", N_("Bewegungen und Animationen zeigen"), N_("Ohne Bewegungen und Animationen arbeiten"), "animation", (IFACE, "enable-animations"), buch="a11y", hinweis=N_("Ohne sie wirkt ein älterer Rechner flotter"))
+zahl("schriftgroesse", N_("Schriftgröße"), "schrift groesse|unleserlich|prozent -schreibtisch -terminal", 80, 200, 10, (IFACE, "text-scaling-factor"), lambda x: round(x * 100), lambda x: x / 100, N_("{} %"), buch="a11y-font-size",
+     hinweis=N_("100 % ist die normale Größe"))
+wahl("zeiger_groesse", N_("Größe des Mauszeigers"), "mauszeiger groesse|gross|klein", {
+    "normal": (N_("normal"), "standard|klein", (IFACE, "cursor-size", 24)), "mittel": (N_("mittel"), "mittel", (IFACE, "cursor-size", 32)), "gross": (N_("groß"), "gross|groesser", (IFACE, "cursor-size", 48)),
+    "sehr_gross": (N_("sehr groß"), "riesig", (IFACE, "cursor-size", 64)), "riesig": (N_("riesig"), "am_groessten", (IFACE, "cursor-size", 96))}, buch="a11y")
+schalter("nachtlicht", N_("Nachtlicht einschalten, abends wärmere Farben"), N_("Nachtlicht ausschalten"), "nachtlicht|waermeres_licht ?bildschirm", (LICHT, "night-light-enabled"), buch="display-night-light")
+wahl("nachtlicht_waerme", N_("Farbe des Nachtlichts"), "nachtlicht waerme|stark|schwach|mehr|weniger", {
+    "leicht": (N_("leicht warm"), "schwach|weniger", (LICHT, "night-light-temperature", 4000)), "mittel": (N_("warm"), "mittel|standard", (LICHT, "night-light-temperature", 2700)),
+    "stark": (N_("sehr warm"), "stark|mehr", (LICHT, "night-light-temperature", 1900))}, buch="display-night-light")
+wahl("nachtlicht_zeit", N_("Nachtlicht leuchtet"), "nachtlicht zeitplan", {
+    "abends": (N_("von Sonnenuntergang bis Sonnenaufgang"), "abends", (LICHT, "night-light-schedule-automatic", True)),
+    "immer": (N_("den ganzen Tag"), "immer|sofort", (LICHT, "night-light-enabled", True), (LICHT, "night-light-schedule-automatic", False), (LICHT, "night-light-schedule-from", 0.0),
+              (LICHT, "night-light-schedule-to", 23.99))}, buch="display-night-light")
+schalter("bildlaufleisten", N_("Bildlaufleisten immer zeigen"), N_("Bildlaufleisten nur beim Blättern zeigen"), "bildlaufleiste", nicht(IFACE, "overlay-scrolling"), gleich={"nur": "aus"})
+wahl("schriftglaettung", N_("Kanten der Schrift"), "schrift glaettung", {
+    "lcd": (N_("glatt für Flachbildschirme"), "standard|stark", (IFACE, "font-antialiasing", "rgba")), "normal": (N_("glatt"), "mittel", (IFACE, "font-antialiasing", "grayscale")),
+    "keine": (N_("nicht geglättet"), "nichts", (IFACE, "font-antialiasing", "none"))})
+
+
+# ------------------------------------------------------------------ Bildschirm
+STROM = "org.gnome.settings-daemon.plugins.power"
+BEKANNT.update((STROM, "org.gnome.desktop.session"))
+AUS_MINUTEN = (1, 2, 3, 5, 10, 15, 20, 30, 45, 60)
+
+
+def aus_lesen():
+    sek = wert_von("org.gnome.desktop.session", "idle-delay")
+    return None if sek is None else str(sek // 60) if sek else "nie"
+
+
+bereich("bildschirm", N_("Bildschirm"), "bildschirm")
+wahl("bildschirm_aus", N_("Bildschirm ausschalten, wenn niemand etwas tut"), "bildschirm ausgehen|schwarz_werden|minuten|anbleiben -helligkeit", {
+    **{str(m): (N_("nach 1 Minute") if m == 1 else (N_("nach {} Minuten"), m), f"z{m}") for m in AUS_MINUTEN}, "nie": (N_("nie"), "nie|anbleiben|stoert")},
+     lesen=aus_lesen, setzen=lambda w: eigen_setzen(f"BILDSCHIRM_AUS_{modus()}", 0 if w == "nie" else w), da=lambda: gibt_es("org.gnome.desktop.session", "idle-delay"), buch="display-blank")
+schalter("abdunkeln", N_("Bildschirm nach einer Weile abdunkeln"), N_("Bildschirm nicht mehr von allein abdunkeln"), "bildschirm abdunkeln", lesen=lambda: {True: "an", False: "aus"}.get(wert_von(STROM, "idle-dim")),
+         setzen=lambda w: eigen_setzen(f"ABDUNKELN_{modus()}", "ja" if w == "an" else "nein"), da=lambda: gibt_es(STROM, "idle-dim"), buch="power-whydim")
+schalter("helligkeit_automatisch", N_("Helligkeit an das Licht im Raum anpassen"), N_("Helligkeit nur von Hand ändern"), "helligkeit automatisch|umgebungslicht", (STROM, "ambient-enabled"), buch="power-autobrightness")
+
+
+# ------------------------------------------------------------------ Fenster und Arbeitsflächen
+KACHELN = "@".join(("tiling-assistant", "ubuntu.com"))
+TASTEN_FENSTER = "org.gnome.desktop.wm.keybindings"
+
+
+def knoepfe():
+    """(links, rechts) als Listen, zum Beispiel ([], ["minimize", "maximize", "close"])"""
+    links, _punkt, rechts = (wert_von(WM, "button-layout") or ":close").partition(":")
+    return [[k for k in seite.split(",") if k] for seite in (links, rechts)]
+
+
+def knopf(name):
+    def lesen():
+        return None if wert_von(WM, "button-layout") is None else "an" if any(name in s for s in knoepfe()) else "aus"
+
+    def setzen(w):
+        links, rechts = ([k for k in s if k != name] for s in knoepfe())
+        if w == "an":
+            seite = links if "close" in links else rechts
+            reihe = [k for k in ("close", "minimize", "maximize") if k in seite or k == name] if seite is links else [k for k in ("minimize", "maximize", "close") if k in seite or k == name]
+            seite[:] = [k for k in seite if k not in reihe] + reihe
+        stellen(WM, "button-layout", ",".join(links) + ":" + ",".join(rechts))
+    return {"lesen": lesen, "setzen": setzen, "da": lambda: gibt_es(WM, "button-layout")}
+
+
+def knoepfe_seite(w):
+    links, rechts = knoepfe()
+    alle = [k for k in ("minimize", "maximize", "close") if k in links + rechts]
+    rest_l, rest_r = ([k for k in s if k not in alle] for s in (links, rechts))
+    if w == "links":
+        rest_l = [k for k in ("close", "minimize", "maximize") if k in alle] + rest_l
+    else:
+        rest_r += alle
+    stellen(WM, "button-layout", ",".join(rest_l) + ":" + ",".join(rest_r))
+
+
+bereich("fenster", N_("Fenster und Arbeitsflächen"), "fenster")
+BEKANNT.update((WM, TASTEN_FENSTER, MUTTER))
+wahl("fensterknoepfe_seite", N_("Knöpfe zum Schließen und Verkleinern"), "fensterknoepfe ort_links|ort_rechts|ort", {
+    "links": (N_("links im Fenster"), "ort_links"), "rechts": (N_("rechts im Fenster"), "ort_rechts")},
+     lesen=lambda: None if wert_von(WM, "button-layout") is None else "links" if "close" in knoepfe()[0] else "rechts", setzen=knoepfe_seite, da=lambda: gibt_es(WM, "button-layout"))
+schalter("knopf_ablegen", N_("Knopf zum Ablegen in jedem Fenster zeigen"), N_("Knopf zum Ablegen in Fenstern ausblenden"), "knopf minimieren -leiste", **knopf("minimize"))
+schalter("knopf_maximieren", N_("Knopf zum Vergrößern in jedem Fenster zeigen"), N_("Knopf zum Vergrößern in Fenstern ausblenden"), "knopf maximieren", **knopf("maximize"))
+schalter("fenster_mitte", N_("Neue Fenster in der Mitte öffnen"), N_("Neue Fenster dort öffnen, wo Platz ist"), "fenster mitte", (MUTTER, "center-new-windows"))
+wahl("titel_doppelklick", N_("Doppelklick auf die Titelleiste eines Fensters"), "doppelklick titelleiste|fenster", {
+    "maximieren": (N_("vergrößert es auf den ganzen Bildschirm"), "maximieren|standard", (WM, "action-double-click-titlebar", "toggle-maximize")),
+    "ablegen": (N_("legt es ab"), "minimieren", (WM, "action-double-click-titlebar", "minimize")), "nichts": (N_("tut nichts"), "nichts", (WM, "action-double-click-titlebar", "none"))})
+schalter("fenster_einrasten", N_("Fenster am Bildschirmrand einrasten lassen"), N_("Fenster nicht mehr am Rand einrasten lassen"), "fenster einrasten -abstand -vorschlag",
+         lesen=lambda: "an" if erweiterung_an(KACHELN) else "aus",
+         setzen=lambda w: (erweiterung(KACHELN)(w), stellen(MUTTER, "edge-tiling", w == "an") if w == "aus" and gibt_es(MUTTER, "edge-tiling") else None), da=vorhanden(KACHELN),
+         buch="multitasking-screen-edges", hinweis=N_("Zieh ein Fenster an den linken oder rechten Rand, dann füllt es die halbe Fläche"))
+schalter("fenster_vorschlaege", N_("Beim Einrasten ein Fenster für die andere Hälfte vorschlagen"), N_("Beim Einrasten keine weiteren Fenster vorschlagen"), "einrasten vorschlag", (TILE, "enable-tiling-popup"))
+zahl("fenster_abstand", N_("Abstand zwischen eingerasteten Fenstern"), "fenster abstand", 0, 40, 4, (TILE, "window-gap"), einheit=N_("{} Punkte"))
+wahl("fenster_fokus", N_("Ein Fenster wird aktiv"), "fenster|maus fokus|aktiv", {
+    "klick": (N_("nach einem Klick"), "klick|standard", (WM, "focus-mode", "click")), "maus": (N_("sobald die Maus darüber steht"), "maus|mauszeiger|ueberfahren", (WM, "focus-mode", "sloppy"))})
+schalter("fenster_nach_vorn", N_("Das aktive Fenster von allein nach vorn holen"), N_("Fenster erst nach einem Klick nach vorn holen"), "fenster nach_vorn -leiste", (WM, "auto-raise"))
+schalter("fenster_rechtsklick", N_("Fenster mit Super und rechter Maustaste in der Größe ändern"), N_("Fenster mit Super und mittlerer Maustaste in der Größe ändern"), "fenster rechtsklick groesse|super",
+         (WM, "resize-with-right-button"))
+schalter("dialoge_fest", N_("Dialoge fest an ihr Fenster heften"), N_("Dialoge frei verschieben"), "dialog anheften|frei|fest", (MUTTER, "attach-modal-dialogs"), gleich={"frei": "aus"})
+schalter("fenster_gross_oeffnen", N_("Fast bildschirmgroße Fenster gleich ganz groß öffnen"), N_("Fenster in ihrer eigenen Größe öffnen"), "fenster automatisch maximieren", (MUTTER, "auto-maximize"))
+schalter("arbeitsflaechen_dynamisch", N_("Arbeitsflächen nach Bedarf anlegen"), N_("Eine feste Zahl von Arbeitsflächen behalten"), "arbeitsflaeche automatisch|nach_bedarf|feste_zahl", (MUTTER, "dynamic-workspaces"),
+         gleich={"feste_zahl": "aus"}, buch="multitasking-workspace-behavior")
+zahl("arbeitsflaechen_zahl", N_("Zahl der Arbeitsflächen"), "arbeitsflaeche anzahl|nummer", 1, 12, 1, (WM, "num-workspaces"), dazu=[(MUTTER, "dynamic-workspaces", False)], buch="multitasking-workspace-behavior")
+schalter("arbeitsflaechen_bildschirme", N_("Arbeitsflächen auf allen Bildschirmen wechseln"), N_("Arbeitsflächen nur auf dem Hauptbildschirm wechseln"), "arbeitsflaeche bildschirm|hauptbildschirm alle|hauptbildschirm",
+         nicht(MUTTER, "workspaces-only-on-primary"), gleich={"hauptbildschirm": "aus"}, buch="multitasking-workspace-behavior")
+schalter("wechsler_arbeitsflaeche", N_("Beim Wechseln mit Tab nur Fenster dieser Arbeitsfläche zeigen"), N_("Beim Wechseln mit Tab Fenster aller Arbeitsflächen zeigen"), "tab_taste arbeitsflaeche",
+         ("org.gnome.shell.app-switcher", "current-workspace-only"), ("org.gnome.shell.window-switcher", "current-workspace-only"), gleich={"alle": "aus", "nur": "an"}, buch="multitasking-app-switching")
+wahl("alt_tab", N_("Alt und Tab wechselt"), "tab_taste fenster|programme -arbeitsflaeche", {
+    "fenster": (N_("zwischen einzelnen Fenstern"), "fenster", (TASTEN_FENSTER, "switch-windows", ["<Alt>Tab"]), (TASTEN_FENSTER, "switch-applications", ["<Super>Tab"]),
+                (TASTEN_FENSTER, "switch-windows-backward", ["<Shift><Alt>Tab"]), (TASTEN_FENSTER, "switch-applications-backward", ["<Shift><Super>Tab"])),
+    "programme": (N_("zwischen Programmen"), "programme", (TASTEN_FENSTER, "switch-applications", ["<Super>Tab", "<Alt>Tab"]), (TASTEN_FENSTER, "switch-windows", []),
+                  (TASTEN_FENSTER, "switch-applications-backward", ["<Shift><Super>Tab", "<Shift><Alt>Tab"]), (TASTEN_FENSTER, "switch-windows-backward", []))}, buch="shell-windows-switching")
+
+
+# ------------------------------------------------------------------ Maus und Touchpad
+MAUS, PAD = "org.gnome.desktop.peripherals.mouse", "org.gnome.desktop.peripherals.touchpad"
+
+
+def tempo(schema):
+    """-1 bis 1 in den Einstellungen wird zu 0 bis 100, 50 ist normal"""
+    return {"ort": (schema, "speed"), "aus_wert": lambda x: round((x + 1) * 50), "zu_wert": lambda x: round(x / 50 - 1, 2)}
+
+
+bereich("maus", N_("Maus und Touchpad"), "maus")
+zahl("maus_tempo", N_("Tempo der Maus"), "maus|mauszeiger tempo -doppelklick -touchpad -mausrad", 0, 100, 15, **tempo(MAUS), buch="mouse-sensitivity", hinweis=N_("50 ist normal"))
+schalter("maus_linkshaender", N_("Maustasten für Linkshänder vertauschen"), N_("Maustasten wie für Rechtshänder"), "linkshaender|maustasten_tauschen|rechtshaender", (MAUS, "left-handed"),
+         gleich={"rechtshaender": "aus"}, buch="mouse-lefthanded")
+schalter("maus_richtung", N_("Mausrad umdrehen, der Inhalt folgt dem Finger"), N_("Mausrad in der gewohnten Richtung"), "mausrad|scrollen richtung|verkehrt|gewohnt -touchpad -leiste", (MAUS, "natural-scroll"),
+         gleich={"gewohnt": "aus"}, buch="mouse-touchpad-click")
+schalter("maus_beschleunigung", N_("Mauszeiger bei schnellen Bewegungen beschleunigen"), N_("Mauszeiger immer gleich schnell bewegen"), "maus beschleunigung", (MAUS, "accel-profile", "default", "flat"),
+         buch="mouse-sensitivity", hinweis=N_("Ohne Beschleunigung spielen viele lieber"))
+wahl("doppelklick_tempo", N_("Tempo für den Doppelklick"), "doppelklick tempo|langsam|schnell -titelleiste -fenster", {
+    "langsam": (N_("langsam, mehr Zeit"), "langsam|zu_schnell|weniger", (MAUS, "double-click", 700)), "normal": (N_("normal"), "standard", (MAUS, "double-click", 400)),
+    "schnell": (N_("schnell"), "schnell|zu_langsam|mehr", (MAUS, "double-click", 250))}, buch="mouse-doubleclick")
+schalter("mittelklick_einfuegen", N_("Mit der mittleren Maustaste markierten Text einfügen"), N_("Die mittlere Maustaste fügt nichts mehr ein"), "mittelklick einfuegen", (IFACE, "gtk-enable-primary-paste"), buch="mouse-middleclick")
+schalter("mittelklick_beide", N_("Linke und rechte Maustaste zusammen als mittlere benutzen"), N_("Linke und rechte Maustaste zusammen tun nichts"), "mittelklick beide", (MAUS, "middle-click-emulation"))
+schalter("zeiger_finden", N_("Mauszeiger mit der Taste Strg anzeigen lassen"), N_("Strg hebt den Mauszeiger nicht mehr hervor"), "mauszeiger finden", (IFACE, "locate-pointer"), gleich={"finden": "an"}, buch="a11y")
+schalter("touchpad", N_("Touchpad einschalten"), N_("Touchpad ausschalten"), "touchpad -tippen -tempo -richtung -verkehrt -gewohnt -rechtsklick -scrollen -ziehen -schreiben -angeschlossen", (PAD, "send-events", "enabled", "disabled"),
+         buch="mouse-touchpad-click", hinweis=N_("Schalte es nur aus, wenn eine Maus angeschlossen ist"))
+schalter("touchpad_maus", N_("Touchpad ausschalten, solange eine Maus angeschlossen ist"), N_("Touchpad auch mit angeschlossener Maus benutzen"), "touchpad maus angeschlossen",
+         (PAD, "send-events", "disabled-on-external-mouse", "enabled"), buch="mouse-touchpad-click", umgekehrt=True)
+schalter("touchpad_tippen", N_("Mit Tippen auf das Touchpad klicken"), N_("Tippen auf das Touchpad klickt nicht mehr"), "touchpad tippen -schreiben -ziehen", (PAD, "tap-to-click"), buch="mouse-touchpad-click")
+zahl("touchpad_tempo", N_("Tempo des Touchpads"), "touchpad tempo", 0, 100, 15, **tempo(PAD), buch="mouse-sensitivity", hinweis=N_("50 ist normal"))
+schalter("touchpad_richtung", N_("Auf dem Touchpad folgt der Inhalt den Fingern"), N_("Auf dem Touchpad blättern wie mit dem Mausrad"), "touchpad richtung|verkehrt|gewohnt", (PAD, "natural-scroll"),
+         gleich={"gewohnt": "aus"}, buch="mouse-touchpad-click")
+schalter("touchpad_schreiben", N_("Touchpad beim Schreiben abschalten"), N_("Touchpad auch beim Schreiben benutzen"), "touchpad schreiben", (PAD, "disable-while-typing"), buch="mouse-touchpad-click", umgekehrt=True,
+         hinweis=N_("So springt der Zeiger nicht, wenn der Handballen das Touchpad berührt"))
+wahl("touchpad_rechtsklick", N_("Rechtsklick auf dem Touchpad"), "touchpad rechtsklick", {
+    "finger": (N_("mit zwei Fingern drücken"), "zwei_finger|standard", (PAD, "click-method", "fingers")), "ecke": (N_("unten rechts drücken"), "ecke|ort_rechts|ort_unten", (PAD, "click-method", "areas"))},
+     buch="mouse-touchpad-click")
+wahl("touchpad_blaettern", N_("Blättern auf dem Touchpad"), "touchpad scrollen zwei_finger|rand", {
+    "zwei_finger": (N_("mit zwei Fingern"), "zwei_finger|standard", (PAD, "two-finger-scrolling-enabled", True), (PAD, "edge-scrolling-enabled", False)),
+    "rand": (N_("am rechten Rand"), "rand|ort_rechts", (PAD, "edge-scrolling-enabled", True), (PAD, "two-finger-scrolling-enabled", False))}, buch="mouse-touchpad-click")
+schalter("touchpad_ziehen", N_("Auf dem Touchpad tippen und ziehen"), N_("Nicht mehr durch Tippen und Ziehen verschieben"), "touchpad ziehen", (PAD, "tap-and-drag"), buch="mouse-touchpad-click")
+
+
+# ------------------------------------------------------------------ Tastatur
+TASTEN, QUELLEN = "org.gnome.desktop.peripherals.keyboard", "org.gnome.desktop.input-sources"
+SPRACHEN = {"de": (N_("Deutsch"), "s_deutsch"), "ch": (N_("Deutsch, Schweiz"), "s_schweiz"), "at": (N_("Deutsch, Österreich"), "s_oesterreich"), "us": (N_("Englisch, USA"), "s_englisch|s_usa"),
+            "gb": (N_("Englisch, Großbritannien"), "s_britisch"), "es": (N_("Spanisch"), "s_spanisch"), "latam": (N_("Spanisch, Lateinamerika"), "s_lateinamerika"), "fr": (N_("Französisch"), "s_franzoesisch"),
+            "it": (N_("Italienisch"), "s_italienisch"), "pt": (N_("Portugiesisch"), "s_portugiesisch"), "nl": (N_("Niederländisch"), "s_niederlaendisch"), "pl": (N_("Polnisch"), "s_polnisch"),
+            "tr": (N_("Türkisch"), "s_tuerkisch"), "ru": (N_("Russisch"), "s_russisch"), "ua": (N_("Ukrainisch"), "s_ukrainisch"), "ara": (N_("Arabisch"), "s_arabisch")}
+
+
+def belegung_setzen(w):
+    """Die gewünschte Belegung kommt nach vorn, die anderen bleiben zum Umschalten mit Super und Leertaste"""
+    alle = [tuple(q) for q in wert_von(QUELLEN, "sources") or []]
+    eigene = next((q for q in alle if q[0] == "xkb" and re.split(r"[+(]", q[1])[0] == w), ("xkb", w))
+    stellen(QUELLEN, "sources", [eigene, *(q for q in alle if q != eigene)])
+    if (wert_von(QUELLEN, "mru-sources") or []):
+        stellen(QUELLEN, "mru-sources", [eigene, *(tuple(q) for q in wert_von(QUELLEN, "mru-sources") if tuple(q) != eigene)])
+
+
+def belegung_lesen():
+    alle = wert_von(QUELLEN, "mru-sources") or wert_von(QUELLEN, "sources") or []
+    return next((n for n in [re.split(r"[+(]", q[1])[0] for q in alle[:1]] if n in SPRACHEN), None)
+
+
+def option(vorsilbe, werte):
+    """Eine von mehreren xkb-Optionen, die anderen bleiben, wie sie sind"""
+    def lesen():
+        alle = wert_von(QUELLEN, "xkb-options")
+        return None if alle is None else next((w for w, o in werte.items() if o and o in alle), next(w for w, o in werte.items() if not o))
+
+    def setzen(w):
+        rest = [o for o in wert_von(QUELLEN, "xkb-options") or [] if o not in werte.values() and not o.startswith(vorsilbe)]
+        stellen(QUELLEN, "xkb-options", rest + [werte[w]] * bool(werte[w]))
+    return {"lesen": lesen, "setzen": setzen, "da": lambda: gibt_es(QUELLEN, "xkb-options")}
+
+
+bereich("tastatur", N_("Tastatur"), "tastatur")
+BEKANNT.update((QUELLEN, TASTEN))
+wahl("tastatur_sprache", N_("Belegung der Tastatur"), "tastatur|tastaturbelegung " + "|".join(x for _n, b in SPRACHEN.values() for x in b.split("|")), SPRACHEN, lesen=belegung_lesen, setzen=belegung_setzen,
+     da=lambda: gibt_es(QUELLEN, "sources"), buch="keyboard-layouts", hinweis=N_("Deine anderen Belegungen bleiben, umschalten mit Super und Leertaste"))
+schalter("tastatur_je_fenster", N_("Für jedes Fenster eine eigene Tastaturbelegung merken"), N_("Dieselbe Tastaturbelegung in allen Fenstern"), "tastaturbelegung fenster", (QUELLEN, "per-window"),
+         buch="keyboard-layouts")
+schalter("ziffernblock", N_("Ziffernblock beim Anmelden einschalten"), N_("Ziffernblock beim Anmelden nicht einschalten"), "ziffernblock ?anmelden|starten", (TASTEN, "numlock-state"), (TASTEN, "remember-numlock-state", True, True), buch="numeric-keypad")
+schalter("tasten_wiederholen", N_("Gedrückte Tasten wiederholen"), N_("Gedrückte Tasten nicht wiederholen"), "taste wiederholen -schnell -langsam -mehr -weniger", (TASTEN, "repeat"), buch="keyboard-repeat-keys")
+wahl("tasten_verzoegerung", N_("Gedrückte Tasten wiederholen sich"), "taste wiederholen schnell|langsam|mehr|weniger|spaeter", {
+    "frueh": (N_("früh und schnell"), "schnell|mehr|zu_langsam", (TASTEN, "delay", 250), (TASTEN, "repeat-interval", 20)), "normal": (N_("normal"), "standard", (TASTEN, "delay", 500), (TASTEN, "repeat-interval", 30)),
+    "spaet": (N_("spät und langsam"), "langsam|weniger|zu_schnell|spaeter", (TASTEN, "delay", 900), (TASTEN, "repeat-interval", 60))}, buch="keyboard-repeat-keys")
+schalter("cursor_blinkt", N_("Die Schreibmarke blinken lassen"), N_("Die Schreibmarke nicht blinken lassen"), "schreibmarke blinken", (IFACE, "cursor-blink"), buch="keyboard-cursor-blink")
+wahl("feststelltaste", N_("Die Feststelltaste"), "feststelltaste", {
+    "normal": (N_("schreibt alles groß, wie gewohnt"), "standard|gewohnt"), "aus": (N_("tut nichts"), "nichts|weg|ausschalten"), "strg": (N_("wirkt wie Strg"), "strg"), "esc": (N_("wirkt wie Esc"), "esc")},
+     **option("caps:", {"normal": "", "aus": "caps:none", "strg": "ctrl:nocaps", "esc": "caps:escape"}), hinweis=N_("Gegen versehentliches GROSSSCHREIBEN"))
+wahl("compose_taste", N_("Taste für Sonderzeichen (Compose)"), "compose", {
+    "keine": (N_("keine"), "nichts|standard"), "menue": (N_("Menütaste"), "menuetaste"), "alt_rechts": (N_("rechte Alt-Taste"), "alt_taste"), "strg_rechts": (N_("rechte Strg-Taste"), "strg")},
+     **option("compose:", {"keine": "", "menue": "compose:menu", "alt_rechts": "compose:ralt", "strg_rechts": "compose:rctrl"}), buch="tips-specialchars")
+MEDIENTASTEN = "org.gnome.settings-daemon.plugins.media-keys"
+
+
+def kuerzel(schluessel, tasten):
+    """Ein Tastenkürzel zusätzlich zu dem, was schon gilt"""
+    def lesen():
+        alle = wert_von(MEDIENTASTEN, schluessel)
+        return None if alle is None else "an" if tasten in alle else "aus"
+
+    def setzen(w):
+        rest = [t for t in wert_von(MEDIENTASTEN, schluessel) or [] if t and t != tasten]
+        stellen(MEDIENTASTEN, schluessel, [*rest, tasten] if w == "an" else rest or [""])
+    return {"lesen": lesen, "setzen": setzen, "da": lambda: gibt_es(MEDIENTASTEN, schluessel)}
+
+
+BEKANNT.add(MEDIENTASTEN)
+schalter("super_e", N_("Dateien mit Super und E öffnen"), N_("Super und E öffnet nichts mehr"), "super taste_e", **kuerzel("home", "<Super>e"), buch="keyboard-shortcuts-set", hinweis=N_("Wie unter Windows"))
+
+
+# ------------------------------------------------------------------ Ton
+KLANG = "org.gnome.desktop.sound"
+AUSGANG, EINGANG = "@DEFAULT_AUDIO_SINK@", "@DEFAULT_AUDIO_SOURCE@"
+
+
+def mikrofon_lesen():
+    stand = rufe("wpctl", "get-volume", EINGANG).stdout
+    return None if "Volume" not in stand else "aus" if "MUTED" in stand else "an"
+
+
+def mikrofon_setzen(w):
+    if rufe("wpctl", "set-mute", EINGANG, "0" if w == "an" else "1").returncode or mikrofon_lesen() != w:
+        raise Geht_nicht(_("Es ist kein Mikrofon da."))
+
+
+def mikrofon_staerke():
+    m = re.search(r"Volume: ([\d.]+)", rufe("wpctl", "get-volume", EINGANG).stdout)
+    return round(float(m[1]) * 100) if m else None
+
+
+def mikrofon_stellen(w):
+    if rufe("wpctl", "set-volume", "-l", "1.0", EINGANG, f"{w}%").returncode or mikrofon_staerke() != w:
+        raise Geht_nicht(_("Es ist kein Mikrofon da."))
+
+
+def tonausgaenge():
+    """[(Nummer, Name, ausgewählt)] aller Lautsprecher und Kopfhörer"""
+    teil = re.search(r"Audio\n.*?Sinks:\n(.*?)\n [ │]*\n", rufe("wpctl", "status").stdout, re.S)
+    return [(m[2], m[3].strip(), bool(m[1].strip())) for z in (teil[1].splitlines() if teil else []) if (m := re.match(r"[ │]*(\*?)\s*(\d+)\. (.+?)\s*(?:\[vol:.*)?$", z))]
+
+
+def ton_ueber(w):
+    alle = tonausgaenge()
+    if not any(nr == w for nr, _n, _a in alle):
+        raise Geht_nicht(_("Diesen Ausgang gibt es gerade nicht."))
+    rufe("wpctl", "set-default", w)
+    return _("Der Ton kommt jetzt aus: {}").format(next(n for nr, n, _a in alle if nr == w))
+
+
+def ton_wert(w):
+    return str(w) if re.fullmatch(r"\d{1,6}", str(w)) and any(nr == str(w) for nr, _n, _a in tonausgaenge()) else None
+
+
+def ton_waehlen(_w):
+    alle = tonausgaenge()
+    if len(alle) < 2:
+        raise Geht_nicht(_("Es gibt nur einen Ausgang: {}").format(alle[0][1]) if alle else _("Es ist kein Lautsprecher da."))
+    raise Auswahl(_("Woraus soll der Ton kommen?"), [("ton_ueber", nr) for nr, _n, an in alle if not an])
+
+
+bereich("ton", N_("Ton"), "ton")
+schalter("mikrofon", N_("Mikrofon einschalten"), N_("Mikrofon stumm schalten"), "mikrofon -programme -stark -mehr -weniger -erlauben", lesen=mikrofon_lesen, setzen=mikrofon_setzen, da=lambda: bool(shutil.which("wpctl")),
+         gleich={"stumm": "aus"}, buch="sound-usemic")
+zahl("mikrofon_staerke", N_("Lautstärke des Mikrofons"), "mikrofon lautstaerke|mehr|weniger|stark", 0, 100, 15, lesen=mikrofon_staerke, setzen=mikrofon_stellen, einheit=N_("{} %"), da=lambda: bool(shutil.which("wpctl")),
+     buch="sound-usemic")
+tat("tonausgang", N_("Lautsprecher oder Kopfhörer auswählen"), ton_waehlen, "ton|lautsprecher ausgang|kopfhoerer|lautsprecher|ueber -mikrofon -verbinden", fragt=False, da=lambda: bool(shutil.which("wpctl")), buch="sound-usespeakers")
+tat("ton_ueber", lambda w: _("Ton ausgeben über: {}").format(next((n for nr, n, _a in tonausgaenge() if nr == w), w)), ton_ueber, "", pruefen=ton_wert, ki=None)
+schalter("ton_lauter", N_("Lautstärke über 100 % erlauben"), N_("Lautstärke nicht über 100 % erlauben"), "lautstaerke ueber_100", (KLANG, "allow-volume-above-100-percent"), buch="sound-volume",
+         hinweis=N_("Lauter als vorgesehen kann verzerren und Lautsprechern schaden"))
+schalter("systemklaenge", N_("Töne bei Meldungen und Ereignissen abspielen"), N_("Keine Töne bei Meldungen und Ereignissen abspielen"), "systemklang", (KLANG, "event-sounds"), buch="sound-alert")
+schalter("klickgeraeusche", N_("Geräusche beim Klicken und Tippen abspielen"), N_("Keine Geräusche beim Klicken und Tippen"), "klang klick|tippen", (KLANG, "input-feedback-sounds"), buch="sound-alert")
+
+
+# ------------------------------------------------------------------ Energie
+bereich("energie", N_("Energie"), "blitz")
+wahl("ein_aus_taste", N_("Die Ein/Aus-Taste am Gerät"), "ein_aus_taste", {
+    "fragen": (N_("fragt, ob der Rechner ausgehen soll"), "fragen|ausschalten|standard", (STROM, "power-button-action", "interactive")),
+    "bereitschaft": (N_("schickt ihn in Bereitschaft"), "bereitschaft", (STROM, "power-button-action", "suspend")), "nichts": (N_("tut nichts"), "nichts", (STROM, "power-button-action", "nothing"))},
+     buch="power-suspend")
+
+
+# ------------------------------------------------------------------ Meldungen
+MELDUNG = "org.gnome.desktop.notifications"
+
+
+def meldungspfad(kennung):
+    return f"/org/gnome/desktop/notifications/application/{re.sub(r'[^a-z0-9-]+', '-', kennung.removesuffix('.desktop').lower()).strip('-')}/"
+
+
+def meldungen_von(an):
+    def tun(w):
+        pfad = meldungspfad(w)
+        stellen(MELDUNG + ".application", "application-id", w, pfad)
+        stellen(MELDUNG + ".application", "enable", an, pfad)
+        kinder = wert_von(MELDUNG, "application-children") or []
+        name = pfad.rstrip("/").rsplit("/", 1)[1]
+        if name not in kinder:
+            stellen(MELDUNG, "application-children", [*kinder, name])
+        return _("{} darf wieder Meldungen zeigen." if an else "{} zeigt keine Meldungen mehr.").format(programm_name(w))
+    return tun
+
+
+BEKANNT.add(MELDUNG + ".application")
+bereich("meldungen", N_("Meldungen und Pausen"), "meldung")
+schalter("meldungen_sperre", N_("Meldungen auf dem Sperrbildschirm zeigen"), N_("Keine Meldungen auf dem Sperrbildschirm zeigen"), "meldung sperrbildschirm", (MELDUNG, "show-in-lock-screen"), buch="shell-notifications")
+tat("meldungen_programm_aus", mit_programm(N_("Keine Meldungen mehr von {}")), meldungen_von(False), "programm_genannt meldung -erlauben", pruefen=programm_wert, titel=N_("Meldungen eines Programms abschalten"), ki="<Programm>",
+    da=lambda: gibt_es(MELDUNG, "application-children"), buch="shell-notifications")
+tat("meldungen_programm_an", mit_programm(N_("Meldungen von {} wieder zeigen")), meldungen_von(True), "programm_genannt meldung erlauben", pruefen=programm_wert, titel=N_("Meldungen eines Programms wieder zeigen"), ki="<Programm>",
+    da=lambda: gibt_es(MELDUNG, "application-children"), buch="shell-notifications")
+schalter("spendenhinweis", N_("Einmal im Jahr an eine Spende für GNOME erinnern"), N_("Nicht an Spenden für GNOME erinnern"), "spende", ("org.gnome.settings-daemon.plugins.housekeeping", "donation-reminder-enabled"))
+PAUSEN = "org.gnome.desktop.break-reminders"
+
+
+def pause(name):
+    def setzen(w):
+        rest = [p for p in wert_von(PAUSEN, "selected-breaks") or [] if p != name]
+        stellen(PAUSEN, "selected-breaks", [*rest, name] if w == "an" else rest)
+    return {"lesen": lambda: None if wert_von(PAUSEN, "selected-breaks") is None else "an" if name in wert_von(PAUSEN, "selected-breaks") else "aus", "setzen": setzen, "da": lambda: gibt_es(PAUSEN, "selected-breaks")}
+
+
+BEKANNT.add(PAUSEN)
+ZEITGRENZE = "org.gnome.desktop.screen-time-limits"
+schalter("pausen_augen", N_("Alle 20 Minuten an eine Pause für die Augen erinnern"), N_("Nicht mehr an Pausen für die Augen erinnern"), "pause augen", **pause("eyesight"), buch="shell-wellbeing")
+schalter("pausen_bewegung", N_("Alle 30 Minuten an eine Pause zum Bewegen erinnern"), N_("Nicht mehr an Pausen zum Bewegen erinnern"), "pause bewegen|erinnern -augen", **pause("movement"), buch="shell-wellbeing")
+schalter("bildschirmzeit", N_("Bildschirmzeit aufzeichnen"), N_("Bildschirmzeit nicht aufzeichnen"), "bildschirmzeit -grenze -nummer", (ZEITGRENZE, "history-enabled"), buch="shell-wellbeing")
+zahl("bildschirmzeit_grenze", N_("Grenze für die Bildschirmzeit am Tag"), "bildschirmzeit grenze|nummer", 1, 16, 1, (ZEITGRENZE, "daily-limit-seconds"), lambda x: round(x / 3600), lambda x: x * 3600, N_("{} Stunden"),
+     dazu=[(ZEITGRENZE, "daily-limit-enabled", True)], buch="shell-wellbeing")
+
+
+# ------------------------------------------------------------------ Privatsphäre
+PRIVAT = "org.gnome.desktop.privacy"
+bereich("privat", N_("Privatsphäre"), "schloss")
+schalter("zuletzt_benutzt", N_("Zuletzt benutzte Dateien merken"), N_("Zuletzt benutzte Dateien nicht merken"), "zuletzt_benutzt", (PRIVAT, "remember-recent-files"), buch="privacy-history-recent-off")
+wahl("zuletzt_dauer", N_("Zuletzt benutzte Dateien merken für"), "zuletzt_benutzt tage|nummer|immer", {
+    "1": (N_("1 Tag"), "z1", (PRIVAT, "recent-files-max-age", 1)), "7": (N_("7 Tage"), "z7|woche", (PRIVAT, "recent-files-max-age", 7)), "30": (N_("30 Tage"), "z30|monat", (PRIVAT, "recent-files-max-age", 30)),
+    "immer": (N_("unbegrenzt"), "immer", (PRIVAT, "recent-files-max-age", -1))}, buch="privacy-history-recent-off")
+schalter("programmnutzung", N_("Merken, welche Programme oft benutzt werden"), N_("Nicht merken, welche Programme oft benutzt werden"), "programme merken oft", (PRIVAT, "remember-app-usage"), buch="privacy")
+schalter("standort", N_("Programme dürfen nach dem Standort fragen"), N_("Kein Programm erfährt den Standort"), "standort", ("org.gnome.system.location", "enabled"), buch="privacy-location")
+schalter("kamera", N_("Programme dürfen nach der Kamera fragen"), N_("Kamera für Programme sperren"), "kamera ?programme ?erlauben", nicht(PRIVAT, "disable-camera"), buch="privacy",
+         hinweis=N_("Gilt für Programme, die Ubuntu um Erlaubnis fragen müssen. Ganz sicher ist nur ein Aufkleber auf der Linse"))
+schalter("mikrofon_erlauben", N_("Programme dürfen nach dem Mikrofon fragen"), N_("Mikrofon für Programme sperren"), "mikrofon programme|erlauben", nicht(PRIVAT, "disable-microphone"), buch="privacy",
+         hinweis=N_("Gilt für Programme, die Ubuntu um Erlaubnis fragen müssen"))
+
+
+# ------------------------------------------------------------------ Dateien
+NAUT, NAUT_LISTE, NAUT_SYMBOLE = "org.gnome.nautilus.preferences", "org.gnome.nautilus.list-view", "org.gnome.nautilus.icon-view"
+bereich("dateien", N_("Dateien und Ordner"), "mappe")
+schalter("versteckte_dateien", N_("Versteckte Dateien zeigen"), N_("Versteckte Dateien ausblenden"), "versteckte_dateien", (NAUT, "show-hidden-files"), (GTK4, "show-hidden"), (GTK3, "show-hidden"), buch="files-hidden")
+schalter("ordner_zuerst", N_("Ordner vor den Dateien zeigen"), N_("Ordner und Dateien gemischt zeigen"), "ordner zuerst|gemischt", (GTK4, "sort-directories-first"), (GTK3, "sort-directories-first"), gleich={"gemischt": "aus"},
+         buch="nautilus-views")
+schalter("einfachklick", N_("Dateien mit einem einzigen Klick öffnen"), N_("Dateien mit einem Doppelklick öffnen"), "dateien|ordner einfachklick|doppelklick", (NAUT, "click-policy", "single", "double"), gleich={"doppelklick": "aus"},
+         buch="nautilus-behavior")
+wahl("dateien_ansicht", N_("Dateien zeigen als"), "dateien|ordner ansicht_liste|ansicht_symbole -aufklappen", {
+    "liste": (N_("Liste"), "ansicht_liste", (NAUT, "default-folder-viewer", "list-view")), "symbole": (N_("Symbole"), "ansicht_symbole", (NAUT, "default-folder-viewer", "icon-view"))}, buch="nautilus-views")
+wahl("dateien_symbole", N_("Größe der Symbole im Dateimanager"), "dateien symbole groesse|klein|gross -schreibtisch -leiste", {
+    "klein": (N_("klein"), "klein", (NAUT_SYMBOLE, "default-zoom-level", "small"), (NAUT_LISTE, "default-zoom-level", "small")),
+    "mittel": (N_("mittel"), "mittel|standard", (NAUT_SYMBOLE, "default-zoom-level", "medium"), (NAUT_LISTE, "default-zoom-level", "medium")),
+    "gross": (N_("groß"), "gross|groesser", (NAUT_SYMBOLE, "default-zoom-level", "large"), (NAUT_LISTE, "default-zoom-level", "large")),
+    "sehr_gross": (N_("sehr groß"), "riesig", (NAUT_SYMBOLE, "default-zoom-level", "extra-large"), (NAUT_LISTE, "default-zoom-level", "large"))}, buch="nautilus-views")
+wahl("dateien_sortieren", N_("Dateien sortieren"), "dateien|ordner sortieren|neueste|zuerst -schreibtisch", {
+    "name": (N_("nach Name"), "name", (NAUT, "default-sort-order", "name"), (NAUT, "default-sort-in-reverse-order", False)),
+    "neueste": (N_("neueste zuerst"), "datum|neueste", (NAUT, "default-sort-order", "mtime"), (NAUT, "default-sort-in-reverse-order", True)),
+    "groesste": (N_("größte zuerst"), "groesse", (NAUT, "default-sort-order", "size"), (NAUT, "default-sort-in-reverse-order", True)),
+    "art": (N_("nach Art"), "art", (NAUT, "default-sort-order", "type"), (NAUT, "default-sort-in-reverse-order", False))}, buch="files-sort")
+schalter("ordner_aufklappen", N_("Ordner in der Liste aufklappen"), N_("Ordner in der Liste nicht aufklappen"), "ordner aufklappen", (NAUT_LISTE, "use-tree-view"), buch="nautilus-list")
+schalter("adresszeile", N_("Den Pfad im Dateimanager immer zum Eintippen zeigen"), N_("Den Pfad im Dateimanager als Knöpfe zeigen"), "pfad|adresszeile dateien|eintippen", (NAUT, "always-use-location-entry"))
+wahl("vorschaubilder", N_("Vorschaubilder von Fotos und Dokumenten"), "vorschaubild", {
+    "immer": (N_("immer, auch auf Netzlaufwerken"), "immer|alle", (NAUT, "show-image-thumbnails", "always")), "hier": (N_("nur auf diesem Rechner"), "zeigen|standard", (NAUT, "show-image-thumbnails", "local-only")),
+    "nie": (N_("nie"), "nie|weg|nichts", (NAUT, "show-image-thumbnails", "never"))}, buch="nautilus-preview")
+wahl("ordner_zaehlen", N_("Zahl der Dateien an jedem Ordner"), "ordner anzahl", {
+    "immer": (N_("immer, auch auf Netzlaufwerken"), "immer|alle", (NAUT, "show-directory-item-counts", "always")), "hier": (N_("nur auf diesem Rechner"), "zeigen|standard", (NAUT, "show-directory-item-counts", "local-only")),
+    "nie": (N_("nie"), "nie|weg|nichts", (NAUT, "show-directory-item-counts", "never"))}, buch="nautilus-preview")
+wahl("suche_unterordner", N_("Die Suche im Dateimanager sieht in Unterordnern nach"), "suche unterordner", {
+    "immer": (N_("immer, auch auf Netzlaufwerken"), "immer|alle|zeigen|auch", (NAUT, "recursive-search", "always")), "hier": (N_("nur auf diesem Rechner"), "standard", (NAUT, "recursive-search", "local-only")),
+    "nie": (N_("nie"), "nie|weg|nur", (NAUT, "recursive-search", "never"))}, buch="files-search")
+wahl("datum_genau", N_("Datum im Dateimanager"), "dateien datum genau|einfach", {
+    "einfach": (N_("kurz, zum Beispiel „Gestern“"), "einfach|standard", (NAUT, "date-time-format", "simple")), "genau": (N_("genau, mit Uhrzeit"), "genau", (NAUT, "date-time-format", "detailed"))}, buch="nautilus-list")
+schalter("verknuepfungen", N_("Im Menü anbieten, Verknüpfungen anzulegen"), N_("Keine Verknüpfungen im Menü anbieten"), "verknuepfung", (NAUT, "show-create-link"), buch="nautilus-behavior")
+wahl("packen", N_("Dateien packen als"), "packen", {
+    "zip": (N_("ZIP, für alle Rechner"), "zip|standard", ("org.gnome.nautilus.compression", "default-compression-format", "zip")),
+    "tar": (N_("tar.xz, klein und für Linux"), "tar", ("org.gnome.nautilus.compression", "default-compression-format", "tar.xz")),
+    "7z": (N_("7z, besonders klein"), "siebenzip", ("org.gnome.nautilus.compression", "default-compression-format", "7z"))})
+
+ORDNER = {"persoenlich": (N_("Persönlicher Ordner"), "persoenlich", ""), "downloads": (N_("Downloads"), "downloads", "DOWNLOAD"), "dokumente": (N_("Dokumente"), "dokumente", "DOCUMENTS"),
+          "bilder": (N_("Bilder"), "bilder", "PICTURES"), "musik": (N_("Musik"), "musik", "MUSIC"), "videos": (N_("Videos"), "videos", "VIDEOS"), "schreibtisch": (N_("Schreibtisch"), "schreibtisch", "DESKTOP"),
+          "papierkorb": (N_("Papierkorb"), "papierkorb", None)}
+
+
+def ordner_pfad(w):
+    kennung = ORDNER[w][2]
+    if not kennung:
+        return HEIM
+    from gi.repository import GLib
+    pfad = GLib.get_user_special_dir(getattr(GLib.UserDirectory, f"DIRECTORY_{kennung}"))
+    return Path(pfad) if pfad else HEIM
+
+
+def ordner_oeffnen(w):
+    from gi.repository import Gio, GLib
+    try:
+        Gio.AppInfo.launch_default_for_uri("trash:///" if w == "papierkorb" else ordner_pfad(w).as_uri(), None)
+    except GLib.Error as f:
+        raise Geht_nicht(_("Der Ordner ließ sich nicht öffnen.")) from f
+    return _("„{}“ ist offen.").format(_(ORDNER[w][0]))
+
+
+def ordner_name(wert):
+    """„ziel name“: ein neuer Ordner, nie mit Pfad im Namen"""
+    ziel, _leer, name = str(wert).partition(" ")
+    name = re.sub(r"\s+", " ", "".join(z for z in name if z.isprintable() and z not in "/\\")).strip(" .\"'„“»«")[:60]
+    return f"{ziel} {name}" if ziel in ORDNER and ziel != "papierkorb" and name else None
+
+
+def ordner_anlegen(w):
+    ziel, _leer, name = w.partition(" ")
+    pfad = ordner_pfad(ziel) / name
+    try:
+        pfad.parent.mkdir(parents=True, exist_ok=True)
+        pfad.mkdir()
+    except FileExistsError:
+        raise Geht_nicht(_("Den Ordner „{}“ gibt es dort schon.").format(name)) from None
+    except OSError as f:
+        raise Geht_nicht(_("Der Ordner ließ sich nicht anlegen.")) from f
+    return {"text": _("Der Ordner „{}“ ist angelegt.").format(name), "dateien": [(name, str(pfad), _(ORDNER[ziel][0]))]}
+
+
+tat("ordner_oeffnen", lambda w: _("Ordner „{}“ öffnen").format(_(ORDNER[w][0])), ordner_oeffnen, "oeffnen " + "|".join(b for _n, b, _k in ORDNER.values()) + " -ordner_neu", werte=tuple(ORDNER), fragt=False,
+    titel=N_("Einen Ordner öffnen"), ki="|".join(ORDNER), buch="files-browse", auswahl={w: (n, b) for w, (n, b, _k) in ORDNER.items()})
+tat("ordner_anlegen", lambda w: _("Ordner „{}“ anlegen in: {}").format(w.partition(" ")[2], _(ORDNER[w.partition(" ")[0]][0])), ordner_anlegen, "ordner_neu", pruefen=ordner_name,
+    titel=N_("Einen neuen Ordner anlegen"), ki="<" + "|".join(o for o in ORDNER if o != "papierkorb") + "> <Name>", buch="files-browse")
+
+
+# ------------------------------------------------------------------ USB-Sticks und Laufwerke
+MEDIEN = "org.gnome.desktop.media-handling"
+
+
+def laufwerke():
+    """Eingesteckte Geräte, die man auswerfen kann: [(Kennung, Name, Objekt)]"""
+    from gi.repository import Gio
+    return [(re.sub(r"[^\w.-]+", "_", m.get_name())[:60], m.get_name(), m) for m in Gio.VolumeMonitor.get().get_mounts() if m.can_eject() or m.can_unmount() and not m.is_shadowed()]
+
+
+def auswerfen(w):
+    from gi.repository import Gio, GLib
+    alle = laufwerke()
+    if not w:
+        if not alle:
+            raise Geht_nicht(_("Es ist kein USB-Stick und kein anderes Laufwerk eingesteckt, das sich auswerfen lässt."))
+        if len(alle) > 1:
+            raise Auswahl(_("Welches Laufwerk?"), [("laufwerk_auswerfen", k) for k, _n, _m in alle])
+        w = alle[0][0]
+    _k, name, m = next((x for x in alle if x[0] == w), (None, None, None))
+    if not m:
+        raise Geht_nicht(_("Dieses Laufwerk ist nicht mehr da."))
+    kontext, ergebnis = GLib.MainContext.new(), []
+    kontext.push_thread_default()
+    try:
+        fertig = m.eject_with_operation_finish if m.can_eject() else m.unmount_with_operation_finish
+        (m.eject_with_operation if m.can_eject() else m.unmount_with_operation)(Gio.MountUnmountFlags.NONE, None, None, lambda _m, e: ergebnis.append(e))
+        ende = time.monotonic() + 30
+        while not ergebnis and time.monotonic() < ende:
+            kontext.iteration(False) or time.sleep(0.05)
+        if not ergebnis:
+            raise Geht_nicht(_("„{}“ schreibt noch. Warte einen Moment und versuch es noch einmal.").format(name))
+        fertig(ergebnis[0])
+    except GLib.Error as f:
+        raise Geht_nicht(_("„{}“ wird noch benutzt. Schließ offene Dateien darauf und versuch es noch einmal.").format(name)) from f
+    finally:
+        kontext.pop_thread_default()
+    return _("„{}“ darf jetzt heraus.").format(name)
+
+
+def laufwerk_wert(w):
+    return "" if not w else w if re.fullmatch(r"[\w.-]{1,60}", str(w)) and any(k == w for k, _n, _m in laufwerke()) else None
+
+
+bereich("laufwerke", N_("USB-Sticks und Laufwerke"), "usb")
+tat("laufwerk_auswerfen", lambda w: _("„{}“ sicher auswerfen").format(next((n for k, n, _m in laufwerke() if k == w), w)) if w else _("USB-Stick oder Laufwerk sicher auswerfen"), auswerfen,
+    "auswerfen ?laufwerk", pruefen=laufwerk_wert, titel=N_("USB-Stick oder Laufwerk sicher auswerfen"), buch="files-removedrive")
+schalter("usb_einbinden", N_("Eingesteckte Laufwerke von allein einbinden"), N_("Eingesteckte Laufwerke nicht von allein einbinden"), "laufwerk eingehaengt ?einstecken ?automatisch -leiste -schreibtisch", (MEDIEN, "automount"), buch="files-autorun")
+schalter("usb_oeffnen", N_("Ordner öffnen, wenn ein Laufwerk eingesteckt wird"), N_("Beim Einstecken eines Laufwerks keinen Ordner öffnen"), "laufwerk einstecken oeffnen|ordner|fenster", (MEDIEN, "automount-open"), buch="files-autorun")
+schalter("usb_fragen", N_("Beim Einstecken fragen, was geschehen soll"), N_("Beim Einstecken nichts fragen und nichts starten"), "laufwerk einstecken fragen|starten", nicht(MEDIEN, "autorun-never"), buch="files-autorun")
+
+
+# ------------------------------------------------------------------ Netzwerk
+NM = ("org.freedesktop.NetworkManager", "/org/freedesktop/NetworkManager")
+
+
+def funk_lesen():
+    stand = rufe("nmcli", "radio", "wifi").stdout.strip()
+    return {"enabled": "an", "disabled": "aus"}.get(stand)
+
+
+def funk_setzen(w):
+    if "wifi" not in rufe("nmcli", "-t", "-f", "TYPE", "device").stdout:
+        raise Geht_nicht(_("Auf diesem Rechner ist kein WLAN da."))
+    if rufe("nmcli", "radio", "wifi", "on" if w == "an" else "off").returncode or funk_lesen() != w:
+        raise Geht_nicht(_("Das WLAN ließ sich nicht umschalten."))
+
+
+FUNK = ("org.gnome.SettingsDaemon.Rfkill", "/org/gnome/SettingsDaemon/Rfkill")
+
+
+def funk(eigenschaft, wert=None):
+    """Liest oder setzt den Flugmodus über denselben Dienst wie das Menü oben rechts"""
+    ziel = ("gdbus", "call", "--session", "--dest", FUNK[0], "--object-path", FUNK[1], "--method")
+    if wert is None:
+        return {"<true>": True, "<false>": False}.get(re.sub(r"[(),\s]", "", rufe(*ziel, "org.freedesktop.DBus.Properties.Get", FUNK[0], eigenschaft).stdout))
+    return rufe(*ziel, "org.freedesktop.DBus.Properties.Set", FUNK[0], eigenschaft, f"<{str(wert).lower()}>").returncode == 0
+
+
+def flug_setzen(w):
+    if funk("HasAirplaneMode") is not True:
+        raise Geht_nicht(_("Auf diesem Rechner gibt es keinen Funk, den man abschalten könnte."))
+    if not funk("AirplaneMode", w == "an"):
+        raise Geht_nicht(_("Der Flugmodus ließ sich nicht umschalten."))
+
+
+def vpn_liste():
+    return [(z.rsplit(":", 2)[0].replace("\\:", ":"), z.rsplit(":", 1)[1] == "yes") for z in rufe("nmcli", "-t", "-f", "NAME,TYPE,ACTIVE", "connection").stdout.splitlines()
+            if z.count(":") >= 2 and z.rsplit(":", 2)[1] in ("vpn", "wireguard")]
+
+
+def vpn(w):
+    alle = vpn_liste()
+    if not alle:
+        raise Geht_nicht(_("Es ist kein VPN eingerichtet. Das geht in den Einstellungen unter „Netzwerk“."))
+    passend = [n for n, an in alle if an != (w == "an")]
+    if not passend:
+        raise Geht_nicht(_("Das VPN ist schon verbunden.") if w == "an" else _("Es ist gerade kein VPN verbunden."))
+    for name in passend[:1] if w == "an" else passend:
+        if rufe("nmcli", "connection", "up" if w == "an" else "down", "id", name, frist=60).returncode:
+            raise Geht_nicht(_("Die Verbindung „{}“ ließ sich nicht umschalten.").format(name))
+    return _("VPN verbunden: {}" if w == "an" else "VPN getrennt: {}").format(", ".join(passend[:1] if w == "an" else passend))
+
+
+bereich("netz", N_("Internet und Netzwerk"), "wlan")
+schalter("wlan", N_("WLAN einschalten"), N_("WLAN ausschalten"), "wlan -passwort -name -langsam -verbinden -schnell -angaben", lesen=funk_lesen, setzen=funk_setzen, da=lambda: bool(shutil.which("nmcli")), buch="net-wireless-airplane",
+         hinweis=N_("Ohne WLAN und Kabel gibt es kein Internet"))
+schalter("flugmodus", N_("Flugmodus einschalten, aller Funk ist aus"), N_("Flugmodus ausschalten"), "flugmodus", lesen=lambda: {True: "an", False: "aus"}.get(funk("AirplaneMode")), setzen=flug_setzen,
+         da=lambda: funk("HasAirplaneMode") is True, buch="net-wireless-airplane")
+tat("vpn", lambda w: _("VPN verbinden") if w == "an" else _("VPN trennen"), vpn, "vpn -einrichten", werte=AN_AUS, titel=N_("VPN verbinden oder trennen"), ki="an|aus", buch="net-vpn-connect", da=lambda: bool(vpn_liste()),
+    auswahl={"an": (N_("verbinden"), "verbinden|zeigen"), "aus": (N_("trennen"), "trennen|weg")})
+
+
+# ------------------------------------------------------------------ Drucker
+def drucker_liste():
+    return [z.split(" ")[0] for z in rufe("lpstat", "-e").stdout.splitlines() if z.strip()]
+
+
+def auftraege(_w):
+    zeilen = [z.split() for z in rufe("lpstat", "-o").stdout.splitlines() if z.strip()]
+    if not zeilen:
+        return _("Es wartet kein Druckauftrag.")
+    return {"text": _("{} Druckaufträge warten.").format(len(zeilen)) if len(zeilen) > 1 else _("Ein Druckauftrag wartet."), "zeilen": [(z[0], groesse(int(z[2])) if len(z) > 2 and z[2].isdigit() else "") for z in zeilen[:12]]}
+
+
+def auftraege_abbrechen(_w):
+    zahl_ = len([z for z in rufe("lpstat", "-o").stdout.splitlines() if z.strip()])
+    if not zahl_:
+        raise Geht_nicht(_("Es wartet kein Druckauftrag."))
+    rufe("cancel", "-a")
+    if rufe("lpstat", "-o").stdout.strip():
+        raise Geht_nicht(_("Die Druckaufträge ließen sich nicht alle abbrechen."))
+    return _("Alle Druckaufträge sind abgebrochen.")
+
+
+def drucker_standard(w):
+    alle = drucker_liste()
+    if not alle:
+        raise Geht_nicht(_("Es ist kein Drucker eingerichtet."))
+    if not w:
+        if len(alle) == 1:
+            w = alle[0]
+        else:
+            raise Auswahl(_("Welcher Drucker?"), [("drucker_standard", d) for d in alle])
+    if rufe("lpoptions", "-d", w).returncode:
+        raise Geht_nicht(_("Das ließ sich nicht umstellen."))
+    return _("Gedruckt wird jetzt auf: {}").format(w.replace("_", " "))
+
+
+bereich("drucker", N_("Drucker"), "drucker")
+tat("druckauftraege_zeigen", N_("Wartende Druckaufträge zeigen"), auftraege, "druckauftrag -abbrechen", fragt=False, buch="printing-cancel-job")
+tat("druckauftraege_abbrechen", N_("Alle wartenden Druckaufträge abbrechen"), auftraege_abbrechen, "druckauftrag|drucker abbrechen", buch="printing-cancel-job")
+tat("drucker_standard", lambda w: _("Immer auf diesem Drucker drucken: {}").format(w.replace("_", " ")) if w else _("Den Standarddrucker wählen"), drucker_standard, "drucker standard_programm|standard",
+    pruefen=lambda w: "" if not w else w if w in drucker_liste() else None, titel=N_("Den Standarddrucker wählen"), buch="printing-setup-default-printer")
+
+
+# ------------------------------------------------------------------ Barrierefreiheit
+A_KERN, A_PROGRAMM, A_TASTEN, A_MAUS, A_BILD, LUPE = ("org.gnome.desktop.a11y" + x for x in ("", ".applications", ".keyboard", ".mouse", ".interface", ".magnifier"))
+bereich("hilfen", N_("Barrierefreiheit"), "mensch")
+schalter("bildschirmleser", N_("Den Bildschirm vorlesen lassen"), N_("Den Bildschirm nicht mehr vorlesen"), "vorlesen", (A_PROGRAMM, "screen-reader-enabled"), buch="a11y-screen-reader", hinweis=N_("An und aus auch mit Alt, Super und S"))
+schalter("lupe", N_("Bildschirmlupe einschalten"), N_("Bildschirmlupe ausschalten"), "lupe -stark -mehr -weniger -nummer", (A_PROGRAMM, "screen-magnifier-enabled"), buch="a11y-mag", hinweis=N_("An und aus auch mit Alt, Super und 8"))
+zahl("lupe_staerke", N_("Vergrößerung der Bildschirmlupe"), "lupe stark|mehr|weniger|nummer", 2, 10, 1, (LUPE, "mag-factor"), einheit=N_("{}-fach"), buch="a11y-mag")
+schalter("bildschirmtastatur", N_("Tastatur auf dem Bildschirm zeigen"), N_("Keine Tastatur auf dem Bildschirm zeigen"), "bildschirmtastatur", (A_PROGRAMM, "screen-keyboard-enabled"), buch="keyboard-osk")
+schalter("hoher_kontrast", N_("Hohen Kontrast einschalten"), N_("Hohen Kontrast ausschalten"), "kontrast", (A_BILD, "high-contrast"), gleich={"standard": "aus"}, buch="a11y-contrast")
+schalter("schalter_zeichen", N_("An und aus auf Schaltern mit Zeichen zeigen"), N_("Schalter ohne Zeichen zeigen"), "schalter_wort zeichen", (A_BILD, "show-status-shapes"), buch="a11y")
+schalter("einrasten", N_("Strg, Alt und Umschalt nacheinander drücken können"), N_("Strg, Alt und Umschalt wieder gleichzeitig drücken"), "einrastfunktion ?strg", (A_TASTEN, "stickykeys-enable"), buch="a11y-stickykeys")
+schalter("tasten_traege", N_("Tasten erst nach längerem Drücken annehmen"), N_("Tasten sofort annehmen"), "taste traege", (A_TASTEN, "slowkeys-enable"), buch="a11y-slowkeys")
+schalter("tasten_prellen", N_("Schnell wiederholte Anschläge derselben Taste übergehen"), N_("Jeden Anschlag annehmen"), "taste doppelt", (A_TASTEN, "bouncekeys-enable"), buch="a11y-bouncekeys",
+         hinweis=N_("Hilft bei zitternden Händen und prellenden Tasten"))
+schalter("tastaturmaus", N_("Den Mauszeiger mit dem Ziffernblock steuern"), N_("Den Mauszeiger nicht mehr mit dem Ziffernblock steuern"), "maus|mauszeiger ziffernblock|tastatur steuern|ziffernblock", (A_TASTEN, "mousekeys-enable"),
+         buch="mouse-mousekeys")
+schalter("blitz", N_("Bei einem Warnton den Bildschirm aufblitzen lassen"), N_("Den Bildschirm nicht mehr aufblitzen lassen"), "aufblitzen", (WM, "visual-bell"), buch="a11y-visualalert")
+schalter("klick_warten", N_("Klicken, wenn der Mauszeiger stehen bleibt"), N_("Nicht mehr durch Stehenbleiben klicken"), "klick stehenbleiben", (A_MAUS, "dwell-click-enabled"), buch="a11y-dwellclick")
+schalter("rechtsklick_halten", N_("Lange drücken für einen Rechtsklick"), N_("Langes Drücken macht keinen Rechtsklick mehr"), "rechtsklick halten", (A_MAUS, "secondary-click-enabled"), buch="a11y-right-click")
+schalter("feststell_ton", N_("Ton abspielen, wenn Feststell- oder Num-Taste gedrückt wird"), N_("Kein Ton bei Feststell- und Num-Taste"), "feststelltaste|ziffernblock klang", (A_TASTEN, "togglekeys-enable"))
+schalter("hilfen_symbol", N_("Symbol für Barrierefreiheit immer oben zeigen"), N_("Symbol für Barrierefreiheit nur bei Bedarf zeigen"), "barrierefrei symbole|obere_leiste", (A_KERN, "always-show-universal-access-status"), buch="a11y-icon")
+
+
+# ------------------------------------------------------------------ Programme
+STANDARD = {"browser": (N_("Internet"), ("x-scheme-handler/http", "x-scheme-handler/https", "text/html")), "mail": (N_("E-Mail"), ("x-scheme-handler/mailto",)),
+            "musik": (N_("Musik"), ("audio/mpeg", "audio/x-vorbis+ogg", "audio/flac", "audio/x-wav")), "video": (N_("Videos"), ("video/mp4", "video/x-matroska", "video/webm", "video/x-msvideo")),
+            "bilder": (N_("Fotos"), ("image/jpeg", "image/png", "image/webp", "image/gif")), "pdf": (N_("PDF"), ("application/pdf",)), "text": (N_("Textdateien"), ("text/plain",))}
+
+
+def standard_wert(w):
+    """„browser firefox.desktop“, nur wenn das Programm solche Dateien auch öffnen kann"""
+    art, _leer, kennung = str(w).partition(" ")
+    a = art in STANDARD and programm_wert(kennung) and programm(kennung)
+    return f"{art} {kennung}" if a and any(t in STANDARD[art][1] for t in a.get_supported_types() or []) else None
+
+
+def standard_setzen(w):
+    from gi.repository import GLib
+    art, _leer, kennung = w.partition(" ")
+    a = programm(kennung)
+    try:
+        for t in STANDARD[art][1]:
+            if t in (a.get_supported_types() or []):
+                a.set_as_default_for_type(t)
+    except GLib.Error as f:
+        raise Geht_nicht(_("Das ließ sich nicht umstellen.")) from f
+    return _("{}: öffnet jetzt immer {}.").format(_(STANDARD[art][0]), a.get_display_name())
+
+
+AUTOSTART = KONFIG / "autostart"
+
+
+def start_an(w):
+    a = programm(w)
+    ziel = AUTOSTART / w
+    AUTOSTART.mkdir(parents=True, exist_ok=True)
+    if ziel.is_file() and not re.search(r"(?m)^(Hidden=true|X-GNOME-Autostart-enabled=false)", ziel.read_text(errors="replace")):
+        raise Geht_nicht(_("{} startet schon beim Anmelden.").format(a.get_display_name()))
+    shutil.copyfile(a.get_filename(), ziel)
+    return _("{} startet jetzt beim Anmelden.").format(a.get_display_name())
+
+
+def start_aus(w):
+    """Was das Programm selbst mitbringt, liegt unter /etc. Dafür gilt ein Eintrag, der es ausblendet"""
+    ziel, fest = AUTOSTART / w, Path("/etc/xdg/autostart") / w
+    if not ziel.is_file() and not fest.is_file():
+        raise Geht_nicht(_("{} startet nicht von allein.").format(programm_name(w)))
+    AUTOSTART.mkdir(parents=True, exist_ok=True)
+    if fest.is_file():
+        ziel.write_text(f"[Desktop Entry]\nType=Application\nName={programm_name(w)}\nHidden=true\n")
+    else:
+        ziel.unlink()
+    return _("{} startet nicht mehr von allein.").format(programm_name(w))
+
+
+def autostart_liste(_w):
+    namen = {}
+    for ordner in ("/etc/xdg/autostart", AUTOSTART):
+        for p in Path(ordner).glob("*.desktop"):
+            text = p.read_text(errors="replace")
+            name = re.search(r"(?m)^Name(?:\[" + re.escape(os.environ.get("LANGUAGE", "de")[:2]) + r"\])?=(.+)", text)
+            if re.search(r"(?m)^(Hidden=true|NoDisplay=true|X-GNOME-Autostart-enabled=false)", text) or re.search(r"(?m)^OnlyShowIn=(?!.*(GNOME|ubuntu))", text):
+                namen.pop(p.name, None)
+            elif name:
+                namen[p.name] = name[1].strip()
+    return {"text": _("Diese Programme starten beim Anmelden:") if namen else _("Beim Anmelden startet kein zusätzliches Programm."), "zeilen": [(n, "") for n in sorted(namen.values())[:20]]}
+
+
+bereich("programme", N_("Standard und Autostart"), "programme")
+tat("standardprogramm", lambda w: _("{} immer mit {} öffnen").format(_(STANDARD[w.partition(" ")[0]][0]), programm_name(w.partition(" ")[2])), standard_setzen, "programm_genannt standard_programm -leiste -anheften", pruefen=standard_wert,
+    titel=N_("Ein Programm zum Standard machen"), ki="<" + "|".join(STANDARD) + "> <Programm>", buch="net-default-browser")
+tat("autostart_an", mit_programm(N_("{} beim Anmelden starten")), start_an, "programm_genannt starten anmelden|automatisch -weg", pruefen=programm_wert, titel=N_("Ein Programm beim Anmelden starten"), ki="<Programm>", buch="startup-applications")
+tat("autostart_aus", mit_programm(N_("{} nicht mehr beim Anmelden starten")), start_aus, "programm_genannt starten anmelden|automatisch weg", pruefen=programm_wert, titel=N_("Ein Programm nicht mehr beim Anmelden starten"),
+    ki="<Programm>", buch="startup-applications")
+tat("autostart_zeigen", N_("Zeigen, was beim Anmelden startet"), autostart_liste, "anmelden|automatisch starten programme|zeigen_was", fragt=False, buch="startup-applications")
+
+
+# ------------------------------------------------------------------ Auskünfte. Sie lesen nur
+def zeile(pfad):
+    try:
+        return Path(pfad).read_text().strip()
+    except OSError:
+        return ""
+
+
+def system_info(_w):
+    frei = dict(re.findall(r'(?m)^(\w+)="?([^"\n]*)"?$', zeile("/etc/os-release")))
+    cpu = re.search(r"model name\s*:\s*(.+)", zeile("/proc/cpuinfo"))
+    speicher = re.search(r"MemTotal:\s+(\d+)", zeile("/proc/meminfo"))
+    grafik = [re.sub(r"^.*?: ", "", z) for z in rufe("lspci").stdout.splitlines() if re.search(r"VGA|3D controller|Display", z)]
+    geraet = " ".join(x for x in (zeile("/sys/class/dmi/id/sys_vendor"), zeile("/sys/class/dmi/id/product_name")) if x)
+    platz = shutil.disk_usage("/")
+    zeilen = [(_("Ubuntu"), frei.get("PRETTY_NAME", "")), (_("Gerät"), geraet), (_("Name im Netzwerk"), os.uname().nodename), (_("Prozessor"), cpu[1] if cpu else ""),
+              (_("Arbeitsspeicher"), groesse(int(speicher[1]) * 1024) if speicher else ""), (_("Grafik"), grafik[0] if grafik else ""), (_("Speicherplatz"), groesse(platz.total)), (_("Linux-Kern"), os.uname().release)]
+    return {"text": _("Das ist dein Rechner:"), "zeilen": [z for z in zeilen if z[1]]}
+
+
+def netz_info(_w):
+    geraete = [z.split(":") for z in rufe("nmcli", "-t", "-f", "DEVICE,TYPE,STATE,CONNECTION", "device").stdout.splitlines() if z.count(":") >= 3]
+    zeilen = []
+    for name, art, stand, *verbindung in geraete:
+        if stand == "connected" and art in ("wifi", "ethernet", "vpn", "wireguard", "gsm"):
+            m = re.search(r"inet ([\d.]+)", rufe("ip", "-4", "addr", "show", "dev", name).stdout)
+            zeilen.append((":".join(verbindung) or name, ", ".join(x for x in ({"wifi": _("WLAN"), "ethernet": _("Kabel")}.get(art, "VPN"), _("Adresse {}").format(m[1]) if m else "") if x)))
+    signal = next((z.split(":")[1] for z in rufe("nmcli", "-t", "-f", "IN-USE,SIGNAL", "device", "wifi").stdout.splitlines() if z.startswith("*")), "")
+    if signal:
+        zeilen.append((_("Empfang"), _("{} %").format(signal)))
+    stand = rufe("nmcli", "networking", "connectivity", "check", frist=15).stdout.strip()
+    text = {"full": _("Das Internet ist da."), "limited": _("Mit dem Netzwerk verbunden, aber ohne Internet."), "portal": _("Das Netzwerk verlangt erst eine Anmeldung im Browser."),
+            "none": _("Es gibt keine Verbindung.")}.get(stand, _("Das ist deine Verbindung:") if zeilen else _("Es gibt keine Verbindung."))
+    return {"text": text, "zeilen": zeilen}
+
+
+def akku_info(_w):
+    if not AKKU:
+        raise Geht_nicht(_("Dieser Rechner hat keinen Akku."))
+    b, zeilen = AKKU[0], []
+    stand = {"Charging": _("lädt"), "Discharging": _("entlädt sich"), "Full": _("voll"), "Not charging": _("lädt nicht")}.get(zeile(b / "status"), "")
+    jetzt, soll = (next((int(w) for n in (f"energy_{x}", f"charge_{x}") if (w := zeile(b / n)).isdigit()), 0) for x in ("full", "full_design"))
+    if jetzt and soll:
+        zeilen.append((_("Zustand"), _("fasst noch {} % von dem, was er neu hatte").format(min(100, round(jetzt / soll * 100)))))
+    if (n := zeile(b / "cycle_count")).isdigit() and int(n):
+        zeilen.append((_("Ladevorgänge"), n))
+    zeit = re.search(r"time to (?:empty|full):\s+([\d,.]+) (\w+)", rufe("upower", "-i", f"/org/freedesktop/UPower/devices/battery_{b.name}").stdout)
+    if zeit:
+        zeilen.append((_("Noch ungefähr"), _("{} Stunden").format(zeit[1]) if zeit[2].startswith("hour") else _("{} Minuten").format(round(float(zeit[1].replace(",", "."))))))
+    return {"text": paar(_("Der Akku steht auf {} %.").format(zeile(b / "capacity")), stand) if stand else _("Der Akku steht auf {} %.").format(zeile(b / "capacity")), "zeilen": zeilen}
+
+
+def auslastung(_w):
+    """Die Programme, die gerade am meisten rechnen und am meisten Speicher brauchen"""
+    def messen():
+        werte = {}
+        for p in Path("/proc").glob("[0-9]*"):
+            try:
+                f = (p / "stat").read_text().rsplit(") ", 1)[1].split()
+                werte[p.name] = (int(f[11]) + int(f[12]), (p / "comm").read_text().strip(), int((p / "statm").read_text().split()[1]) * os.sysconf("SC_PAGE_SIZE"))
+            except (OSError, IndexError, ValueError):
+                continue
+        return werte
+    eins, t = messen(), time.monotonic()
+    time.sleep(1.5)
+    zwei, dauer = messen(), (time.monotonic() - t) * os.sysconf("SC_CLK_TCK") * (os.cpu_count() or 1)
+    rechnet, braucht = {}, {}
+    for p, (ticks, name, speicher) in zwei.items():
+        rechnet[name] = rechnet.get(name, 0) + (ticks - eins[p][0] if p in eins else 0)
+        braucht[name] = braucht.get(name, 0) + speicher
+    last = [(n, t / dauer * 100) for n, t in sorted(rechnet.items(), key=lambda x: -x[1])[:4] if t / dauer > 0.01]
+    gross = sorted(braucht.items(), key=lambda x: -x[1])[:4]
+    speicher = {n: int(w) * 1024 for n, w in re.findall(r"(\w+):\s+(\d+) kB", zeile("/proc/meminfo"))}
+    return {"text": _("{} von {} Arbeitsspeicher sind belegt.").format(groesse(speicher["MemTotal"] - speicher["MemAvailable"]), groesse(speicher["MemTotal"])),
+            "zeilen": [(n, _("rechnet mit {} % der Leistung").format(round(x))) for n, x in last] + [(n, _("braucht {} Arbeitsspeicher").format(groesse(g))) for n, g in gross]}
+
+
+def temperatur(_w):
+    werte = []
+    for p in Path("/sys/class/hwmon").glob("hwmon*"):
+        art = zeile(p / "name")
+        grad = [int(w) // 1000 for t in p.glob("temp*_input") if (w := zeile(t)).lstrip("-").isdigit() and 0 < int(w) < 150000]
+        name = _("Prozessor") if art in ("coretemp", "k10temp", "zenpower", "cpu_thermal") else _("Grafik") if art in ("amdgpu", "nouveau", "radeon") else _("Festplatte") if art in ("nvme", "drivetemp") else ""
+        if grad and name:
+            werte.append((name, max(grad)))
+    if not werte:
+        raise Geht_nicht(_("Dieser Rechner verrät seine Temperatur nicht."))
+    heiss = max(g for _n, g in werte)
+    return {"text": _("Alles im grünen Bereich.") if heiss < 80 else _("Der Rechner ist gerade sehr warm. Das ist bei viel Arbeit normal. Bleibt es so, sind vielleicht die Lüftungsschlitze verstaubt."),
+            "zeilen": [(n, _("{} Grad").format(g)) for n, g in sorted(werte)]}
+
+
+def laufzeit(_w):
+    sek = int(float(zeile("/proc/uptime").split()[0]))
+    tage, stunden, minuten = sek // 86400, sek % 86400 // 3600, sek % 3600 // 60
+    dauer = " ".join(x for x in (mehrzahl(tage, "{} Tag", "{} Tage") if tage else "", _("{} h").format(stunden) if stunden else "", _("{} min").format(minuten) if not tage else "") if x)
+    return {"text": _("Eingeschaltet {}.").format(wann(dt.datetime.now() - dt.timedelta(seconds=sek))), "zeilen": [(_("Laufzeit"), dauer)]}
+
+
+def startdauer(_w):
+    m = re.search(r"= (?:(\d+)min )?([\d.]+)s", rufe("systemd-analyze", "time").stdout)
+    if not m:
+        raise Geht_nicht(_("Das lässt sich gerade nicht messen."))
+    bremsen = [z.split(None, 1) for z in rufe("systemd-analyze", "blame", "--no-pager").stdout.strip().splitlines()[:5]]
+    return {"text": _("Der letzte Start hat {} Sekunden gedauert. Am längsten brauchten:").format(round(int(m[1] or 0) * 60 + float(m[2]))), "zeilen": [(x[1].removesuffix(".service"), x[0]) for x in bremsen if len(x) == 2]}
+
+
+def laufwerke_info(_w):
+    zeilen = []
+    for d in (json.loads(rufe("lsblk", "-J", "-b", "-o", "NAME,SIZE,TYPE,MODEL,TRAN,LABEL,FSTYPE,MOUNTPOINT").stdout or "{}").get("blockdevices") or []):
+        if d.get("type") == "disk" and int(d.get("size") or 0) > 1_000_000 and not d["name"].startswith(("zram", "ram")):
+            teile = [t.get("label") or t["name"] for t in d.get("children") or [] if t.get("type") == "part"]
+            zeilen.append(((d.get("model") or d["name"]).strip(), ", ".join(x for x in (groesse(int(d["size"])), {"usb": "USB", "nvme": "SSD", "sata": "SATA"}.get(d.get("tran") or "", ""),
+                                                                                         _("{} Bereiche").format(len(teile)) if len(teile) > 1 else "") if x)))
+    return {"text": _("Diese Laufwerke sind angeschlossen:"), "zeilen": zeilen}
+
+
+TAGE = (N_("Montag"), N_("Dienstag"), N_("Mittwoch"), N_("Donnerstag"), N_("Freitag"), N_("Samstag"), N_("Sonntag"))
+
+
+def datum_zeigen(_w):
+    jetzt = dt.datetime.now()
+    return _("{}, {}, {} Uhr. Das ist Kalenderwoche {}.").format(_(TAGE[jetzt.weekday()]), datum(jetzt), f"{jetzt:%H:%M}", jetzt.isocalendar()[1])
+
+
+bereich("auskunft", N_("Auskünfte über den Rechner"), "hinweis")
+tat("system_info", N_("Zeigen, was für ein Rechner das ist"), system_info, "rechner_welcher|ubuntu_fassung|prozessor|grafikkarte|arbeitsspeicher_wieviel", fragt=False, buch="about-hardware")
+tat("netz_info", N_("Internet und Netzwerk prüfen"), netz_info, "ip_adresse|internet_pruefen|wlan_welches", fragt=False, zeichen="wlan", buch="net-findip")
+tat("akku_info", N_("Zeigen, wie es dem Akku geht"), akku_info, "akku zustand|stand|wieviel -prozent", fragt=False, zeichen="blitz", da=lambda: bool(AKKU), buch="power-status")
+tat("auslastung", N_("Zeigen, was den Rechner gerade beschäftigt"), auslastung, "auslastung", fragt=False, zeichen="tacho")
+tat("temperatur", N_("Zeigen, wie warm der Rechner ist"), temperatur, "temperatur", fragt=False, zeichen="tacho", buch="power-hotcomputer")
+tat("laufzeit", N_("Zeigen, wie lange der Rechner schon läuft"), laufzeit, "laufzeit", fragt=False, zeichen="uhr")
+tat("startdauer", N_("Zeigen, was beim Einschalten lange dauert"), startdauer, "startdauer", fragt=False, zeichen="uhr")
+tat("laufwerke_zeigen", N_("Angeschlossene Laufwerke zeigen"), laufwerke_info, "laufwerk angeschlossen|welche -leiste -schreibtisch", fragt=False, zeichen="festplatte", buch="disk-capacity")
+tat("datum_zeigen", N_("Datum und Uhrzeit zeigen"), datum_zeigen, "wie_spaet", fragt=False, zeichen="uhr")
+
+
+# ------------------------------------------------------------------ Abmelden, neu starten, ausschalten. Ubuntu fragt danach noch einmal
+def sitzung(w):
+    if w == "bereitschaft":
+        if rufe("systemctl", "suspend").returncode:
+            raise Geht_nicht(_("Die Bereitschaft ist auf diesem Rechner nicht möglich."))
+        return _("Der Rechner schläft. Eine Taste weckt ihn.")
+    if not shutil.which("gnome-session-quit"):
+        raise Geht_nicht(_("Das kennt diese Oberfläche nicht."))
+    subprocess.Popen(["gnome-session-quit", {"abmelden": "--logout", "neustart": "--reboot", "ausschalten": "--power-off"}[w]], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return {"text": _("Ubuntu fragt gleich noch einmal nach. Speichere vorher, woran du arbeitest."), "offen": True}
+
+
+ENDE = {"ausschalten": (N_("Rechner ausschalten"), "rechner_aus"), "neustart": (N_("Rechner neu starten"), "rechner_neu"), "abmelden": (N_("Abmelden"), "abmelden"), "bereitschaft": (N_("In Bereitschaft versetzen"), "bereitschaft")}
+bereich("sitzung", N_("Ausschalten und abmelden"), "einschalten")
+tat("sitzung", lambda w: _(ENDE[w][0]), sitzung, "rechner_aus|rechner_neu|abmelden|bereitschaft -ein_aus_taste -erinnern", werte=tuple(ENDE), titel=N_("Ausschalten, neu starten oder abmelden"), ki="|".join(ENDE), buch="shell-exit",
+    auswahl=ENDE, hinweis=N_("Ubuntu fragt danach noch einmal nach"))
+
+
+def stand_text(nr):
+    """Der jetzige Stand in Worten, für die Liste im Terminal"""
+    a = KATALOG[nr]
+    jetzt = a.stand() if a.da() else None
+    return "" if jetzt is None else benannt(a.auswahl[jetzt][0]) if jetzt in a.auswahl else {"an": _("an"), "aus": _("aus")}.get(jetzt, str(jetzt))
+
+
+# ---------------------------------------------------------------- Nur für die KI: woran man eine Aktion erkennt, wenn jemand sie nicht beim Namen nennt. Kein Mensch bekommt das zu sehen, deshalb nur auf Deutsch.
+ANLASS = {
+    "leiste_laufwerke": "aus = Festplatten und USB-Sticks stören am Rand", "leiste_papierkorb": "Mülleimer am Rand", "leiste_verstecken": "an = die Programmleiste nimmt Platz weg und soll nur bei Bedarf kommen",
+    "leiste_ort": "unten = wie bei Windows", "leiste_groesse": "+8 = die Symbole am Rand sind schwer zu treffen", "leiste_mausrad": "nichts = Rollen am Rand soll nichts auslösen", "leiste_wackeln": "aus = Gezappel am Rand",
+    "leiste_deckkraft": "-20 = durchsichtiger", "programm_loesen": "das Symbol eines Programms soll vom Rand weg",
+    "schreibtisch_symbole": "aus = auf dem Schreibtisch soll nichts mehr liegen oder zu sehen sein", "schreibtisch_ordnen": "an = Symbole liegen kreuz und quer", "schreibtisch_persoenlich": "Ordner mit dem eigenen Namen",
+    "uhr_wochentag": "welcher Tag heute ist, oben sehen", "akku_prozent": "an = genaue Zahl statt Bildchen", "heisse_ecke": "aus = oben links geht ungewollt die Übersicht auf", "uhr_format": "12 = mit AM und PM",
+    "animationen": "aus = Bewegung macht schwindlig oder der Rechner ruckelt", "schriftgroesse": "+10 = Text ist schwer zu lesen, schlechte Augen, Brille", "zeiger_groesse": "gross = der Mauspfeil ist zu klein",
+    "zeiger_finden": "an = der Mauspfeil geht ständig verloren", "nachtlicht": "an = weniger blaues, kaltes Licht, Augen schonen, besser einschlafen", "bildlaufleisten": "an = der Balken zum Hoch- und Runterschieben verschwindet",
+    "bildschirm_aus": "nie = beim Lesen oder Zusehen wird der Bildschirm schwarz", "abdunkeln": "aus = der Bildschirm wird beim Lesen dunkler",
+    "fensterknoepfe_seite": "links = wie beim Mac", "fenster_mitte": "an = Fenster gehen in einer Ecke auf", "fenster_einrasten": "aus = Fenster springen beim Schieben auf halbe Größe", "fenster_fokus": "maus = Fenster ohne Klick benutzen",
+    "maus_tempo": "-15 = der Pfeil rast, +15 = er kriecht", "maus_linkshaender": "an = Maus in der linken Hand", "maus_richtung": "an = wie beim Mac, die Seite läuft verkehrt herum", "doppelklick_tempo": "langsam = zweimal klicken gelingt nicht schnell genug",
+    "touchpad_tippen": "an = antippen statt drücken", "touchpad_schreiben": "an = beim Tippen springt der Cursor, Handballen", "touchpad": "aus = die Fläche unter der Tastatur stört", "touchpad_maus": "an = nur die Maus soll zählen, wenn eine da ist",
+    "tastatur_sprache": "de = Umlaute fehlen, y und z sind vertauscht", "tasten_wiederholen": "aus = Buchstaben kommen doppelt und dreifach", "tasten_verzoegerung": "spaet = Tasten wiederholen zu früh", "feststelltaste": "aus = ungewollt alles in Großbuchstaben",
+    "mikrofon": "aus = niemand soll mich hören", "tonausgang": "der Ton kommt aus dem falschen Gerät, Fernseher, Kopfhörer", "systemklaenge": "aus = Piepsen und Bimmeln stört", "ton_lauter": "an = selbst ganz aufgedreht zu leise",
+    "ein_aus_taste": "nichts = jemand drückt versehentlich auf den Knopf am Gerät", "meldungen_sperre": "aus = andere sollen bei gesperrtem Bildschirm nichts mitlesen", "meldungen_programm_aus": "ein bestimmtes Programm nervt mit Meldungen",
+    "pausen_augen": "an = ans Wegsehen erinnern", "pausen_bewegung": "an = ans Aufstehen erinnern, langes Sitzen", "bildschirmzeit_grenze": "nicht zu lange am Rechner sitzen",
+    "zuletzt_benutzt": "aus = andere sollen nicht sehen, was ich geöffnet habe", "standort": "aus = Programme sollen nicht wissen, wo ich bin", "kamera": "aus = niemand soll mich sehen oder filmen", "mikrofon_erlauben": "aus = kein Programm darf mithören",
+    "versteckte_dateien": "an = Dateien, deren Name mit einem Punkt beginnt", "einfachklick": "an = ein Klick soll zum Öffnen reichen", "dateien_sortieren": "neueste = zuletzt Gespeichertes oben", "datum_genau": "genau = Uhrzeit statt „Gestern“",
+    "laufwerk_auswerfen": "Stick oder Platte abziehen und mitnehmen", "usb_oeffnen": "aus = beim Einstecken geht ungefragt ein Fenster auf", "usb_fragen": "aus = beim Einstecken kommt jedes Mal eine Frage",
+    "flugmodus": "an = im Flugzeug", "druckauftraege_abbrechen": "der Drucker soll aufhören", "druckauftraege_zeigen": "es kommt nichts aus dem Drucker", "drucker_standard": "gedruckt wird auf dem falschen Gerät",
+    "bildschirmleser": "an = für Blinde, Text wird gesprochen", "lupe": "an = ein Ausschnitt oder alles stark vergrößert, sehr schlechte Augen", "bildschirmtastatur": "an = mit der Maus oder dem Finger tippen, Tasten sind kaputt", "hoher_kontrast": "an = alles ist zu blass",
+    "einrasten": "an = mit einer Hand tippen", "tasten_traege": "an = Tasten nur bei Absicht", "tastaturmaus": "an = die Maus ist kaputt", "blitz": "an = für Gehörlose", "klick_warten": "an = Klicken fällt schwer oder geht nicht",
+    "standardprogramm": "Links, Bilder oder Dokumente öffnen sich im falschen Programm", "autostart_aus": "ein Programm geht beim Einschalten ungewollt auf", "autostart_an": "ein Programm soll beim Einschalten gleich da sein",
+    "netz_info": "das Internet ist langsam oder geht nicht", "akku_info": "ist der Akku noch gut, wie lange reicht er", "auslastung": "alles ist langsam oder zäh, der Lüfter rauscht", "temperatur": "das Gerät ist heiß", "startdauer": "das Einschalten dauert lange",
+    "laufzeit": "seit wann ist er an", "system_info": "welches Ubuntu, wie viel Speicher",
+}
+THEMEN = {
+    "leiste": "Programmleiste am Rand und ihre Symbole", "schreibtisch": "was auf dem Schreibtisch liegt", "uhr": "Uhr, Datum, Kalender und Akkustand oben", "aussehen": "Farben, Schriftgröße, Mauspfeil, Nachtlicht, Bewegungen",
+    "bildschirm": "Bildschirm geht aus, wird dunkel, strengt die Augen an", "fenster": "Fenster, ihre Knöpfe, Arbeitsflächen", "maus": "Mauspfeil, Klicken, Rollen, Touchpad, Linkshänder", "tastatur": "Tasten, Sprache der Tastatur, Großschreibung",
+    "ton": "Mikrofon, Lautsprecher, Kopfhörer, Geräusche", "energie": "Knopf am Gerät, Akku, Strom", "meldungen": "Meldungen einzelner Programme, Pausen, Bildschirmzeit", "privat": "was andere sehen, Kamera, Standort, Verlauf",
+    "dateien": "Dateien und Ordner ansehen und sortieren, womit sie sich öffnen", "laufwerke": "USB-Stick oder Platte einstecken und abziehen", "netz": "WLAN, Flugmodus, VPN, langsames Internet", "drucker": "Drucken",
+    "hilfen": "Sehen, Hören, Klicken oder Tippen fällt schwer", "programme": "womit sich Links und Dateien öffnen, was beim Einschalten startet", "auskunft": "was für ein Rechner, warum er langsam oder heiß ist", "sitzung": "ausschalten, neu starten, schlafen",
+}
+# So klar soll die KI sagen, was jemand meint, mit dem Namen des Programms statt PROGRAMM. Jeden dieser Sätze verstehen die deutschen Regeln, das prüft gestaltung/saetze.py
+KLARTEXT = """Leiste nur bei Bedarf zeigen|Leiste nach unten|Leiste nach links|Symbole in der Leiste größer|Symbole in der Leiste kleiner|Laufwerke in der Leiste ausblenden|Mausrad über der Leiste tut nichts|PROGRAMM an die Leiste anheften|PROGRAMM aus der Leiste lösen
+Alle Symbole auf dem Schreibtisch ausblenden|Laufwerke auf dem Schreibtisch ausblenden|Papierkorb auf dem Schreibtisch zeigen|Symbole auf dem Schreibtisch ordnen|Hintergrund dunkelgrau
+Sekunden in der Uhr zeigen|Wochentag neben der Uhr zeigen|Datum neben der Uhr zeigen|Kalenderwochen zeigen|Akkustand in Prozent zeigen|Aktive Ecke oben links ausschalten
+Dunkles Design einschalten|Akzentfarbe blau|Animationen ausschalten|Schrift größer|Mauszeiger größer|Mauszeiger mit Strg finden|Nachtlicht einschalten|Bildlaufleisten immer zeigen
+Helligkeit senken|Helligkeit erhöhen|Bildschirm nie ausschalten|Bildschirm nicht abdunkeln
+Fensterknöpfe nach links|Fensterknöpfe nach rechts|Knopf zum Maximieren zeigen|Neue Fenster in der Mitte öffnen|Fenster am Rand einrasten lassen|Fenster nicht mehr einrasten lassen|Mehr Arbeitsflächen
+Maus langsamer|Maus schneller|Maustasten für Linkshänder tauschen|Mausrad umdrehen|Doppelklick langsamer|Touchpad ausschalten|Touchpad beim Schreiben abschalten|Mit Tippen auf das Touchpad klicken|Touchpad abschalten, wenn eine Maus angeschlossen ist
+Tastatur auf Deutsch|Gedrückte Tasten nicht wiederholen|Feststelltaste ausschalten
+Ton leiser|Ton lauter|Ton ausschalten|Lautstärke über 100 Prozent erlauben|Ton über Kopfhörer ausgeben|Mikrofon stumm schalten|Mikrofon lauter|Systemklänge ausschalten|Klickgeräusche ausschalten
+Energie sparen|Maximale Leistung|Die Ein/Aus-Taste tut nichts
+Nicht stören einschalten|Keine Meldungen mehr von PROGRAMM|Keine Meldungen auf dem Sperrbildschirm|An Pausen für die Augen erinnern|An Pausen zum Bewegen erinnern
+Zuletzt benutzte Dateien nicht merken|Nicht merken, welche Programme oft benutzt werden|Kamera sperren|Mikrofon für Programme sperren|Standort ausschalten
+Versteckte Dateien zeigen|Neueste Dateien zuerst|Dateien mit einem Klick öffnen|Keine Vorschaubilder|USB-Stick auswerfen|Beim Einstecken eines USB-Sticks keinen Ordner öffnen
+WLAN ausschalten|Flugmodus einschalten|VPN verbinden|Internet prüfen|Druckaufträge zeigen|Druckaufträge abbrechen|Standarddrucker wählen
+Bildschirmleser einschalten|Bildschirmlupe einschalten|Bildschirmtastatur zeigen|Hoher Kontrast|Strg, Alt und Umschalt nacheinander drücken|Bei Warntönen den Bildschirm aufblitzen lassen
+Links immer mit PROGRAMM öffnen|PROGRAMM beim Anmelden starten|PROGRAMM nicht mehr beim Anmelden starten
+Zeigen, was den Rechner beschäftigt|Zeigen, wie warm der Rechner ist|Zeigen, was beim Einschalten lange dauert|Zeigen, was für ein Rechner das ist|Zeigen, wie es dem Akku geht|Zeigen, was Speicherplatz belegt
+Rechner ausschalten|Rechner neu starten|Rechner in Bereitschaft versetzen|Bildschirm sperren|Datensicherung starten|Nach Updates suchen|Auf Viren prüfen"""
+# Was man auch unter einem anderen Thema suchen würde
+AUCH = {"leiste": ("leiste_laufwerke",), "schreibtisch": ("leiste_laufwerke", "programm_anheften", "programm_loesen"), "uhr": ("datum_zeigen",), "aussehen": ("hoher_kontrast", "lupe", "leiste_groesse", "schreibtisch_groesse", "dateien_symbole"),
+        "bildschirm": ("nachtlicht", "nachtlicht_waerme", "nachtlicht_zeit", "schriftgroesse", "lupe", "hoher_kontrast", "animationen"), "fenster": ("heisse_ecke", "bildlaufleisten", "animationen"),
+        "maus": ("zeiger_groesse", "einfachklick", "tastaturmaus", "klick_warten", "rechtsklick_halten", "bildlaufleisten", "leiste_mausrad", "heisse_ecke"),
+        "tastatur": ("bildschirmtastatur", "einrasten", "tasten_traege", "tasten_prellen", "touchpad_schreiben", "klickgeraeusche", "feststell_ton"), "ton": ("mikrofon_erlauben", "blitz", "feststell_ton"),
+        "energie": ("bildschirm_aus", "abdunkeln", "akku_info", "akku_prozent", "auslastung", "temperatur"), "meldungen": ("systemklaenge", "leiste_zaehler", "leiste_wackeln", "autostart_aus"), "privat": ("meldungen_sperre", "mikrofon", "bildschirmzeit"),
+        "dateien": ("standardprogramm", "laufwerk_auswerfen", "schreibtisch_sortieren"), "laufwerke": ("leiste_laufwerke", "schreibtisch_laufwerke", "laufwerke_zeigen"), "netz": ("netz_info",),
+        "hilfen": ("schriftgroesse", "zeiger_groesse", "zeiger_finden", "animationen", "doppelklick_tempo", "tasten_wiederholen", "maus_linkshaender"), "programme": ("meldungen_programm_aus", "programm_anheften", "programm_loesen"),
+        "auskunft": ("druckauftraege_zeigen", "autostart_zeigen")}
+
+
+def zum_thema(nr):
+    """Alles, was zu einem Thema zur Wahl steht"""
+    return [n for n, a in KATALOG.items() if a.ki is not None and (a.bereich == nr or n in AUCH.get(nr, ()))]
+
+
+assert set(THEMEN) == {b for b, _t, _z in BEREICHE}
+assert not (fehlt := (set(ANLASS) | {n for x in AUCH.values() for n in x}) - set(KATALOG)), fehlt
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--pruefen"]:
+        fehlt = [nr for nr, a in KATALOG.items() if not a.da()]
+        print(_("{} Aktionen, davon {} auf diesem Rechner nicht möglich").format(len(KATALOG), len(fehlt)) + (":" if fehlt else ""))
+        print(*("  " + nr for nr in fehlt), sep="\n")
+    elif sys.argv[1:]:
+        sys.exit(__doc__)
+    else:
+        for nr_, titel_, _z in BEREICHE:
+            print("\n" + _(titel_))
+            for n_, a_ in KATALOG.items():
+                if a_.bereich == nr_ and a_.da() and a_.ki is not None:
+                    print(f"  {_(a_.titel)}" + (f": {s}" if (s := stand_text(n_)) else ""))

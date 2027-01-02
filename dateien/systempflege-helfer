@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
-"""systempflege-helfer – versteht kurze Wünsche in normaler Sprache und wählt dafür eine von wenigen festen Aktionen.
+"""systempflege-helfer – versteht Wünsche in normaler Sprache und wählt dafür eine feste Aktion.
 
   systempflege-helfer "mach es dunkel"        zeigen, was Wichtel tun würde (verändert nichts)
   systempflege-helfer --tu "mach es dunkel"   verstehen und ausführen
+  systempflege-helfer --zurueck               die letzte Umstellung zurücknehmen
   systempflege-helfer --erinnern <nr>         eine fällige Erinnerung zeigen (vom Zeitgeber aufgerufen)
   systempflege-helfer --erinnerungen          offene Erinnerungen nach einem Neustart wieder stellen
   systempflege-helfer --ki-halten             hält die lokale KI wach, solange gefragt wird, und danach an
 
-Zuerst entscheiden feste Regeln, sofort und ohne KI. Nur was sie nicht verstehen, geht an die lokale KI, wenn sie installiert ist.
+Zuerst entscheiden feste Regeln, sofort und ohne KI. Nur was sie nicht sicher verstehen, geht an die lokale KI, wenn sie installiert ist.
 Auch sie kann nur Namen aus der Liste AKTIONEN nennen. Jeder Wert wird geprüft, und was etwas verändert, bestätigt der Mensch.
+Die meisten Aktionen stehen im Katalog (systempflege-aktionen), wie ein Satz zu ihnen findet, steht in systempflege-verstehen.
 Löschen, Installieren, Geld und Nachrichten gibt es nicht. Befehle entstehen nie aus Text, sondern stehen fest im Programm.
 """
+import contextlib
 import datetime as dt
 import difflib
 import importlib.machinery
@@ -21,6 +24,7 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 import time
 import unicodedata
 import urllib.error
@@ -29,6 +33,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.append("/usr/local/share/systempflege")          # dort liegt sprache.py nach der Installation
+import sprache
 from sprache import KENNUNG, N_, ORDNER, _, datum, gross, groesse, paar, wann
 
 HIER = Path(os.path.realpath(__file__)).parent
@@ -50,11 +55,8 @@ def laden(name):
     return modul
 
 
-P, L = laden("programme"), laden("leitplanken")
-
-
-class Geht_nicht(Exception):
-    """Mit einem Satz, der dem Menschen weiterhilft."""
+P, L, K, V, B = laden("programme"), laden("leitplanken"), laden("aktionen"), laden("verstehen"), laden("anleitung")
+Geht_nicht, Aktion = K.Geht_nicht, K.Aktion
 
 
 def streng():
@@ -84,18 +86,6 @@ def dbus(ziel, pfad, methode, *werte):
     return rufe("gdbus", "call", "--session", "--dest", ziel, "--object-path", pfad, "--method", methode, *werte)
 
 
-def lesen(schema, schluessel):
-    return rufe("gsettings", "get", schema, schluessel).stdout.strip().strip("'")
-
-
-def einstellung(schema, schluessel, wert):
-    """Stellt etwas um und liest es zurück. Erledigt ist es erst, wenn der neue Wert auch wirklich dasteht."""
-    if rufe("gsettings", "set", schema, schluessel, wert).returncode:
-        raise Geht_nicht(_("Das kennt diese Oberfläche nicht."))
-    if lesen(schema, schluessel) != wert:
-        raise Geht_nicht(_("Das ließ sich nicht umstellen."))
-
-
 def tu_energiemodus(w):
     if rufe("/usr/local/sbin/systempflege-energie", w).returncode not in (0, 10):       # 10: nur der Prozessor kennt den Modus nicht
         raise Geht_nicht(_("Umschalten hat nicht geklappt. Bitte die Einrichtung erneut ausführen."))
@@ -104,11 +94,10 @@ def tu_energiemodus(w):
 
 
 def tu_dunkel(w):
-    schema = "org.gnome.desktop.interface"
-    einstellung(schema, "color-scheme", "prefer-dark" if w == "an" else "default")
-    thema = lesen(schema, "gtk-theme")
+    K.stellen(K.IFACE, "color-scheme", "prefer-dark" if w == "an" else "default")
+    thema = K.wert_von(K.IFACE, "gtk-theme") or ""
     if thema.startswith("Yaru"):            # Ubuntus eigenes Design hat für hell und dunkel je einen Namen
-        einstellung(schema, "gtk-theme", thema.removesuffix("-dark") + ("-dark" if w == "an" else ""))
+        K.stellen(K.IFACE, "gtk-theme", thema.removesuffix("-dark") + ("-dark" if w == "an" else ""))
     return _("Das dunkle Design ist an." if w == "an" else "Das helle Design ist an.")
 
 
@@ -133,42 +122,54 @@ def farbcode(w):
 
 def tu_hintergrund(w):
     """Eine Farbe statt des Bildes, oder wieder das Bild. Das Bild selbst bleibt dabei eingetragen, es wird nur nicht gezeigt."""
-    lage = lesen(HINTERGRUND, "picture-options")
+    lage = K.wert_von(HINTERGRUND, "picture-options")
     if not lage:
         raise Geht_nicht(_("Das kennt diese Oberfläche nicht."))
     if w == "altes_bild":
         if lage != "none":
             raise Geht_nicht(_("Es ist schon ein Bild eingestellt. Ein anderes wählst du mit „Hintergrund ändern“."))
         for name in ("picture-uri", "picture-uri-dark"):        # gibt es das Bild nicht mehr, kommt das von Ubuntu
-            adresse = lesen(HINTERGRUND, name)
+            adresse = K.wert_von(HINTERGRUND, name)
             if not adresse or adresse.startswith("file://") and not os.path.exists(urllib.request.url2pathname(adresse[7:])):
-                rufe("gsettings", "reset", HINTERGRUND, name)
+                K.zuruecksetzen(HINTERGRUND, name)
         try:
             lage = json.loads(BILDLAGE.read_text())["lage"]
         except (OSError, ValueError, KeyError, TypeError):
             lage = "zoom"
-        einstellung(HINTERGRUND, "picture-options", lage if lage in ("wallpaper", "centered", "scaled", "stretched", "zoom", "spanned") else "zoom")
+        K.stellen(HINTERGRUND, "picture-options", lage if lage in ("wallpaper", "centered", "scaled", "stretched", "zoom", "spanned") else "zoom")
         return _("Das Hintergrundbild ist wieder da.")
     if lage != "none":
         schreiben(BILDLAGE, {"lage": lage})
-    einstellung(HINTERGRUND, "color-shading-type", "solid")     # sonst wäre es ein Verlauf
-    einstellung(HINTERGRUND, "primary-color", farbcode(w))
-    einstellung(HINTERGRUND, "picture-options", "none")
+    K.stellen(HINTERGRUND, "color-shading-type", "solid")     # sonst wäre es ein Verlauf
+    K.stellen(HINTERGRUND, "primary-color", farbcode(w))
+    K.stellen(HINTERGRUND, "picture-options", "none")
     return _("Der Hintergrund ist jetzt einfarbig: {}. Dein Bild kommt mit „altes Hintergrundbild“ zurück.").format(farbname(w))
 
 
 BILD = ("org.gnome.SettingsDaemon.Power", "/org/gnome/SettingsDaemon/Power")
 
 
+LICHT = ("org.gnome.SettingsDaemon.Power.Screen", "Brightness")
+
+
+def helligkeit():
+    """0 bis 100, oder None, wenn sich der Bildschirm nur am Gerät selbst regeln lässt"""
+    jetzt = re.search(r"-?\d+", dbus(*BILD, "org.freedesktop.DBus.Properties.Get", *LICHT).stdout)
+    return int(jetzt[0]) if jetzt and int(jetzt[0]) >= 0 else None
+
+
 def tu_helligkeit(w):
-    eigenschaft = ("org.gnome.SettingsDaemon.Power.Screen", "Brightness")
-    jetzt = re.search(r"-?\d+", dbus(*BILD, "org.freedesktop.DBus.Properties.Get", *eigenschaft).stdout)
-    if not jetzt or int(jetzt[0]) < 0:
+    if (jetzt := helligkeit()) is None:
         raise Geht_nicht(_("Dieser Bildschirm lässt sich nur am Gerät selbst regeln."))
-    neu = max(5, min(100, int(jetzt[0]) + int(w) if w[0] in "+-" else int(w)))         # nie ganz schwarz
-    if dbus(*BILD, "org.freedesktop.DBus.Properties.Set", *eigenschaft, f"<int32 {neu}>").returncode:
+    neu = max(5, min(100, jetzt + int(w) if w[0] in "+-" else int(w)))         # nie ganz schwarz
+    if dbus(*BILD, "org.freedesktop.DBus.Properties.Set", *LICHT, f"<int32 {neu}>").returncode:
         raise Geht_nicht(_("Die Helligkeit ließ sich nicht ändern."))
     return _("Die Helligkeit steht auf {} %.").format(neu)
+
+
+def lautstaerke():
+    stand = re.search(r"Volume: ([\d.]+)", rufe("wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@").stdout)
+    return round(float(stand[1]) * 100) if stand else None
 
 
 def tu_lautstaerke(w):
@@ -179,29 +180,27 @@ def tu_lautstaerke(w):
     else:
         rufe("wpctl", "set-mute", ton, "0")
         rc = rufe("wpctl", "set-volume", "-l", "1.0", ton, f"{w.strip('+-')}%{w[0] if w[0] in '+-' else ''}").returncode
-        stand = re.search(r"([\d.]+)", rufe("wpctl", "get-volume", ton).stdout)
-        text = _("Die Lautstärke steht auf {} %.").format(round(float(stand[1]) * 100)) if stand else _("Die Lautstärke ist geändert.")
+        text = _("Die Lautstärke steht auf {} %.").format(stand) if (stand := lautstaerke()) is not None else _("Die Lautstärke ist geändert.")
     if rc:
         raise Geht_nicht(_("Es ist kein Lautsprecher da."))
     return text
 
 
+def bluetooth():
+    """„an“, „aus“ oder None, wenn es hier kein Bluetooth gibt"""
+    return {True: "aus", False: "an"}.get(K.funk("BluetoothAirplaneMode")) if K.funk("BluetoothHasAirplaneMode") else None
+
+
 def tu_bluetooth(w):
-    ziel, name = ("org.gnome.SettingsDaemon.Rfkill", "/org/gnome/SettingsDaemon/Rfkill"), "org.gnome.SettingsDaemon.Rfkill"
-    if "true" not in dbus(*ziel, "org.freedesktop.DBus.Properties.Get", name, "BluetoothHasAirplaneMode").stdout:
+    if not bluetooth():
         raise Geht_nicht(_("Auf diesem Rechner ist kein Bluetooth da."))
-    dbus(*ziel, "org.freedesktop.DBus.Properties.Set", name, "BluetoothAirplaneMode", f"<{'false' if w == 'an' else 'true'}>")
+    K.funk("BluetoothAirplaneMode", w == "aus")
     return _("Bluetooth ist an." if w == "an" else "Bluetooth ist aus.")
 
 
 def tu_nicht_stoeren(w):
-    einstellung("org.gnome.desktop.notifications", "show-banners", "false" if w == "an" else "true")
+    K.stellen(K.MELDUNG, "show-banners", w == "aus")
     return _("Meldungen erscheinen nicht mehr. Du findest sie weiter unter der Uhr." if w == "an" else "Meldungen erscheinen wieder.")
-
-
-def alle_programme():
-    from gi.repository import Gio
-    return [a for a in Gio.AppInfo.get_all() if a.should_show()]
 
 
 def programm_finden(name):
@@ -212,7 +211,7 @@ def programm_finden(name):
     if art and (a := Gio.AppInfo.get_default_for_type(art, False)):
         return a
     worte, treffer = gesucht.split(), []
-    for a in alle_programme():
+    for a in K.alle_programme():
         namen = [einfach(n) for n in (a.get_display_name(), a.get_name(), (a.get_id() or "").removesuffix(".desktop").split(".")[-1]) if n]
         for n in namen:
             guete = (0 if n == gesucht else 1 if n.startswith(gesucht) else 2 if all(w in n.split() for w in worte)
@@ -236,13 +235,18 @@ def tu_programm(w):
 
 SEITEN = {"wlan": ("wifi", N_("WLAN")), "netzwerk": ("network", N_("Netzwerk")), "bluetooth": ("bluetooth", N_("Bluetooth")), "drucker": ("printers", N_("Drucker")),
           "bildschirm": ("display", N_("Bildschirme")), "ton": ("sound", N_("Klang")), "maus": ("mouse", N_("Maus und Touchpad")), "tastatur": ("keyboard", N_("Tastatur")),
-          "hintergrund": ("background", N_("Hintergrund")), "benutzer": ("system", N_("Benutzer und Passwort")), "bedienungshilfen": ("universal-access", N_("Barrierefreiheit"))}
+          "hintergrund": ("background", N_("Hintergrund")), "benutzer": ("system users", N_("Benutzer und Passwort")), "bedienungshilfen": ("universal-access", N_("Barrierefreiheit")),
+          "energie": ("power", N_("Energie")), "meldungen": ("notifications", N_("Benachrichtigungen")), "privatsphaere": ("privacy", N_("Datenschutz und Sicherheit")), "konten": ("online-accounts", N_("Online-Konten")),
+          "programme": ("applications", N_("Programme und ihre Rechte")), "suche": ("search", N_("Suche")), "fenster": ("multitasking", N_("Fenster und Arbeitsflächen")), "schreibtisch": ("ubuntu", N_("Schreibtisch und Leiste")),
+          "datum": ("system datetime", N_("Datum und Uhrzeit")), "sprache": ("system region", N_("Sprache und Region")), "rechner": ("system about", N_("Info über den Rechner")), "fernzugriff": ("system remote-desktop", N_("Fernzugriff")),
+          "freigaben": ("sharing", N_("Freigaben")), "farben": ("color", N_("Farbprofile")), "stift": ("wacom", N_("Grafiktablett"))}
 
+NUR_GENANNT = ("rechner", "programme", "suche", "fenster", "schreibtisch", "energie", "meldungen", "privatsphaere")          # diese Worte kommen ständig vor, die Seite öffnet sich nur, wenn jemand ihre Einstellungen verlangt
 
 def tu_einstellungen(w):
     if not shutil.which("gnome-control-center"):
         raise Geht_nicht(_("Das kennt diese Oberfläche nicht."))
-    subprocess.Popen(["gnome-control-center", SEITEN[w][0]], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    subprocess.Popen(["gnome-control-center", *SEITEN[w][0].split()], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return {"text": _("Die Einstellungen für „{}“ sind offen. Umgestellt habe ich nichts, das machst du dort selbst.").format(_(SEITEN[w][1])), "offen": True}
 
 
@@ -315,6 +319,12 @@ def tu_viren(_w):
     return _("Die Virenprüfung läuft im Hintergrund. Findet sie etwas, meldet sie sich.")
 
 
+def tu_updates(_w):
+    if rufe("sudo", "-n", P.VERWALTEN, "updates", "jetzt").returncode:
+        raise Geht_nicht(_("Dafür braucht es ein Verwalterkonto."))
+    return _("Die Updates laufen im Hintergrund. Du kannst normal weiterarbeiten.")
+
+
 def tu_sperren(_w):
     if dbus("org.gnome.ScreenSaver", "/org/gnome/ScreenSaver", "org.gnome.ScreenSaver.Lock").returncode and rufe("loginctl", "lock-session").returncode:
         raise Geht_nicht(_("Der Bildschirm ließ sich nicht sperren."))
@@ -374,20 +384,9 @@ def erinnerungen_stellen():
             zeitgeber(nr, zeit)
 
 
-# ------------------------------------------------------------------ Die Liste. Mehr kann Wichtel nicht, auch nicht auf Zuruf der KI.
+# ------------------------------------------------------------------ Was nicht im Katalog steht, weil es seinen eigenen Weg hat. Zusammen ist das die ganze Liste. Mehr kann Wichtel nicht, auch nicht auf Zuruf der KI.
 ENERGIE = {"leistung": N_("Maximale Leistung"), "ausgewogen": N_("Ausgewogen"), "sparen": N_("Energie sparen")}
 AN_AUS = ("an", "aus")
-
-
-class Aktion:
-    def __init__(self, satz, tat, zeichen, werte=None, pruefen=None, fragt=True, ki=""):
-        self.satz, self.tat, self.zeichen, self.werte, self.pruefen, self.fragt, self.ki = satz, tat, zeichen, werte, pruefen, fragt, ki
-
-    def gueltig(self, wert):
-        """Der bereinigte Wert, oder None, wenn er nicht zur Aktion passt."""
-        if self.werte is not None:
-            return wert if wert in self.werte else None
-        return self.pruefen(wert) if self.pruefen else ""
 
 
 def zahl(wert):
@@ -410,7 +409,7 @@ def hintergrund_wert(wert):
     if m := re.fullmatch(r"#?([0-9a-f]{6})", wert) or re.fullmatch(r"#([0-9a-f]{3})", wert):
         return "#" + (m[1] if len(m[1]) == 6 else "".join(z * 2 for z in m[1]))
     if wert == "ohne_bild":
-        return "dunkelgrau" if lesen("org.gnome.desktop.interface", "color-scheme") == "prefer-dark" else "hellgrau"
+        return "dunkelgrau" if K.wert_von(K.IFACE, "color-scheme") == "prefer-dark" else "hellgrau"
     if wert == "altes_bild" or wert in {t + f for t in TOENE for f in FARBEN}:
         return wert
     gefunden = farben_finden(einfach(wert))         # die KI antwortet manchmal in der Sprache des Benutzers
@@ -455,22 +454,28 @@ def nur_zeigen(_w):              # das Fenster fängt diese Aktionen selbst ab
 
 
 AKTIONEN = {
-    "energiemodus": Aktion(lambda w: _("Energiemodus „{}“ einschalten").format(_(ENERGIE[w])), tu_energiemodus, "tacho", tuple(ENERGIE),
-                           ki="leistung|ausgewogen|sparen (leistung = schnell, für Spiele und Videoschnitt; sparen = Akku hält länger, Lüfter leiser; ausgewogen = normal)"),
-    "dunkles_design": Aktion(lambda w: _("Dunkles Design einschalten" if w == "an" else "Helles Design einschalten"), tu_dunkel, "mond", AN_AUS, ki="an|aus (aus = helles Aussehen)"),
-    "hintergrund": Aktion(hintergrund_satz, tu_hintergrund, "bildschirm", pruefen=hintergrund_wert,
-                          ki="<Farbe>|ohne_bild|altes_bild (Schreibtisch einfarbig, z. B. dunkelgrau; ohne_bild = das Bild soll weg; altes_bild = das frühere Bild soll zurück)"),
-    "helligkeit": Aktion(regler_satz(N_("Helligkeit erhöhen"), N_("Helligkeit senken"), N_("Helligkeit auf {} % stellen")), tu_helligkeit, "bildschirm", pruefen=zahl, ki="<0-100>"),
-    "lautstaerke": Aktion(ton_satz, tu_lautstaerke, "ton", pruefen=regler, ki="<0-100> (0 = Ton aus)"),
-    "bluetooth": Aktion(lambda w: _("Bluetooth einschalten" if w == "an" else "Bluetooth ausschalten"), tu_bluetooth, "bluetooth", AN_AUS, ki="an|aus"),
-    "nicht_stoeren": Aktion(lambda w: _("Keine Meldungen mehr zeigen" if w == "an" else "Meldungen wieder zeigen"), tu_nicht_stoeren, "mond", AN_AUS,
-                            ki="an|aus (an = Meldungen unterdrücken)"),
+    "energiemodus": Aktion(lambda w: _("Energiemodus „{}“ einschalten").format(_(ENERGIE[w])), tu_energiemodus, "tacho", tuple(ENERGIE), art="wahl", titel=N_("Energiemodus"), bereich="energie", stand=K.modus,
+                           auswahl={w: (n, "") for w, n in ENERGIE.items()}, buch="power-profile",
+                           ki="leistung|ausgewogen|sparen (leistung = schnell, für Spiele und Videoschnitt; sparen = Akku hält länger, unterwegs ohne Steckdose, Lüfter leiser; ausgewogen = normal)"),
+    "dunkles_design": Aktion(lambda w: _("Dunkles Design einschalten" if w == "an" else "Helles Design einschalten"), tu_dunkel, "mond", AN_AUS, art="schalter", titel=N_("Dunkles Design einschalten"), bereich="aussehen",
+                             stand=lambda: {None: None, "prefer-dark": "an"}.get(K.wert_von(K.IFACE, "color-scheme"), "aus"), da=lambda: K.gibt_es(K.IFACE, "color-scheme"), ki="an|aus (aus = helles Aussehen)"),
+    "hintergrund": Aktion(hintergrund_satz, tu_hintergrund, "bildschirm", pruefen=hintergrund_wert, buch="look-background",
+                          ki="<Farbe>|ohne_bild|altes_bild (Schreibtisch einfarbig, z. B. dunkelgrau; ohne_bild = das Foto hinter allem soll weg; altes_bild = das frühere Bild soll zurück; nicht für Symbole)"),
+    "helligkeit": Aktion(regler_satz(N_("Helligkeit erhöhen"), N_("Helligkeit senken"), N_("Helligkeit auf {} % stellen")), tu_helligkeit, "bildschirm", pruefen=zahl, art="zahl", titel=N_("Helligkeit"), bereich="bildschirm",
+                         grenzen=(5, 100), schritt=20, stand=helligkeit, da=lambda: helligkeit() is not None, buch="display-brightness", ki="<0-100>"),
+    "lautstaerke": Aktion(ton_satz, tu_lautstaerke, "ton", pruefen=regler, art="zahl", titel=N_("Lautstärke"), bereich="ton", grenzen=(0, 100), schritt=15, stand=lautstaerke, da=lambda: lautstaerke() is not None, buch="sound-volume",
+                          ki="<0-100> (0 = Ton aus)"),
+    "bluetooth": Aktion(lambda w: _("Bluetooth einschalten" if w == "an" else "Bluetooth ausschalten"), tu_bluetooth, "bluetooth", AN_AUS, art="schalter", titel=N_("Bluetooth einschalten"), bereich="netz", stand=bluetooth,
+                        da=lambda: bluetooth() is not None, buch="bluetooth-turn-on-off", ki="an|aus"),
+    "nicht_stoeren": Aktion(lambda w: _("Keine Meldungen mehr zeigen" if w == "an" else "Meldungen wieder zeigen"), tu_nicht_stoeren, "mond", AN_AUS, art="schalter", titel=N_("Keine Meldungen mehr zeigen"), bereich="meldungen",
+                            stand=lambda: {True: "aus", False: "an"}.get(K.wert_von(K.MELDUNG, "show-banners")), da=lambda: K.gibt_es(K.MELDUNG, "show-banners"), buch="shell-notifications", ki="an|aus (an = alle eingeblendeten Meldungen und Nachrichten unterdrücken)"),
     "programm_oeffnen": Aktion(lambda w: _("„{}“ öffnen").format(w), tu_programm, "programme", pruefen=text_wert, fragt=False, ki="<Name> (auch: browser, mail)"),
     "einstellungen_oeffnen": Aktion(lambda w: _("Einstellungen für „{}“ öffnen").format(_(SEITEN[w][1])), tu_einstellungen, "zahnrad", tuple(SEITEN), fragt=False,
-                                    ki="|".join(SEITEN) + " (wenn etwas davon spinnt, zu schnell oder zu klein ist; hintergrund = ein anderes Bild aussuchen)"),
+                                    ki="|".join(SEITEN) + " (wenn etwas davon spinnt; hintergrund = ein anderes Bild aussuchen)"),
     "dateien_suchen": Aktion(lambda w: _("Dateien mit „{}“ suchen").format(w), tu_suchen, "lupe", pruefen=text_wert, fragt=False, ki="<Suchwort>"),
     "sicherung_starten": Aktion(lambda w: _("Datensicherung jetzt starten"), tu_sicherung, "archiv", ki="(Daten sichern, Backup)"),
     "virenpruefung_starten": Aktion(lambda w: _("Alle Dateien auf Viren prüfen"), tu_viren, "schild", ki="(Verdacht auf Viren, Dateien prüfen)"),
+    "updates_jetzt": Aktion(lambda w: _("Jetzt nach Updates suchen und sie einspielen"), tu_updates, "neu-laden", ki="(jetzt aktualisieren)"),
     "zustand_zeigen": Aktion(lambda w: _("Zeigen, wie es dem Rechner geht"), nur_zeigen, "tacho", fragt=False, ki="(Updates, Schutz, Sicherung in Ordnung?)"),
     "speicherplatz_zeigen": Aktion(lambda w: _("Zeigen, was Speicherplatz belegt"), tu_speicherplatz, "festplatte", fragt=False, ki=""),
     "belege_zeigen": Aktion(lambda w: _("Belege zeigen"), nur_zeigen, "dokument", fragt=False, ki="(Rechnungen und Briefe ablegen)"),
@@ -478,6 +483,10 @@ AKTIONEN = {
     "bildschirm_sperren": Aktion(lambda w: _("Bildschirm sperren"), tu_sperren, "schloss", ki="(beim Weggehen)"),
     "hilfe_zeigen": Aktion(lambda w: _("Hilfe zeigen"), nur_zeigen, "hilfe", fragt=False, ki=None),       # None: der KI nicht angeboten
 }
+EIGENE = tuple(AKTIONEN)            # die gibt es seit jeher, sie stehen in der Anleitung für die KI immer mit dabei
+AKTIONEN.update(K.KATALOG)
+K.ALLE = AKTIONEN
+K.BEKANNT.add(HINTERGRUND)
 
 
 # ------------------------------------------------------------------ Verstehen ohne KI
@@ -489,7 +498,34 @@ def regeln(kennung):
     return modul
 
 
-R = regeln(KENNUNG)
+class Sprachwahl:
+    """Liest sich wie eine regeln_*.py. Die KI sagt immer auf Deutsch, was gemeint ist, deshalb gelten in ihrem Faden für diesen einen Satz die deutschen Regeln."""
+    def __init__(self, kennung):
+        self._alle, self._hier, self._vorgabe = {}, threading.local(), kennung
+
+    @property
+    def kennung(self):
+        return getattr(self._hier, "kennung", self._vorgabe)
+
+    def jetzt(self):
+        k = self.kennung
+        if k not in self._alle:
+            self._alle[k] = regeln(k)
+        return self._alle[k]
+
+    def __getattr__(self, name):
+        return getattr(self.jetzt(), name)
+
+    @contextlib.contextmanager
+    def auf(self, kennung):
+        self._hier.kennung = kennung
+        try:
+            yield
+        finally:
+            del self._hier.kennung
+
+
+R = Sprachwahl(KENNUNG)
 
 
 def einfach(text):
@@ -539,7 +575,7 @@ def tippfehler(t, worte, guete):
 def hintergrund(satz_neu, t):
     """Eine Farbe, „ohne_bild“ oder „altes_bild“ (wieder zeigen). None, wenn der Satz das nicht eindeutig sagt."""
     t = tippfehler(t, R.HINTERGRUND_WORTE, 0.88)
-    if not re.search(rf"\b(?:{R.HINTERGRUND})\b", t):
+    if not re.search(rf"\b(?:{R.HINTERGRUND})\b", t) or re.search(rf"\b(?:{R.BEGRIFFE['kontrast']})\b", t):          # „kaum vom Hintergrund zu unterscheiden“
         return None
     if codes := set(re.findall(r"#(?:[0-9a-f]{6}|[0-9a-f]{3})\b", satz_neu.lower())):
         return codes.pop() if len(codes) == 1 else None
@@ -569,7 +605,6 @@ NEIN = {
     "geld": N_("Mit Geld und Bestellungen habe ich nichts zu tun."),
     "nachrichten": N_("Nachrichten verschicke ich nicht. Ich kann dir aber das passende Programm öffnen."),
     "schutz": N_("Schutz und Updates schaltest du nur selbst um, unter „Schutz“ und „Allgemein“."),
-    "neustart": N_("Ausschalten und Neustarten machst du über das Menü oben oder unten rechts, damit nichts Ungespeichertes verloren geht."),
 }
 
 
@@ -617,11 +652,92 @@ def original(satz_neu, spanne):
     return gross(text)
 
 
+# ---- Der Katalog
+WORTSCHATZ = {}
+
+
+def wortschatz():
+    if (r := R.jetzt()) not in WORTSCHATZ:
+        WORTSCHATZ[r] = V.Wortschatz(r, K.KATALOG, einfach, programmnamen, vorgabe)
+    return WORTSCHATZ[r]
+
+
+def programmnamen():
+    return [(a.get_id(), [n for n in (a.get_display_name(), a.get_name()) if n]) for a in K.alle_programme() if a.get_id()]
+
+
+def vorgabe(art):
+    from gi.repository import Gio
+    a = Gio.AppInfo.get_default_for_type(art, False)
+    return a.get_id() if a else None
+
+
+BUCH = None
+
+
+def nachlesen(satz_neu, hoechstens=3):
+    """[(Seite, Güte)] aus der Ubuntu-Anleitung"""
+    global BUCH
+    if not BUCH or BUCH[0] is not R.jetzt():
+        fuell = {*R.FUELLWORTE.split(), *R.FUELLWORTE_KATALOG.split()}
+        BUCH = R.jetzt(), B.Suche(einfach, lambda t: wortschatz().begriffe(t).keys(), fuell)
+    return BUCH[1].finden(satz_neu, hoechstens)
+
+
+def neuer_ordner(satz_neu, begriffe):
+    """„Leg auf dem Schreibtisch einen Ordner Urlaub an“ wird zu „schreibtisch Urlaub“. None, wenn kein Name dabei ist."""
+    ziel = next((w for w, (_n, b, _k) in K.ORDNER.items() if b in begriffe and w not in ("papierkorb", "persoenlich")), "persoenlich")
+    name = re.search(r"[„“”\"«»‚‘’'](.+?)[“”\"«»‘’'](?!\w)", satz_neu)
+    name = name[1] if name else next((m[1] for muster in R.ORDNERNAME if (m := re.search(f"(?i){muster}", satz_neu.strip(" .!?")))), "")
+    return K.ordner_name(f"{ziel} {name}") if name else None
+
+
+def gibt_es_hier(nr):
+    try:
+        return bool(AKTIONEN[nr].da())
+    except Geht_nicht:
+        return False
+
+
+def passende(satz_neu, auch_halb=False):
+    """Was der Katalog zu diesem Satz zu bieten hat, das Passendste zuerst"""
+    liste = wortschatz().finden(satz_neu, auch_halb)
+    for x in liste:
+        if x.nr == "ordner_anlegen" and (w := neuer_ordner(satz_neu, x.begriffe | set(wortschatz().begriffe(einfach(satz_neu))))):
+            x.wert, x.sicher = w, x is liste[0]
+    return liste
+
+
+def seite_finden(name):
+    """„wlan einstellungen“ oder „einstellungen fuer den drucker“: die Seite, die gemeint ist, oder None"""
+    return None if name in R.EINSTELLUNGEN_ALLEIN.split("|") else next((s for muster, s in R.SEITEN.items() if re.fullmatch(R.EINSTELLUNGEN.format(muster), name)), None)
+
+
+BEIM_NAMEN = {}
+
+
+def beim_namen(t):
+    """Wie eine Aktion im Fenster heißt, versteht Wichtel immer: „Akkustand nur als Symbol zeigen“"""
+    if R.kennung != sprache.KENNUNG:
+        return None
+    if R.kennung not in BEIM_NAMEN:
+        namen = BEIM_NAMEN[R.kennung] = {}
+        for nr, a in AKTIONEN.items():
+            if a.fragt or nr not in EIGENE:
+                for w in a.werte or [w for w in ("",) if a.gueltig(w) == ""]:
+                    namen.setdefault(einfach(a.satz(w)), (nr, w))
+    return BEIM_NAMEN[R.kennung].get(t)
+
+
 def regel(satz_neu):
     """(aktion, wert), ("nein", Grund) oder None, wenn die Regeln nichts Eindeutiges finden."""
     t = einfach(satz_neu)
     if not t:
         return None
+    if genau := beim_namen(t):
+        return genau
+    liste = passende(satz_neu)
+    bester = liste[0] if liste and liste[0].sicher else None
 
     def hat(muster):
         return frage if muster == "?" else re.search(muster, t)
@@ -644,21 +760,30 @@ def regel(satz_neu):
     # Erinnerungen zuerst: „in einer Stunde Papa anrufen“ ist keine Bitte, jemanden anzurufen
     if (zeit := zeit_finden(t)) and hat(R.ERINNERN):
         return "erinnerung", f"{zeit[0]} {original(satz_neu, zeit[1])}".strip()
-    if hat(R.ERINNERN_OHNE_ZEIT):
+    if hat(R.ERINNERN_OHNE_ZEIT) and not bester:
         return "nein", _("Wann denn? Sag zum Beispiel „erinner mich in 20 Minuten an die Nudeln“ oder „um 15 Uhr“.")
+    if hat(R.UPDATEN) and (not frage or hat(R.KANN_FRAGE)) and not hat(dict(R.NIE)["schutz"]):          # „installier die Updates“ ist kein neues Programm
+        return "updates_jetzt", ""
     ohne_bild = re.sub(R.BILD_WEG, " ", t)          # „entferne das Hintergrundbild“ löscht nichts, es zeigt nur eine Farbe
     for was, muster in R.NIE:
-        if re.search(muster, ohne_bild):
-            return "nein", _(NEIN[was])
-    if (not frage or hat(R.KANN_FRAGE)) and (wert := hintergrund(satz_neu, t)):
+        if re.search(muster, ohne_bild) and not (bester and was in ("loeschen", "programme", "nachrichten") and not bester.geraten and not bester.begriffe & V.DATEIDINGE):
+            if was == "programme" and hat(next(rf"\b({m})\b" for m, s in R.SEITEN.items() if s == "drucker")):           # einen Drucker installiert man in den Einstellungen
+                return "einstellungen_oeffnen", "drucker"
+            return "nein", _(NEIN[was])             # „lösch das Papierkorbsymbol aus der Leiste“ blendet nur etwas aus
+    if (not frage or hat(R.KANN_FRAGE)) and not (bester and bester.kern >= 4.5) and (wert := hintergrund(satz_neu, t)):
         return "hintergrund", wert
-    if gefunden := anwenden(R.VORHER):
+    if (m := re.search(R.OEFFNEN, t)) and (seite := seite_finden(next(g for g in m.groups() if g).strip())):        # „öffne die WLAN-Einstellungen“
+        return "einstellungen_oeffnen", seite
+    gefunden = anwenden(R.VORHER)
+    if bester and (not gefunden or bester.gruppen > 1 or bester.kern >= 4 and not bester.geraten):
+        return bester.nr, bester.wert
+    if gefunden:
         return gefunden
 
     if hat(R.EINSTELLEN):
         if all(hat(m) for m in R.KOPPELN):
             return "einstellungen_oeffnen", "bluetooth"
-        seiten = [(x.start(), s) for m, s in R.SEITEN.items() if (x := hat(rf"\b({m})\b"))]
+        seiten = [(x.start(), s) for m, s in R.SEITEN.items() if s not in NUR_GENANNT and (x := hat(rf"\b({m})\b"))]
         if seiten:              # „WLAN Passwort ändern“: das erste Wort sagt, worum es geht
             return "einstellungen_oeffnen", min(seiten)[1]
     if gefunden := anwenden(R.NACHHER):
@@ -668,11 +793,9 @@ def regel(satz_neu):
         name = next(g for g in m.groups() if g).strip()
         if name in (alle := R.EINSTELLUNGEN_ALLEIN.split("|")):
             name = next((n for n in alle if programm_finden(n)), name)
-        else:
-            for muster, s in R.SEITEN.items():
-                if re.fullmatch(R.EINSTELLUNGEN.format(muster), name):
-                    return "einstellungen_oeffnen", s
         return ("programm_oeffnen", name) if programm_finden(name) else None
+    if re.search(r"(?<![\w.])\.[A-Za-z]\w{2,}", satz_neu) and (hat(R.SUCHEN) or hat(rf"\b({R.BEGRIFFE['finden']})\b")) and gibt_es_hier("versteckte_dateien"):         # „.bashrc“ ist versteckt, die Suche nach Namen übergeht solche Dateien
+        return "versteckte_dateien", "an"
     if hat(R.SUCHEN):
         fuell = set(R.FUELLWORTE.split())
         worte = [w for w in satz_neu.split() if einfach(w) and not set(einfach(w).split()) <= fuell]
@@ -683,10 +806,24 @@ def regel(satz_neu):
 
 # ------------------------------------------------------------------ Verstehen mit der lokalen KI
 KI_NEIN = "geht_nicht"
+KANDIDATEN = 14          # so viele Aktionen aus dem Katalog bekommt die KI höchstens zur Wahl. Mehr machen sie langsam und ungenau
+def ki_liste(namen):
+    """So lernt die KI die Aktionen kennen: Kennung, erlaubte Werte, was sie tut"""
+    zeilen = []
+    for n in namen:
+        a = AKTIONEN[n]
+        if a.ki is not None:
+            dazu = [x for x in (a.titel if n not in EIGENE else "", K.ANLASS.get(n)) if x]
+            zeilen.append(f"{n} {a.ki}".strip() + (f" ({'; '.join(dazu)})" if dazu else ""))
+    return "\n".join(zeilen)
+
+
 ANLEITUNG = ("Du bist Wichtel, ein Helfer für Ubuntu. Wähle für den Wunsch genau eine Aktion und antworte nur mit dieser einen Zeile, z. B.: helligkeit 70\n"
              "Der Wunsch kann deutsch, englisch, spanisch oder französisch sein. Die Namen der Aktionen bleiben immer genau so, wie sie hier stehen.\n"
-             + "\n".join(f"{n} {a.ki}".strip() for n, a in AKTIONEN.items() if a.ki is not None)
-             + f"\n{KI_NEIN} (wenn nichts davon passt, auch bei Löschen, Installieren, Geld, Nachrichten, Wetter und Wissensfragen)")
+             + ki_liste(EIGENE)
+             + f"\n{KI_NEIN} (wenn nichts davon passt, auch bei Löschen, Installieren, Geld, Nachrichten, Wetter und Wissensfragen)\n"
+             "Geht es um etwas anderes am Rechner, antworte nur mit dem Thema:\n"
+             + "\n".join(f"thema_{b} ({worum})" for b, worum in K.THEMEN.items()))
 
 
 def ki_fragen(nachrichten, laenge=40, frist=300, **mehr):
@@ -749,6 +886,9 @@ def zeile_lesen(zeile):
     if name not in AKTIONEN:
         return None
     a = AKTIONEN[name]
+    if "<Programm>" in (a.ki or "") and not wert.endswith(".desktop"):          # die KI kennt nur den Namen, nicht die Kennung
+        vorn, _leer, rest = wert.partition(" ") if name == "standardprogramm" else ("", "", wert)
+        wert = f"{vorn} {p[0]}".strip() if (p := wortschatz().programm_im_satz(einfach(rest))) else ""
     wert = a.gueltig(wert.lower() if a.werte else wert)
     return None if wert is None else (name, wert)
 
@@ -769,49 +909,184 @@ def ki_hintergrund(satz, antwort, gefunden):
     return ("hintergrund", code[0].lower()) if code else None
 
 
+SATZ = ("Jemand erzählt, was ihn an seinem Rechner mit Ubuntu stört, was er möchte oder was er nicht kann. Finde heraus, was am Rechner zu tun ist, damit es besser wird. "
+        "Antworte in einer Zeile: zuerst in zwei bis fünf Worten, worum es geht, dann → und dann der passende Satz aus der Liste.\n"
+        "Beispiele:\n"
+        "Beim Hochfahren macht sich immer Steam breit\nSteam startet ungefragt → Steam nicht mehr beim Anmelden starten\n"
+        "Im Büro hören alle meine Musik mit\nes soll still sein → Ton ausschalten\n"
+        "Beim Film muss ich dauernd an der Maus wackeln\nBild geht beim Zusehen aus → Bildschirm nie ausschalten\n"
+        "Wer ist gerade Bundeskanzler?\nWissensfrage → NEIN\n"
+        "Steht in der Liste PROGRAMM, setz den Namen ein, den der Mensch nennt. Passt kein Satz aus der Liste, schreib einen eigenen, so kurz wie diese. Geht es nicht um etwas, das man an diesem Rechner einstellen oder nachsehen kann, endet die Zeile mit → NEIN\n"
+        "Liste:\n" + K.KLARTEXT.replace("|", "\n"))
+AUSWAHL = ("Du bist Wichtel, ein Helfer für Ubuntu. Ein Mensch möchte etwas an seinem Rechner ändern. Er nennt es oft nicht beim Namen, sondern erzählt nur, was ihn stört. Wähle aus der Liste die Aktion, die das behebt, "
+           "und antworte nur mit dieser einen Zeile: Name, Leerzeichen, Wert. Bei an|aus sagt die Klammer, was „an“ bedeutet. Könnte auch eine zweite Aktion gemeint sein, schreib sie in eine zweite Zeile. Passt nichts davon, antworte: " + KI_NEIN)
+WOERTLICH = ("erinnerung", "dateien_suchen", "ordner_anlegen", "programm_oeffnen")           # hier zählen die Worte des Menschen, nicht die der KI
+
+
+def ki_satz(satz):
+    """Was der Mensch meint, in einem klaren deutschen Satz. Leer, wenn es nicht um den Rechner geht"""
+    antwort = ki_fragen([{"role": "system", "content": SATZ}, {"role": "user", "content": L.saeubern(satz)[:300]}])
+    BENUTZT.touch()
+    klar = next((z.rpartition("→")[2].strip(" \"„“»«`*-.") for z in antwort.splitlines() if z.strip()), "")[:150]
+    if "PROGRAMM" in klar and (p := wortschatz().programm_im_satz(einfach(satz))):
+        klar = klar.replace("PROGRAMM", K.programm_name(p[0]))
+    return "" if re.match(r"nein\b", klar.lower()) or "PROGRAMM" in klar else klar
+
+
+def genannt(nr, wert, satz):
+    """Die KI setzt gern das falsche Programm oder irgendeine Zahl ein. Was im Satz des Menschen steht, gilt. None: Es passt nicht"""
+    if "<Programm>" in ((a := AKTIONEN.get(nr)) and a.ki or "") and nr != "standardprogramm":
+        return p[0] if (p := wortschatz().programm_im_satz(einfach(satz))) else None
+    if a and a.art == "zahl" and re.fullmatch(r"[1-9]\d*", wert) and not re.search(rf"\d|\b(?:{'|'.join(map(re.escape, R.ZAHLWORTE))})\b", einfach(satz)):          # „zu leise“ heißt etwas lauter und nicht gleich 100 %
+        jetzt = a.stand()
+        return f"+{a.schritt}" if int(wert) > (sum(a.grenzen) / 2 if jetzt is None else jetzt) else f"-{a.schritt}"
+    return wert
+
+
+def ki_klaeren(satz):
+    """Die KI sagt, was gemeint ist, und die Regeln entscheiden, was dazu passt. Ergibt ((aktion, wert) oder None, Aktionen, die in Frage kommen)"""
+    if not (klar := ki_satz(satz)):
+        return None, []
+    with R.auf("de"):
+        gefunden = regel(klar)
+        nahe = [x.nr for x in passende(klar, auch_halb=True) if x.kern > 0]
+    gefunden = gefunden and (gefunden[0], genannt(*gefunden, satz))
+    if gefunden and gefunden[1] is not None and gefunden[0] not in ("nein", *WOERTLICH) and not vage(gefunden, satz) and (wert := AKTIONEN[gefunden[0]].gueltig(gefunden[1])) is not None and gibt_es_hier(gefunden[0]):
+        return (gefunden[0], wert), nahe
+    return None, nahe
+
+
+OFFEN = "?"             # die KI weiß, welche Einstellung gemeint ist, aber nicht, wie sie stehen soll: „Dieses Orange gefällt mir nicht“
+
+
+def zeilen_lesen(antwort, namen=None):
+    """Höchstens zwei geprüfte Aktionen aus der Antwort der KI, die beste zuerst. Stimmt nur der Name, bleibt der Wert offen, dann wählt der Mensch"""
+    gefunden = [x for z in antwort.splitlines()[:3] if (x := zeile_lesen(z)) and (namen is None or x[0] in namen)]
+    nr = (antwort.split() or [""])[0].strip("`*-:")
+    if not gefunden and nr in K.KATALOG and K.KATALOG[nr].art == "wahl" and (namen is None or nr in namen):
+        return [(nr, OFFEN)]
+    return list(dict.fromkeys(gefunden))[:2]
+
+
+def ki_waehlen(satz, namen):
+    """Lässt die KI aus einem Teil des Katalogs wählen. Ergibt [(aktion, wert), …]"""
+    antwort = ki_fragen([{"role": "system", "content": AUSWAHL}, {"role": "user", "content": f"Liste:\n{ki_liste(namen)}\n\nWunsch: {L.saeubern(satz)[:300]}"}])
+    BENUTZT.touch()
+    return zeilen_lesen(antwort, namen)
+
+
 def ki_verstehen(satz):
+    """Zwei Wege, die sich gegenseitig prüfen. Der eine: Die KI sagt in einem klaren Satz, was gemeint ist, und die Regeln verstehen ihn. Der andere: Sie wählt selbst aus der Liste.
+    Kommt dasselbe heraus, ist es das wohl. Sonst bekommt der Mensch beides zur Wahl. Ergibt [(aktion, wert), …], das Wahrscheinlichste zuerst"""
     ki_wecken()
     BENUTZT.touch()
-    antwort = ki_fragen([{"role": "system", "content": ANLEITUNG}, {"role": "user", "content": L.saeubern(satz)[:300]}])
+    woertlich = [x.nr for x in passende(satz, auch_halb=True) if x.kern > 0]
+    gesagt, nahe = ki_klaeren(satz)
+    if gesagt and woertlich and gesagt[0] == woertlich[0]:           # auch die Worte des Menschen deuten darauf hin
+        return [gesagt]
+    kandidaten = [n for n in dict.fromkeys([*([gesagt[0]] if gesagt else []), *woertlich, *nahe]) if n not in EIGENE and gibt_es_hier(n)][:KANDIDATEN]
+    gewaehlt = [(n, w) for n, w in ((n, genannt(n, w, satz)) for n, w in ki_liste_fragen(satz, kandidaten)) if w is not None]
+    if len(gewaehlt) > 1 or gesagt:
+        gewaehlt = [x for x in gewaehlt if x[1] != OFFEN]
+    if not gesagt:
+        return gewaehlt
+    beide = list(dict.fromkeys([*gewaehlt[:1], gesagt]))
+    return beide
+
+
+def ki_liste_fragen(satz, kandidaten):
+    """Die KI wählt zwischen den eigenen Aktionen, dem, was in Frage kommt, und den Themen. Nennt sie ein Thema, wählt sie danach aus dessen Aktionen"""
+    antwort = ki_fragen([{"role": "system", "content": ANLEITUNG},          # die Vorgabe bleibt immer gleich, dann muss das Modell sie nur einmal lesen
+                         {"role": "user", "content": (f"Vielleicht passt auch eine davon:\n{ki_liste(kandidaten)}\n\nWunsch: " if kandidaten else "") + L.saeubern(satz)[:300]}])
     BENUTZT.touch()
-    gefunden = zeile_lesen(antwort)
+    if m := re.match(r"\W*thema_(\w+)", antwort):
+        aus_thema = [n for n in dict.fromkeys(K.zum_thema(m[1]) + kandidaten) if gibt_es_hier(n)]
+        return ki_waehlen(satz, aus_thema) if m[1] in K.THEMEN and aus_thema else []
+    gefunden = zeilen_lesen(antwort)
     if re.match(r"\W*hintergrund\b", antwort):
-        gefunden = ki_hintergrund(satz, antwort, gefunden)
-    if gefunden and gefunden[0] == "erinnerung" and not re.search(rf"\d|\b({R.STUNDE}|{'|'.join(R.ZAHLWORTE)})", einfach(satz)):
-        return None                     # ohne genannte Zeit denkt sich die KI gern eine aus
+        gefunden = [x] if (x := ki_hintergrund(satz, antwort, gefunden[0] if gefunden else None)) else []
+    if gefunden and gefunden[0][0] == "erinnerung" and not re.search(rf"\d|\b({R.STUNDE}|{'|'.join(R.ZAHLWORTE)})", einfach(satz)):
+        return []                       # ohne genannte Zeit denkt sich die KI gern eine aus
     return gefunden
 
 
-def auftrag(satz):
-    """Für das Gespräch: Was die Regeln sicher verstehen, entscheiden sie. Nur der Rest geht an die KI, die ist weniger genau."""
+def anleitung_zu(gefunden, satz):
+    """Fragt jemand, wie etwas geht, und es gäbe nur eine Einstellungsseite zu öffnen? Dann die passenden Seiten der Ubuntu-Anleitung"""
+    return [(s, g) for s, g in nachlesen(satz) if g >= BUCH_AB] if gefunden and gefunden[0] in ("einstellungen_oeffnen", "nein") and re.search(R.WIE, einfach(satz)) else []
+
+
+def auftrag(satz, mit_ki=True):
+    """Für das Gespräch: Was die Regeln sicher verstehen, entscheiden sie. Nur der Rest geht an die KI, die ist weniger genau. mit_ki=False: nur, was sicher ist.
+    Ergibt [(aktion, wert), …], die beste zuerst, oder eine leere Liste"""
     gefunden = regel(satz) if len(satz) <= 150 else None
-    if gefunden and gefunden[0] == "nein":
-        return None
-    if gefunden and not vage(gefunden, satz) and (wert := AKTIONEN[gefunden[0]].gueltig(gefunden[1])) is not None:
-        return gefunden[0], wert
-    return ki_verstehen(satz) or (gefunden if gefunden and vage(gefunden, satz) else None)
+    if gefunden and gefunden[0] == "nein" or anleitung_zu(gefunden, satz):
+        return []
+    if gefunden and not vage(gefunden, satz) and (wert := AKTIONEN[gefunden[0]].gueltig(gefunden[1])) is not None and gibt_es_hier(gefunden[0]):
+        return [] if re.search(R.WIE, einfach(satz)) and schon_so(gefunden[0], wert) else [(gefunden[0], wert)]          # wer fragt, wie etwas geht, das schon an ist, möchte es erklärt haben
+    return [x for x in (ki_verstehen(satz) if mit_ki else []) if x[1] != OFFEN and gibt_es_hier(x[0])] or ([gefunden] if gefunden and vage(gefunden, satz) else [])
 
 
 def vage(gefunden, satz):
-    """„stell den Hintergrund auf petrol“: Die Seite zu öffnen ist nur der letzte Ausweg, wenn die KI mit den übrigen Wörtern etwas anfangen kann."""
-    return gefunden == ("einstellungen_oeffnen", "hintergrund") and bool(uebrig(t := einfach(satz))) and not re.search(R.BILDWORT, t)
+    """„stell den Hintergrund auf petrol“ oder ein langer Satz, in dem „Maus“ und „klein“ vorkommen: Die Seite zu öffnen ist nur der letzte Ausweg, wenn die KI mehr damit anfangen kann."""
+    t = einfach(satz)
+    if gefunden[0] != "einstellungen_oeffnen" or gefunden[1] == "hintergrund" and re.search(R.BILDWORT, t):
+        return False
+    return bool(uebrig(t)) if gefunden[1] == "hintergrund" else len(t.split()) > 6 and not re.search(R.OEFFNEN, t) and not re.search(R.WIE, t)
 
 
 # ------------------------------------------------------------------ Zusammen
 UNKLAR = N_("Das habe ich nicht verstanden. Versuch es zum Beispiel mit „Akku schonen“, „wo ist der Mietvertrag“ oder „erinner mich in 20 Minuten“.")
+MEHRERE = 5             # so viele Vorschläge stehen höchstens zur Auswahl
+BUCH_AB = 0.6           # ab dieser Güte passt eine Seite der Ubuntu-Anleitung gut genug zum Satz
 
 
 def farbe_zeigen(aktion, wert):
     """Der Farbcode, damit das Fenster die Farbe vor dem Ja zeigen kann"""
-    return farbcode(wert) if aktion == "hintergrund" and wert != "altes_bild" else ""
+    return farbcode(wert) if aktion == "hintergrund" and wert != "altes_bild" else K.AKZENTE[wert][4] if aktion == "akzentfarbe" else ""
+
+
+def vorschlag(aktion, wert, ki=False):
+    """Alles, was das Fenster zum Fragen braucht"""
+    a = AKTIONEN[aktion]
+    return {"aktion": aktion, "wert": wert, "satz": a.satz(wert), "fragt": a.fragt, "zeichen": a.zeichen, "ki": ki, "farbe": farbe_zeigen(aktion, wert), "hinweis": _(a.hinweis) if a.hinweis else "",
+            "buch": a.buch if a.buch in B.seiten() else ""}
+
+
+def andere(nr, wert):
+    """Die übrigen Werte einer Aktion"""
+    a = AKTIONEN[nr]
+    return [w for w in a.werte or () if w != wert]
+
+
+def schon_so(nr, wert):
+    return AKTIONEN[nr].art in ("schalter", "wahl") and AKTIONEN[nr].stand() == wert
+
+
+def zur_wahl(liste):
+    """Aus unsicheren Treffern werden ein paar Vorschläge. Fehlt beim besten nur der Wert, stehen seine Werte zur Wahl."""
+    wahl, beste = [], [x for x in liste if x.punkte >= max(1.2, liste[0].punkte - 2.5) and gibt_es_hier(x.nr)]
+    for x in beste:
+        a = AKTIONEN[x.nr]
+        if x.wert is not None:
+            wahl.append((x.nr, x.wert))
+        elif a.art == "zahl":
+            wahl += [(x.nr, f"+{a.schritt}"), (x.nr, f"-{a.schritt}")]
+        elif a.werte and x is beste[0]:
+            return [vorschlag(x.nr, w) for w in a.werte]
+    if len(wahl) == 1 and AKTIONEN[wahl[0][0]].art == "schalter":
+        wahl += [(wahl[0][0], w) for w in andere(*wahl[0])]
+    return [vorschlag(*x) for x in dict.fromkeys(wahl)][:MEHRERE]
 
 
 def verstehen(satz, mit_ki=True, ki_beginnt=lambda: None):
-    """Ergibt {"aktion", "wert", "satz", "fragt", "zeichen", "ki", "farbe"} oder {"nein": Grund}."""
+    """Ergibt einen Vorschlag {"aktion", "wert", "satz", …} oder {"nein": Grund}. Ist es nicht eindeutig, liegt bei „auswahl“ eine Liste von Vorschlägen dabei."""
     satz = re.sub(r"\s+", " ", satz).strip()[:300]
-    gefunden, mit, notfalls = regel(satz), False, None
-    if gefunden and gefunden[0] == "nein":
-        return {"nein": gefunden[1]}
+    gefunden, mit, notfalls, sonst = regel(satz), False, None, []
+    seiten = [{"nr": s.nr, "titel": s.titel, "kurz": s.kurz} for s, _g in anleitung_zu(gefunden, satz)]
+    if gefunden and gefunden[0] == "nein":          # „Wie lösche ich eine Datei?“: Er tut es nicht, aber nachlesen hilft
+        return {"nein": gefunden[1], "buch": seiten}
+    if seiten:
+        return {"nein": _("Hier lässt es sich einstellen, und darunter steht, wie es geht."), "auswahl": [vorschlag(*gefunden)], "buch": seiten}
     if gefunden and vage(gefunden, satz) and P.installiert("gemma"):
         gefunden, notfalls = None, gefunden
     if gefunden and (wert := AKTIONEN[gefunden[0]].gueltig(gefunden[1])) is not None:
@@ -819,7 +1094,8 @@ def verstehen(satz, mit_ki=True, ki_beginnt=lambda: None):
     elif satz and mit_ki and P.installiert("gemma"):
         ki_beginnt()
         try:
-            gefunden, mit = ki_verstehen(satz), True
+            gefunden, *sonst = ki_verstehen(satz) or [None]
+            mit = True
         except Geht_nicht as g:
             if not notfalls:
                 return {"nein": str(g)}
@@ -827,23 +1103,55 @@ def verstehen(satz, mit_ki=True, ki_beginnt=lambda: None):
     else:
         gefunden = None
     if not gefunden:
-        return {"nein": _(UNKLAR), "unklar": True}
-    a = AKTIONEN[gefunden[0]]
-    return {"aktion": gefunden[0], "wert": gefunden[1], "satz": a.satz(gefunden[1]), "fragt": a.fragt, "zeichen": a.zeichen, "ki": mit,
-            "farbe": farbe_zeigen(*gefunden)}
+        wahl = zur_wahl(liste) if (liste := passende(satz)) and not re.search(R.WISSEN, einfach(satz)) else []
+        seiten = [{"nr": s.nr, "titel": s.titel, "kurz": s.kurz} for s, guete in nachlesen(satz) if guete >= BUCH_AB]
+        eine = len(wahl) > 2 and len({v["aktion"] for v in wahl}) == 1
+        grund = _("Such dir etwas aus:") if eine else _("Meinst du eines davon?") if wahl else _("Das steht dazu in der Ubuntu-Anleitung:") if seiten and re.search(R.WISSEN, einfach(satz)) \
+            else _("Das kann ich nicht für dich tun, aber hier steht, wie es geht.") if seiten else _(UNKLAR)
+        return {"nein": grund, "auswahl": wahl, "buch": seiten, "unklar": True}
+    nr, wert = gefunden
+    if not gibt_es_hier(nr):
+        return {"nein": _("Das gibt es auf diesem Rechner nicht: {}").format(_(AKTIONEN[nr].titel) if wert == OFFEN else AKTIONEN[nr].satz(wert))}
+    if wert == OFFEN:
+        return {"nein": _("Such dir etwas aus:"), "auswahl": [vorschlag(nr, w, mit) for w in AKTIONEN[nr].werte if not schon_so(nr, w)]}
+    if schon_so(nr, wert):
+        wie = re.search(R.WIE, einfach(satz))          # „Wie ordne ich zwei Fenster nebeneinander an?“: Umzustellen ist nichts, aber zu erklären
+        return {"nein": _("Das ist schon so: {}").format(AKTIONEN[nr].satz(wert)) + (". " + _(AKTIONEN[nr].hinweis) if wie and AKTIONEN[nr].hinweis else ""),
+                "buch": [{"nr": s.nr, "titel": s.titel, "kurz": s.kurz} for s, g in nachlesen(satz) if g >= BUCH_AB] if wie else [], "auswahl": [vorschlag(nr, w, mit) for w in andere(nr, wert)][:MEHRERE], "schon": True}
+    return {**vorschlag(nr, wert, mit), "sonst": [vorschlag(*x, mit) for x in sonst if gibt_es_hier(x[0])]}
+
+
+TUT = threading.Lock()          # immer nur eine Umstellung auf einmal, damit sich jede für sich zurücknehmen lässt
 
 
 def tun(aktion, wert):
-    """Führt eine Aktion aus der Liste aus. Ergibt {"text", "dateien", "offen"} oder {"fehler"}. Bei „offen“ muss der Mensch noch selbst weitermachen."""
+    """Führt eine Aktion aus der Liste aus. Ergibt {"text", "dateien", "zeilen", "offen", "zurueck"} oder {"fehler"}. Bei „offen“ muss der Mensch noch selbst weitermachen,
+    mit der Nummer in „zurueck“ nimmt K.rueckgaengig alles zurück."""
     a = AKTIONEN[aktion]
     wert = a.gueltig(wert)
     if wert is None:
         return {"fehler": _(UNKLAR)}
-    try:
-        e = a.tat(wert)
-    except Geht_nicht as g:
-        return {"fehler": str(g)}
-    return e if isinstance(e, dict) else {"text": e}
+    with TUT:
+        satz, K.protokoll = a.satz(wert), []
+        try:
+            e = a.tat(wert)
+        except K.Auswahl as w:
+            return {"text": str(w), "auswahl": [vorschlag(*x) for x in w.vorschlaege], "offen": True}
+        except Geht_nicht as g:
+            return {"fehler": str(g)}
+        finally:
+            nr = K.merken(aktion, wert, satz)
+            K.protokoll = None
+    return {**(e if isinstance(e, dict) else {"text": e}), "zurueck": nr}
+
+
+def zuruecknehmen(nr):
+    """Stellt wieder her, was vor einer Umstellung galt"""
+    with TUT:
+        try:
+            return {"text": K.rueckgaengig(nr)}
+        except Geht_nicht as g:
+            return {"fehler": str(g)}
 
 
 if __name__ == "__main__":
@@ -854,17 +1162,27 @@ if __name__ == "__main__":
         erinnerungen_stellen()
     elif len(arg) == 2 and arg[0] == "--erinnern":
         erinnern(arg[1])
+    elif arg == ["--zurueck"]:
+        if not (alle := K.umgestellt()):
+            sys.exit(_("Es gibt nichts zurückzunehmen."))
+        e = zuruecknehmen(alle[0]["nr"])
+        print(e.get("text") or e["fehler"])
+        sys.exit("fehler" in e)
     elif arg and (arg[0] == "--tu" or not arg[0].startswith("-")):
         ausfuehren = arg[0] == "--tu"
         w = verstehen(" ".join(arg[ausfuehren:]))
         if "nein" in w:
-            sys.exit(w["nein"])
+            sys.exit("\n  ".join([w["nein"], *(x["satz"] for x in w.get("auswahl", []))]))
         print(w["satz"] + (" (" + _("mit lokaler KI verstanden") + ")" if w["ki"] else ""))
         if ausfuehren:
             e = tun(w["aktion"], w["wert"])
             print(e.get("text") or e.get("fehler", ""))
             for name, pfad, dazu in e.get("dateien", []):
                 print(f"  {name}  ({dazu})\n    {pfad}")
+            for name, dazu in e.get("zeilen", []):
+                print(f"  {name}" + (f": {dazu}" if dazu else ""))
+            for x in e.get("auswahl", []):
+                print("  " + x["satz"])
             sys.exit("fehler" in e)
     else:
         sys.exit(__doc__)

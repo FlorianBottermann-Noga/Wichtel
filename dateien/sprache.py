@@ -7,6 +7,7 @@ eine feste Wahl wie „fr“. Root richtet sich nach dem Benutzer, für den Wich
 
   python3 sprache.py                        Kennung der geltenden Sprache
   python3 sprache.py --merken [auto|de|…]   Wahl speichern, ohne Angabe nur die Sprache von Ubuntu auffrischen
+  python3 sprache.py --benutzer <name>      Kennung der Sprache, die für diesen Benutzer gilt (für root)
   python3 sprache.py --tabelle [benutzer]   alle Übersetzungen für die Bash-Skripte, mit Nullzeichen getrennt
 """
 import datetime as dt
@@ -175,6 +176,8 @@ if __name__ == "__main__":
         print(KENNUNG)
     elif a[0] == "--merken" and (len(a) == 1 or a[1] in ("auto", *SPRACHEN)):
         merken(*a[1:2])
+    elif a[0] == "--benutzer" and len(a) == 2:
+        print(geltende(a[1]))
     elif a[0] == "--tabelle":
         sys.stdout.write("".join(f"{v}\0{n}\0" for v, n in texte(geltende(*a[1:2])).items()))
     else:

@@ -35,6 +35,9 @@
 !/gestaltung/symbole.py
 !/gestaltung/texte.py
 !/gestaltung/saetze.py
+!/gestaltung/wuensche/
+!/gestaltung/wuensche/wuensche_??.txt
+!/gestaltung/wuensche/kontrolle_??.txt
 !/gestaltung/nachschlagen.py
 !/gestaltung/erkennen.py
 !/gestaltung/leitplanken.py
@@ -62,6 +65,9 @@
 !/dateien/systempflege-sicherung
 !/dateien/systempflege-sicherheit
 !/dateien/systempflege-helfer
+!/dateien/systempflege-aktionen
+!/dateien/systempflege-verstehen
+!/dateien/systempflege-anleitung
 !/dateien/systempflege-automation
 !/dateien/systempflege-belege
 !/dateien/systempflege-leitplanken

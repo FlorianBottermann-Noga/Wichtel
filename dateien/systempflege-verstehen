@@ -1,0 +1,284 @@
+#!/usr/bin/env python3
+"""systempflege-verstehen – findet zu einem Satz die passende Aktion aus dem Katalog, ohne KI.
+
+Ein Satz wird in Begriffe zerlegt: „Blende die Festplatten im Dock aus“ enthält „laufwerk“ und „leiste“. Welche Begriffe zu einer Aktion gehören, steht im Katalog
+(systempflege-aktionen), welche Wörter zu einem Begriff gehören, in regeln_*.py. Selten genannte Begriffe zählen mehr, Wörter, die nicht zur Aktion passen, ziehen ab.
+Danach geht es um die Richtung: an oder aus, mehr oder weniger, welcher Wert. Was dabei herauskommt, ist immer nur ein Vorschlag aus dem Katalog.
+"""
+import difflib
+import functools
+import math
+import re
+
+ZAHL = re.compile(r"(?<![\w:])(\d{1,4})(?: ?(?:%|prozent|punkte?|percent|points?|por ciento|puntos?|pour cent|x|fach))?(?![\w:])")
+DATEIDINGE = {"dateien", "ordner", "dokumente", "bilder", "videos", "musik", "downloads"}      # „lösche die Dateien auf dem Schreibtisch“ heißt nicht „ausblenden“
+# Begriffe, die nur sagen, wohin es gehen soll. Stehen sie allein da, ist noch nichts gemeint
+NEBENBEI = set("""alle nur immer nie nichts standard automatisch von_hand mehr weniger zeigen ausschalten weg gewohnt stark schwach mittel klein gross groesser winzig riesig schnell langsam zu_schnell zu_langsam
+ort ort_links ort_rechts ort_unten ort_oben anfang ende groesse nummer sofort spaeter oeffnen welche zeigen_was wieviel name art einfach genau ueber beide fest frei halten tage woche monat minuten anzahl oft merken
+auch finden fragen starten stand name verstecken verbinden trennen klick taste symbole programme fenster offen aktiv farbe hell dunkel angaben einrichten richtung ueberfahren stehenbleiben wechseln""".split())
+
+
+MENGEN = {"mehr", "weniger", "stark", "schwach", "klein", "gross", "groesser", "schnell", "langsam", "immer", "nur", "alle"}
+
+
+class Treffer:
+    """Eine Aktion mit ihrem Wert. wert None: Die Aktion passt, aber es fehlt noch, welcher Wert. sicher: eindeutig genug, um genau das vorzuschlagen"""
+    def __init__(self, nr, wert, punkte, sicher=False, begriffe=()):
+        self.nr, self.wert, self.punkte, self.sicher, self.begriffe = nr, wert, punkte, sicher, set(begriffe)
+
+    def __repr__(self):
+        return f"{self.nr} {self.wert!r} {self.punkte:.1f}{' sicher' if self.sicher else ''}"
+
+
+class Wortschatz:
+    def __init__(self, regeln, katalog, einfach, programme=lambda: [], vorgabe=lambda art: None, da=None):
+        """programme: [(Kennung, [Namen])] der installierten Programme, vorgabe: das Standardprogramm für eine Dateiart, da: Gibt es die Aktion hier?"""
+        self.R, self.katalog, self.einfach, self.programme, self.vorgabe = regeln, katalog, einfach, programme, vorgabe
+        self.da = da or (lambda a: a.da())
+        self.muster = {b: re.compile(rf"\b(?:{m})(?!\w)") for b, m in regeln.BEGRIFFE.items()}
+        self.weg, self.doch, self.nicht, self.stoert, self.fehlt, self.mehr, self.weniger = (re.compile(rf"\b(?:{getattr(regeln, n)})(?!\w)") for n in ("WEG", "DOCH", "NICHT", "STOERT", "FEHLT", "MEHR", "WENIGER"))
+        self.wieder = re.compile(rf"\b(?:{regeln.WIEDER})(?!\w)")
+        self.fuell = set(regeln.FUELLWORTE.split()) | set(regeln.FUELLWORTE_KATALOG.split())
+        self.gruppen = {nr: self.zerlegen(a.begriffe) for nr, a in katalog.items() if a.begriffe}
+        zahl = {}
+        for muss, _mit, _ohne in self.gruppen.values():
+            for b in {x for g in muss for x in g}:
+                zahl[b] = zahl.get(b, 0) + 1
+        self.gewicht = {b: math.log(len(self.gruppen) / n) * (0.55 if b in NEBENBEI else 1) for b, n in zahl.items()}
+        self.worte = self.wortliste()
+
+    @staticmethod
+    def zerlegen(begriffe):
+        muss, mit, ohne = [], [], set()
+        for g in begriffe.split():
+            if g[0] == "-":
+                ohne |= set(g[1:].split("|"))
+            else:
+                (mit if g[0] == "?" else muss).append(g.lstrip("?").split("|"))
+        return muss, mit, ohne
+
+    # ---- Tippfehler
+    def wortliste(self):
+        """Alle ausgeschriebenen Wörter des Wortschatzes, auf die sich ein verschriebenes Wort zurückführen lässt. Wert: Darf danach noch etwas kommen?"""
+        alle = {}
+        for m in [*self.R.BEGRIFFE.values(), self.R.WEG, self.R.DOCH, self.R.STOERT]:
+            for w, offen in re.findall(r"(?<![\w\\)\]?])([a-z]{5,})(\\w\*)?(?=[|) ]|$)", m):
+                alle[w] = alle.get(w, False) or bool(offen)
+        return alle
+
+    def tippfehler(self, t):
+        return " ".join(w if len(w) < 6 or not w.isalpha() or w in self.fuell or self.bekannt(w) else self.naechstes(w) for w in t.split())
+
+    @functools.lru_cache(maxsize=500)
+    def bekannt(self, w):
+        return any(m.fullmatch(w) for m in (*self.muster.values(), self.weg, self.doch, self.stoert, self.mehr, self.weniger)) or any(w.startswith(x) and offen for x, offen in self.worte.items())
+
+    @functools.lru_cache(maxsize=500)
+    def naechstes(self, w):
+        beste, guete = w, 0.83
+        for x, offen in self.worte.items():
+            if x[0] == w[0] and abs(len(x) - len(w)) <= (6 if offen else 2) and len(x) > 5:
+                g = max(difflib.SequenceMatcher(None, x, y).ratio() for y in ({w, w[:len(x)], w[:len(x) + 1]} if offen else {w}))
+                if g > guete:
+                    beste, guete = x, g
+        return beste
+
+    # ---- Wovon ist die Rede?
+    def begriffe(self, t):
+        """{Begriff: [(von, bis), …]}"""
+        return {b: s for b, m in self.muster.items() if (s := [x.span() for x in m.finditer(t) if x.end() > x.start()])}
+
+    def programm_im_satz(self, t):
+        """(Kennung, Spanne) des installierten Programms, dessen Name im Satz steht. Der längste Name gewinnt."""
+        beste = None
+        for kennung, namen in self.programme():
+            for n in namen:
+                if any(m.fullmatch(n := self.einfach(n)) for m in self.muster.values()):          # „Dateien“ und „Musik“ sind Programme, meinen im Satz aber fast immer etwas anderes
+                    continue
+                if len(ohne := n.replace(" ", "")) > 6 and (m := re.search(rf"\b{ohne}\b", t)) and not beste:         # „Texteditor“ und „Text Editor“
+                    beste = len(ohne), kennung, m.span()
+                for x in {n, *(w for i, w in enumerate(n.split()) if len(w) > (4 if i else 2) and w not in self.fuell and not self.bekannt(w))}:
+                    if len(x) > 2 and (m := re.search(rf"\b{re.escape(x)}\b", t)) and (not beste or len(x) + (x == n) > beste[0]):
+                        beste = len(x) + (x == n), kennung, m.span()
+        if not beste:
+            for wort, art in self.R.PROGRAMMARTEN.items():
+                if (m := re.search(rf"\b{re.escape(wort)}\b", t)) and (kennung := self.vorgabe(art)) and (not beste or len(wort) > beste[0]):
+                    beste = len(wort), kennung, m.span()
+        return beste and beste[1:]
+
+    def finden(self, satz, auch_halb=False):
+        """Alle Aktionen, die zum Satz passen, die beste zuerst. auch_halb: auch solche, bei denen nur ein Teil passt, als Auswahl für die KI.
+        Tippfehler werden erst berichtigt, wenn der Satz so, wie er dasteht, nichts Sicheres ergibt."""
+        t = " . ".join(x for x in map(self.einfach, re.split(r"[.,;:!?]+(?:\s|$)", satz)) if x)           # ein Punkt trennt, was nicht zusammengehört
+        t = re.sub(rf"\b(?:{self.R.NEBENSATZ})(?!\w)", ".", t)
+        liste = self.suchen(t, auch_halb)
+        if not (liste and liste[0].sicher) and (neu := self.tippfehler(t)) != t:
+            zweite = self.suchen(neu, auch_halb)
+            if zweite and (not liste or zweite[0].sicher or zweite[0].punkte > liste[0].punkte + 1):
+                return zweite
+        return liste
+
+    def suchen(self, t, auch_halb):
+        da = self.begriffe(t)
+        if any("programm_genannt" in g for m, _x, _o in self.gruppen.values() for g in m) and (p := self.programm_im_satz(t)):
+            da["programm_genannt"] = [p[1]]
+        else:
+            p = None
+        stellen = [(m.start(), m.end()) for m in re.finditer(r"\S+", t)]
+        inhalt = {i for i, (a, b) in enumerate(stellen) if t[a:b] not in self.fuell and t[a:b] != "." and not t[a:b].isdigit()}
+        richtung = self.treffen(stellen, [x.span() for m in (self.weg, self.doch, self.wieder, self.nicht, self.stoert, self.mehr, self.weniger) for x in m.finditer(t)])
+        dinge = {i for b, s in da.items() if b not in NEBENBEI for i in self.treffen(stellen, s)}
+        liste = []
+        for nr, (muss, mit, ohne) in self.gruppen.items():
+            a = self.katalog[nr]
+            da.pop("weg", None)
+            if "weg" in ohne or any("weg" in g for g in muss):          # kein Wort, sondern die Richtung des übrigen Satzes
+                if self.richtung(self.ohne(t, da, {b for g in muss for b in g if b in da})) == "aus":
+                    da["weg"] = []
+            getroffen = self.einzeln([[b for b in g if b in da] for g in muss], da) if len(muss) > 1 else [[b for b in g if b in da] for g in muss]
+            if not any(getroffen) or not auch_halb and not all(getroffen) or ohne & da.keys():
+                continue
+            benutzt = [max(g, key=lambda b: self.gewicht.get(b, 0)) for g in getroffen if g]
+            punkte = sum(self.gewicht[b] for b in benutzt) + sum(0.8 for g in mit if any(b in da for b in g)) - 2.5 * sum(not g for g in getroffen)
+            alle = {b for g in getroffen for b in g} | {b for g in mit for b in g if b in da}
+            wert, wertworte = self.wert(nr, a, t, da, alle, p)
+            punkte -= wert is None
+            eigene = {b for _n, x in a.auswahl.values() for b in re.split(r"[|+]", x)} | set(a.gleich)          # auch der Wert, den jemand gerade nicht will, gehört zur Sache
+            erklaert = self.treffen(stellen, [x for b in alle | wertworte | eigene for x in da.get(b, ())]) | richtung
+            rest = inhalt - erklaert
+            fremd = len(rest - dinge)
+            punkte += 1.0 * bool(wertworte - set(benutzt)) - 1.5 * len(rest & dinge) - 0.45 * min(3, fremd) - 0.12 * max(0, fremd - 3)
+            tr = Treffer(nr, wert, punkte, begriffe=alle)
+            tr.rest, tr.fremd, tr.geraten, tr.gruppen = len(rest) / max(1, len(rest | erklaert)), len(rest & dinge), "?" in wertworte, len(muss)
+            tr.kern = sum(self.gewicht[b] for b in benutzt if b not in NEBENBEI)
+            liste.append(tr)
+        liste.sort(key=lambda x: -x.punkte)
+        if not auch_halb:
+            self.bewerten(liste, bool(re.search(self.R.WISSEN, t)))
+        return liste
+
+    @staticmethod
+    def einzeln(gruppen, da):
+        """Ein Wort zählt nur einmal: In „weniger blaues Licht“ gehört „weniger“ schon zum Nachtlicht und sagt nicht noch etwas dazu."""
+        def drin(b, rest):
+            return b in MENGEN and da[b] and all(any(x <= s[0] and s[1] <= y and y - x > s[1] - s[0] for g in rest for c in g for x, y in da[c]) for s in da[b])
+        return [[b for b in g if not drin(b, [h for h in gruppen if h is not g])] for g in gruppen]
+
+    @staticmethod
+    def treffen(stellen, spannen):
+        """Die Nummern der Wörter, die von den Spannen berührt werden"""
+        return {i for i, (a, b) in enumerate(stellen) if any(x < b and y > a for x, y in spannen)}
+
+    def bewerten(self, liste, wissen):
+        """Sicher ist nur der beste, und nur, wenn er deutlich vor dem nächsten liegt und den Satz im Wesentlichen erklärt. „Was ist ein WLAN?“ ist kein Wunsch."""
+        if liste:
+            e, abstand = liste[0], liste[0].punkte - liste[1].punkte if len(liste) > 1 else 9
+            deutlich = e.punkte >= 3.5 and e.kern >= 3.5 and not e.fremd and not e.geraten
+            e.sicher = (e.wert is not None and (e.kern > 0 or e.punkte >= 3.5) and abstand >= 0.7 and (e.punkte >= 2.4 and e.rest <= 0.5 or e.punkte >= 1.8 and e.gruppen > 1 and not e.rest or deutlich and e.rest <= 0.8 or e.punkte >= 5 and e.rest <= 0.7)
+                        and not (wissen and self.katalog[e.nr].art != "zeigen"))
+
+    # ---- Welcher Wert ist gemeint?
+    def wert(self, nr, a, t, da, benutzt, programm):
+        """(Wert oder None, Begriffe, aus denen er kommt)"""
+        if a.art == "zahl":
+            return self.zahl(a, t), set()
+        if a.art == "schalter":
+            return self.schalter(a, t, da, benutzt)
+        if nr == "ordner_anlegen":
+            return None, {b for b in da if b in self.ordnernamen()}
+        if a.auswahl:
+            return self.auswahl(a, t, da, benutzt)
+        if nr == "standardprogramm":
+            return programm and self.standardprogramm(a, t, da, programm[0]), set(da) & {"bilder", "musik", "videos"}
+        if any("programm_genannt" in g for g in self.gruppen[nr][0]):
+            return programm and a.gueltig(programm[0]), set()
+        return a.gueltig(""), set()
+
+    def ordnernamen(self):
+        return {b for _n, b in self.katalog["ordner_oeffnen"].auswahl.values()}
+
+    def standardprogramm(self, a, t, da, kennung):
+        arten = [art for art, muster in self.R.STANDARDARTEN.items() if re.search(rf"\b(?:{muster})(?!\w)", t)] or list(self.R.STANDARDARTEN)
+        return next((w for art in arten if (w := a.gueltig(f"{art} {kennung}"))), None)
+
+    def ohne(self, t, da, benutzt):
+        """Der Satz ohne die Wörter, die schon für die Aktion stehen. Sonst hieße „Leiste ausblenden“ zugleich „aus“."""
+        weg = sorted((x for b in benutzt for x in da.get(b, ())), reverse=True)
+        zeichen = list(t)
+        for a, b in weg:
+            zeichen[a:b] = "_" * (b - a)
+        return "".join(zeichen)
+
+    def richtung(self, r):
+        """„an“, „aus“ oder leer. Ein „nicht“ dreht das Wort um, vor dem es steht. Das letzte Wort entscheidet: „sind weg, zeig sie wieder“."""
+        if self.fehlt.search(r):
+            return "an"
+        funde = [(m.start(), -m.end(), z) for muster, z in ((self.weg, -1), (self.doch, 1)) for m in muster.finditer(r)] or [(m.start(), -m.end(), 1) for m in self.wieder.finditer(r)]
+        ende, zeichen, verneint = -1, 0, [m.span() for m in self.nicht.finditer(r)]
+        for a, b, z in sorted(funde):
+            if a < ende:
+                continue
+            ende = -b
+            for n in list(verneint):
+                if n[1] <= a and "." not in r[n[1]:a] and len(r[n[1]:a].split()) <= 7 and not re.match(self.R.KANN_NICHT, r[ende:]):
+                    z = -z
+                    verneint.remove(n)
+                    break
+            zeichen = z
+        if not zeichen or verneint and verneint[-1][0] > ende:
+            zeichen = -1 if verneint or not zeichen and self.stoert.search(r) else zeichen
+        return {1: "an", -1: "aus", 0: ""}[zeichen]
+
+    def schalter(self, a, t, da, benutzt):
+        r = self.ohne(t, da, benutzt)
+        for b, w in a.gleich.items():
+            if b in da and not (b in ("alle", "nur") and set(a.gleich) == {"alle", "nur"} and "alle" in da and "nur" in da):
+                verneint = re.search(rf"\b(?:{self.R.NICHT})(?: \w+){{0,2}} $", t[:da[b][0][0]])
+                return ({"an": "aus", "aus": "an"}[w] if verneint else w), {b}
+        w = self.richtung(r)
+        if a.umgekehrt and w:
+            w = {"an": "aus", "aus": "an"}[w]
+        return w or "an", set() if w else {"?"}            # „?“: geraten, weil der Satz keine Richtung nennt
+
+    def zahl(self, a, t):
+        von, bis = a.grenzen
+        zahlen = [int(m[1]) for m in ZAHL.finditer(t)] + [n for w, n in self.R.ZAHLWORTE.items() if n > 1 and re.search(rf"\b{w}(?:fach)?\b", t)]
+        if passend := [z for z in zahlen if von <= z <= bis]:
+            return a.gueltig(str(passend[-1]))
+        funde = sorted((m.start(), -m.end(), z) for muster, z in ((self.mehr, 1), (self.weniger, -1)) for m in muster.finditer(t))
+        ende, zeichen = -1, 0
+        for x, y, z in funde:
+            if x >= ende:
+                ende, zeichen = -y, -z if re.search(rf"\b(?:{self.R.NICHT})(?: {self.R.SO})? $", t[:x]) else z
+        if not zeichen and not von and self.nicht.search(t):           # „kein Abstand“
+            return "0"
+        return a.gueltig(f"{'+' if zeichen > 0 else '-'}{a.schritt}") if zeichen else None
+
+    def auswahl(self, a, t, da, benutzt):
+        """Der Wert, dessen Begriffe im Satz stehen. „a+b“ braucht beide. Was jemand nicht mehr will, zählt nicht: „von links nach unten“."""
+        r = self.ohne(t, da, [b for b in benutzt if not any(b in re.split(r"[|+]", x) for _n, x in a.auswahl.values())])
+        aus, stoert, funde = self.richtung(r) == "aus", self.stoert.search(t), []
+        alle = {b for _n, x in a.auswahl.values() for b in re.split(r"[|+]", x)}
+        for w, (_n, begriffe) in a.auswahl.items():
+            for teil in begriffe.split("|"):
+                teile = teil.split("+")
+                if teil == "weg" and aus or teil == "stoert" and stoert:
+                    funde.append((0.5, 0, w, teil))
+                elif re.fullmatch(r"z\d+", teil):
+                    if m := re.search(rf"(?<![\w:]){teil[1:]}(?![\w:])", t) or next((re.search(rf"\b{x}\b", t) for x, n in self.R.ZAHLWORTE.items() if str(n) == teil[1:] and re.search(rf"\b{x}\b", t)), None):
+                        funde.append((1, m.start(), w, teil))
+                elif all(b in da for b in teile):
+                    gut = [s for s in da[teile[0]] if (t.startswith(self.R.ZU, s[0]) or not re.search(rf"\b(?:{self.R.STATT})(?: (?:{self.R.ARTIKEL}))? $", t[:s[0]]))
+                           and not any(x <= s[0] and s[1] <= y and y - x > s[1] - s[0] for b in alle if b in da for x, y in da[b])]           # „zu klein“ heißt größer, nicht klein
+                    if gut:
+                        funde.append((0.6 if teil == "zeigen" else 1.5 if teil == "standard" else len(teile) + (gut[-1][1] - gut[-1][0]) / 100, gut[-1][0], w, teil))
+        if not funde:
+            return None, set()
+        if len({f[2] for f in funde}) > 1 and (wende := [m.end() for m in re.finditer(rf"\b(?:{self.R.SONDERN})(?!\w)", t)]):       # „fängt sonntags an, soll aber montags“
+            funde = [f for f in funde if f[1] >= wende[-1]] or funde
+        beste = max(f[0] for f in funde)
+        oben = [f for f in funde if f[0] >= int(beste) or f[0] == beste]
+        if len({f[2] for f in oben}) > 1:           # mehrere passen: das längste Wort gilt, „sehr groß“ vor „groß“
+            lang = max(f[0] for f in oben)
+            oben = [f for f in oben if f[0] == lang]
+        return (oben[0][2] if len({f[2] for f in oben}) == 1 else None), {b for f in oben for b in f[3].split("+")}

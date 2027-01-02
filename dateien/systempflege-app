@@ -80,7 +80,7 @@ SCHUTZ = [(N_("Von außen"), "browser", ("firewall", "fernzugang")), (N_("Progra
 SEITEN = ("ueberblick", "ki", "programme", "schutz", "sicherung", "einstellungen")
 KANN = [("haken", N_("Das kann sie gut"), [N_("Texte schreiben, kürzen, umformulieren und übersetzen"), N_("Erklären, zusammenfassen, Ideen sammeln"),
                                            N_("Deine Dateien lesen: PDF, Word, Text und Fotos"), N_("Rechnen, Tage zählen, Feiertage finden"),
-                                           N_("Diesen Rechner bedienen: Ton, Helligkeit, Hintergrund, Energie, Erinnerungen")]),
+                                           N_("Diesen Rechner bedienen: fast 200 Einstellungen und Auskünfte, dazu Fragen zu Ubuntu")]),
         ("achtung", N_("Das kann sie nicht"), [N_("Von sich aus ins Internet. Nachschlagen geht nur bei Wikipedia und nur mit deiner Erlaubnis."),
                                                N_("Neuigkeiten, Preise, Wetter und Fahrpläne. Ihr Wissen endet Anfang 2025."),
                                                N_("Von allein etwas tun, öffnen, senden oder löschen. Sie schlägt vor, du entscheidest."),
@@ -549,7 +549,8 @@ button.pille:checked {{ background: mix({flaeche}, {akzent}, 0.14); color: {akze
 .leiste row:selected image {{ color: {akzent}; }}
 .leiste row:selected label {{ font-weight: 600; }}
 .leiste row:selected label.caption {{ font-weight: 400; }}
-.leiste entry.search {{ background: {flaeche}; }}
+.leiste entry.search, entry.suche {{ background: {flaeche}; }}
+entry.suche {{ border: 1px solid {rand}; border-radius: 10px; min-height: 36px; box-shadow: none; }}
 .leiste label.ueber {{ font-size: 0.8em; font-weight: 600; color: {leise}; margin-top: 10px; }}
 .sprungreihe {{ border-bottom: 1px solid {rand}; }}
 .heading {{ transition: color 300ms; }}
@@ -651,6 +652,10 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
         zeile.connect("activated", lambda *_x: tat())
         return zeile
 
+    def wertzeile(was, wert=""):
+        """Eine Auskunft: links, worum es geht, darunter der Wert"""
+        return Adw.ActionRow(title=GLib.markup_escape_text(was), subtitle=GLib.markup_escape_text(wert), css_classes=["property"] if wert else [], subtitle_selectable=True)
+
     def gruppe(*zeilen, titel=""):
         g = Adw.PreferencesGroup(title=titel)
         for z in zeilen:
@@ -724,10 +729,11 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
 
     class Sprungseite(Gtk.Box):
         """Eine Seite mit Sprungmarken: links eine feste Leiste, im schmalen Fenster stattdessen eine Reihe über dem Inhalt. Ein Klick rollt zum Abschnitt,
-        und beim Rollen wandert die Markierung mit. teile: (Titel, Zeichen, Abschnitt) oder nur ein Text, der in der Leiste als Überschrift steht."""
+        und beim Rollen wandert die Markierung mit. teile: (Titel, Zeichen, Abschnitt) oder nur ein Text, der in der Leiste als Überschrift steht.
+        kopf rollt mit dem Inhalt, fest bleibt darüber stehen."""
         OBEN = 20           # so viel Luft bleibt über einem angesprungenen Abschnitt
 
-        def __init__(self, fenster, *teile, kopf=None):
+        def __init__(self, fenster, *teile, kopf=None, fest=None):
             super().__init__(orientation=HOCH)
             self.ziele, self.nr, self.springt, self.leuchtet = [], -1, None, None
             self.liste = Gtk.ListBox(css_classes=["navigation-sidebar"], selection_mode=Gtk.SelectionMode.SINGLE)
@@ -764,7 +770,11 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             fenster.ab(fenster.eng, leiste, visible=False)
             fenster.ab(fenster.eng, self.reihe, visible=True)
             self.append(self.reihe)
-            self.append(kasten(QUER, 0, leiste, self.rollen))
+            if fest:
+                oben = Adw.Clamp(child=fest, maximum_size=720, tightening_threshold=720, margin_start=16, margin_end=16, margin_top=14, margin_bottom=2)
+                for stufe, breite in ((fenster.breit, 1280), (fenster.weit, 1840)):
+                    fenster.ab((stufe,), oben, maximum_size=breite, tightening_threshold=breite, margin_start=32, margin_end=32)
+            self.append(kasten(QUER, 0, leiste, kasten(HOCH, 0, *([oben] if fest else []), self.rollen)))
             rand = self.rollen.get_vadjustment()
             rand.connect("value-changed", self.mitlesen)
             rand.connect("changed", self.mitlesen)          # auch, wenn sich die Höhe ändert
@@ -817,6 +827,8 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             if self.springt or not self.get_mapped():
                 return
             da = [(nr, self.hoehe(ding)) for nr, (ding, *_x) in enumerate(self.ziele) if ding.get_visible()]
+            if not da:          # die Suche hat nichts gefunden
+                return
             if rand.get_value() > 0 and rand.get_value() + rand.get_page_size() >= rand.get_upper() - 2:
                 self.markieren(da[-1][0])
             else:
@@ -949,6 +961,11 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
         def antwortzeile(self, titel, zeichen, dazu="", farbe="", code=""):
             z = Adw.ActionRow(title=GLib.markup_escape_text(titel), subtitle=GLib.markup_escape_text(dazu), title_lines=0)
             z.add_prefix(self.farbfeld(code) if code else Gtk.Image(icon_name=f"wichtel-{zeichen}-symbolic", pixel_size=20, css_classes=["zeichen", farbe] if farbe else ["zeichen"]))
+            return z
+
+        def buch_zeile(self, s):
+            z = oeffner(self.antwortzeile(s["titel"], "buch", s["kurz"] or _("Ubuntu-Anleitung")), lambda: H.B.oeffnen(s["nr"]))
+            z.add_suffix(Gtk.Image(icon_name="wichtel-extern-symbolic", pixel_size=16, css_classes=["zeichen"], tooltip_text=_("Ubuntu-Anleitung")))
             return z
 
         def datei_oeffnen(self, pfad):
@@ -1563,7 +1580,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
 
         def einstellung_zeigen(self, was):
             self.seiten.set_visible_child_name("einstellungen")
-            self.e_seite.springen({"energie": 0, "updates": 1, "ki": 2, "rechner": 3}.get(was, 0))
+            GLib.idle_add(lambda: self.e_seite.springen({"energie": 0, "updates": 1, "ki": 2, "rechner": 3, "ubuntu": 5}.get(was, 0)) and False)          # erst, wenn die Seite aufgebaut ist
 
         # ---- Seite „Einstellungen“
         def seite_einstellungen(self):
@@ -1577,8 +1594,12 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             self.z_wichtel.add_prefix(Gtk.Image(icon_name=ZEICHEN_NAME, pixel_size=20, css_classes=["zeichen"]))
             self.z_wichtel.add_suffix(self.b_wichtel)
             updates = self.abschnitt(_("Updates"), *self.updates_schalter(), self.z_lauf, self.z_wichtel)
-            self.e_seite = Sprungseite(self, (_("Energiemodus"), "blitz", self.energie_gruppe()), (_("Updates"), "neu-laden", updates),
-                                       (_("KI-Assistenz"), "prozessor", self.ki_gruppe()), (_("Rechner"), "bildschirm", self.rechner_abschnitt()))
+            eigene = ((_("Energiemodus"), "blitz", self.energie_gruppe()), (_("Updates"), "neu-laden", updates),
+                      (_("KI-Assistenz"), "prozessor", self.ki_gruppe()), (_("Rechner"), "bildschirm", self.rechner_abschnitt()))
+            self.katalog = Katalog(self)
+            self.e_seite = Sprungseite(self, "Wichtel", *eigene, "Ubuntu", *self.katalog.abschnitte(), fest=self.katalog.suche)
+            self.katalog.eigene = [ding for *_x, ding in eigene]
+            self.e_seite.connect("map", lambda *_x: self.katalog.zeigen())
             return self.e_seite
 
         # ---- Was die lokale KI darf und wie sie antworten soll
@@ -1657,9 +1678,10 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             self.antwort = kasten(HOCH, 0, visible=False)
             self.denkt = ""             # die Frage, über der die KI gerade sitzt
             self.nummer = 0             # zählt mit, damit eine späte Antwort keine neuere überschreibt
-            hinweis = Gtk.Label(css_classes=["leise", "caption"], xalign=0, wrap=True, label=_(
-                "Kurze Aufträge für diesen Rechner, sofort erledigt. Längere Fragen beantwortet die lokale KI-Assistenz."))
-            return kasten(HOCH, 12, self.frage, hinweis, self.antwort)
+            hinweis = Gtk.Label(css_classes=["leise", "caption"], xalign=0, wrap=True, hexpand=True, label=_("Sag, was dich stört oder was du haben möchtest. Ich schlage etwas vor, und du sagst Ja."))
+            alles = Gtk.Button(label=_("Alles ansehen"), css_classes=["flat", "caption"], valign=MITTE, tooltip_text=_("Jede Einstellung von Ubuntu, die ich umstellen kann"))
+            alles.connect("clicked", lambda *_x: self.einstellung_zeigen("ubuntu"))
+            return kasten(HOCH, 12, self.frage, kasten(QUER, 12, hinweis, alles), self.antwort)
 
         def fragen(self):               # vom Tastenkürzel aufgerufen
             self.seiten.set_visible_child_name("ueberblick")
@@ -1698,8 +1720,11 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
                 return
             self.denkt = ""
             if "nein" in w:
-                zeilen = [self.antwortzeile(w["nein"], "hinweis")]
-                if w.get("unklar") and not P.installiert("gemma"):
+                zeilen = [self.antwortzeile(w["nein"], "haken" if w.get("schon") else "hinweis", farbe="gut" if w.get("schon") else "")]
+                zeilen += [self.vorschlag_zeile(v) for v in w.get("auswahl", [])] + [self.buch_zeile(s) for s in w.get("buch", [])]
+                if len(zeilen) > 1 and not P.installiert("gemma"):
+                    pass
+                elif w.get("unklar") and not P.installiert("gemma"):
                     z = oeffner(self.antwortzeile(_("Freier sprechen"), "prozessor", _("Die lokale KI versteht auch umständliche Sätze. Du findest sie unter „Programme“.")),
                                 lambda: self.seiten.set_visible_child_name("programme"))
                     z.add_suffix(Gtk.Image(icon_name="wichtel-los-symbolic", pixel_size=16, css_classes=["zeichen"]))
@@ -1715,13 +1740,23 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             if not w["fragt"]:
                 self.ausfuehren(w, nummer)
                 return
-            z = self.antwortzeile(w["satz"], w["zeichen"], _("So hat es die lokale KI verstanden.") if w["ki"] else "", code=w["farbe"])
+            z = self.antwortzeile(w["satz"], w["zeichen"], "\n".join(x for x in (w["hinweis"], _("So hat es die lokale KI verstanden.") if w["ki"] else "") if x), code=w["farbe"])
+            if w["buch"]:
+                mehr = Gtk.Button(icon_name="wichtel-hilfe-symbolic", css_classes=["flat"], valign=MITTE, tooltip_text=_("In der Ubuntu-Anleitung nachlesen"))
+                mehr.connect("clicked", lambda *_x: H.B.oeffnen(w["buch"]))
+                z.add_suffix(mehr)
             nein, ja = knopf(_("Nein"), lambda *_x: (self.antworten(), self.frage.grab_focus())), knopf(_("Ja"), lambda *_x: self.ausfuehren(w, nummer))
             nein.add_css_class("flat")
             ja.add_css_class("suggested-action")
             z.add_suffix(kasten(QUER, 6, nein, ja, valign=MITTE))
-            self.antworten(z)
+            self.antworten(z, *[self.vorschlag_zeile(v, _("Oder meinst du das?")) for v in w.get("sonst", [])])
             ja.grab_focus()             # noch einmal Enter genügt
+
+        def vorschlag_zeile(self, v, darunter=""):
+            """Einer von mehreren Vorschlägen. Der Klick darauf ist das Ja."""
+            z = oeffner(self.antwortzeile(v["satz"], v["zeichen"], darunter or v["hinweis"], code=v["farbe"]), lambda: self.ausfuehren(v, self.nummer))
+            z.add_suffix(Gtk.Image(icon_name="wichtel-los-symbolic", pixel_size=16, css_classes=["zeichen"]))
+            return z
 
         def gespraech_oeffnen(self, satz):
             self.antworten()
@@ -1746,7 +1781,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
                 self.antworten(self.antwortzeile(titel, "haken" if gut else "achtung", dazu + self.schutz_satz(), "gut" if gut else "warnung"))
                 self.frage.select_region(0, -1)
                 return
-            if w["aktion"] == "programm_oeffnen":       # Fenster öffnen muss der Haupt-Ablauf
+            if w["aktion"] in ("programm_oeffnen", "ordner_oeffnen"):       # Fenster öffnen muss der Haupt-Ablauf
                 self.erledigt(H.tun(w["aktion"], w["wert"]), nummer)
                 return
             dreher = Gtk.Spinner(valign=MITTE)
@@ -1770,6 +1805,9 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             gut = "fehler" not in e
             fertig = gut and not e.get("offen")         # den Haken gibt es nur, wenn wirklich nichts mehr zu tun ist
             zeilen = [self.antwortzeile(e["text"] if gut else e["fehler"], "haken" if fertig else "zahnrad" if gut else "hinweis", farbe="gut" if fertig else "")]
+            if e.get("zurueck"):
+                zeilen[0].add_suffix(knopf(_("Rückgängig"), lambda *_x: self.erledigt(H.zuruecknehmen(e["zurueck"]), self.nummer)))
+            zeilen += [self.vorschlag_zeile(v) for v in e.get("auswahl", [])] + [wertzeile(*x) for x in e.get("zeilen", [])]
             for name, pfad, dazu in e.get("dateien", []):
                 z = oeffner(mit_zeichen(Adw.ActionRow(title=GLib.markup_escape_text(name), subtitle=GLib.markup_escape_text(dazu), title_lines=1),
                                         "mappe" if os.path.isdir(pfad) else "dokument"), lambda p=pfad: self.datei_oeffnen(p))
@@ -1980,6 +2018,181 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
 
         def ziel_oeffnen(self):
             Gio.AppInfo.launch_default_for_uri(Gio.File.new_for_path(self.k["ziel"]).get_uri())
+
+    class Katalog:
+        """Alles, was Wichtel an Ubuntu umstellen kann, zum Stöbern und Schalten. Aufgebaut wird es erst, wenn jemand die Seite öffnet."""
+
+        def __init__(self, fenster):
+            self.f, self.zeilen, self.raster, self.gruppen, self.eigene, self.fuellt, self.wartet = fenster, {}, {}, {}, [], False, {}
+            self.suche = Gtk.SearchEntry(placeholder_text=_("Einstellung suchen"), css_classes=["suche"], search_delay=150)
+            self.suche.connect("search-changed", self.filtern)
+            self.suche.connect("stop-search", lambda *_x: self.suche.set_text(""))
+
+        def abschnitte(self):
+            """[(Titel, Zeichen, Abschnitt)], die Abschnitte noch leer"""
+            liste = [("zuletzt", _("Zuletzt umgestellt"), "zurueckholen"), *((b, _(titel), zeichen) for b, titel, zeichen in H.K.BEREICHE), ("buch", _("In der Ubuntu-Anleitung"), "buch")]
+            for b, titel, _zeichen in liste:
+                self.raster[b] = self.f.reihen()
+                self.gruppen[b] = Adw.PreferencesGroup(title=titel)
+                self.gruppen[b].add(self.raster[b])
+            for b in ("zuletzt", "buch"):
+                self.gruppen[b].set_visible(False)
+            return [(titel, zeichen, self.gruppen[b]) for b, titel, zeichen in liste]
+
+        def zeigen(self):
+            """Beim ersten Mal die Zeilen bauen, sonst nur nachsehen, wie alles gerade steht"""
+            if not self.zeilen:
+                self.zeilen = {nr: self.zeile(nr, a) for nr, a in H.AKTIONEN.items() if a.bereich and a.titel and a.ki is not None and H.gibt_es_hier(nr) and nr != "energiemodus"}
+                self.filtern()
+            self.zuletzt_zeigen()
+            threading.Thread(target=self.nachsehen, daemon=True).start()
+
+        def nachsehen(self):
+            staende = {nr: H.AKTIONEN[nr].stand() for nr in self.zeilen if H.AKTIONEN[nr].art in ("schalter", "wahl", "zahl")}
+            GLib.idle_add(self.stellen, staende)
+
+        def stellen(self, staende):
+            """Die Schalter zeigen immer, was wirklich gilt"""
+            self.fuellt = True
+            for nr, stand in staende.items():
+                z, a = self.zeilen[nr], H.AKTIONEN[nr]
+                if a.art == "schalter":
+                    z.schalter.set_active(stand == "an")
+                elif a.art == "wahl":
+                    z.set_selected(list(a.werte).index(stand) if stand in a.werte else Gtk.INVALID_LIST_POSITION)
+                elif stand is not None and nr not in self.wartet:
+                    z.set_value(stand)
+            self.fuellt = False
+            return False
+
+        def zeile(self, nr, a):
+            titel, dazu = GLib.markup_escape_text(_(a.titel)), GLib.markup_escape_text(_(a.hinweis)) if a.hinweis else ""
+            if a.art == "schalter":
+                s = Gtk.Switch(valign=MITTE)
+                z = Adw.ActionRow(title=titel, subtitle=dazu, title_lines=0, activatable_widget=s)
+                z.add_suffix(s)
+                z.schalter = s
+                s.connect("notify::active", lambda s, _x: self.fuellt or self.tun(nr, "an" if s.get_active() else "aus"))
+            elif a.art == "wahl":
+                z = Adw.ComboRow(title=titel, title_lines=0, use_subtitle=True, model=Gtk.StringList.new([H.K.benannt(a.auswahl[w][0]) for w in a.werte]), tooltip_text=_(a.hinweis) if a.hinweis else None)
+                z.connect("notify::selected", lambda z, _x: self.fuellt or z.get_selected() == Gtk.INVALID_LIST_POSITION or self.tun(nr, a.werte[z.get_selected()]))
+            elif a.art == "zahl":
+                z = Adw.SpinRow.new_with_range(*a.grenzen, 1)
+                z.set_title(titel)
+                z.set_title_lines(0)
+                z.set_subtitle(dazu)
+                z.get_adjustment().set_step_increment(a.schritt)
+                z.connect("notify::value", lambda z, _x: self.fuellt or self.gleich(nr, str(int(z.get_value()))))
+            else:
+                z = oeffner(Adw.ActionRow(title=titel, subtitle=dazu, title_lines=0), lambda: self.waehlen(nr))
+                z.add_suffix(Gtk.Image(icon_name="wichtel-los-symbolic", pixel_size=16, css_classes=["zeichen"]))
+            z.sucht = H.einfach(f"{_(a.titel)} {_(a.hinweis) if a.hinweis else ''} {' '.join(H.K.benannt(n) for n, _b in a.auswahl.values())}")
+            return z
+
+        def gleich(self, nr, wert):
+            """Wer den Regler schnell weiterdreht, soll nicht jeden Zwischenschritt einstellen"""
+            if alt := self.wartet.pop(nr, None):
+                GLib.source_remove(alt)
+            self.wartet[nr] = GLib.timeout_add(450, lambda: (self.wartet.pop(nr, None), self.tun(nr, wert)) and False)
+
+        def tun(self, nr, wert):
+            threading.Thread(target=lambda: GLib.idle_add(self.getan, H.tun(nr, wert)), daemon=True).start()
+
+        def getan(self, e):
+            if "fehler" in e:
+                self.f.toast(e["fehler"])
+            elif e.get("auswahl"):
+                self.fragen(e["text"], [((v["aktion"], v["wert"]), v["satz"]) for v in e["auswahl"]])
+            elif e.get("zeilen") or e.get("dateien"):
+                self.auskunft(e)
+            else:
+                self.f.toast(e["text"], (lambda: self.zurueck(e["zurueck"])) if e.get("zurueck") else None)
+            self.zeigen()
+            return False
+
+        def zurueck(self, nr):
+            e = H.zuruecknehmen(nr)
+            self.f.toast(e.get("text") or e["fehler"])
+            self.zeigen()
+
+        def zuletzt_zeigen(self):
+            zeilen = []
+            for e in H.K.umgestellt()[:6]:
+                z = Adw.ActionRow(title=GLib.markup_escape_text(H.K.damals(e)), subtitle=GLib.markup_escape_text(gross(wann(dt.datetime.fromtimestamp(e["zeit"])))), title_lines=0)
+                z.add_suffix(knopf(_("Rückgängig"), lambda *_x, nr=e["nr"]: self.zurueck(nr)))
+                zeilen.append(z)
+            self.f.fuellen(self.raster["zuletzt"], zeilen)
+            self.gruppen["zuletzt"].set_visible(bool(zeilen) and not self.suche.get_text().strip())
+
+        # ---- Suchen: nach Wörtern und danach, was gemeint ist
+        def filtern(self, *_x):
+            satz = self.suche.get_text().strip()
+            worte = H.einfach(satz).split()
+            gemeint = {t.nr for t in H.passende(satz)[:8] if t.punkte > 1} if len(satz) > 2 else set()
+            passt = {nr for nr, z in self.zeilen.items() if nr in gemeint or all(w in z.sucht for w in worte)}
+            for b, titel, _z in H.K.BEREICHE:
+                ganz = not passt and worte and all(w in H.einfach(_(titel)) for w in worte)         # erst wenn sonst nichts passt, zählt der Name des Themas
+                zeilen = [z for nr, z in self.zeilen.items() if H.AKTIONEN[nr].bereich == b and (nr in passt or ganz)]
+                self.f.fuellen(self.raster[b], zeilen)
+                self.gruppen[b].set_visible(bool(zeilen))
+            seiten = [self.f.buch_zeile({"nr": s.nr, "titel": s.titel, "kurz": s.kurz}) for s, guete in H.nachlesen(satz, 6) if guete >= 0.45] if len(satz) > 2 else []
+            self.f.fuellen(self.raster["buch"], seiten)
+            self.gruppen["buch"].set_visible(bool(seiten))
+            self.gruppen["zuletzt"].set_visible(not worte and bool(getattr(self.raster["zuletzt"], "zeilen", ())))
+            for ding in self.eigene:
+                ding.set_visible(not worte)
+
+        # ---- Was noch eine Angabe braucht, fragt danach
+        def waehlen(self, nr):
+            a = H.AKTIONEN[nr]
+            if nr == "ordner_anlegen":
+                return self.ordner_fragen()
+            if "programm_genannt" in a.begriffe:
+                wahl = [(p.get_id(), p.get_display_name()) for p in sorted(H.K.alle_programme(), key=lambda p: p.get_display_name().lower())]
+                if nr == "standardprogramm":
+                    wahl = [(w, a.satz(w)) for art in H.K.STANDARD for p, _name in wahl if (w := a.gueltig(f"{art} {p}"))]
+                elif nr == "programm_loesen":
+                    wahl = [(p, H.K.programm_name(p)) for p in H.K.wert_von(H.K.SHELL, "favorite-apps") or [] if a.gueltig(p)]
+                return self.fragen(_(a.titel), [((nr, w), name) for w, name in wahl])
+            if a.werte:
+                return self.fragen(_(a.titel), [((nr, w), H.K.benannt(a.auswahl[w][0])) for w in a.werte], _(a.hinweis) if a.hinweis else "")
+            if not a.fragt:
+                return self.tun(nr, "")
+            return self.fragen(_(a.titel), [((nr, ""), _("Ja, das machen"))], _(a.hinweis) if a.hinweis else "")
+
+        def fragen(self, titel, wahl, hinweis=""):
+            """Ein kleines Fenster mit einer Liste. Ein Klick wählt aus."""
+            d = Adw.Dialog(title=titel, content_width=420, follows_content_size=len(wahl) < 9, content_height=560)
+            zeilen = []
+            for (nr, wert), name in wahl:
+                zeilen.append(oeffner(Adw.ActionRow(title=GLib.markup_escape_text(name), title_lines=0), lambda nr=nr, wert=wert: (d.close(), self.tun(nr, wert))))
+            g = gruppe(*zeilen) if zeilen else beschriftung("leise", label=_("Hier gibt es gerade nichts auszuwählen."))
+            inhalt = kasten(HOCH, 14, *([beschriftung("leise", label=hinweis)] if hinweis else []), g)
+            ansicht = Adw.ToolbarView(content=self.f.seite(inhalt, 420)[1])
+            ansicht.add_top_bar(Adw.HeaderBar())
+            d.set_child(ansicht)
+            d.present(self.f)
+
+        def ordner_fragen(self):
+            orte = [(w, n) for w, (n, _b, _k) in H.K.ORDNER.items() if w != "papierkorb"]
+            name = Adw.EntryRow(title=_("Name"))
+            wo = Adw.ComboRow(title=_("Ort"), model=Gtk.StringList.new([_(n) for _w, n in orte]))
+            d = Adw.AlertDialog(heading=_("Einen neuen Ordner anlegen"), extra_child=gruppe(name, wo))
+            d.add_response("nein", _("Abbrechen"))
+            d.add_response("ja", _("Anlegen"))
+            d.set_response_appearance("ja", Adw.ResponseAppearance.SUGGESTED)
+            d.set_default_response("ja")
+            d.connect("response", lambda _d, was: was == "ja" and name.get_text().strip() and self.tun("ordner_anlegen", f"{orte[wo.get_selected()][0]} {name.get_text()}"))
+            d.present(self.f)
+
+        def auskunft(self, e):
+            d = Adw.Dialog(title=_("Auskunft"), content_width=460, follows_content_size=True)
+            dateien = [oeffner(mit_zeichen(Adw.ActionRow(title=GLib.markup_escape_text(n), subtitle=GLib.markup_escape_text(dazu)), "mappe"), lambda p=p: self.f.datei_oeffnen(p)) for n, p, dazu in e.get("dateien", [])]
+            inhalt = kasten(HOCH, 16, beschriftung(label=e["text"]), gruppe(*dateien, *[wertzeile(*x) for x in e.get("zeilen", [])]))
+            ansicht = Adw.ToolbarView(content=self.f.seite(inhalt, 460)[1])
+            ansicht.add_top_bar(Adw.HeaderBar())
+            d.set_child(ansicht)
+            d.present(self.f)
 
     class Werkstatt(Gtk.Box):
         """Die Abläufe der Werkstatt: einschalten, suchen lassen, Vorschläge ansehen und übernehmen. Verändert wird erst nach dem Ja."""
@@ -2263,7 +2476,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             for zeichen, titel, frage in (
                     ("brief", _("Einen Text schreiben"), _("Schreib eine freundliche Absage für eine Einladung zum Geburtstag.")),
                     ("lupe", _("Etwas nachschlagen"), _("Wie hoch ist der Eiffelturm, und wer hat ihn gebaut?")),
-                    ("tacho", _("Den Rechner bedienen"), _("Stell die Helligkeit auf 40 Prozent.")),
+                    ("tacho", _("Den Rechner bedienen"), _("Die Laufwerke links in der Leiste stören mich.")),
                     ("uhr", _("Rechnen und Tage zählen"), _("Wie viele Tage sind es noch bis zum 1. Mai?"))):
                 ideen.add(oeffner(mit_zeichen(Adw.ActionRow(title=titel, subtitle=frage), zeichen), lambda frage=frage: self.senden(frage)))
             datei = oeffner(mit_zeichen(Adw.ActionRow(title=_("Eine Datei lesen"), subtitle=_("PDF, Word, Text oder Foto. Sie bleibt auf diesem Rechner.")), "klammer"), self.datei_waehlen)
@@ -2498,6 +2711,8 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             k = kasten(HOCH, 10, lesetext(b["text"], umbruch=True, link=self.link_oeffnen))
             if b.get("aktion"):
                 k.append(self.aktion_karte(b, nr))
+            if b.get("buch"):
+                k.append(gruppe(*[self.fenster.buch_zeile({"nr": seite, "titel": titel, "kurz": ""}) for seite, titel in b["buch"]]))
             if b.get("weg") or b.get("zurueck"):
                 k.append(self.weg_zeile(b.get("weg", []), b.get("zurueck", [])))
             quellen = [f'<a href="{GLib.markup_escape_text(adresse)}">{GLib.markup_escape_text(titel)}</a>' for titel, adresse in b.get("quellen", [])]
@@ -2576,13 +2791,25 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
                 ja.add_css_class("suggested-action")
                 z.add_suffix(kasten(QUER, 6, nein, ja, valign=MITTE))
             zeilen = [z]
+            for x in a.get("sonst", []) if a["stand"] == "offen" else []:
+                d = oeffner(self.fenster.antwortzeile(H.AKTIONEN[x[0]].satz(x[1]), H.AKTIONEN[x[0]].zeichen, _("Oder meinst du das?"), code=H.farbe_zeigen(*x)), lambda x=x: self.aktion_antwort(b, nr, True, x))
+                d.add_suffix(Gtk.Image(icon_name="wichtel-los-symbolic", pixel_size=16, css_classes=["zeichen"]))
+                zeilen.append(d)
             for name, pfad, dazu in a.get("dateien", []):
                 d = oeffner(mit_zeichen(Adw.ActionRow(title=GLib.markup_escape_text(name), subtitle=GLib.markup_escape_text(dazu), title_lines=1),
                                         "mappe" if os.path.isdir(pfad) else "dokument"), lambda p=pfad: self.fenster.datei_oeffnen(p))
                 zeilen.append(d)
-            return gruppe(*zeilen)
+            if a["stand"] == "ja" and a.get("zurueck") in {e["nr"] for e in H.K.umgestellt()}:
+                z.add_suffix(knopf(_("Rückgängig"), lambda *_x: self.aktion_zurueck(b, nr)))
+            return gruppe(*zeilen, *[wertzeile(*x) for x in a.get("zeilen", [])])
 
-        def aktion_antwort(self, b, nr, ja):
+        def aktion_zurueck(self, b, nr):
+            e = H.zuruecknehmen(b["aktion"]["zurueck"])
+            b["aktion"] |= {"stand": "nein", "ergebnis": e.get("text") or e["fehler"]}
+            self.g.speichern()
+            self.ersetzen(nr, b)
+
+        def aktion_antwort(self, b, nr, ja, lieber=None):
             a = b["aktion"]
             if self.abgelaufen(a):
                 L.ereignis("aktion", "abgelaufen", [])
@@ -2595,10 +2822,15 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
                 self.g.speichern()
                 self.ersetzen(nr, b)
                 return
+            if lieber:
+                a["aktion"], a["wert"] = lieber
+                b["text"] = H.AKTIONEN[a["aktion"]].satz(a["wert"])
             e = H.tun(a["aktion"], a["wert"])
             a["ergebnis"] = e.get("text") or e.get("fehler", "")
             a["erledigt"] = "fehler" not in e and not e.get("offen")
-            a["dateien"] = e.get("dateien", [])
+            a |= {"dateien": e.get("dateien", []), "zeilen": e.get("zeilen", []), "zurueck": e.get("zurueck", "")}
+            if e.get("auswahl"):            # „Woraus soll der Ton kommen?“ beantwortet sich im Überblick leichter
+                a["ergebnis"] += " " + ", ".join(v["satz"] for v in e["auswahl"])
             self.g.speichern()
             self.ersetzen(nr, b)
             self.fenster.auffrischen()

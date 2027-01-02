@@ -46,19 +46,30 @@ Wichtel parle français, allemand, anglais et espagnol. Il suit la langue d’Ub
 ## Demande à Wichtel
 <!-- gespraech -->
 
-Appuie sur **Super + W**, ou écris en bas de la page « Aperçu » dans la ligne « Que dois-je faire ? ». Super est la touche avec le logo Windows. Par exemple :
+Appuie sur **Super + W** ou écris en bas de la page « Aperçu », dans la ligne « Que dois-je faire ? ». Super est la touche avec le signe de Windows. Tu n’as besoin de connaître aucune commande. Dis simplement ce que tu veux ou ce qui te gêne. Par exemple :
 
-- **Énergie :** « économiser la batterie » ou « pleine puissance »
-- **Écran et son :** « mode sombre », « luminosité 40 % », « coupe le son »
-- **Fond d’écran :** « fond gris foncé », « plus d’image de fond », « ancien fond d’écran »
-- **Calme :** « ne pas déranger », « verrouille l’écran »
-- **Ouvrir :** « ouvre Firefox », « ajouter une imprimante »
-- **Chercher :** « où est mon bail »
-- **Rappeler :** « rappelle-moi dans 20 minutes de regarder les pâtes », « réveille-moi à 7 h »
-- **Vérifier :** « tout va bien ? », « qu’est-ce qui prend de la place »
-- **Entretenir :** « fais une sauvegarde », « cherche des virus »
+- **Dock et bureau :** « les disques à gauche me gênent », « mets le dock en bas », « épingle Firefox »
+- **Affichage :** « passe en sombre », « texte plus grand », « fond gris foncé », « active l’éclairage nocturne »
+- **Fenêtres, souris et clavier :** « boutons de fenêtre à gauche », « la souris est trop rapide », « désactive verr maj »
+- **Son et calme :** « moins fort », « plus de notifications de Thunderbird », « verrouille l’écran »
+- **Énergie :** « économise la batterie », « pleine puissance », « ne jamais éteindre l’écran »
+- **Fichiers et disques :** « où est mon bail », « affiche les fichiers cachés », « éjecte la clé USB »
+- **Vérifier :** « pourquoi l’ordinateur est lent », « qu’est-ce qui prend de la place », « comment va la batterie »
+- **Rappeler et entretenir :** « rappelle-moi les pâtes dans 20 minutes », « fais une sauvegarde », « cherche les mises à jour »
 
-Avant de changer quelque chose, Wichtel demande. Appuyer encore une fois sur Entrée veut dire oui.
+Si ta phrase n’est pas claire, tu choisis parmi plusieurs propositions. Avant de changer quelque chose, Wichtel demande. Appuyer encore une fois sur Entrée veut dire oui.
+
+### Annuler
+
+Après chaque changement, un bouton « Annuler » se trouve à côté. Plus tard, tu retrouves les derniers changements dans « Réglages », sous « Changé récemment ».
+
+### Tout voir
+
+Dans « Réglages », la partie « Ubuntu » montre tout ce que Wichtel peut changer. C’est presque 200 choses, classées par thème et avec un champ de recherche. Ce que ton ordinateur n’a pas n’y figure pas.
+
+### Le guide d’Ubuntu
+
+Si Wichtel ne peut pas faire quelque chose pour toi, il cherche dans le guide d’Ubuntu et te montre la bonne page. Le point d’interrogation à côté d’une proposition l’ouvre aussi. Le guide se trouve sur ton ordinateur, il n’y a donc pas besoin d’Internet.
 
 ### Ce que Wichtel ne fait pas
 
@@ -66,7 +77,7 @@ Il ne supprime rien, n’installe rien, n’envoie rien, ne paie rien et ne dés
 
 ### Avec l’IA locale
 
-Wichtel comprend tout de suite les phrases courantes. Pour les phrases compliquées, tu peux activer l’IA locale sous « Programmes ». Sa première réponse peut prendre une minute. Elle ne comprend pas toujours tout, c’est pourquoi Wichtel demande avant.
+Wichtel comprend tout de suite les phrases courantes. Pour les phrases compliquées, tu peux activer l’IA locale sous « Programmes ». Elle lit ta phrase et dit à Wichtel ce que tu veux sans doute dire. Ce qu’il propose ensuite vient toujours de sa liste fixe, jamais de l’IA elle-même. Sa première réponse peut prendre une minute. Elle ne comprend pas toujours tout, c’est pourquoi Wichtel demande avant.
 
 Pour les questions plus longues, les textes et les fichiers, il y a l’assistance IA. Si Wichtel ne comprend pas ta phrase ici, il te propose de la poser là-bas.
 
@@ -268,7 +279,8 @@ C’est Gemma 4 de Google, comme paquet prêt à l’emploi d’Ubuntu. Elle tou
 - **Expliquer et résumer**, aussi à partir d’un fichier.
 - **Lire des fichiers :** Avec le trombone, tu joins un PDF, un Word, un LibreOffice, du texte ou des photos. Ensuite, elle ne cherche plus rien dans cette discussion, pour que rien de ton fichier ne parte sur internet.
 - **Calculer et compter les jours :** Wichtel s’en charge lui-même, car les modèles de langage sont mauvais pour cela.
-- **Piloter cet ordinateur :** Demande-lui le son, la luminosité, le style sombre, la couleur du fond, le mode d’énergie ou un rappel. Elle le propose, et seul ton clic sur « Oui » l’exécute.
+- **Piloter cet ordinateur :** Dis-lui ce qui te gêne ou ce que tu veux, par exemple pour le dock, le texte, la souris ou le son. Wichtel connaît presque 200 réglages. L’IA propose quelque chose, et seul ton clic sur « Oui » l’exécute.
+- **Questions sur Ubuntu :** Elle cherche dans le guide d’Ubuntu et met le lien vers la page sous la réponse.
 - **Réfléchir :** Pour les questions difficiles, elle réfléchit d’abord. Cela peut prendre quelques minutes. Avec « En profondeur », elle le fait toujours.
 
 ### Ce qu’elle ne sait pas faire
@@ -469,7 +481,7 @@ La commande `gemma4 chat` dans le terminal n’accepte pas de clé et ne fonctio
 ## Ce que Wichtel change dans Ubuntu
 <!-- zeilen -->
 
-Si tu supprimes Wichtel, il annule tout cela. Seul le pare-feu reste actif.
+Si tu supprimes Wichtel, il annule tout cela. Seul le pare-feu reste actif. Ce que tu as changé toi-même avec « Demande à Wichtel » reste comme tu le voulais.
 
 - **Mises à jour :** Wichtel reprend l’horaire d’Ubuntu pour que rien ne se fasse deux fois. C’est le programme d’Ubuntu `unattended-upgrades` qui installe.
 - **Pare-feu :** Bloqué de l’extérieur. Ce qui était déjà utilisé à l’installation reste ouvert. Avec LocalSend, une porte s’ajoute, seulement pour ton propre réseau.
@@ -479,6 +491,7 @@ Si tu supprimes Wichtel, il annule tout cela. Seul le pare-feu reste actif.
 - **Rapports à Ubuntu :** les rapports de plantage, les statistiques d’utilisation et la publicité dans le terminal sont désactivés.
 - **Mémoire :** Sans fichier d’échange, Wichtel prépare une mémoire compressée.
 - **IA locale :** Le modèle de langage n’a pas d’internet et ne répond qu’avec une clé créée sur cet ordinateur.
+- **Guide d’Ubuntu :** Wichtel l’installe dans ta langue pour pouvoir y chercher.
 - **Permis sans mot de passe :** seulement changer le mode d’énergie, activer et désactiver l’IA locale et lancer des mises à jour ou une analyse. Tout le reste demande ton mot de passe.
 
 ### Désactiver l’inutile

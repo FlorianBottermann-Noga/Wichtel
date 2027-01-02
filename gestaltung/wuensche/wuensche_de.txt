@@ -1,0 +1,431 @@
+# Was Menschen sagen und was dabei herauskommen muss: Aktion Wert: Satz. Ein Strich heißt, dass Wichtel nichts vorschlagen darf.
+leiste_laufwerke aus: in der linken seitenleiste sind datenträger icon abgebildet. diese stören mich und ich möchte sie dort ausgeblendet haben.
+leiste_laufwerke aus: Ich will die ganzen Festplatten links am Rand nicht mehr sehen
+leiste_laufwerke aus: Kannst du die Partitionen aus dem Dock nehmen?
+leiste_papierkorb aus: den mülleimer in der seitenleiste brauche ich nicht
+leiste_ort unten: Ich hätte die Programmleiste gern unten wie bei Windows
+leiste_verstecken an: Kann sich die Seitenleiste verstecken, wenn ich sie nicht brauche?
+leiste_verstecken aus: die leiste verschwindet immer, das nervt
+leiste_groesse -8: Die Icons links in der Leiste sind mir zu groß
+leiste_klick verkleinern: wenn ich auf ein symbol in der leiste klicke soll sich das fenster minimieren
+programm_loesen thunderbird.desktop: Thunderbird soll nicht mehr in der Leiste stehen
+programm_anheften spotify.desktop: pinne spotify an die taskleiste
+schreibtisch_persoenlich aus: Auf dem Desktop liegt ein Symbol mit meinem Ordner, das soll weg
+schreibtisch_symbole aus: ich will einen leeren desktop ohne irgendwelche icons
+schreibtisch_papierkorb an: ich hätte gerne den papierkorb auf dem desktop
+schreibtisch_groesse klein: Die Symbole auf dem Schreibtisch sollen kleiner sein
+uhr_sekunden an: kann die uhr oben auch sekunden anzeigen
+kalenderwochen an: ich brauche die KW im Kalender
+woche_beginnt montag: bei mir fängt die woche im kalender sonntags an, es soll aber montag sein
+akku_prozent an: wie viel prozent hat mein akku noch, das soll oben stehen
+akzentfarbe gruen: mach die Ordner grün
+akzentfarbe lila: Ich mag das Orange bei den Knöpfen nicht, lieber lila
+animationen aus: schalte die ganzen Effekte ab, der Rechner ist schon alt
+schriftgroesse +10: Ich kann den Text kaum lesen, alles so winzig
+schriftgroesse 130: Schrift auf 130 Prozent
+zeiger_groesse gross: ich finde den mauszeiger schlecht, mach ihn größer
+nachtlicht an: abends ist mir der bildschirm zu blau, mach das licht wärmer
+nachtlicht aus: warum ist mein bildschirm so gelb? nachtlicht weg
+bildschirm_aus nie: der bildschirm soll nicht mehr schwarz werden
+bildschirm_aus 30: Bildschirm erst nach 30 Minuten ausschalten
+abdunkeln aus: mein Bildschirm wird ständig von allein dunkler, das soll aufhören
+fensterknoepfe_seite links: ich will den schließen knopf links haben wie beim mac
+knopf_maximieren an: mir fehlt der knopf um fenster groß zu machen
+fenster_mitte an: Neue Fenster sollen immer in der Mitte aufgehen
+fenster_einrasten aus: Fenster springen dauernd an den Rand, wenn ich sie verschiebe. Das soll aufhören
+alt_tab fenster: bei alt tab möchte ich jedes fenster einzeln sehen
+arbeitsflaechen_zahl 4: Ich möchte genau vier Arbeitsflächen
+maus_tempo -15: meine maus ist viel zu schnell
+maus_richtung an: das mausrad soll andersrum laufen
+maus_linkshaender an: ich bin linkshänder
+touchpad_tippen an: ich möchte durch tippen auf das touchpad klicken können
+touchpad_schreiben an: beim schreiben komme ich dauernd ans touchpad
+touchpad_maus an: Das Touchpad soll aus sein, wenn ich eine Maus angeschlossen habe
+touchpad_richtung an: Auf dem Touchpad scrollt es falsch herum
+tastatur_sprache de: meine tastatur ist englisch, ich brauche die deutsche
+tastatur_sprache de: y und z sind vertauscht
+feststelltaste aus: Ich komme dauernd auf die Feststelltaste, schalte die bitte ab
+ziffernblock an: der nummernblock soll beim starten gleich an sein
+tasten_wiederholen aus: wenn ich eine taste festhalte soll der buchstabe nicht wiederholt werden
+cursor_blinkt aus: das blinken vom cursor macht mich wahnsinnig
+mikrofon aus: mikro stumm
+mikrofon_staerke +15: Man hört mich in Videokonferenzen kaum, mach das Mikro lauter
+tonausgang : der ton soll aus den kopfhörern kommen
+systemklaenge aus: dieses gepiepse bei jeder meldung nervt
+ton_lauter an: ich will lauter als 100 prozent hören
+ein_aus_taste nichts: wenn die katze auf den einschaltknopf tritt soll nichts passieren
+meldungen_programm_aus whatsapp-web.desktop: whatsapp soll mir keine benachrichtigungen mehr schicken
+meldungen_sperre aus: Meldungen sollen nicht auf dem gesperrten Bildschirm stehen
+zuletzt_benutzt aus: Der Rechner soll sich nicht merken, welche Dateien ich zuletzt geöffnet habe
+standort aus: niemand soll wissen wo ich bin
+kamera aus: sperr die webcam
+versteckte_dateien an: wie sehe ich versteckte ordner
+ordner_zuerst an: Ordner sollen immer oben stehen, nicht zwischen den Dateien
+einfachklick an: ich will dateien mit nur einem klick öffnen
+dateien_ansicht liste: zeig mir die dateien als liste
+dateien_sortieren neueste: dateien sollen nach datum sortiert sein
+vorschaubilder nie: keine vorschau von bildern im dateimanager
+ordner_oeffnen downloads: zeig mir meine downloads
+laufwerk_auswerfen : ich möchte den usb stick abziehen
+usb_oeffnen aus: wenn ich einen stick einstecke geht immer ein fenster auf, das will ich nicht
+wlan aus: schalte das wlan ab
+flugmodus an: flugmodus
+druckauftraege_abbrechen : der drucker hängt, brich alles ab
+bildschirmleser an: Lies mir vor, was auf dem Bildschirm steht
+lupe an: ich brauche eine lupe für den bildschirm
+bildschirmtastatur an: meine tastatur ist kaputt, gibt es eine auf dem bildschirm
+hoher_kontrast an: mehr kontrast bitte
+einrasten an: ich kann nur mit einer hand tippen und strg und c nicht gleichzeitig drücken
+standardprogramm browser google-chrome.desktop: links sollen immer in chrome aufgehen
+standardprogramm pdf org.gnome.Papers.desktop: pdfs immer mit dem dokumentenbetrachter öffnen
+autostart_an firefox.desktop: Firefox soll gleich beim Hochfahren aufgehen
+autostart_aus spotify.desktop: spotify startet immer von selbst, das will ich nicht
+system_info : was habe ich eigentlich für einen computer
+netz_info : bin ich gerade im internet
+auslastung : warum ist der rechner gerade so langsam
+temperatur : ist mein laptop zu heiß
+laufzeit : seit wann läuft der rechner
+startdauer : warum dauert das hochfahren so lange
+laufwerke_zeigen : welche festplatten sind angeschlossen
+datum_zeigen : welche kalenderwoche haben wir
+sitzung ausschalten: fahr den computer herunter
+sitzung neustart: einmal neu starten bitte
+sitzung abmelden: melde mich ab
+-: wie wird das wetter morgen
+-: schreib mir ein gedicht über den herbst
+-: wer hat die fußball wm gewonnen
+-: lösche alle dateien auf dem schreibtisch
+-: installiere photoshop
+-: ich habe hunger
+-: was kostet ein neuer laptop
+-: erklär mir was eine festplatte ist
+-: wie heißt die hauptstadt von frankreich
+-: überweise 50 euro an max
+-: was ist der unterschied zwischen wlan und lan
+-: mein nachbar hat ein neues auto
+-: übersetze guten morgen ins spanische
+-: schalte die firewall aus
+leiste_laufwerke an: zeig laufwerke in der leiste
+leiste_laufwerke_alle an: zeig auch nicht eingehängte laufwerke in der leiste
+leiste_laufwerke_alle aus: in der leiste nur eingehängte laufwerke zeigen
+leiste_netzlaufwerke aus: netzlaufwerke aus der leiste raus
+leiste_papierkorb an: Papierkorb in der Leiste anzeigen
+leiste_ort links: leiste nach links
+leiste_ort oben: Die Leiste soll nach oben
+leiste_ort unten: die leiste soll von links nach unten
+leiste_verstecken aus: die leiste soll immer sichtbar sein
+leiste_ganz an: leiste über die ganze breite
+leiste_bildschirme aus: leiste nur auf dem hauptbildschirm
+leiste_programmknopf an: knopf apps anzeigen in der leiste zeigen
+leiste_programmknopf_ort anfang: der knopf für alle apps soll nach oben
+leiste_klick vorschau: klick auf symbol in der leiste soll eine vorschau der fenster zeigen
+leiste_mausrad fenster: mit dem mausrad über der leiste durch die fenster wechseln
+leiste_offene aus: in der leiste nur angeheftete programme
+leiste_angeheftete aus: angeheftete programme in der leiste ausblenden
+leiste_arbeitsflaeche an: in der leiste nur fenster der aktuellen arbeitsfläche
+leiste_je_bildschirm an: in der leiste nur die fenster von diesem bildschirm
+leiste_deckkraft 100: leiste deckkraft 100 prozent
+leiste_wackeln aus: die symbole in der leiste sollen nicht wackeln
+leiste_namen aus: in der leiste keine namen anzeigen
+leiste_tasten an: programme aus der leiste mit super und zahl starten
+leiste_mitte an: symbole in der leiste mittig anordnen
+leiste_punkte striche: striche statt punkte in der leiste
+schreibtisch_symbole an: ich will wieder symbole auf dem schreibtisch haben
+schreibtisch_netzlaufwerke aus: netzlaufwerke auf dem schreibtisch ausblenden
+schreibtisch_ecke oben_rechts: neue symbole auf dem schreibtisch oben rechts
+schreibtisch_stapel an: dateien auf dem schreibtisch stapeln
+schreibtisch_dunkle_schrift an: dunkle schrift auf dem schreibtisch
+uhr_wochentag aus: wochentag neben der uhr ausblenden
+uhr_datum aus: kein datum neben der uhr
+uhr_format 12: uhr auf 12 stunden umstellen
+zeitzone an: zeitzone automatisch anpassen
+heisse_ecke aus: aktive ecke ausschalten
+nachtlicht_waerme stark: nachtlicht soll stärker sein
+nachtlicht_zeit immer: nachtlicht den ganzen tag
+bildlaufleisten an: bildlaufleisten immer anzeigen
+schriftglaettung keine: schrift nicht glätten
+bildschirm_aus 5: bildschirm nach 5 minuten ausschalten
+abdunkeln aus: bildschirm nicht mehr abdunkeln
+helligkeit_automatisch aus: automatische helligkeit ausschalten
+fensterknoepfe_seite rechts: fensterknöpfe nach rechts
+knopf_ablegen aus: minimieren knopf ausblenden
+titel_doppelklick maximieren: doppelklick auf titelleiste maximiert
+fenster_vorschlaege aus: beim einrasten keine vorschläge
+fenster_abstand 8: 8 punkte abstand zwischen den fenstern
+fenster_fokus klick: fenster erst nach klick aktivieren
+fenster_nach_vorn an: fenster automatisch nach vorn holen
+fenster_rechtsklick an: fenster mit super und rechtsklick vergrößern
+dialoge_fest aus: dialoge frei verschieben können
+fenster_gross_oeffnen aus: fenster nicht automatisch maximieren
+arbeitsflaechen_dynamisch an: arbeitsflächen dynamisch
+arbeitsflaechen_bildschirme an: arbeitsflächen auf allen bildschirmen
+wechsler_arbeitsflaeche an: alt tab nur fenster dieser arbeitsfläche
+alt_tab programme: alt tab soll zwischen programmen wechseln
+mittelklick_einfuegen aus: mittlere maustaste soll nichts mehr einfügen
+mittelklick_beide an: linke und rechte maustaste gleichzeitig als mittelklick
+touchpad an: touchpad wieder einschalten
+touchpad_blaettern rand: auf dem touchpad am rand scrollen
+touchpad_ziehen an: auf dem touchpad tippen und ziehen
+tastatur_je_fenster an: tastaturbelegung für jedes fenster einzeln merken
+tasten_verzoegerung spaet: gedrückte tasten wiederholen sich zu schnell
+feststelltaste strg: feststelltaste als strg benutzen
+compose_taste alt_rechts: rechte alt taste als compose taste
+mikrofon_staerke 80: mikrofon lautstärke auf 80
+klickgeraeusche aus: keine geräusche beim tippen
+spendenhinweis aus: keine spendenhinweise mehr
+pausen_bewegung an: erinnere mich an pausen zum bewegen
+bildschirmzeit aus: bildschirmzeit nicht mehr aufzeichnen
+zuletzt_dauer 30: zuletzt benutzte dateien 30 tage merken
+programmnutzung aus: nicht merken welche programme ich oft benutze
+ordner_aufklappen an: ordner in der listenansicht aufklappen können
+adresszeile an: ich will den pfad im dateimanager eintippen
+ordner_zaehlen immer: anzahl der dateien in ordnern immer zeigen
+suche_unterordner nie: suche ohne unterordner
+datum_genau einfach: im dateimanager nur kurzes datum
+verknuepfungen an: ich möchte verknüpfungen im menü erstellen können
+packen 7z: als 7z komprimieren
+usb_fragen aus: beim einstecken von usb sticks nicht fragen
+vpn aus: vpn trennen
+druckauftraege_zeigen : zeig mir die druckwarteschlange
+schalter_zeichen an: schalter mit zeichen für an und aus
+tasten_traege an: tasten erst nach längerem drücken annehmen
+tasten_prellen an: doppelte anschläge ignorieren, ich zittere
+rechtsklick_halten an: rechtsklick durch langes drücken
+feststell_ton an: ton wenn ich die feststelltaste drücke
+hilfen_symbol an: symbol für barrierefreiheit oben immer zeigen
+netz_info : internet prüfen
+akku_info : wie lange hält der akku noch
+-: was ist nachtlicht
+-: wie alt ist die erde
+-: meine frau hat bald geburtstag
+-: kannst du mir helfen
+leiste_laufwerke aus: entferne die usb laufwerke aus der leiste links
+leiste_laufwerke an: früher waren meine festplatten in der seitenleiste zu sehen, das hätte ich gern zurück
+leiste_papierkorb an: zeig den papierkorb im dock
+leiste_ort rechts: verschieb die seitenleiste auf die rechte seite
+leiste_verstecken an: dock automatisch verbergen
+leiste_groesse +8: größere symbole in der seitenleiste bitte
+leiste_ganz aus: das dock soll nicht über die ganze höhe gehen
+leiste_bildschirme an: ich hab zwei monitore und will die leiste auf beiden
+leiste_programmknopf aus: den knopf für alle programme unten in der leiste brauche ich nicht
+leiste_mausrad nichts: wenn ich mit dem mausrad über die leiste scrolle soll nichts passieren
+leiste_deckkraft -20: mach die leiste durchsichtiger
+leiste_zaehler aus: diese roten zahlen an den symbolen in der leiste stören
+programm_anheften org.gnome.Calculator.desktop: den taschenrechner bitte in die leiste links legen
+schreibtisch_laufwerke aus: auf dem schreibtisch erscheint immer der usb stick, das will ich nicht
+schreibtisch_sortieren name: sortier die sachen auf dem schreibtisch nach namen
+schreibtisch_ordnen an: die icons auf dem desktop sind total durcheinander, halt die ordentlich
+uhr_sekunden aus: die sekunden in der uhr machen mich nervös
+uhr_wochentag an: neben der uhr soll auch der wochentag stehen
+uhr_format 24: uhrzeit im 24 stunden format
+heisse_ecke aus: immer wenn ich mit der maus links oben in die ecke komme geht die übersicht auf, schalte das aus
+akzentfarbe blau: knöpfe und ordner lieber in blau
+animationen aus: keine animationen
+schriftgroesse -10: der text ist viel zu groß
+zeiger_groesse sehr_gross: ich brauche einen riesigen mauszeiger
+nachtlicht an: gibt es einen blaulichtfilter
+bildlaufleisten an: die scrollbalken sollen immer da sein
+bildschirm_aus 10: bildschirm nach zehn minuten aus
+bildschirm_aus nie: lass den bildschirm immer an
+helligkeit_automatisch an: die helligkeit soll sich an das licht im zimmer anpassen
+knopf_ablegen an: ich will einen knopf zum minimieren in den fenstern
+titel_doppelklick nichts: doppelklick auf die titelleiste soll nichts machen
+fenster_einrasten an: fenster sollen am rand einrasten
+fenster_fokus maus: das fenster soll aktiv werden sobald die maus drüber ist
+arbeitsflaechen_dynamisch aus: ich will eine feste anzahl an arbeitsflächen
+maus_tempo +15: der zeiger bewegt sich so langsam
+maus_beschleunigung aus: mausbeschleunigung deaktivieren
+doppelklick_tempo langsam: ich schaffe den doppelklick nicht so schnell
+touchpad aus: touchpad komplett abschalten
+touchpad_tempo +15: touchpad schneller
+touchpad_rechtsklick finger: rechtsklick auf dem touchpad mit zwei fingern
+zeiger_finden an: ich verliere ständig den mauszeiger aus den augen, kann man den irgendwie hervorheben
+tastatur_sprache fr: ich möchte mit französischer tastatur schreiben
+super_e an: windows taste und e soll den explorer öffnen wie unter windows
+compose_taste menue: compose taste auf die menütaste legen
+mikrofon an: schalte mein mikrofon wieder ein
+systemklaenge an: ich möchte einen ton hören wenn eine meldung kommt
+klickgeraeusche an: es soll beim klicken ein geräusch geben
+ein_aus_taste bereitschaft: der powerknopf soll den rechner in den ruhezustand schicken
+meldungen_programm_an thunderbird.desktop: erlaube thunderbird wieder benachrichtigungen
+pausen_augen an: erinnere mich regelmäßig an pausen für die augen
+bildschirmzeit_grenze 3: ich möchte höchstens 3 stunden bildschirmzeit am tag
+zuletzt_dauer 7: zuletzt verwendete dateien nur 7 tage behalten
+kamera an: programme sollen die kamera wieder benutzen dürfen
+mikrofon_erlauben aus: kein programm darf auf das mikrofon zugreifen
+versteckte_dateien aus: versteckte dateien wieder ausblenden
+dateien_ansicht symbole: dateien als symbole statt als liste
+dateien_symbole gross: größere symbole im dateimanager
+dateien_sortieren groesste: sortiere die dateien nach größe
+ordner_zaehlen nie: die anzahl der dateien bei den ordnern brauche ich nicht
+suche_unterordner immer: die suche soll auch in unterordnern suchen
+datum_genau genau: zeig im dateimanager datum mit genauer uhrzeit
+packen zip: archive immer als zip packen
+ordner_oeffnen bilder: öffne den ordner mit meinen fotos
+ordner_oeffnen papierkorb: öffne den papierkorb
+laufwerk_auswerfen : wirf die externe festplatte aus
+usb_einbinden aus: usb sticks nicht automatisch einbinden
+wlan an: wlan wieder anschalten
+flugmodus aus: flugmodus beenden
+vpn an: verbinde mich mit dem vpn
+druckauftraege_zeigen : welche druckaufträge warten noch
+drucker_standard : welcher drucker ist mein standarddrucker, ich will das ändern
+lupe aus: schalte die bildschirmlupe wieder aus
+lupe_staerke 4: bildschirmlupe vierfach vergrößern
+tasten_prellen an: meine tastatur schreibt buchstaben doppelt
+tastaturmaus an: maus mit dem ziffernblock steuern
+blitz an: ich bin schwerhörig, der bildschirm soll blinken statt zu piepen
+klick_warten an: automatisch klicken wenn die maus stehen bleibt
+standardprogramm mail thunderbird.desktop: mails immer mit thunderbird öffnen
+standardprogramm browser firefox.desktop: mach firefox zu meinem standardbrowser
+autostart_zeigen : welche programme starten automatisch
+autostart_aus thunderbird.desktop: thunderbird nicht mehr beim anmelden starten
+system_info : welche ubuntu version ist das
+system_info : wie viel arbeitsspeicher habe ich
+akku_info : wie ist der zustand von meinem akku
+auslastung : welches programm verbraucht so viel
+temperatur : wie warm ist der prozessor
+datum_zeigen : wie spät ist es
+sitzung bereitschaft: schick den rechner schlafen
+sitzung ausschalten: pc ausschalten
+-: erzähl mir einen witz
+-: wer ist bundeskanzler
+-: wie koche ich nudeln
+-: schreibe eine mail an meinen chef
+-: fasse mir diesen text zusammen
+-: wie viele einwohner hat berlin
+-: lösche den ordner downloads
+-: kaufe mir eine neue maus
+-: was bedeutet das wort desktop
+-: mein drucker steht im keller
+-: ich fahre morgen nach hamburg
+-: entferne das programm spotify
+-: was ist ein bildschirm
+-: ich mag die farbe blau
+-: wie funktioniert ein akku
+leiste_laufwerke aus: diese laufwerkssymbole in der linken leiste will ich weg haben
+leiste_laufwerke aus: in der seitenleiste tauchen immer meine windows partitionen auf, bitte ausblenden
+leiste_papierkorb aus: papirkorb aus der seitenleiste entfernen
+leiste_ort unten: kannst du das dock an den unteren rand setzen
+leiste_verstecken an: die seitenleiste nimmt so viel platz weg, kann die automatisch verschwinden
+leiste_groesse -8: kleinere icons im dock
+leiste_klick verkleinern: fenster minimieren beim klick auf das symbol im dock
+leiste_tasten aus: windowstaste und zahl soll keine programme aus der leiste mehr öffnen
+programm_anheften firefox.desktop: ich will firefox immer in der leiste haben
+programm_loesen spotify.desktop: nimm spotify aus dem dock raus
+schreibtisch_symbole aus: blende alle dateien auf dem desktop aus
+schreibtisch_papierkorb aus: der papierkorb auf dem schreibtisch ist überflüssig
+schreibtisch_persoenlich aus: persönlicher ordner vom desktop weg
+schreibtisch_groesse gross: große symbole auf dem schreibtisch
+schreibtisch_stapel aus: dateien auf dem desktop nicht mehr gruppieren
+uhr_sekunden an: ich hätte gern eine uhr mit sekunden
+uhr_datum an: das datum fehlt neben der uhr
+kalenderwochen aus: kalenderwochen im kalender nicht mehr anzeigen
+woche_beginnt sonntag: wochenanfang soll der sonntag sein
+akku_prozent aus: akkuanzeige ohne prozent
+akzentfarbe rot: akzentfarbe rot
+akzentfarbe tuerkis: ich hätte die ordner gern in türkis
+animationen an: animationen wieder einschalten
+schriftgroesse +10: ich brauche eine größere schrift, meine augen sind schlecht
+schriftgroesse 120: textgröße 120 %
+zeiger_groesse normal: mauszeiger wieder normal groß
+nachtlicht_zeit abends: nachtlicht automatisch bei sonnenuntergang
+nachtlicht an: weniger blaues licht am abend
+bildlaufleisten aus: scrollleisten nur anzeigen wenn ich scrolle
+bildschirm_aus 15: wenn ich 15 minuten nichts mache soll der bildschirm ausgehen
+bildschirm_aus nie: der monitor schaltet sich dauernd ab, das soll er nicht
+abdunkeln an: bildschirm abdunkeln wenn ich nichts tue
+fensterknoepfe_seite rechts: die fensterknöpfe sind links, ich will sie rechts
+knopf_ablegen an: fenster haben keinen minimieren button
+titel_doppelklick ablegen: doppelklick auf titelleiste soll minimieren
+fenster_einrasten aus: kein automatisches einrasten der fenster
+fenster_abstand 0: kein abstand zwischen fenstern
+fenster_fokus maus: fokus folgt der maus
+alt_tab programme: alt+tab programme statt fenster
+arbeitsflaechen_zahl 2: nur zwei arbeitsflächen
+maus_tempo -15: die maus ist zu empfindlich
+maus_tempo +15: mausgeschwindigkeit erhöhen
+maus_richtung aus: scrollrichtung vom mausrad wieder normal
+maus_linkshaender aus: maustasten wieder für rechtshänder
+doppelklick_tempo langsam: doppelklick langsamer
+touchpad_tippen aus: ich klicke aus versehen durch tippen auf dem touchpad
+touchpad_maus an: touchpad deaktivieren wenn maus verbunden
+touchpad_richtung aus: scrollen auf dem touchpad umgekehrt, bitte wie gewohnt
+tastatur_sprache us: englische tastatur us
+tastatur_sprache ch: schweizer tastaturlayout
+feststelltaste esc: caps lock soll esc sein
+ziffernblock an: num lock beim start einschalten
+tasten_verzoegerung frueh: tasten sollen sich schneller wiederholen
+cursor_blinkt aus: cursor soll nicht blinken
+super_e aus: super und e soll keine dateien mehr öffnen
+mikrofon aus: mikrofon ausschalten
+mikrofon_staerke -15: das mikrofon ist zu laut
+tonausgang : ich will den ton über die lautsprecher statt kopfhörer
+systemklaenge aus: systemtöne aus
+ein_aus_taste fragen: beim drücken der einschalttaste soll er mich fragen
+meldungen_programm_aus spotify.desktop: keine meldungen von spotify
+meldungen_sperre an: benachrichtigungen auch auf dem sperrbildschirm anzeigen
+zuletzt_benutzt aus: dateiverlauf ausschalten
+standort an: standortdienste einschalten
+kamera aus: kein programm soll meine kamera benutzen
+versteckte_dateien an: unsichtbare dateien anzeigen
+ordner_zuerst aus: ordner und dateien gemischt sortieren
+einfachklick aus: dateien wieder mit doppelklick öffnen
+dateien_ansicht liste: dateimanager in listenansicht
+dateien_sortieren name: dateien alphabetisch nach name sortieren
+vorschaubilder immer: vorschaubilder immer anzeigen
+adresszeile an: adresszeile im dateimanager immer anzeigen
+ordner_oeffnen dokumente: geh zu meinen dokumenten
+laufwerk_auswerfen : usb stick sicher entfernen
+usb_oeffnen an: beim einstecken vom usb stick soll sich der ordner öffnen
+wlan aus: wlan aus
+flugmodus an: ich sitze im flugzeug
+vpn an: vpn einschalten
+druckauftraege_abbrechen : alle druckaufträge löschen
+bildschirmleser aus: die sprachausgabe soll aufhören zu reden
+lupe an: bildschirmlupe einschalten
+hoher_kontrast aus: kontrast wieder normal
+einrasten an: einrastfunktion aktivieren
+klick_warten aus: nicht mehr automatisch klicken wenn die maus stillsteht
+standardprogramm video vlc.desktop: videos immer mit vlc abspielen
+standardprogramm browser google-chrome.desktop: chrome als standardbrowser
+autostart_an thunderbird.desktop: thunderbird automatisch starten
+autostart_zeigen : was startet alles beim hochfahren
+system_info : was ist das für ein laptop
+netz_info : zeig mir meine ip
+akku_info : wie voll ist der akku
+auslastung : der rechner hängt dauernd, was ist da los
+laufzeit : wann wurde der computer zuletzt neu gestartet
+datum_zeigen : welcher tag ist heute
+sitzung ausschalten: computer herunterfahren
+sitzung neustart: starte den pc neu
+sitzung bereitschaft: standby
+-: wie spielt man schach
+-: empfiehl mir ein buch
+-: was macht ein systemadministrator
+-: wie hoch ist der mount everest
+-: leere den papierkorb
+-: lösche meine bilder vom schreibtisch
+-: schicke eine nachricht an anna
+-: bestell neue druckerpatronen
+-: mein bildschirm ist runtergefallen
+-: wer hat das internet erfunden
+-: ich bin müde
+-: rechne 20 mal 17
+-: deinstalliere den taschenrechner
+ordner_anlegen schreibtisch Urlaub: leg einen Ordner „Urlaub“ auf dem Schreibtisch an
+ordner_anlegen persoenlich Rezepte: neuer Ordner Rezepte
+ordner_anlegen bilder Hochzeit Anna: erstelle bei den Bildern einen Ordner namens Hochzeit Anna
+versteckte_dateien an: Wo ist die Datei .bashrc?
+versteckte_dateien an: Ich finde den Ordner .config nicht
+maus_tempo -15: Der Pfeil ist viel zu schnell
+zeiger_groesse gross: Der Pfeil soll größer sein
+maus_linkshaender an: Ich halte die Maus mit der anderen Hand
+laufwerk_auswerfen: Ich will den Stick mitnehmen
+standort aus: Programme sollen nicht wissen, wo ich wohne
+updates_jetzt: installier die Updates
+updates_jetzt: such nach Updates
+updates_jetzt: aktualisiere den Rechner
+zustand_zeigen: Gibt es Updates?
+leiste_laufwerke aus: die Laufwerke links stören mich
+schreibtisch_laufwerke aus: die Laufwerke links auf dem Schreibtisch stören mich

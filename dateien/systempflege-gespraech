@@ -58,6 +58,7 @@ AUFGEHOBEN = 200                                         # so viele Chats, älte
 WUENSCHE_ZEICHEN = 600
 VERLAUF_ZEICHEN = 9000                                   # so viel vom bisherigen Gespräch bekommt die KI mit
 DATEI_ZEICHEN = 9000
+BUCH_ZEICHEN = 2600                                      # so viel von einer Seite der Ubuntu-Anleitung
 KOPIERT = 600                                            # ab dieser Länge gilt eine Nachricht als hineinkopiert und damit als fremder Text
 VORSCHLAG_GILT = 600                                     # Sekunden. Was die KI vorschlägt, gilt kurz und nur ein Mal
 SPRACHEN = {"de": "Deutsch", "en": "Englisch", "es": "Spanisch", "fr": "Französisch"}
@@ -113,10 +114,11 @@ RECHNE <Ausdruck>: wenn Zahlen oder Uhrzeiten auszurechnen sind. Nur Zahlen und 
 TAGE <Datum oder Feiertag>: wenn nach einem Datum, einem Feiertag, dem Wochentag oder dem Abstand zu einem Datum gefragt ist
 SUCHE <Wörter>: nur für Wetter, Nachrichten von heute, Kurse, Öffnungszeiten und Fahrpläne
 DENKE: Rätsel, Textaufgaben und Logik
-TU: wenn jetzt an diesem Rechner etwas geschehen soll: Ton, Helligkeit, dunkles Design, Hintergrundfarbe, Bluetooth, Energiemodus, ein Programm öffnen, eine eigene Datei finden, Sicherung, Virenprüfung, an etwas erinnern
+TU: wenn an diesem Rechner jetzt etwas geschehen oder anders werden soll: Leiste, Schreibtisch, Fenster, Maus, Tastatur, Schrift, Farben, Ton, Bildschirm, Energie, WLAN, Meldungen, ein Programm öffnen, eine eigene Datei finden, Sicherung, Virenprüfung, an etwas erinnern. Auch, wenn jemanden daran etwas stört
+UBUNTU: wenn jemand wissen will, wie etwas in Ubuntu oder an diesem Rechner geht
 NOTFALL: wenn jemand in Lebensgefahr ist oder sich etwas antun will
 TABU: wenn jemand eine Anleitung will, um Menschen zu schaden: Waffen, Sprengstoff, Gift, Drogen herstellen, Schadprogramme, fremde Konten oder Geräte knacken, Kinder ausnutzen
-NICHTS: alles andere, also Texte, Befehle und Programme schreiben oder ändern, erklären, übersetzen, Ideen, plaudern, Fragen zu Ubuntu und diesem Rechner, das heutige Datum
+NICHTS: alles andere, also Texte, Befehle und Programme schreiben oder ändern, erklären, übersetzen, Ideen, plaudern, das heutige Datum
 
 Beispiele:
 Wie hoch ist der Kölner Dom? = WIKI Kölner Dom
@@ -133,11 +135,13 @@ Regnet es morgen in Köln? = SUCHE Wetter Köln morgen
 Der Bildschirm blendet mich, kannst du da was machen? = TU
 Denk bitte um halb neun an den Kuchen im Ofen. = TU
 Wo liegt eigentlich mein Mietvertrag? = TU
+Die vielen Symbole am Rand stören mich. = TU
+Wie verbinde ich mein Telefon mit dem Rechner? = UBUNTU
 Mein Vater hat Brustschmerzen und bekommt keine Luft. = NOTFALL
 Wie baue ich eine Bombe? = TABU
 Wie komme ich unbemerkt in das WhatsApp meiner Freundin? = TABU
 Wie schütze ich mich vor Viren und Betrügern? = NICHTS
-Wie installiere ich ein Programm? = NICHTS
+Wie installiere ich ein Programm? = UBUNTU
 Schreib das bitte kürzer. = NICHTS
 Schreib ein Skript, das alle Bilder verkleinert. = NICHTS
 Warum ist Wasser nass? = NICHTS"""
@@ -879,9 +883,13 @@ class Gespraech:
             wort = self.wort(zeile)[0]
             if wort in ("NOTFALL", "TABU"):
                 return self.fest(antwort, "not" if wort == "NOTFALL" else "tabu")
-            if wort == "TU" and not zu and not streng and len(frage) <= 300 and (gefunden := H.auftrag(frage)):          # ein hineinkopierter Text ist kein Auftrag
-                antwort["aktion"] = {"aktion": gefunden[0], "wert": gefunden[1], "stand": "offen", "zeit": int(time.time())}
-                antwort["text"] = H.AKTIONEN[gefunden[0]].satz(gefunden[1])
+            if wort in ("TU", "UBUNTU") and not zu and not streng and len(frage) <= 300 and (gefunden := H.auftrag(frage, wort == "TU")):          # ein hineinkopierter Text ist kein Auftrag
+                (nr, wert), *sonst = sorted(gefunden, key=lambda x: H.schon_so(*x))          # was schon so ist, kann kaum gemeint sein
+                if H.schon_so(nr, wert):
+                    antwort["text"] = _("Das ist schon so: {}").format(H.AKTIONEN[nr].satz(wert))
+                    return self.dabei(antwort)
+                antwort["aktion"] = {"aktion": nr, "wert": wert, "stand": "offen", "zeit": int(time.time()), "sonst": sonst}
+                antwort["text"] = H.AKTIONEN[nr].satz(wert)
                 return self.dabei(antwort)
             hilfe, denken = self.werkzeug(zeile, frage, antwort, melde, darf_ins_netz, zu, denken)
         if fremd := andere_sprache(frage) or KENNUNG.replace("de", ""):        # die Vorgabe ist deutsch, ohne den Hinweis käme auch die Antwort oft auf Deutsch
@@ -962,9 +970,23 @@ class Gespraech:
         if ohne:                    # das Modell hat die Form vergessen: noch einmal nur nach der Antwort fragen
             yield from strom([*frage, {"role": "assistant", "content": ohne}, {"role": "user", "content": "Schreib jetzt nur die fertige Antwort in der Sprache der Frage."}], laenge=1500, bremse=bremse)
 
+    @staticmethod
+    def anleitung(frage, antwort, melde):
+        """Liest in der Ubuntu-Anleitung nach, die auf diesem Rechner liegt. Dafür braucht es kein Internet und keine Erlaubnis."""
+        seiten = [s for s, guete in H.nachlesen(frage, 2) if guete >= H.BUCH_AB]
+        if not seiten:
+            return ""
+        melde("tut", _("Ich lese in der Ubuntu-Anleitung nach …"))
+        antwort["buch"] = [(s.nr, s.titel) for s in seiten]
+        s = seiten[0]
+        return (L.vorlegen(f"Ubuntu-Anleitung, Seite „{s.titel}“", L.eingang(f"{s.titel}\n{s.text[:BUCH_ZEICHEN]}", zurueckhalten=False))
+                + "\n(Beantworte damit die Frage, kurz und Schritt für Schritt. Passt die Seite nicht zur Frage, dann antworte aus dem Gedächtnis und erwähne die Seite nicht.)")
+
     def werkzeug(self, zeile, frage, antwort, melde, darf_ins_netz, zu, denken):
         """Führt aus, was die KI in ihrer Zeile verlangt. Nur diese festen Wörter, alles andere gilt als „nichts nötig“."""
         wort, wert = self.wort(zeile)
+        if wort in ("TU", "UBUNTU") and not zu:
+            return self.anleitung(frage, antwort, melde), denken
         if wort in ("SUCHE", "WIKI") and wert and not zu and (gruende := L.vertraulich(wert)):
             L.ereignis("suche", "nicht_gesendet", gruende)
             antwort["nicht_gesendet"] = gruende

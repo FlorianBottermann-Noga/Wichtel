@@ -1,0 +1,79 @@
+# Kontrollsätze: standen fest, bevor sie das erste Mal gemessen wurden. Nicht danach anpassen, nur messen. Werden sie zum Verbessern gebraucht, wandern sie in die andere Datei und neue kommen her.
+leiste_laufwerke aus: débarrasse-moi des icônes de disques durs dans la barre de gauche
+leiste_laufwerke aus: je ne veux plus voir mes partitions windows dans le lanceur
+leiste_papierkorb aus: sors la corbeille du dock
+leiste_ort unten: peux-tu mettre la barre latérale en bas de l'écran ?
+leiste_verstecken an: le dock prend trop de place, peut-il se cacher tout seul ?
+leiste_groesse -8: les icônes de la barre sont énormes
+leiste_klick verkleinern: quand je clique sur une application dans le dock elle doit se réduire
+programm_anheften org.gnome.Calculator.desktop: mets taschenrechner dans le dock
+programm_loesen spotify.desktop: désépingle spotify
+schreibtisch_symbole aus: je veux un bureau vide sans icônes
+schreibtisch_papierkorb aus: la poubelle sur le bureau me gêne
+schreibtisch_persoenlich aus: il y a un dossier personnel sur le bureau dont je n'ai pas besoin
+uhr_sekunden an: est-ce que l'horloge peut afficher les secondes ?
+uhr_format 24: je voudrais l'heure au format 24h
+woche_beginnt montag: mon calendrier commence le dimanche mais je veux lundi
+akku_prozent an: je voudrais voir combien de pour cent a la batterie
+akzentfarbe lila: boutons et dossiers en violet
+animationen aus: enlève tous ces effets
+schriftgroesse +10: j'arrive à peine à lire, les lettres sont minuscules
+zeiger_groesse sehr_gross: il me faut un énorme curseur
+nachtlicht an: le soir l'écran est trop bleu
+bildschirm_aus nie: l'écran devient noir tout le temps, que ça arrête
+bildschirm_aus 15: éteindre l'écran au bout de quinze minutes
+abdunkeln aus: l'écran s'assombrit tout seul, je ne veux pas ça
+fensterknoepfe_seite rechts: les boutons des fenêtres à droite s'il te plaît
+knopf_ablegen an: mes fenêtres n'ont pas de bouton réduire
+fenster_einrasten aus: je ne veux pas que les fenêtres se collent au bord
+arbeitsflaechen_zahl 3: exactement trois espaces de travail
+maus_tempo +15: la souris est vraiment lente
+maus_richtung an: la molette va dans le mauvais sens
+touchpad_tippen aus: je clique sans le vouloir en touchant le touchpad
+touchpad_schreiben an: ma paume touche le touchpad quand j'écris
+tastatur_sprache es: je veux écrire avec un clavier espagnol
+feststelltaste aus: j'appuie toujours sur verr maj par erreur, désactive-la
+mikrofon aus: éteins le micro
+tonausgang : le son doit sortir des haut-parleurs
+systemklaenge aus: désactive les sons du système
+ein_aus_taste nichts: il ne doit rien se passer quand j'appuie sur le bouton marche arrêt
+meldungen_programm_aus spotify.desktop: enlève les notifications de spotify
+zuletzt_benutzt aus: ne garde pas d'historique de mes fichiers
+standort aus: personne ne doit connaître ma position
+kamera aus: désactive l'accès à la caméra
+versteckte_dateien an: comment voir les dossiers cachés ?
+dateien_ansicht symbole: fichiers en icônes au lieu de liste
+dateien_sortieren groesste: trier les fichiers par taille
+ordner_oeffnen bilder: ouvre le dossier de mes photos
+laufwerk_auswerfen : je veux retirer la clé usb
+usb_oeffnen aus: chaque fois que je branche une clé usb une fenêtre s'ouvre, je ne veux pas ça
+wlan aus: désactiver le wifi
+flugmodus aus: enlève le mode avion
+druckauftraege_abbrechen : l'imprimante est bloquée, annule l'impression
+lupe an: j'ai besoin d'une loupe pour l'écran
+bildschirmtastatur an: mon clavier est cassé, y en a-t-il un sur l'écran ?
+hoher_kontrast aus: contraste normal à nouveau
+einrasten an: je ne peux taper que d'une seule main
+standardprogramm video vlc.desktop: les vidéos toujours avec vlc
+standardprogramm mail thunderbird.desktop: thunderbird comme messagerie par défaut
+autostart_aus whatsapp-web.desktop: whatsapp s'ouvre à chaque fois que j'allume l'ordinateur, enlève ça
+system_info : combien de mémoire vive ai-je
+netz_info : suis-je connecté à internet
+akku_info : dans quel état est ma batterie
+auslastung : quel programme utilise autant de mémoire
+temperatur : mon portable est très chaud
+startdauer : le démarrage prend une éternité
+datum_zeigen : quel jour sommes-nous
+sitzung ausschalten: arrêter l'ordinateur
+sitzung neustart: redémarrer le pc
+sitzung abmelden: déconnecte-moi
+-: combien mesure l'everest
+-: joue aux échecs avec moi
+-: à quoi sert une carte graphique
+-: supprime toutes mes photos
+-: envoie un message à anna
+-: mon écran est tombé
+-: je suis fatigué
+-: qui a inventé internet
+-: désinstalle spotify
+-: comment fonctionnent les vaccins

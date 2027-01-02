@@ -46,19 +46,30 @@ Wichtel habla español, alemán, inglés y francés. Sigue el idioma de Ubuntu. 
 ## Pregunta a Wichtel
 <!-- gespraech -->
 
-Pulsa **Super + W**, o escribe abajo en la página “Resumen”, en la línea “¿Qué hago?”. Super es la tecla con el logotipo de Windows. Por ejemplo:
+Pulsa **Súper + W** o escribe abajo en la página “Resumen”, en la línea “¿Qué debo hacer?”. Súper es la tecla con el símbolo de Windows. No necesitas conocer ninguna orden. Di simplemente qué quieres o qué te molesta. Por ejemplo:
 
-- **Energía:** “ahorrar batería” o “máximo rendimiento”
-- **Pantalla y sonido:** “modo oscuro”, “brillo al 40 %”, “silencio”
-- **Fondo:** “fondo gris oscuro”, “no quiero imagen de fondo”, “fondo anterior”
-- **Tranquilidad:** “no molestar”, “bloquea la pantalla”
-- **Abrir:** “abre Firefox”, “añadir una impresora”
-- **Buscar:** “dónde está el contrato de alquiler”
-- **Recordar:** “recuérdame en 20 minutos mirar la pasta”, “despiértame a las 7”
-- **Comprobar:** “¿todo bien?”, “qué ocupa tanto espacio”
-- **Cuidar:** “haz una copia de seguridad”, “busca virus”
+- **Dock y escritorio:** “me molestan las unidades de la izquierda”, “pon el dock abajo”, “ancla Firefox”
+- **Pantalla:** “ponlo oscuro”, “letra más grande”, “fondo gris oscuro”, “activa la luz nocturna”
+- **Ventanas, ratón y teclado:** “botones de la ventana a la izquierda”, “el ratón va demasiado rápido”, “desactiva el bloqueo de mayúsculas”
+- **Sonido y calma:** “más bajo”, “no más notificaciones de Thunderbird”, “bloquea la pantalla”
+- **Energía:** “ahorra batería”, “máximo rendimiento”, “no apagues nunca la pantalla”
+- **Archivos y unidades:** “dónde está el contrato de alquiler”, “muestra los archivos ocultos”, “expulsa el USB”
+- **Comprobar:** “por qué va lento el equipo”, “qué ocupa tanto espacio”, “cómo está la batería”
+- **Recordar y cuidar:** “recuérdame en 20 minutos la pasta”, “haz una copia de seguridad”, “busca actualizaciones”
 
-Antes de cambiar algo, Wichtel pregunta. Pulsar Intro otra vez significa sí.
+Si tu frase no está clara, puedes elegir entre varias propuestas. Antes de cambiar algo, Wichtel pregunta. Pulsar Intro otra vez significa sí.
+
+### Deshacer
+
+Después de cada cambio aparece al lado “Deshacer”. Más tarde encuentras los últimos cambios en “Ajustes”, en “Cambiado hace poco”.
+
+### Ver todo
+
+En “Ajustes” hay una parte llamada “Ubuntu” con todo lo que Wichtel puede cambiar. Son casi 200 cosas, ordenadas por temas y con un campo de búsqueda. Lo que tu equipo no tiene no aparece.
+
+### La guía de Ubuntu
+
+Si Wichtel no puede hacer algo por ti, busca en la guía de Ubuntu y te muestra la página adecuada. El signo de interrogación junto a una propuesta también la abre. La guía está en tu equipo, así que no hace falta internet.
 
 ### Lo que Wichtel no hace
 
@@ -66,7 +77,7 @@ No borra nada, no instala nada, no envía nada, no paga nada y no desactiva la p
 
 ### Con la IA local
 
-Wichtel entiende al momento las frases habituales. Para frases complicadas puedes activar la IA local en “Programas”. Su primera respuesta puede tardar un minuto. No siempre lo entiende todo bien, por eso Wichtel pregunta antes.
+Wichtel entiende al momento las frases habituales. Para frases complicadas puedes activar la IA local en “Programas”. Lee tu frase y le dice a Wichtel qué quieres decir probablemente. Lo que él propone después sale siempre de su lista fija, nunca de la propia IA. Su primera respuesta puede tardar un minuto. No siempre lo entiende todo bien, por eso Wichtel pregunta antes.
 
 Para preguntas más largas, textos y archivos está la asistencia de IA. Si Wichtel no entiende aquí tu frase, te ofrece plantearla allí.
 
@@ -268,7 +279,8 @@ Es Gemma 4 de Google como paquete listo de Ubuntu. Funciona por completo en tu e
 - **Explicar y resumir**, también desde un archivo.
 - **Leer archivos:** Con el clip adjuntas PDF, Word, LibreOffice, texto o fotos. Después ya no consulta nada en ese chat, para que nada de tu archivo llegue a internet.
 - **Calcular y contar días:** Eso lo hace Wichtel mismo, porque los modelos de lenguaje son malos en eso.
-- **Manejar el equipo:** Pídele sonido, brillo, estilo oscuro, color del fondo, modo de energía o un recordatorio. Ella lo propone, y solo se hace cuando pulsas “Sí”.
+- **Manejar el equipo:** Dile qué te molesta o qué quieres, por ejemplo del dock, de la letra, del ratón o del sonido. Wichtel conoce casi 200 ajustes. La IA propone algo, y solo se hace cuando pulsas “Sí”.
+- **Preguntas sobre Ubuntu:** Consulta la guía de Ubuntu y enlaza la página debajo de la respuesta.
 - **Pensar:** En preguntas difíciles primero reflexiona. Puede tardar unos minutos. Con “A fondo” lo hace siempre.
 
 ### Lo que no sabe hacer
@@ -469,7 +481,7 @@ La orden `gemma4 chat` en el terminal no acepta ninguna clave y por eso ya no fu
 ## Lo que Wichtel cambia en Ubuntu
 <!-- zeilen -->
 
-Si quitas Wichtel, deshace todo esto. Solo el cortafuegos sigue activo.
+Si quitas Wichtel, deshace todo esto. Solo el cortafuegos sigue activo. Lo que tú mismo cambiaste con “Pregunta a Wichtel” se queda como lo querías.
 
 - **Actualizaciones:** Wichtel se encarga del horario de Ubuntu para que nada se haga dos veces. Las instala el propio programa de Ubuntu, `unattended-upgrades`.
 - **Cortafuegos:** Bloqueado desde fuera. Lo que ya se usaba al instalar sigue abierto. Con LocalSend se añade una puerta, solo para tu propia red.
@@ -479,6 +491,7 @@ Si quitas Wichtel, deshace todo esto. Solo el cortafuegos sigue activo.
 - **Informes a Ubuntu:** los informes de fallos, las estadísticas de uso y la publicidad en el terminal están desactivados.
 - **Memoria:** Si no hay archivo de intercambio, Wichtel prepara una memoria comprimida.
 - **IA local:** El modelo de lenguaje no tiene internet y solo responde con una clave que se crea en este equipo.
+- **Guía de Ubuntu:** Wichtel la instala en tu idioma para poder consultarla.
 - **Permitido sin contraseña:** solo cambiar el modo de energía, encender y apagar la IA local e iniciar actualizaciones o una revisión. Todo lo demás necesita tu contraseña.
 
 ### Desactivar lo innecesario

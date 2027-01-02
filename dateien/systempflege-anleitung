@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+"""systempflege-anleitung – schlägt in der Ubuntu-Anleitung nach, die auf jedem Ubuntu schon liegt.
+
+  systempflege-anleitung "bildschirm teilen"     die Seiten, die am besten passen
+  systempflege-anleitung --lesen display-blank   den Text einer Seite
+
+Gelesen wird, was Ubuntu mitbringt (gnome-user-docs und ubuntu-docs, CC BY-SA 3.0). In Wichtel selbst steht nichts daraus.
+Auf Deutsch, Spanisch und Französisch gibt es sie mit gnome-user-docs-de, -es und -fr, sonst auf Englisch. Internet braucht das nicht.
+"""
+import functools
+import math
+import re
+import shutil
+import subprocess
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+sys.path.append("/usr/local/share/systempflege")          # dort liegt sprache.py nach der Installation
+from sprache import KENNUNG, _
+
+ORTE = Path("/usr/share/help")
+M = "{http://projectmallard.org/1.0/}"
+WENN = "{http://projectmallard.org/if/1.0/}test"
+NICHT_LESEN = {M + x for x in ("info", "media", "comment", "links")} | {"{http://www.w3.org/2001/XInclude}include"}
+
+
+class Seite:
+    """titel, kurz: worum es geht, text: alles als einfacher Text mit Nummern vor den Schritten"""
+    def __init__(self, nr, titel, kurz, text):
+        self.nr, self.titel, self.kurz, self.text = nr, titel, kurz, text
+
+    def adresse(self):
+        return f"help:gnome-help/{self.nr}"
+
+
+def ordner(kennung):
+    """Die Anleitung in dieser Sprache, sonst auf Englisch, oder None"""
+    return next((o for k in (kennung, "C") if (o := ORTE / k / "gnome-help").is_dir() and any(o.glob("*.page"))), None)
+
+
+@functools.lru_cache(maxsize=4)
+def seiten(kennung=KENNUNG):
+    """{Name: Seite}. Verweise ohne eigenen Text bekommen den Titel der Seite, auf die sie zeigen."""
+    wo = ordner(kennung)
+    baeume = {}
+    for datei in sorted(wo.glob("*.page")) if wo else []:
+        try:
+            baeume[datei.stem] = ET.parse(datei).getroot()
+        except (ET.ParseError, OSError):
+            continue
+    titel = {nr: glatt("".join(t.itertext())) for nr, b in baeume.items() if (t := b.find(M + "title")) is not None}
+    alle = {}
+    for nr, b in baeume.items():
+        kurz = b.find(f"{M}info/{M}desc")
+        text = glatt_zeilen(lesen(b, titel))
+        if nr in titel and nr != "index" and len(text) > 80:
+            alle[nr] = Seite(nr, titel[nr], glatt("".join(kurz.itertext())) if kurz is not None else "", text)
+    return alle
+
+
+def glatt(text):
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def glatt_zeilen(text):
+    return re.sub(r"\n{2,}", "\n", "\n".join(z for z in map(glatt, text.split("\n")) if z and not re.fullmatch(r"[-\d.]+", z)))
+
+
+def lesen(e, titel, nummer=""):
+    """Ein Stück der Seite als Text. Jeder Absatz bekommt seine eigene Zeile, Schritte eine Nummer."""
+    if not isinstance(e.tag, str) or e.tag in NICHT_LESEN or "gnome-classic" in e.get(WENN, "") and "!" not in e.get(WENN, ""):
+        return ""
+    if e.tag == M + "link" and not glatt("".join(e.itertext())):
+        return titel.get(e.get("xref", "").split("#")[0], "") + glatt(e.tail or "").join(("", ""))
+    teile, schritt = [nummer, glatt_innen(e.text)], 0
+    for kind in e:
+        if kind.tag == M + "item" and e.tag == M + "steps":
+            schritt += 1
+            teile.append(lesen(kind, titel, f"\n{schritt}. "))
+        elif kind.tag == M + "item":
+            teile.append(lesen(kind, titel, "\n- "))
+        else:
+            teile.append(lesen(kind, titel))
+        teile.append(glatt_innen(kind.tail))
+    text = "".join(teile)
+    return f"{text}\n" if e.tag in (M + "p", M + "title", M + "td", M + "code", M + "screen") else text
+
+
+def glatt_innen(text):
+    return re.sub(r"\s+", " ", text or "")
+
+
+# ------------------------------------------------------------------ Suchen
+class Suche:
+    """einfach: macht aus einem Text Wörter ohne Akzente, begriffe: findet darin die Begriffe aus regeln_*.py (Festplatte und Laufwerk sind dasselbe)"""
+    def __init__(self, einfach, begriffe=lambda t: (), fuell=(), kennung=KENNUNG):
+        self.einfach, self.begriffe, self.fuell = einfach, begriffe, set(fuell)
+        self.alle = [(s, einfach(s.titel).split(), einfach(s.kurz).split(), einfach(s.text).split(), set(begriffe(einfach(s.titel))), set(begriffe(einfach(s.kurz)))) for s in seiten(kennung).values()]
+        self.oft = {}
+        for _s, t, k, x, bt, bk in self.alle:
+            for w in {*t, *k, *x}:
+                self.oft[w] = self.oft.get(w, 0) + 1
+            for b in bt | bk:
+                self.oft[("b", b)] = self.oft.get(("b", b), 0) + 1
+
+    @staticmethod
+    def passt(w, v):
+        """Wie gut das Wort v zum gesuchten w passt: gleich, gleicher Stamm oder Teil eines zusammengesetzten Wortes"""
+        if w == v:
+            return 1.0
+        if min(len(w), len(v)) >= 5:
+            if v.startswith(w[:max(5, len(w) - 2)]) or len(w) - len(v) <= 2 and w.startswith(v[:max(5, len(v) - 2)]):
+                return 0.8
+            if len(w) >= 6 and w in v or len(v) >= 6 and v in w:
+                return 0.5
+        return 0.0
+
+    def finden(self, satz, hoechstens=3):
+        """[(Seite, Güte)], die beste zuerst. Güte 1 heißt, dass jedes Wort des Satzes im Titel steht."""
+        t = self.einfach(satz)
+        worte = [w for w in dict.fromkeys(t.split()) if len(w) > 2 and w not in self.fuell]
+        if not worte or not self.alle:
+            return []
+        n, gesucht = len(self.alle), set(self.begriffe(t))
+        wiegt = {}
+        for w in worte:
+            oft = sum(1 for _s, ti, k, x, _bt, _bk in self.alle if any(self.passt(w, v) for v in {*ti, *k})) or self.oft.get(w, 0)
+            wiegt[w] = math.log(1 + n / max(1, oft)) if oft else 2.0        # ein Wort, das nirgends steht, drückt die Güte
+        liste = []
+        for s, ti, k, x, bt, bk in self.alle:
+            punkte = 0
+            for w in worte:
+                punkte += wiegt[w] * max(max((self.passt(w, v) for v in ti), default=0), 0.6 * max((self.passt(w, v) for v in k), default=0), 0.3 * (w in x) + 0.05 * min(4, x.count(w)))
+            sinn = [b for b in gesucht if b in bt or b in bk]
+            punkte += sum(0.45 * math.log(1 + n / self.oft[("b", b)]) * (1 if b in bt else 0.6) for b in sinn)
+            if punkte:
+                liste.append((s, punkte / (sum(wiegt.values()) or 1) * (1 - 0.02 * min(12, len(ti)))))          # ein kurzer Titel meint genau das
+        liste.sort(key=lambda x: (-x[1], len(x[0].titel)))
+        return liste[:hoechstens]
+
+
+def oeffnen(nr):
+    """Zeigt die Seite in Ubuntus Hilfe. Nur Namen, die es als Seite gibt."""
+    if nr not in seiten() or not shutil.which("yelp"):
+        return False
+    subprocess.Popen(["yelp", f"help:gnome-help/{nr}"], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return True
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if len(a) == 2 and a[0] == "--lesen" and a[1] in seiten():
+        s_ = seiten()[a[1]]
+        print(f"{s_.titel}\n{s_.kurz}\n\n{s_.text}")
+    elif a and not a[0].startswith("-"):
+        import importlib.machinery
+        import importlib.util
+        lader = importlib.machinery.SourceFileLoader("helfer", str(Path(__file__).resolve().parent / "systempflege-helfer"))
+        H = importlib.util.module_from_spec(importlib.util.spec_from_loader("helfer", lader))
+        lader.exec_module(H)
+        treffer = H.nachlesen(" ".join(a), 5)
+        print(*(f"{s.titel}  ({s.nr}, {g:.2f})\n  {s.kurz}" for s, g in treffer) if treffer else [_("Dazu steht nichts in der Ubuntu-Anleitung.")], sep="\n")
+    else:
+        sys.exit(__doc__)

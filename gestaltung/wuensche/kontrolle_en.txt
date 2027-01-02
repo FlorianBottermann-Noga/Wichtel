@@ -1,0 +1,80 @@
+# Kontrollsätze: standen fest, bevor sie das erste Mal gemessen wurden. Nicht danach anpassen, nur messen. Werden sie zum Verbessern gebraucht, wandern sie in die andere Datei und neue kommen her.
+leiste_laufwerke aus: get rid of the disk icons in my left sidebar
+leiste_laufwerke aus: i don't want to see my windows partitions in the launcher
+leiste_papierkorb aus: take the trash can out of the dock
+leiste_ort unten: can you put the sidebar at the bottom of the screen
+leiste_verstecken an: the dock takes too much space, can it hide itself
+leiste_groesse -8: dock icons are way too big
+leiste_klick verkleinern: when i click an app in the dock it should minimize
+programm_anheften org.gnome.Calculator.desktop: add taschenrechner to the dock
+programm_loesen spotify.desktop: unpin spotify
+schreibtisch_symbole aus: i want an empty desktop with no icons
+schreibtisch_papierkorb aus: the bin on my desktop is annoying
+schreibtisch_persoenlich aus: there is a home folder on the desktop that i don't need
+uhr_sekunden an: can the clock show seconds
+uhr_format 24: i'd like the time in 24h format
+woche_beginnt montag: my calendar starts on sunday but i want monday
+akku_prozent an: i'd like to see how many percent my battery has
+akzentfarbe lila: make buttons and folders purple
+animationen aus: get rid of all those fancy effects
+schriftgroesse +10: i can hardly read this, letters are tiny
+zeiger_groesse sehr_gross: i need a huge mouse cursor
+nachtlicht an: my screen is too blue in the evening
+bildschirm_aus nie: my display keeps going black, stop that
+bildschirm_aus 15: switch off the display after fifteen minutes
+abdunkeln aus: my screen keeps getting darker on its own
+fensterknoepfe_seite rechts: window buttons on the right please
+knopf_ablegen an: my windows have no minimize button
+fenster_einrasten aus: disable window snapping
+arbeitsflaechen_zahl 3: exactly three workspaces
+maus_tempo +15: the mouse is so slow
+maus_richtung an: my mouse wheel scrolls the wrong way
+touchpad_tippen aus: i keep clicking by accident when i touch the touchpad, turn off tap to click
+touchpad_schreiben an: my palm touches the touchpad when typing
+tastatur_sprache fr: i want to type with a french keyboard
+feststelltaste aus: i always hit caps lock by mistake, turn it off
+mikrofon aus: turn my mic off
+tonausgang : sound should come out of my speakers
+systemklaenge aus: turn off system sounds
+ein_aus_taste nichts: nothing should happen when i press the power button
+meldungen_programm_aus spotify.desktop: stop spotify notifications
+zuletzt_benutzt aus: clear... i mean do not keep a history of my files
+standort aus: nobody should know my location
+kamera aus: disable camera access
+versteckte_dateien an: how can i see hidden folders
+dateien_ansicht symbole: show files as icons instead of a list
+dateien_sortieren groesste: sort files by size
+ordner_oeffnen bilder: show my pictures folder
+laufwerk_auswerfen : i want to unplug the usb stick
+usb_oeffnen aus: every time i plug in a stick a window opens, i don't want that
+wlan aus: wifi off
+flugmodus aus: turn airplane mode off
+druckauftraege_abbrechen : the printer is stuck, cancel printing
+lupe an: i need a magnifying glass for the screen
+bildschirmtastatur an: my keyboard is broken, is there one on the screen
+hoher_kontrast aus: contrast back to normal
+einrasten an: i can only type with one hand
+standardprogramm video vlc.desktop: always play videos with vlc
+standardprogramm mail thunderbird.desktop: thunderbird should be my default mail program
+autostart_aus whatsapp-web.desktop: whatsapp opens every time i log in, stop it
+system_info : how much ram do i have
+netz_info : am i online
+akku_info : how healthy is my battery
+auslastung : what is using all my memory
+temperatur : is my laptop overheating
+startdauer : starting up takes forever
+datum_zeigen : what day is it today
+sitzung ausschalten: turn off the computer
+sitzung neustart: reboot the pc
+sitzung abmelden: sign out
+-: how tall is mount everest
+-: play chess with me
+-: what does a graphics card do
+-: remove all my photos
+-: send a message to anna
+-: my screen fell down
+-: i am tired
+-: who invented the internet
+-: order new printer ink
+-: uninstall spotify
+-: how do vaccines work

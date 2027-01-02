@@ -14,6 +14,7 @@ Wichtel brings almost only his own code. He gets everything else on your compute
 - **Evince, Papers or Okular** (GPL 2 or later): show PDF files
 - **Poppler** (GPL 2 or 3): reads text from PDF files
 - **Pillow** (HPND): reads and shrinks photos for the local AI
+- **Guide of GNOME and Ubuntu** (`gnome-user-docs`, CC BY-SA 3.0): “Ask Wichtel” searches it and shows you the page. Wichtel himself contains nothing from it
 - **Liberation, Carlito and Caladea:** free fonts
 - **power-profiles-daemon** (GPL 3), **fwupd** (LGPL 2.1 or later), **zram-generator** (MIT) and **curl** (curl License): energy, firmware, memory, downloads
 

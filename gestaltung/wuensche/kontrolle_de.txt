@@ -1,0 +1,85 @@
+# Kontrollsätze: standen fest, bevor sie das erste Mal gemessen wurden. Nicht danach anpassen, nur messen. Werden sie zum Verbessern gebraucht, wandern sie in die andere Datei und neue kommen her.
+leiste_laufwerke aus: am linken rand sehe ich immer die symbole von meinen festplatten. kann man die irgendwie verstecken?
+leiste_laufwerke aus: ich möchte nicht dass die datenträger in der leiste angezeigt werden
+leiste_laufwerke an: wo sind meine laufwerke hin, die waren früher links in der leiste
+leiste_ort links: taskleiste wieder nach links
+leiste_verstecken aus: die leiste soll immer zu sehen sein und sich nicht verstecken
+leiste_groesse 32: symbolgröße in der leiste auf 32
+leiste_offene aus: in der leiste sollen nur meine angehefteten programme sein
+leiste_bildschirme an: leiste bitte auf allen monitoren
+programm_loesen org.gnome.Calculator.desktop: taschenrechner aus der seitenleiste werfen
+schreibtisch_symbole aus: auf meinem desktop sollen keine symbole mehr liegen
+schreibtisch_laufwerke an: ich will eingesteckte laufwerke auf dem desktop sehen
+uhr_sekunden an: sekundenanzeige bei der uhr
+uhr_wochentag an: ich weiß nie welcher wochentag ist, kannst du den oben bei der uhr anzeigen
+uhr_format 24: die uhr zeigt pm an, ich will 24 stunden
+woche_beginnt montag: im kalender soll die woche mit montag beginnen
+akzentfarbe orange: akzentfarbe wieder orange
+akzentfarbe rot: rote ordnersymbole
+animationen aus: diese ganzen animationen machen mich verrückt
+schriftgroesse +10: kann man die schriftt größer machn
+schriftgroesse +10: ich sehe schlecht, die buchstaben sind zu klein
+zeiger_groesse gross: der cursor ist zu klein
+nachtlicht aus: nachtlicht ausmachen bitte
+nachtlicht an: meine augen tun abends weh, mach den blaufilter an
+bildschirm_aus nie: beim film schauen geht immer der bildschirm aus, das nervt
+bildschirm_aus 5: nach 5 min bildschirm aus
+fensterknoepfe_seite links: schließen und minimieren auf die linke seite
+knopf_maximieren aus: maximieren button brauche ich nicht
+fenster_mitte an: fenster zentriert öffnen
+fenster_einrasten aus: das andocken der fenster am rand abschalten
+arbeitsflaechen_zahl 3: 3 arbeitsflächen
+maus_tempo -15: mauszeiger rast über den bildschirm
+maus_tempo 70: mausgeschwindigkeit auf 70
+maus_richtung an: mausrad dreht verkehrt herum
+touchpad an: mein touchpad geht nicht mehr, schalte es wieder ein
+touchpad_tippen an: antippen soll auf dem touchpad als klick zählen
+touchpad_schreiben an: der cursor springt beim tippen weil ich das touchpad berühre
+tastatur_sprache de: tastatur auf deutsch umstellen
+tastatur_sprache es: spanische tastatur hinzufügen
+feststelltaste aus: ich schreibe ständig aus versehen alles groß wegen der feststelltaste
+mikrofon aus: mikrofon stummschalten
+mikrofon an: mikro nicht mehr stumm
+tonausgang : kein ton aus den kopfhörern, kommt alles aus dem lautsprecher
+systemklaenge aus: das pling bei benachrichtigungen soll weg
+meldungen_programm_aus thunderbird.desktop: thunderbird meldungen abschalten
+meldungen_sperre aus: auf dem sperrbildschirm soll niemand meine nachrichten und benachrichtigungen lesen können
+zuletzt_benutzt aus: zuletzt verwendete dokumente nicht anzeigen
+standort aus: standort abschalten
+mikrofon_erlauben aus: mikrofonzugriff für programme sperren
+versteckte_dateien an: zeig auch versteckte dateien
+dateien_symbole klein: dateisymbole im dateimanager kleiner
+dateien_sortieren neueste: neueste dateien zuerst
+ordner_oeffnen downloads: geh in den download ordner
+ordner_anlegen schreibtisch Urlaub 2027: leg auf dem schreibtisch einen ordner Urlaub 2027 an
+ordner_anlegen dokumente Steuer: erstelle in dokumente einen neuen ordner mit dem namen Steuer
+laufwerk_auswerfen : stick auswerfen
+usb_oeffnen aus: ordner nicht automatisch öffnen wenn ich einen usb stick anschließe
+wlan an: mach das wlan an
+flugmodus aus: flugzeugmodus ausschalten
+druckauftraege_abbrechen : druck abbrechen
+bildschirmtastatur an: bildschirmtastatur einblenden
+lupe an: vergrößere den bildschirmausschnitt mit einer lupe
+hoher_kontrast an: ich erkenne kaum etwas, kontrast erhöhen
+standardprogramm musik vlc.desktop: musik soll mit vlc aufgehen
+standardprogramm browser firefox.desktop: firefox als standard
+autostart_aus whatsapp-web.desktop: whatsapp soll nicht mehr automatisch starten
+system_info : wie heißt mein rechner
+system_info : was für eine grafikkarte ist verbaut
+netz_info : warum geht das internet nicht
+akku_info : akkustand
+auslastung : was verbraucht so viel arbeitsspeicher
+temperatur : cpu temperatur
+startdauer : der pc braucht ewig zum hochfahren
+datum_zeigen : welches datum haben wir heute
+sitzung neustart: rechner neu starten
+sitzung abmelden: ausloggen
+-: wie wechsle ich einen reifen
+-: schreibe einen brief an das finanzamt
+-: was ist 15 prozent von 300
+-: was ist dein lieblingsfilm
+-: wie groß ist der mond
+-: lösche alle downloads
+-: mach mir einen kaffee
+-: welche farbe hat der himmel
+-: installiere bitte gimp

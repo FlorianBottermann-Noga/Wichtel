@@ -36,14 +36,19 @@ El terminal pide tu contraseña una vez. Después se abre una ventana. Allí lee
 
 | Tú escribes | Wichtel hace |
 |---|---|
+| “me molestan las unidades de la izquierda” | las oculta en el dock |
+| “el ratón va demasiado rápido”, “pon el dock abajo”, “letra más grande” | lo ajusta |
 | “ahorrar batería” | cambia a ahorrar energía |
-| “modo oscuro”, “brillo al 40 %”, “fondo gris oscuro” | lo ajusta |
+| “modo oscuro”, “brillo al 40 %”, “fondo gris oscuro” | lo deja así |
+| “por qué va lento el equipo” | muestra qué lo ocupa |
 | “dónde está el contrato de alquiler” | encuentra el archivo |
 | “recuérdame en 20 minutos mirar la pasta” | te avisa a tiempo |
 | “haz una copia de seguridad”, “busca virus” | se pone a ello |
 | “¿todo bien?” | muestra cómo está el equipo |
 
-Antes de cambiar algo, pregunta. Por esta vía no puede borrar, instalar, pagar, enviar mensajes ni desactivar la protección.
+Conoce casi 200 ajustes y datos de Ubuntu. No hace falta saber cómo se llaman, basta con decir qué te molesta. Si algo no está claro, eliges entre varias propuestas. Si no lo sabe, te muestra la página adecuada de la guía de Ubuntu.
+
+Antes de cambiar algo, pregunta, y después basta un clic en “Deshacer”. Por esta vía no puede borrar, instalar, pagar, enviar mensajes ni desactivar la protección.
 
 ## Asistencia de IA local, si quieres
 

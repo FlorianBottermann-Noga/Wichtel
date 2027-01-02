@@ -1,0 +1,241 @@
+leiste_laufwerke aus: dans la barre de gauche il y a des icônes de disques. elles me gênent et je voudrais les masquer.
+leiste_laufwerke aus: enlève les clés usb du dock
+leiste_laufwerke an: affiche les disques dans la barre latérale
+leiste_laufwerke_alle an: afficher aussi les disques non montés dans le dock
+leiste_netzlaufwerke aus: masque les lecteurs réseau dans le dock
+leiste_papierkorb aus: je n'ai pas besoin de la corbeille dans la barre latérale
+leiste_papierkorb an: mets la corbeille dans le dock
+leiste_ort unten: déplace la barre latérale en bas
+leiste_ort unten: je voudrais la barre des tâches en bas comme sous windows
+leiste_ort links: dock à gauche
+leiste_verstecken an: masquer automatiquement le dock
+leiste_verstecken aus: toujours afficher le dock
+leiste_groesse +8: les icônes du dock sont trop petites
+leiste_groesse 32: taille des icônes du dock 32
+leiste_ganz an: le dock sur toute la hauteur
+leiste_bildschirme an: affiche le dock sur tous les écrans
+leiste_bildschirme aus: dock seulement sur l'écran principal
+leiste_programmknopf aus: masque le bouton afficher les applications dans le dock
+leiste_programmknopf_ort anfang: déplace le bouton afficher les applications en haut
+leiste_klick verkleinern: un clic sur une icône du dock doit réduire la fenêtre
+leiste_mausrad fenster: avec la molette sur le dock passer d'une fenêtre à l'autre
+leiste_offene aus: seulement les applications épinglées dans le dock
+leiste_angeheftete aus: masque les applications épinglées du dock
+leiste_arbeitsflaeche an: dans le dock seulement les fenêtres de cet espace de travail
+leiste_je_bildschirm an: dans chaque dock seulement les fenêtres de cet écran
+leiste_deckkraft -20: rends le dock plus transparent
+leiste_zaehler aus: les chiffres rouges sur les icônes du dock m'énervent
+leiste_wackeln aus: les icônes du dock ne doivent plus bouger
+leiste_namen aus: ne pas afficher les noms dans le dock
+leiste_tasten an: ouvrir les applications du dock avec super et un chiffre
+leiste_mitte an: centre les icônes dans le dock
+leiste_punkte striche: des tirets au lieu de points dans le dock
+programm_anheften spotify.desktop: épingle spotify au dock
+programm_anheften firefox.desktop: ajoute firefox à la barre latérale
+programm_loesen thunderbird.desktop: enlève thunderbird du dock
+schreibtisch_symbole aus: masque toutes les icônes du bureau
+schreibtisch_symbole an: je veux voir des icônes sur le bureau
+schreibtisch_persoenlich aus: enlève le dossier personnel du bureau
+schreibtisch_papierkorb an: affiche la corbeille sur le bureau
+schreibtisch_laufwerke aus: ne pas afficher les disques sur le bureau
+schreibtisch_netzlaufwerke an: afficher les lecteurs réseau sur le bureau
+schreibtisch_groesse gross: grandes icônes sur le bureau
+schreibtisch_groesse klein: des icônes plus petites sur le bureau
+schreibtisch_ecke oben_rechts: nouvelles icônes du bureau en haut à droite
+schreibtisch_ordnen an: garde les icônes du bureau bien rangées
+schreibtisch_stapel an: empile les fichiers sur le bureau
+schreibtisch_sortieren name: trie le bureau par nom
+schreibtisch_dunkle_schrift an: texte sombre sur le bureau
+uhr_sekunden an: affiche les secondes dans l'horloge
+uhr_sekunden aus: horloge sans secondes
+uhr_wochentag an: affiche le jour de la semaine à côté de l'horloge
+uhr_datum aus: masque la date à côté de l'horloge
+uhr_format 24: format 24 heures
+uhr_format 12: horloge de 12 heures
+kalenderwochen an: afficher les numéros de semaine dans le calendrier
+woche_beginnt montag: la semaine doit commencer le lundi
+zeitzone an: régler le fuseau horaire automatiquement
+akku_prozent an: affiche le pourcentage de la batterie
+heisse_ecke aus: désactive le coin actif
+akzentfarbe blau: mets la couleur d'accentuation en bleu
+akzentfarbe gruen: je veux des dossiers verts
+animationen aus: désactive les animations
+schriftgroesse +10: le texte est trop petit
+schriftgroesse 130: taille du texte à 130 pour cent
+schriftgroesse -10: police plus petite
+zeiger_groesse gross: pointeur de la souris plus grand
+zeiger_groesse normal: curseur de taille normale
+nachtlicht an: active l'éclairage nocturne
+nachtlicht aus: enlève le filtre de lumière bleue
+nachtlicht_waerme stark: l'éclairage nocturne devrait être plus fort
+nachtlicht_zeit immer: éclairage nocturne toute la journée
+bildlaufleisten an: toujours afficher les barres de défilement
+schriftglaettung keine: police sans lissage
+bildschirm_aus 10: éteins l'écran après 10 minutes
+bildschirm_aus nie: l'écran ne doit jamais s'éteindre
+bildschirm_aus nie: garde l'écran allumé
+abdunkeln aus: l'écran ne doit plus s'assombrir
+helligkeit_automatisch an: adapte automatiquement la luminosité à la lumière ambiante
+fensterknoepfe_seite links: boutons des fenêtres à gauche comme sur mac
+knopf_ablegen an: il me faut un bouton pour réduire les fenêtres
+knopf_maximieren aus: masque le bouton agrandir
+fenster_mitte an: ouvre les nouvelles fenêtres au centre
+titel_doppelklick ablegen: un double clic sur la barre de titre doit réduire
+fenster_einrasten aus: les fenêtres ne doivent pas s'accrocher aux bords
+fenster_vorschlaege aus: pas de suggestions quand j'accroche des fenêtres
+fenster_abstand 8: 8 points d'écart entre les fenêtres
+fenster_fokus maus: le focus suit la souris
+fenster_nach_vorn an: amène automatiquement la fenêtre active au premier plan
+fenster_rechtsklick an: changer la taille des fenêtres avec super et clic droit
+dialoge_fest aus: déplacer librement les boîtes de dialogue
+fenster_gross_oeffnen aus: ne pas agrandir les fenêtres automatiquement
+arbeitsflaechen_dynamisch an: espaces de travail dynamiques
+arbeitsflaechen_zahl 4: je veux 4 espaces de travail
+arbeitsflaechen_bildschirme an: espaces de travail sur tous les écrans
+wechsler_arbeitsflaeche an: alt tab seulement les fenêtres de cet espace de travail
+alt_tab fenster: alt tab entre les fenêtres
+alt_tab programme: alt tab doit passer entre les applications
+maus_tempo -15: la souris est trop rapide
+maus_tempo +15: souris plus rapide
+maus_linkshaender an: je suis gaucher
+maus_richtung an: inverse le sens de la molette
+maus_beschleunigung aus: désactive l'accélération de la souris
+doppelklick_tempo langsam: le double clic est trop rapide pour moi
+mittelklick_einfuegen aus: le clic du milieu ne doit rien coller
+mittelklick_beide an: utiliser les deux boutons en même temps comme clic du milieu
+zeiger_finden an: je perds toujours le pointeur, je veux le retrouver avec ctrl
+touchpad aus: désactive le pavé tactile
+touchpad an: active le touchpad
+touchpad_maus an: désactive le touchpad quand une souris est branchée
+touchpad_tippen an: cliquer en touchant le pavé tactile
+touchpad_tempo +15: le touchpad est trop lent
+touchpad_richtung an: le touchpad défile à l'envers
+touchpad_schreiben an: désactive le touchpad pendant que j'écris
+touchpad_rechtsklick finger: clic droit sur le touchpad avec deux doigts
+touchpad_blaettern rand: défiler au bord du touchpad
+touchpad_ziehen an: toucher et glisser sur le touchpad
+tastatur_sprache de: passe le clavier en allemand
+tastatur_sprache fr: il me faut un clavier azerty
+tastatur_je_fenster an: retenir une disposition de clavier pour chaque fenêtre
+ziffernblock an: active le verrouillage numérique à l'ouverture de session
+tasten_wiederholen aus: les touches ne doivent pas se répéter quand je les maintiens
+tasten_verzoegerung spaet: les touches se répètent trop vite
+cursor_blinkt aus: le curseur ne doit plus clignoter
+feststelltaste aus: désactive la touche majuscule
+feststelltaste strg: utiliser verr maj comme ctrl
+compose_taste menue: utiliser la touche menu comme touche compose
+super_e an: ouvrir les fichiers avec la touche windows et e
+mikrofon aus: coupe le micro
+mikrofon an: active mon micro
+mikrofon_staerke +15: mon micro est trop faible
+mikrofon_staerke 80: volume du micro à 80
+tonausgang : je veux le son dans le casque
+ton_lauter an: autoriser un volume au-delà de 100 pour cent
+systemklaenge aus: plus de bips quand une notification arrive
+klickgeraeusche aus: pas de bruit quand je clique
+ein_aus_taste nichts: le bouton d'alimentation ne doit rien faire
+ein_aus_taste bereitschaft: le bouton d'alimentation doit mettre l'ordinateur en veille
+meldungen_sperre aus: ne pas afficher les notifications sur l'écran de verrouillage
+meldungen_programm_aus whatsapp-web.desktop: plus de notifications de whatsapp
+meldungen_programm_an thunderbird.desktop: autorise à nouveau les notifications de thunderbird
+spendenhinweis aus: pas de rappel de don
+pausen_augen an: rappelle-moi de faire des pauses pour les yeux
+pausen_bewegung an: rappelle-moi de faire des pauses pour bouger
+bildschirmzeit aus: ne pas enregistrer mon temps d'écran
+bildschirmzeit_grenze 3: limite le temps d'écran à 3 heures
+zuletzt_benutzt aus: ne pas mémoriser les fichiers récents
+zuletzt_dauer 7: garder les fichiers récents seulement 7 jours
+programmnutzung aus: ne pas retenir quelles applications j'utilise souvent
+standort aus: désactive la localisation
+kamera aus: bloque la webcam
+mikrofon_erlauben aus: aucune application ne peut accéder au micro
+versteckte_dateien an: affiche les fichiers cachés
+versteckte_dateien aus: masque à nouveau les fichiers cachés
+ordner_zuerst an: afficher les dossiers en premier
+ordner_zuerst aus: mélanger dossiers et fichiers
+einfachklick an: ouvrir les fichiers d'un seul clic
+einfachklick aus: ouvrir les fichiers avec un double clic
+dateien_ansicht liste: afficher les fichiers en liste
+dateien_symbole gross: icônes plus grandes dans le gestionnaire de fichiers
+dateien_sortieren neueste: fichiers les plus récents en premier
+dateien_sortieren name: trier les fichiers par nom
+ordner_aufklappen an: déplier les dossiers dans la vue en liste
+adresszeile an: toujours afficher la barre d'adresse dans le gestionnaire de fichiers
+vorschaubilder nie: pas de vignettes
+ordner_zaehlen nie: ne pas afficher le nombre de fichiers dans les dossiers
+suche_unterordner immer: chercher aussi dans les sous-dossiers
+datum_genau genau: afficher la date exacte avec l'heure dans le gestionnaire de fichiers
+verknuepfungen an: proposer de créer des liens dans le menu
+packen zip: compresser les fichiers en zip
+ordner_oeffnen downloads: ouvre mes téléchargements
+ordner_oeffnen papierkorb: ouvre la corbeille
+ordner_anlegen schreibtisch Vacances 2027: crée un dossier nommé Vacances 2027 sur le bureau
+ordner_anlegen dokumente Impôts: crée un nouveau dossier appelé Impôts dans mes documents
+laufwerk_auswerfen : éjecte la clé usb
+laufwerk_auswerfen : je veux débrancher le disque
+usb_einbinden aus: ne pas monter les clés usb automatiquement
+usb_oeffnen aus: ne pas ouvrir de dossier quand je branche une clé usb
+usb_fragen aus: ne rien demander quand je branche une clé usb
+wlan aus: coupe le wifi
+wlan an: active le wifi
+flugmodus an: mode avion
+vpn an: connecte le vpn
+vpn aus: déconnecte le vpn
+druckauftraege_zeigen : montre la file d'impression
+druckauftraege_abbrechen : annule toutes les impressions
+drucker_standard : choisir l'imprimante par défaut
+bildschirmleser an: lis-moi l'écran à voix haute
+lupe an: active la loupe
+lupe_staerke 4: loupe grossissement 4
+bildschirmtastatur an: affiche le clavier à l'écran
+hoher_kontrast an: contraste élevé s'il te plaît
+schalter_zeichen an: afficher des symboles sur les interrupteurs
+einrasten an: touches rémanentes
+tasten_traege an: active les touches lentes
+tasten_prellen an: mes mains tremblent et j'appuie deux fois sur les touches
+tastaturmaus an: contrôler la souris avec le pavé numérique
+blitz an: faire clignoter l'écran au lieu d'un son
+klick_warten an: cliquer automatiquement quand la souris s'arrête
+rechtsklick_halten an: clic droit par appui long
+feststell_ton an: un son quand j'appuie sur verr maj
+hilfen_symbol an: toujours afficher l'icône d'accessibilité
+standardprogramm browser google-chrome.desktop: toujours ouvrir les liens avec chrome
+standardprogramm browser firefox.desktop: mets firefox comme navigateur par défaut
+standardprogramm pdf org.gnome.Papers.desktop: ouvrir les pdf toujours avec dokumentenbetrachter
+autostart_an spotify.desktop: lance spotify au démarrage
+autostart_aus spotify.desktop: spotify ne doit pas se lancer automatiquement
+autostart_zeigen : quelles applications se lancent automatiquement
+system_info : quel ordinateur est-ce
+system_info : quelle version d'ubuntu ai-je
+netz_info : quelle est mon adresse ip
+netz_info : est-ce qu'internet fonctionne
+akku_info : combien de temps tient encore la batterie
+auslastung : pourquoi l'ordinateur est si lent
+temperatur : quelle est la température du processeur
+laufzeit : depuis combien de temps l'ordinateur est allumé
+startdauer : pourquoi le démarrage est si long
+laufwerke_zeigen : quels disques sont branchés
+datum_zeigen : quelle heure est-il
+sitzung ausschalten: éteins l'ordinateur
+sitzung neustart: redémarre l'ordinateur
+sitzung abmelden: ferme la session
+sitzung bereitschaft: mise en veille
+-: qu'est-ce qu'un pare-feu
+-: raconte-moi une blague
+-: qui est le président de la france
+-: écris un mail à mon chef
+-: supprime tous les fichiers du bureau
+-: installe photoshop
+-: comment faire cuire des pâtes
+-: désactive le pare-feu
+-: j'ai faim
+-: quelle est la différence entre ram et ssd
+-: mon imprimante est à la cave
+-: achète une nouvelle souris
+leiste_ort oben: mets le dock en haut
+versteckte_dateien an: Je ne trouve pas le fichier .bashrc
+maus_linkshaender an: j'utilise la souris avec l'autre main
+standort aus: les applications ne doivent pas savoir où j'habite
+updates_jetzt: installe les mises à jour
+updates_jetzt: mets à jour l'ordinateur
+leiste_laufwerke aus: les disques à gauche me gênent

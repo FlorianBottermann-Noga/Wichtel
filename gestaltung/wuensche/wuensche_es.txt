@@ -1,0 +1,241 @@
+leiste_laufwerke aus: en la barra de la izquierda hay iconos de discos. me molestan y quiero ocultarlos ahí.
+leiste_laufwerke aus: quita las unidades usb del dock
+leiste_laufwerke an: muestra los discos en la barra lateral
+leiste_laufwerke_alle an: mostrar también en el dock las unidades sin montar
+leiste_netzlaufwerke aus: oculta las unidades de red en el dock
+leiste_papierkorb aus: no necesito la papelera en la barra lateral
+leiste_papierkorb an: pon la papelera en el dock
+leiste_ort unten: mueve la barra lateral abajo
+leiste_ort unten: quiero la barra de tareas abajo como en windows
+leiste_ort links: dock a la izquierda
+leiste_verstecken an: oculta el dock automáticamente
+leiste_verstecken aus: mostrar siempre el dock
+leiste_groesse +8: los iconos del dock son demasiado pequeños
+leiste_groesse 32: tamaño de los iconos del dock 32
+leiste_ganz an: el dock a toda la altura
+leiste_bildschirme an: muestra el dock en todas las pantallas
+leiste_bildschirme aus: dock solo en la pantalla principal
+leiste_programmknopf aus: oculta el botón de mostrar aplicaciones en el dock
+leiste_programmknopf_ort anfang: mueve el botón mostrar aplicaciones arriba
+leiste_klick verkleinern: al hacer clic en un icono del dock la ventana debería minimizarse
+leiste_mausrad fenster: con la rueda del ratón sobre el dock cambiar de ventana
+leiste_offene aus: solo aplicaciones ancladas en el dock
+leiste_angeheftete aus: oculta las aplicaciones ancladas del dock
+leiste_arbeitsflaeche an: en el dock solo ventanas de esta área de trabajo
+leiste_je_bildschirm an: en cada dock solo las ventanas de esta pantalla
+leiste_deckkraft -20: haz el dock más transparente
+leiste_zaehler aus: me molestan los números rojos en los iconos del dock
+leiste_wackeln aus: que los iconos del dock no salten
+leiste_namen aus: no mostrar nombres en el dock
+leiste_tasten an: abrir aplicaciones del dock con super y un número
+leiste_mitte an: centra los iconos en el dock
+leiste_punkte striche: rayas en vez de puntos en el dock
+programm_anheften spotify.desktop: ancla spotify al dock
+programm_anheften firefox.desktop: añade firefox a la barra lateral
+programm_loesen thunderbird.desktop: quita thunderbird del dock
+schreibtisch_symbole aus: oculta todos los iconos del escritorio
+schreibtisch_symbole an: quiero ver iconos en el escritorio
+schreibtisch_persoenlich aus: quita la carpeta personal del escritorio
+schreibtisch_papierkorb an: muestra la papelera en el escritorio
+schreibtisch_laufwerke aus: no mostrar los discos en el escritorio
+schreibtisch_netzlaufwerke an: mostrar unidades de red en el escritorio
+schreibtisch_groesse gross: iconos grandes en el escritorio
+schreibtisch_groesse klein: haz más pequeños los iconos del escritorio
+schreibtisch_ecke oben_rechts: nuevos iconos del escritorio arriba a la derecha
+schreibtisch_ordnen an: mantén ordenados los iconos del escritorio
+schreibtisch_stapel an: apila los archivos en el escritorio
+schreibtisch_sortieren name: ordena el escritorio por nombre
+schreibtisch_dunkle_schrift an: letra oscura en el escritorio
+uhr_sekunden an: muestra los segundos en el reloj
+uhr_sekunden aus: reloj sin segundos
+uhr_wochentag an: muestra el día de la semana junto al reloj
+uhr_datum aus: oculta la fecha junto al reloj
+uhr_format 24: formato de 24 horas
+uhr_format 12: reloj de 12 horas
+kalenderwochen an: mostrar el número de semana en el calendario
+woche_beginnt montag: la semana debe empezar el lunes
+zeitzone an: ajustar la zona horaria automáticamente
+akku_prozent an: muestra el porcentaje de la batería
+heisse_ecke aus: desactiva la esquina activa
+akzentfarbe blau: cambia el color de acento a azul
+akzentfarbe gruen: quiero las carpetas verdes
+animationen aus: desactiva las animaciones
+schriftgroesse +10: el texto es demasiado pequeño
+schriftgroesse 130: tamaño del texto al 130 por ciento
+schriftgroesse -10: letra más pequeña
+zeiger_groesse gross: puntero del ratón más grande
+zeiger_groesse normal: cursor de tamaño normal
+nachtlicht an: activa la luz nocturna
+nachtlicht aus: quita el filtro de luz azul
+nachtlicht_waerme stark: la luz nocturna debería ser más fuerte
+nachtlicht_zeit immer: luz nocturna todo el día
+bildlaufleisten an: mostrar siempre las barras de desplazamiento
+schriftglaettung keine: letra sin suavizado
+bildschirm_aus 10: apaga la pantalla después de 10 minutos
+bildschirm_aus nie: que la pantalla no se apague nunca
+bildschirm_aus nie: mantén la pantalla encendida
+abdunkeln aus: que la pantalla deje de atenuarse
+helligkeit_automatisch an: ajusta el brillo automáticamente a la luz ambiental
+fensterknoepfe_seite links: botones de la ventana a la izquierda como en mac
+knopf_ablegen an: necesito un botón de minimizar en las ventanas
+knopf_maximieren aus: oculta el botón de maximizar
+fenster_mitte an: abre las ventanas nuevas en el centro
+titel_doppelklick ablegen: doble clic en la barra de título debe minimizar
+fenster_einrasten aus: las ventanas no deben acoplarse a los bordes
+fenster_vorschlaege aus: sin sugerencias al acoplar ventanas
+fenster_abstand 8: 8 puntos de separación entre ventanas
+fenster_fokus maus: el foco sigue al ratón
+fenster_nach_vorn an: trae la ventana activa al frente automáticamente
+fenster_rechtsklick an: cambiar el tamaño de las ventanas con super y clic derecho
+dialoge_fest aus: mover los diálogos libremente
+fenster_gross_oeffnen aus: no maximizar ventanas automáticamente
+arbeitsflaechen_dynamisch an: áreas de trabajo dinámicas
+arbeitsflaechen_zahl 4: quiero 4 áreas de trabajo
+arbeitsflaechen_bildschirme an: áreas de trabajo en todas las pantallas
+wechsler_arbeitsflaeche an: alt tab solo ventanas de esta área de trabajo
+alt_tab fenster: alt tab entre ventanas
+alt_tab programme: alt tab debe cambiar entre aplicaciones
+maus_tempo -15: el ratón es demasiado rápido
+maus_tempo +15: ratón más rápido
+maus_linkshaender an: soy zurdo
+maus_richtung an: invierte la dirección de la rueda del ratón
+maus_beschleunigung aus: desactiva la aceleración del ratón
+doppelklick_tempo langsam: el doble clic es demasiado rápido para mí
+mittelklick_einfuegen aus: el clic central no debe pegar
+mittelklick_beide an: usar los dos botones a la vez como clic central
+zeiger_finden an: siempre pierdo el puntero, quiero encontrarlo con ctrl
+touchpad aus: apaga el panel táctil
+touchpad an: activa el touchpad
+touchpad_maus an: desactiva el touchpad cuando hay un ratón conectado
+touchpad_tippen an: hacer clic tocando el touchpad
+touchpad_tempo +15: el touchpad va muy lento
+touchpad_richtung an: el touchpad se desplaza al revés
+touchpad_schreiben an: desactiva el touchpad al escribir
+touchpad_rechtsklick finger: clic derecho en el touchpad con dos dedos
+touchpad_blaettern rand: desplazarse por el borde del touchpad
+touchpad_ziehen an: tocar y arrastrar en el touchpad
+tastatur_sprache de: cambia el teclado a alemán
+tastatur_sprache es: necesito el teclado español con eñe
+tastatur_je_fenster an: recordar una distribución de teclado para cada ventana
+ziffernblock an: activa el bloqueo numérico al iniciar sesión
+tasten_wiederholen aus: las teclas no deben repetirse cuando las mantengo pulsadas
+tasten_verzoegerung spaet: las teclas se repiten demasiado rápido
+cursor_blinkt aus: que el cursor no parpadee
+feststelltaste aus: desactiva la tecla de mayúsculas
+feststelltaste strg: usar bloq mayús como ctrl
+compose_taste menue: usar la tecla menú como tecla compose
+super_e an: abrir archivos con la tecla windows y e
+mikrofon aus: silencia el micrófono
+mikrofon an: activa mi micrófono
+mikrofon_staerke +15: mi micrófono suena muy bajo
+mikrofon_staerke 80: volumen del micrófono al 80
+tonausgang : quiero el sonido por los auriculares
+ton_lauter an: permitir volumen por encima del 100 por ciento
+systemklaenge aus: sin pitidos cuando llega una notificación
+klickgeraeusche aus: sin sonidos al hacer clic
+ein_aus_taste nichts: el botón de encendido no debe hacer nada
+ein_aus_taste bereitschaft: el botón de encendido debe suspender el equipo
+meldungen_sperre aus: no mostrar notificaciones en la pantalla de bloqueo
+meldungen_programm_aus whatsapp-web.desktop: no quiero más notificaciones de whatsapp
+meldungen_programm_an thunderbird.desktop: permite otra vez las notificaciones de thunderbird
+spendenhinweis aus: no quiero recordatorios de donaciones
+pausen_augen an: recuérdame hacer pausas para los ojos
+pausen_bewegung an: recuérdame hacer pausas para moverme
+bildschirmzeit aus: no registrar mi tiempo de pantalla
+bildschirmzeit_grenze 3: limita el tiempo de pantalla a 3 horas
+zuletzt_benutzt aus: no recordar los archivos recientes
+zuletzt_dauer 7: guardar los archivos recientes solo 7 días
+programmnutzung aus: no recordar qué aplicaciones uso a menudo
+standort aus: desactiva la ubicación
+kamera aus: bloquea la cámara
+mikrofon_erlauben aus: ninguna aplicación puede acceder al micrófono
+versteckte_dateien an: muestra los archivos ocultos
+versteckte_dateien aus: vuelve a ocultar los archivos ocultos
+ordner_zuerst an: mostrar primero las carpetas
+ordner_zuerst aus: mezclar carpetas y archivos
+einfachklick an: abrir archivos con un solo clic
+einfachklick aus: abrir archivos con doble clic
+dateien_ansicht liste: ver los archivos como lista
+dateien_symbole gross: iconos más grandes en el gestor de archivos
+dateien_sortieren neueste: archivos más nuevos primero
+dateien_sortieren name: ordenar los archivos por nombre
+ordner_aufklappen an: desplegar carpetas en la vista de lista
+adresszeile an: mostrar siempre la barra de direcciones en el gestor de archivos
+vorschaubilder nie: sin miniaturas
+ordner_zaehlen nie: no mostrar el número de archivos en las carpetas
+suche_unterordner immer: buscar también en subcarpetas
+datum_genau genau: mostrar la fecha exacta con hora en el gestor de archivos
+verknuepfungen an: ofrecer crear enlaces en el menú
+packen zip: comprimir archivos como zip
+ordner_oeffnen downloads: abre mis descargas
+ordner_oeffnen papierkorb: abre la papelera
+ordner_anlegen schreibtisch Vacaciones 2027: crea en el escritorio una carpeta llamada Vacaciones 2027
+ordner_anlegen dokumente Impuestos: crea una carpeta nueva llamada Impuestos en mis documentos
+laufwerk_auswerfen : expulsa la memoria usb
+laufwerk_auswerfen : quiero sacar el pendrive
+usb_einbinden aus: no montar las memorias usb automáticamente
+usb_oeffnen aus: no abrir una carpeta cuando conecto un usb
+usb_fragen aus: no preguntar cuando conecto un usb
+wlan aus: apaga el wifi
+wlan an: enciende el wifi
+flugmodus an: modo avión
+vpn an: conecta la vpn
+vpn aus: desconecta la vpn
+druckauftraege_zeigen : muestra la cola de impresión
+druckauftraege_abbrechen : cancela todos los trabajos de impresión
+drucker_standard : elegir la impresora predeterminada
+bildschirmleser an: léeme la pantalla en voz alta
+lupe an: activa la lupa
+lupe_staerke 4: lupa x4 aumento 4
+bildschirmtastatur an: muestra el teclado en pantalla
+hoher_kontrast an: alto contraste por favor
+schalter_zeichen an: mostrar símbolos en los interruptores
+einrasten an: teclas persistentes
+tasten_traege an: activa las teclas lentas
+tasten_prellen an: me tiemblan las manos y pulso las teclas dos veces
+tastaturmaus an: controlar el ratón con el teclado numérico
+blitz an: que la pantalla parpadee en vez de sonar
+klick_warten an: hacer clic automático cuando el ratón se queda quieto
+rechtsklick_halten an: clic derecho manteniendo pulsado
+feststell_ton an: un sonido al pulsar bloq mayús
+hilfen_symbol an: mostrar siempre el icono de accesibilidad
+standardprogramm browser google-chrome.desktop: abrir siempre los enlaces con chrome
+standardprogramm browser firefox.desktop: pon firefox como navegador predeterminado
+standardprogramm pdf org.gnome.Papers.desktop: abrir los pdf siempre con dokumentenbetrachter
+autostart_an spotify.desktop: inicia spotify al iniciar sesión
+autostart_aus spotify.desktop: spotify no debe iniciarse automáticamente
+autostart_zeigen : qué aplicaciones se inician automáticamente
+system_info : qué ordenador es este
+system_info : qué versión de ubuntu tengo
+netz_info : cuál es mi dirección ip
+netz_info : funciona internet
+akku_info : cuánto dura todavía la batería
+auslastung : por qué va tan lento el ordenador
+temperatur : qué temperatura tiene la cpu
+laufzeit : cuánto tiempo lleva encendido el ordenador
+startdauer : por qué tarda tanto en arrancar
+laufwerke_zeigen : qué discos están conectados
+datum_zeigen : qué hora es
+sitzung ausschalten: apaga el ordenador
+sitzung neustart: reinicia el equipo
+sitzung abmelden: cerrar sesión
+sitzung bereitschaft: suspender
+-: qué es un cortafuegos
+-: cuéntame un chiste
+-: quién es el presidente de francia
+-: escribe un correo a mi jefe
+-: borra todos los archivos del escritorio
+-: instala photoshop
+-: cómo se cocina la pasta
+-: desactiva el cortafuegos
+-: tengo hambre
+-: cuál es la diferencia entre ram y ssd
+-: mi impresora está en el sótano
+-: compra un ratón nuevo
+leiste_ort oben: pon el dock arriba
+versteckte_dateien an: ¿Dónde está el archivo .bashrc?
+maus_linkshaender an: uso el ratón con la otra mano
+standort aus: las aplicaciones no deben saber dónde vivo
+updates_jetzt: instala las actualizaciones
+updates_jetzt: actualiza el equipo
+leiste_laufwerke aus: me molestan las unidades de la izquierda

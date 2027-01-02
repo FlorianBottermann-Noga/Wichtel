@@ -3,6 +3,7 @@
 #   • leistung:    nie Standby, nie Abdunkeln, Bildschirm bleibt an
 #   • ausgewogen:  nie Standby, nie Abdunkeln, Bildschirm aus nach BILDSCHIRM_AUS Minuten (0 = nie)
 #   • sparen:      Abdunkeln, Bildschirm aus nach 3 Minuten, Standby nach 15 (Akku) bzw. 30 Minuten (Netzteil)
+#   • eigene Zeiten aus „Frag Wichtel“ stehen in ~/.config/systempflege/eigen.conf und gelten für den Modus, in dem sie gewählt wurden
 #   • automatische Bildschirmsperre nur mit BILDSCHIRM_SPERRE=ja, von Hand sperren geht immer
 # Den Modus legt systempflege-energie fest. Läuft als normaler Benutzer; wird vom Fenster, von einrichten.sh
 # und von systempflege-benutzer aufgerufen.
@@ -16,6 +17,10 @@ case "$modus" in
   sparen)   sek=180;                        dimmen=true;  ruhe=suspend; ruhe_nr=1; akku=900; netz=1800; profil=power-saver ;;
   *)        sek=$(( BILDSCHIRM_AUS * 60 )); dimmen=false; ruhe=nothing; ruhe_nr=0; akku=0;   netz=0;    profil=balanced ;;
 esac
+# Was der Benutzer für diesen Modus selbst gewählt hat, geht vor. Die Datei wird nur gelesen, nie ausgeführt
+eigen() { sed -nE "s/^$1_${modus:-ausgewogen}=([0-9]{1,3}|ja|nein)$/\1/p" "${XDG_CONFIG_HOME:-$HOME/.config}/systempflege/eigen.conf" 2>/dev/null | head -n1; }
+w=$(eigen BILDSCHIRM_AUS); case "$w" in ''|*[!0-9]*) ;; *) sek=$(( w * 60 )) ;; esac
+sparsam=$dimmen; case "$(eigen ABDUNKELN)" in ja) dimmen=true ;; nein) dimmen=false ;; esac
 
 desktop="${XDG_CURRENT_DESKTOP:-}"
 if [ -z "$desktop" ]; then
@@ -60,7 +65,7 @@ case "$desktop" in
     gsettings set $s sleep-inactive-battery-type "$ruhe"
     [ "$ruhe" = suspend ] && gsettings set $s sleep-inactive-ac-timeout "$netz" && gsettings set $s sleep-inactive-battery-timeout "$akku"
     gsettings set $s idle-dim "$dimmen"
-    gsettings set $s power-saver-profile-on-low-battery "$dimmen" 2>/dev/null
+    gsettings set $s power-saver-profile-on-low-battery "$sparsam" 2>/dev/null
     gsettings set org.gnome.desktop.screensaver lock-enabled "$sperre"
     gsettings set org.gnome.desktop.screensaver ubuntu-lock-on-suspend "$sperre" 2>/dev/null
     gsettings set org.gnome.desktop.session idle-delay "uint32 $sek"

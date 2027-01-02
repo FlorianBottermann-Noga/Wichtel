@@ -46,19 +46,30 @@ Wichtel speaks English, German, Spanish and French. He follows the language of U
 ## Ask Wichtel
 <!-- gespraech -->
 
-Press **Super + W**, or type at the bottom of the “Overview” page in the row “What shall I do?”. Super is the key with the Windows logo. For example:
+Press **Super + W**, or type at the bottom of the “Overview” page in the row “What shall I do?”. Super is the key with the Windows logo. You do not need to know any commands. Just say what you would like or what bothers you. For example:
 
-- **Energy:** “save battery” or “full power”
-- **Screen and sound:** “make it dark”, “brightness 40%”, “mute”
-- **Background:** “dark grey background”, “no wallpaper please”, “old wallpaper”
-- **Quiet:** “do not disturb”, “lock the screen”
-- **Open:** “open Firefox”, “add a printer”
-- **Find:** “where is my lease”
-- **Remind:** “remind me in 20 minutes to check the pasta”, “wake me at 7”
-- **Check:** “is everything ok?”, “what is taking up my space”
-- **Care:** “make a backup”, “check for viruses”
+- **Dock and desktop:** “the drives on the left bother me”, “move the dock to the bottom”, “pin Firefox”
+- **Display:** “make it dark”, “bigger text”, “dark grey background”, “night light on”
+- **Windows, mouse and keyboard:** “window buttons on the left”, “the mouse is too fast”, “turn off caps lock”
+- **Sound and quiet:** “quieter”, “no more notifications from Thunderbird”, “lock the screen”
+- **Energy:** “save battery”, “full power”, “never turn off the screen”
+- **Files and drives:** “where is my lease”, “show hidden files”, “eject the USB stick”
+- **Check:** “why is my computer slow”, “what is taking up my space”, “how is my battery”
+- **Remind and care:** “remind me in 20 minutes to check the pasta”, “make a backup”, “look for updates”
 
-Wichtel asks before anything changes. Pressing Enter again means yes.
+If your sentence is not clear, you get several suggestions to choose from. Wichtel asks before anything changes. Pressing Enter again means yes.
+
+### Undo
+
+After every change there is an “Undo” button next to it. Later you find the latest changes in “Settings” under “Last changed”.
+
+### See everything
+
+“Settings” has a part called “Ubuntu”. It lists everything Wichtel can change. That is almost 200 things, sorted by topic and with a search field. What your computer does not have is left out.
+
+### Ubuntu’s own guide
+
+If Wichtel cannot do something for you, he searches the guide of Ubuntu and shows you the matching page. The question mark next to a suggestion opens it as well. The guide is on your computer, so this works without internet.
 
 ### What Wichtel does not do
 
@@ -66,7 +77,7 @@ He deletes nothing, installs nothing, sends nothing, pays for nothing and never 
 
 ### With the local AI
 
-Wichtel understands common sentences right away. For complicated ones you can turn on the local AI under “Apps”. Its first answer can take a minute. It does not always get everything right, that is why Wichtel asks back.
+Wichtel understands common sentences right away. For complicated ones you can turn on the local AI under “Apps”. It reads your sentence and tells Wichtel what you probably mean. What he then suggests always comes from his fixed list, never from the AI itself. Its first answer can take a minute. It does not always get everything right, that is why Wichtel asks back.
 
 For longer questions, texts and files there is the AI assistant. If Wichtel does not understand your sentence here, he offers to ask it there.
 
@@ -268,7 +279,8 @@ This is Gemma 4 by Google, as a ready-made package from Ubuntu. It runs entirely
 - **Explain and summarise**, also from a file.
 - **Read files:** With the clip you attach PDF, Word, LibreOffice, text or photos. After that it looks nothing up in this chat, so that nothing from your file reaches the internet.
 - **Calculate and count days:** Wichtel does that himself, because language models are bad at it.
-- **Work this computer:** Ask for sound, brightness, the dark style, the background colour, the energy mode or a reminder. It suggests it, and only your click on “Yes” carries it out.
+- **Work this computer:** Tell it what bothers you or what you would like, for example about the dock, the text, the mouse or the sound. Wichtel knows almost 200 settings. The AI suggests something, and only your click on “Yes” carries it out.
+- **Questions about Ubuntu:** It looks things up in the guide of Ubuntu and links the page below the answer.
 - **Puzzles:** For hard questions it thinks first. That can take a few minutes. With “Thorough” it always does.
 
 ### What it cannot do
@@ -469,7 +481,7 @@ The command `gemma4 chat` in the terminal does not accept a key and therefore no
 ## What Wichtel changes in Ubuntu
 <!-- zeilen -->
 
-If you remove Wichtel, he takes all of this back. Only the firewall stays on.
+If you remove Wichtel, he takes all of this back. Only the firewall stays on. What you changed yourself with “Ask Wichtel” stays the way you wanted it.
 
 - **Updates:** Wichtel takes over the schedule of Ubuntu, so that nothing runs twice. Ubuntu’s own program `unattended-upgrades` does the installing.
 - **Firewall:** Blocked from outside. What was already in use during setup stays open. With LocalSend one door is added, only for your own network.
@@ -479,6 +491,7 @@ If you remove Wichtel, he takes all of this back. Only the firewall stays on.
 - **Reports to Ubuntu:** crash reports, usage statistics and ads in the terminal are off.
 - **Memory:** If there is no swap file, Wichtel sets up a compressed buffer.
 - **Local AI:** The language model has no internet and only answers with a key that is made on this computer.
+- **Ubuntu guide:** Wichtel installs it in your language so that he can look things up in it.
 - **Allowed without a password:** only switching the energy mode, turning the local AI on and off and starting updates or a scan. Everything else needs your password.
 
 ### Turn off what is not needed

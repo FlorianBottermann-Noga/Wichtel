@@ -1,5 +1,33 @@
 # Changes / Änderungen
 
+## 2.0
+
+Say what bothers you. Wichtel now knows almost 200 settings and facts of Ubuntu, finds the right one, asks, and does it.
+
+- **Almost 200 actions:** Dock, desktop, clock, appearance, windows, mouse, keyboard, sound, notifications, privacy, files, drives, network, printers, accessibility, autostart and much more. Until now there were 18.
+- **No need to know the name:** “The drives on the left bother me” is enough. That works right away and without the local AI, in four languages and also with typos.
+- **With the local AI:** For roundabout sentences it says what you probably mean. What Wichtel then suggests always comes from his fixed list. If two things are possible, you see both.
+- **Undo:** After every change one click takes it back, also later under “Settings”.
+- **It is like that already:** Wichtel checks first. If nothing has to be changed, he says so and offers the opposite.
+- **See everything:** “Settings” now has a part “Ubuntu” with everything he can change, sorted by topic and with a search field.
+- **Ubuntu’s own guide:** If Wichtel cannot do something for you, he shows you the matching page of the guide that comes with Ubuntu. The AI assistant reads it too before it answers questions about Ubuntu.
+- **Restart, shut down and log out** also work by asking now. Ubuntu asks once more before it happens.
+- **Screen and energy mode:** When the screen turns off or dims is now remembered for each energy mode.
+- **Fixed:** In French the window did not fit on a narrow screen.
+
+**Deutsch:** Sag, was dich stört. Wichtel kennt jetzt fast 200 Einstellungen und Auskünfte von Ubuntu, findet die richtige, fragt nach und erledigt es.
+
+- **Fast 200 Aktionen:** Leiste, Schreibtisch, Uhr, Aussehen, Fenster, Maus, Tastatur, Ton, Meldungen, Privatsphäre, Dateien, Laufwerke, Netzwerk, Drucker, Barrierefreiheit, Autostart und vieles mehr. Bisher waren es 18.
+- **Du musst nichts beim Namen nennen:** „Die Laufwerke links stören mich“ genügt. Das klappt sofort und ohne lokale KI, in vier Sprachen und auch mit Tippfehlern.
+- **Mit der lokalen KI:** Bei umständlichen Sätzen sagt sie, was du vermutlich meinst. Was Wichtel dann vorschlägt, kommt immer aus seiner festen Liste. Kommt zweierlei in Frage, siehst du beides.
+- **Rückgängig:** Nach jeder Änderung nimmt ein Klick sie zurück, auch später noch unter „Einstellungen“.
+- **Das ist schon so:** Wichtel sieht zuerst nach. Ist nichts zu ändern, sagt er das und bietet das Gegenteil an.
+- **Alles ansehen:** Unter „Einstellungen“ gibt es jetzt den Teil „Ubuntu“ mit allem, was er umstellen kann, nach Themen geordnet und mit Suchfeld.
+- **Ubuntus eigene Anleitung:** Kann Wichtel etwas nicht für dich tun, zeigt er dir die passende Seite der Anleitung, die zu Ubuntu gehört. Auch die KI-Assistenz liest dort nach, bevor sie Fragen zu Ubuntu beantwortet.
+- **Neu starten, ausschalten und abmelden** gehen jetzt auch auf Zuruf. Ubuntu fragt vorher noch einmal nach.
+- **Bildschirm und Energiemodus:** Wann der Bildschirm ausgeht oder dunkler wird, merkt sich Wichtel jetzt für jeden Energiemodus.
+- **Behoben:** Auf Französisch passte das Fenster nicht auf einen schmalen Bildschirm.
+
 ## 1.9
 
 The local AI now sits in a cage, and you can see that the cage is in place.

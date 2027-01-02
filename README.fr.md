@@ -36,14 +36,19 @@ Tu veux savoir avant ce qui se passe ? Lis [Ce que Wichtel change dans Ubuntu](
 
 | Tu écris | Wichtel fait |
 |---|---|
+| « les disques à gauche me gênent » | les masque dans le dock |
+| « la souris est trop rapide », « mets le dock en bas », « texte plus grand » | le règle |
 | « économiser la batterie » | passe en économie d’énergie |
-| « mode sombre », « luminosité 40 % », « fond gris foncé » | le règle |
+| « mode sombre », « luminosité 40 % », « fond gris foncé » | le fait |
+| « pourquoi l’ordinateur est lent » | montre ce qui l’occupe |
 | « où est mon bail » | trouve le fichier |
 | « rappelle-moi dans 20 minutes de regarder les pâtes » | te prévient à temps |
 | « fais une sauvegarde », « cherche des virus » | s’y met |
 | « tout va bien ? » | montre comment va l’ordinateur |
 
-Avant de changer quelque chose, il demande. Par ce moyen, il ne peut pas supprimer, installer, payer, envoyer des messages ni désactiver la protection.
+Il connaît presque 200 réglages et renseignements d’Ubuntu. Pas besoin de connaître leur nom, il suffit de dire ce qui te gêne. Si quelque chose n’est pas clair, tu choisis parmi plusieurs propositions. S’il ne sait pas, il te montre la bonne page du guide d’Ubuntu.
+
+Avant de changer quelque chose, il demande, et ensuite un clic sur « Annuler » suffit. Par ce moyen, il ne peut pas supprimer, installer, payer, envoyer des messages ni désactiver la protection.
 
 ## Assistance IA locale, si tu veux
 

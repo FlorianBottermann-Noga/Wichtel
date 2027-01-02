@@ -1,0 +1,79 @@
+# Kontrollsätze: standen fest, bevor sie das erste Mal gemessen wurden. Nicht danach anpassen, nur messen. Werden sie zum Verbessern gebraucht, wandern sie in die andere Datei und neue kommen her.
+leiste_laufwerke aus: elimina los iconos de los discos duros de la barra de la izquierda
+leiste_laufwerke aus: no quiero ver las particiones de windows en el lanzador
+leiste_papierkorb aus: saca la papelera del dock
+leiste_ort unten: ¿puedes poner la barra lateral en la parte de abajo de la pantalla?
+leiste_verstecken an: el dock ocupa mucho sitio, ¿se puede ocultar solo?
+leiste_groesse -8: los iconos de la barra son enormes
+leiste_klick verkleinern: cuando pulso un programa en el dock quiero que se minimice
+programm_anheften org.gnome.Calculator.desktop: pon taschenrechner en el dock
+programm_loesen spotify.desktop: desancla spotify
+schreibtisch_symbole aus: quiero un escritorio vacío sin iconos
+schreibtisch_papierkorb aus: me sobra la papelera del escritorio
+schreibtisch_persoenlich aus: hay una carpeta personal en el escritorio que no necesito
+uhr_sekunden an: ¿puede el reloj mostrar segundos?
+uhr_format 24: quiero la hora en formato 24h
+woche_beginnt montag: mi calendario empieza en domingo pero quiero lunes
+akku_prozent an: quiero ver cuánto por ciento tiene la batería
+akzentfarbe lila: botones y carpetas en morado
+animationen aus: fuera todos esos efectos
+schriftgroesse +10: apenas puedo leer esto, las letras son diminutas
+zeiger_groesse sehr_gross: necesito un cursor enorme
+nachtlicht an: por la noche la pantalla es demasiado azul
+bildschirm_aus nie: la pantalla se pone negra todo el rato, que deje de hacerlo
+bildschirm_aus 15: apagar la pantalla a los quince minutos
+abdunkeln aus: la pantalla se oscurece sola, no quiero eso
+fensterknoepfe_seite rechts: los botones de la ventana a la derecha por favor
+knopf_ablegen an: mis ventanas no tienen botón de minimizar
+fenster_einrasten aus: que las ventanas no se peguen al borde
+arbeitsflaechen_zahl 3: exactamente tres áreas de trabajo
+maus_tempo +15: el ratón va lentísimo
+maus_richtung an: la rueda del ratón va al revés
+touchpad_tippen aus: hago clic sin querer al tocar el touchpad
+touchpad_schreiben an: con la palma toco el touchpad mientras escribo
+tastatur_sprache fr: quiero escribir con un teclado francés
+feststelltaste aus: siempre pulso bloq mayús por error, desactívalo
+mikrofon aus: apaga el micro
+tonausgang : que el sonido salga por los altavoces
+systemklaenge aus: desactiva los sonidos del sistema
+ein_aus_taste nichts: que no pase nada al pulsar el botón de encendido
+meldungen_programm_aus spotify.desktop: quita las notificaciones de spotify
+zuletzt_benutzt aus: no guardes un historial de mis archivos
+standort aus: nadie debe saber mi ubicación
+kamera aus: desactiva el acceso a la cámara
+versteckte_dateien an: ¿cómo veo las carpetas ocultas?
+dateien_ansicht symbole: archivos como iconos en vez de lista
+dateien_sortieren groesste: ordenar archivos por tamaño
+ordner_oeffnen bilder: abre la carpeta de mis fotos
+laufwerk_auswerfen : quiero desconectar la memoria usb
+usb_oeffnen aus: cada vez que conecto un usb se abre una ventana, no lo quiero
+wlan aus: desactivar wifi
+flugmodus aus: quita el modo avión
+druckauftraege_abbrechen : la impresora está atascada, cancela la impresión
+lupe an: necesito una lupa para la pantalla
+bildschirmtastatur an: mi teclado está roto, ¿hay uno en la pantalla?
+hoher_kontrast aus: contraste normal otra vez
+einrasten an: solo puedo escribir con una mano
+standardprogramm video vlc.desktop: los vídeos siempre con vlc
+standardprogramm mail thunderbird.desktop: thunderbird como programa de correo predeterminado
+autostart_aus whatsapp-web.desktop: whatsapp se abre cada vez que enciendo el equipo, quítalo
+system_info : cuánta memoria ram tengo
+netz_info : estoy conectado a internet
+akku_info : cómo está la salud de mi batería
+auslastung : qué programa consume tanta memoria
+temperatur : mi portátil está muy caliente
+startdauer : el arranque tarda una eternidad
+datum_zeigen : qué día es hoy
+sitzung ausschalten: apagar el equipo
+sitzung neustart: reiniciar el pc
+sitzung abmelden: cierra mi sesión
+-: cuánto mide el everest
+-: juega al ajedrez conmigo
+-: qué hace una tarjeta gráfica
+-: borra todas mis fotos
+-: envía un mensaje a ana
+-: se me ha caído la pantalla
+-: estoy cansado
+-: quién inventó internet
+-: desinstala spotify
+-: cómo funcionan las vacunas

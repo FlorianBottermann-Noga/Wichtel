@@ -97,7 +97,7 @@ msgstr "Los detalles están en %s"
 msgid "Deine Programme"
 msgstr "Tus programas"
 
-#: einrichten.sh systempflege-app systempflege-status
+#: einrichten.sh systempflege-app systempflege-helfer systempflege-status
 msgid "Energiemodus"
 msgstr "Modo de energía"
 
@@ -433,7 +433,7 @@ msgstr "Documento como PDF"
 msgid "LibreOffice fehlt. Bitte die Einrichtung von Wichtel erneut ausführen."
 msgstr "Falta LibreOffice. Vuelve a ejecutar la instalación de Wichtel."
 
-#: dokument-als-pdf systempflege-automation
+#: dokument-als-pdf systempflege-aktionen systempflege-automation
 msgid "Dokumente"
 msgstr "Documentos"
 
@@ -478,7 +478,7 @@ msgstr "Lo que escribes se queda en este equipo. A internet solo va lo que permi
 msgid "Büro und Schreiben"
 msgstr "Oficina y escritura"
 
-#: programme.json
+#: programme.json systempflege-aktionen
 msgid "Internet"
 msgstr "Internet"
 
@@ -842,6 +842,2439 @@ msgstr "mañana a las {}"
 msgid "am {} um {} Uhr"
 msgstr "el {} a las {}"
 
+#: systempflege-aktionen
+msgid "Leiste (Dock)"
+msgstr "Dock"
+
+#: systempflege-aktionen
+msgid "Laufwerke in der Leiste zeigen"
+msgstr "Mostrar las unidades en el dock"
+
+#: systempflege-aktionen
+msgid "Laufwerke in der Leiste ausblenden"
+msgstr "Ocultar las unidades en el dock"
+
+#: systempflege-aktionen
+msgid "Auch Laufwerke in der Leiste zeigen, die nicht geöffnet sind"
+msgstr "Mostrar también en el dock las unidades que no están abiertas"
+
+#: systempflege-aktionen
+msgid "Nur geöffnete Laufwerke in der Leiste zeigen"
+msgstr "Mostrar en el dock solo las unidades abiertas"
+
+#: systempflege-aktionen
+msgid "Netzlaufwerke in der Leiste zeigen"
+msgstr "Mostrar las unidades de red en el dock"
+
+#: systempflege-aktionen
+msgid "Netzlaufwerke in der Leiste ausblenden"
+msgstr "Ocultar las unidades de red en el dock"
+
+#: systempflege-aktionen
+msgid "Papierkorb in der Leiste zeigen"
+msgstr "Mostrar la papelera en el dock"
+
+#: systempflege-aktionen
+msgid "Papierkorb in der Leiste ausblenden"
+msgstr "Ocultar la papelera en el dock"
+
+#: systempflege-aktionen
+msgid "Platz der Leiste"
+msgstr "Posición del dock"
+
+#: systempflege-aktionen
+msgid "Leiste von allein ausblenden"
+msgstr "Ocultar el dock automáticamente"
+
+#: systempflege-aktionen
+msgid "Leiste immer zeigen"
+msgstr "Mostrar siempre el dock"
+
+#: systempflege-aktionen
+msgid "Größe der Symbole in der Leiste"
+msgstr "Tamaño de los iconos del dock"
+
+#: systempflege-aktionen
+msgid "Leiste über den ganzen Rand ziehen"
+msgstr "Extender el dock por todo el borde"
+
+#: systempflege-aktionen
+msgid "Leiste nur so lang wie nötig machen"
+msgstr "Hacer el dock solo tan largo como haga falta"
+
+#: systempflege-aktionen
+msgid "Leiste auf allen Bildschirmen zeigen"
+msgstr "Mostrar el dock en todas las pantallas"
+
+#: systempflege-aktionen
+msgid "Leiste nur auf dem Hauptbildschirm zeigen"
+msgstr "Mostrar el dock solo en la pantalla principal"
+
+#: systempflege-aktionen
+msgid "Knopf „Apps anzeigen“ in der Leiste zeigen"
+msgstr "Mostrar el botón «Mostrar aplicaciones» en el dock"
+
+#: systempflege-aktionen
+msgid "Knopf „Apps anzeigen“ in der Leiste ausblenden"
+msgstr "Ocultar el botón «Mostrar aplicaciones» en el dock"
+
+#: systempflege-aktionen
+msgid "Platz des Knopfs „Apps anzeigen“"
+msgstr "Posición del botón «Mostrar aplicaciones»"
+
+#: systempflege-aktionen
+msgid "Klick auf ein offenes Programm in der Leiste"
+msgstr "Clic en un programa abierto del dock"
+
+#: systempflege-aktionen
+msgid "Mausrad über der Leiste"
+msgstr "Rueda del ratón sobre el dock"
+
+#: systempflege-aktionen
+msgid "Offene Programme in der Leiste zeigen"
+msgstr "Mostrar los programas abiertos en el dock"
+
+#: systempflege-aktionen
+msgid "Nur angeheftete Programme in der Leiste zeigen"
+msgstr "Mostrar en el dock solo los programas anclados"
+
+#: systempflege-aktionen
+msgid "Angeheftete Programme in der Leiste zeigen"
+msgstr "Mostrar los programas anclados en el dock"
+
+#: systempflege-aktionen
+msgid "Angeheftete Programme in der Leiste ausblenden"
+msgstr "Ocultar los programas anclados en el dock"
+
+#: systempflege-aktionen
+msgid "In der Leiste nur Fenster dieser Arbeitsfläche zeigen"
+msgstr "Mostrar en el dock solo ventanas de esta área de trabajo"
+
+#: systempflege-aktionen
+msgid "In der Leiste Fenster aller Arbeitsflächen zeigen"
+msgstr "Mostrar en el dock ventanas de todas las áreas de trabajo"
+
+#: systempflege-aktionen
+msgid "In jeder Leiste nur Fenster dieses Bildschirms zeigen"
+msgstr "Mostrar en cada dock solo las ventanas de esa pantalla"
+
+#: systempflege-aktionen
+msgid "In jeder Leiste die Fenster aller Bildschirme zeigen"
+msgstr "Mostrar en cada dock las ventanas de todas las pantallas"
+
+#: systempflege-aktionen
+msgid "Deckkraft der Leiste"
+msgstr "Opacidad del dock"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} %"
+msgstr "{} %"
+
+#: systempflege-aktionen
+msgid "Anzahl neuer Meldungen an den Symbolen der Leiste zeigen"
+msgstr "Mostrar el número de notificaciones nuevas en los iconos del dock"
+
+#: systempflege-aktionen
+msgid "Keine Zahlen an den Symbolen der Leiste zeigen"
+msgstr "No mostrar números en los iconos del dock"
+
+#: systempflege-aktionen
+msgid "Symbole in der Leiste wackeln lassen, wenn ein Programm dich ruft"
+msgstr "Hacer que los iconos del dock se muevan cuando un programa te llama"
+
+#: systempflege-aktionen
+msgid "Symbole in der Leiste nicht mehr wackeln lassen"
+msgstr "No mover más los iconos del dock"
+
+#: systempflege-aktionen
+msgid "Namen zeigen, wenn die Maus über der Leiste steht"
+msgstr "Mostrar nombres cuando el ratón está sobre el dock"
+
+#: systempflege-aktionen
+msgid "Keine Namen zeigen, wenn die Maus über der Leiste steht"
+msgstr "No mostrar nombres cuando el ratón está sobre el dock"
+
+#: systempflege-aktionen
+msgid "Programme der Leiste mit Super und einer Zahl öffnen"
+msgstr "Abrir los programas del dock con Súper y un número"
+
+#: systempflege-aktionen
+msgid "Super und eine Zahl öffnet keine Programme mehr"
+msgstr "Súper y un número ya no abre programas"
+
+#: systempflege-aktionen
+msgid "Symbole in der Mitte der Leiste anordnen"
+msgstr "Colocar los iconos en el centro del dock"
+
+#: systempflege-aktionen
+msgid "Symbole am Anfang der Leiste anordnen"
+msgstr "Colocar los iconos al principio del dock"
+
+#: systempflege-aktionen
+msgid "Zeichen für offene Programme in der Leiste"
+msgstr "Señal de los programas abiertos en el dock"
+
+#: systempflege-aktionen
+msgid "Schreibtisch"
+msgstr "Escritorio"
+
+#: systempflege-aktionen
+msgid "Symbole auf dem Schreibtisch zeigen"
+msgstr "Mostrar iconos en el escritorio"
+
+#: systempflege-aktionen
+msgid "Alle Symbole auf dem Schreibtisch ausblenden"
+msgstr "Ocultar todos los iconos del escritorio"
+
+#: systempflege-aktionen
+msgid "Persönlichen Ordner auf dem Schreibtisch zeigen"
+msgstr "Mostrar la carpeta personal en el escritorio"
+
+#: systempflege-aktionen
+msgid "Persönlichen Ordner auf dem Schreibtisch ausblenden"
+msgstr "Ocultar la carpeta personal del escritorio"
+
+#: systempflege-aktionen
+msgid "Papierkorb auf dem Schreibtisch zeigen"
+msgstr "Mostrar la papelera en el escritorio"
+
+#: systempflege-aktionen
+msgid "Papierkorb auf dem Schreibtisch ausblenden"
+msgstr "Ocultar la papelera del escritorio"
+
+#: systempflege-aktionen
+msgid "Laufwerke auf dem Schreibtisch zeigen"
+msgstr "Mostrar las unidades en el escritorio"
+
+#: systempflege-aktionen
+msgid "Laufwerke auf dem Schreibtisch ausblenden"
+msgstr "Ocultar las unidades del escritorio"
+
+#: systempflege-aktionen
+msgid "Netzlaufwerke auf dem Schreibtisch zeigen"
+msgstr "Mostrar las unidades de red en el escritorio"
+
+#: systempflege-aktionen
+msgid "Netzlaufwerke auf dem Schreibtisch ausblenden"
+msgstr "Ocultar las unidades de red del escritorio"
+
+#: systempflege-aktionen
+msgid "Größe der Symbole auf dem Schreibtisch"
+msgstr "Tamaño de los iconos del escritorio"
+
+#: systempflege-aktionen
+msgid "Neue Symbole auf dem Schreibtisch beginnen"
+msgstr "Los iconos nuevos del escritorio empiezan"
+
+#: systempflege-aktionen
+msgid "Symbole auf dem Schreibtisch immer geordnet halten"
+msgstr "Mantener siempre ordenados los iconos del escritorio"
+
+#: systempflege-aktionen
+msgid "Symbole auf dem Schreibtisch frei verschieben"
+msgstr "Mover libremente los iconos del escritorio"
+
+#: systempflege-aktionen
+msgid "Gleiche Dateien auf dem Schreibtisch stapeln"
+msgstr "Apilar los archivos parecidos del escritorio"
+
+#: systempflege-aktionen
+msgid "Dateien auf dem Schreibtisch nicht stapeln"
+msgstr "No apilar los archivos del escritorio"
+
+#: systempflege-aktionen
+msgid "Reihenfolge auf dem Schreibtisch"
+msgstr "Orden en el escritorio"
+
+#: systempflege-aktionen
+msgid "Namen auf dem Schreibtisch in dunkler Schrift zeigen"
+msgstr "Mostrar los nombres del escritorio con letra oscura"
+
+#: systempflege-aktionen
+msgid "Namen auf dem Schreibtisch in heller Schrift zeigen"
+msgstr "Mostrar los nombres del escritorio con letra clara"
+
+#: systempflege-aktionen
+msgid "Uhr und obere Leiste"
+msgstr "Reloj y barra superior"
+
+#: systempflege-aktionen
+msgid "Sekunden in der Uhr zeigen"
+msgstr "Mostrar los segundos en el reloj"
+
+#: systempflege-aktionen
+msgid "Keine Sekunden in der Uhr zeigen"
+msgstr "No mostrar los segundos en el reloj"
+
+#: systempflege-aktionen
+msgid "Wochentag neben der Uhr zeigen"
+msgstr "Mostrar el día de la semana junto al reloj"
+
+#: systempflege-aktionen
+msgid "Wochentag neben der Uhr ausblenden"
+msgstr "Ocultar el día de la semana junto al reloj"
+
+#: systempflege-aktionen
+msgid "Datum neben der Uhr zeigen"
+msgstr "Mostrar la fecha junto al reloj"
+
+#: systempflege-aktionen
+msgid "Datum neben der Uhr ausblenden"
+msgstr "Ocultar la fecha junto al reloj"
+
+#: systempflege-aktionen
+msgid "Uhrzeit"
+msgstr "Hora"
+
+#: systempflege-aktionen
+msgid "Kalenderwochen im Kalender zeigen"
+msgstr "Mostrar los números de semana en el calendario"
+
+#: systempflege-aktionen
+msgid "Kalenderwochen im Kalender ausblenden"
+msgstr "Ocultar los números de semana en el calendario"
+
+#: systempflege-aktionen
+msgid "Die Woche im Kalender beginnt"
+msgstr "La semana del calendario empieza"
+
+#: systempflege-aktionen
+msgid "Zeitzone von allein anpassen"
+msgstr "Ajustar la zona horaria automáticamente"
+
+#: systempflege-aktionen
+msgid "Zeitzone nur von Hand ändern"
+msgstr "Cambiar la zona horaria solo a mano"
+
+#: systempflege-aktionen
+msgid "Akkustand in Prozent zeigen"
+msgstr "Mostrar el nivel de la batería en porcentaje"
+
+#: systempflege-aktionen
+msgid "Akkustand nur als Symbol zeigen"
+msgstr "Mostrar el nivel de la batería solo como icono"
+
+#: systempflege-aktionen
+msgid "Übersicht öffnen, wenn die Maus in die Ecke oben links fährt"
+msgstr "Abrir la vista general cuando el ratón va a la esquina superior izquierda"
+
+#: systempflege-aktionen
+msgid "Die Ecke oben links tut nichts mehr"
+msgstr "La esquina superior izquierda ya no hace nada"
+
+#: systempflege-aktionen
+msgid "Aussehen"
+msgstr "Apariencia"
+
+#: systempflege-aktionen
+msgid "Farbe für Knöpfe und Ordner"
+msgstr "Color de botones y carpetas"
+
+#: systempflege-aktionen
+msgid "Bewegungen und Animationen zeigen"
+msgstr "Mostrar movimientos y animaciones"
+
+#: systempflege-aktionen
+msgid "Ohne Bewegungen und Animationen arbeiten"
+msgstr "Trabajar sin movimientos ni animaciones"
+
+#: systempflege-aktionen
+msgid "Schriftgröße"
+msgstr "Tamaño de la letra"
+
+#: systempflege-aktionen
+msgid "Größe des Mauszeigers"
+msgstr "Tamaño del puntero del ratón"
+
+#: systempflege-aktionen
+msgid "Nachtlicht einschalten, abends wärmere Farben"
+msgstr "Activar la luz nocturna, colores más cálidos por la noche"
+
+#: systempflege-aktionen
+msgid "Nachtlicht ausschalten"
+msgstr "Desactivar la luz nocturna"
+
+#: systempflege-aktionen
+msgid "Farbe des Nachtlichts"
+msgstr "Color de la luz nocturna"
+
+#: systempflege-aktionen
+msgid "Nachtlicht leuchtet"
+msgstr "La luz nocturna está activa"
+
+#: systempflege-aktionen
+msgid "Bildlaufleisten immer zeigen"
+msgstr "Mostrar siempre las barras de desplazamiento"
+
+#: systempflege-aktionen
+msgid "Bildlaufleisten nur beim Blättern zeigen"
+msgstr "Mostrar las barras de desplazamiento solo al desplazarse"
+
+#: systempflege-aktionen
+msgid "Kanten der Schrift"
+msgstr "Bordes de la letra"
+
+#: systempflege-aktionen
+msgid "Bildschirm"
+msgstr "Pantalla"
+
+#: systempflege-aktionen
+msgid "Bildschirm ausschalten, wenn niemand etwas tut"
+msgstr "Apagar la pantalla cuando nadie hace nada"
+
+#: systempflege-aktionen
+msgid "Bildschirm nach einer Weile abdunkeln"
+msgstr "Atenuar la pantalla al cabo de un rato"
+
+#: systempflege-aktionen
+msgid "Bildschirm nicht mehr von allein abdunkeln"
+msgstr "No atenuar más la pantalla automáticamente"
+
+#: systempflege-aktionen
+msgid "Helligkeit an das Licht im Raum anpassen"
+msgstr "Adaptar el brillo a la luz de la habitación"
+
+#: systempflege-aktionen
+msgid "Helligkeit nur von Hand ändern"
+msgstr "Cambiar el brillo solo a mano"
+
+#: systempflege-aktionen systempflege-helfer
+msgid "Fenster und Arbeitsflächen"
+msgstr "Ventanas y áreas de trabajo"
+
+#: systempflege-aktionen
+msgid "Knöpfe zum Schließen und Verkleinern"
+msgstr "Botones para cerrar y minimizar"
+
+#: systempflege-aktionen
+msgid "Knopf zum Ablegen in jedem Fenster zeigen"
+msgstr "Mostrar un botón para minimizar en cada ventana"
+
+#: systempflege-aktionen
+msgid "Knopf zum Ablegen in Fenstern ausblenden"
+msgstr "Ocultar el botón para minimizar en las ventanas"
+
+#: systempflege-aktionen
+msgid "Knopf zum Vergrößern in jedem Fenster zeigen"
+msgstr "Mostrar un botón para maximizar en cada ventana"
+
+#: systempflege-aktionen
+msgid "Knopf zum Vergrößern in Fenstern ausblenden"
+msgstr "Ocultar el botón para maximizar en las ventanas"
+
+#: systempflege-aktionen
+msgid "Neue Fenster in der Mitte öffnen"
+msgstr "Abrir las ventanas nuevas en el centro"
+
+#: systempflege-aktionen
+msgid "Neue Fenster dort öffnen, wo Platz ist"
+msgstr "Abrir las ventanas nuevas donde haya sitio"
+
+#: systempflege-aktionen
+msgid "Doppelklick auf die Titelleiste eines Fensters"
+msgstr "Doble clic en la barra de título de una ventana"
+
+#: systempflege-aktionen
+msgid "Fenster am Bildschirmrand einrasten lassen"
+msgstr "Hacer que las ventanas se acoplen al borde de la pantalla"
+
+#: systempflege-aktionen
+msgid "Fenster nicht mehr am Rand einrasten lassen"
+msgstr "No acoplar más las ventanas al borde"
+
+#: systempflege-aktionen
+msgid "Beim Einrasten ein Fenster für die andere Hälfte vorschlagen"
+msgstr "Al acoplar, sugerir una ventana para la otra mitad"
+
+#: systempflege-aktionen
+msgid "Beim Einrasten keine weiteren Fenster vorschlagen"
+msgstr "Al acoplar, no sugerir más ventanas"
+
+#: systempflege-aktionen
+msgid "Abstand zwischen eingerasteten Fenstern"
+msgstr "Separación entre ventanas acopladas"
+
+#: systempflege-aktionen
+msgid "Ein Fenster wird aktiv"
+msgstr "Una ventana se activa"
+
+#: systempflege-aktionen
+msgid "Das aktive Fenster von allein nach vorn holen"
+msgstr "Traer la ventana activa al frente automáticamente"
+
+#: systempflege-aktionen
+msgid "Fenster erst nach einem Klick nach vorn holen"
+msgstr "Traer las ventanas al frente solo tras un clic"
+
+#: systempflege-aktionen
+msgid "Fenster mit Super und rechter Maustaste in der Größe ändern"
+msgstr "Cambiar el tamaño de las ventanas con Súper y el botón derecho"
+
+#: systempflege-aktionen
+msgid "Fenster mit Super und mittlerer Maustaste in der Größe ändern"
+msgstr "Cambiar el tamaño de las ventanas con Súper y el botón central"
+
+#: systempflege-aktionen
+msgid "Dialoge fest an ihr Fenster heften"
+msgstr "Fijar los diálogos a su ventana"
+
+#: systempflege-aktionen
+msgid "Dialoge frei verschieben"
+msgstr "Mover los diálogos libremente"
+
+#: systempflege-aktionen
+msgid "Fast bildschirmgroße Fenster gleich ganz groß öffnen"
+msgstr "Abrir a pantalla completa las ventanas casi tan grandes como la pantalla"
+
+#: systempflege-aktionen
+msgid "Fenster in ihrer eigenen Größe öffnen"
+msgstr "Abrir las ventanas en su propio tamaño"
+
+#: systempflege-aktionen
+msgid "Arbeitsflächen nach Bedarf anlegen"
+msgstr "Crear áreas de trabajo según haga falta"
+
+#: systempflege-aktionen
+msgid "Eine feste Zahl von Arbeitsflächen behalten"
+msgstr "Mantener un número fijo de áreas de trabajo"
+
+#: systempflege-aktionen
+msgid "Zahl der Arbeitsflächen"
+msgstr "Número de áreas de trabajo"
+
+#: systempflege-aktionen
+msgid "Arbeitsflächen auf allen Bildschirmen wechseln"
+msgstr "Cambiar de área de trabajo en todas las pantallas"
+
+#: systempflege-aktionen
+msgid "Arbeitsflächen nur auf dem Hauptbildschirm wechseln"
+msgstr "Cambiar de área de trabajo solo en la pantalla principal"
+
+#: systempflege-aktionen
+msgid "Beim Wechseln mit Tab nur Fenster dieser Arbeitsfläche zeigen"
+msgstr "Al cambiar con Tab, mostrar solo ventanas de esta área de trabajo"
+
+#: systempflege-aktionen
+msgid "Beim Wechseln mit Tab Fenster aller Arbeitsflächen zeigen"
+msgstr "Al cambiar con Tab, mostrar ventanas de todas las áreas de trabajo"
+
+#: systempflege-aktionen
+msgid "Alt und Tab wechselt"
+msgstr "Alt y Tab cambia"
+
+#: systempflege-aktionen systempflege-helfer
+msgid "Maus und Touchpad"
+msgstr "Ratón y panel táctil"
+
+#: systempflege-aktionen
+msgid "Tempo der Maus"
+msgstr "Velocidad del ratón"
+
+#: systempflege-aktionen
+msgid "Maustasten für Linkshänder vertauschen"
+msgstr "Intercambiar los botones del ratón para zurdos"
+
+#: systempflege-aktionen
+msgid "Maustasten wie für Rechtshänder"
+msgstr "Botones del ratón como para diestros"
+
+#: systempflege-aktionen
+msgid "Mausrad umdrehen, der Inhalt folgt dem Finger"
+msgstr "Invertir la rueda del ratón, el contenido sigue al dedo"
+
+#: systempflege-aktionen
+msgid "Mausrad in der gewohnten Richtung"
+msgstr "Rueda del ratón en la dirección habitual"
+
+#: systempflege-aktionen
+msgid "Mauszeiger bei schnellen Bewegungen beschleunigen"
+msgstr "Acelerar el puntero con movimientos rápidos"
+
+#: systempflege-aktionen
+msgid "Mauszeiger immer gleich schnell bewegen"
+msgstr "Mover el puntero siempre a la misma velocidad"
+
+#: systempflege-aktionen
+msgid "Tempo für den Doppelklick"
+msgstr "Velocidad del doble clic"
+
+#: systempflege-aktionen
+msgid "Mit der mittleren Maustaste markierten Text einfügen"
+msgstr "Pegar el texto marcado con el botón central"
+
+#: systempflege-aktionen
+msgid "Die mittlere Maustaste fügt nichts mehr ein"
+msgstr "El botón central ya no pega nada"
+
+#: systempflege-aktionen
+msgid "Linke und rechte Maustaste zusammen als mittlere benutzen"
+msgstr "Usar los botones izquierdo y derecho juntos como el central"
+
+#: systempflege-aktionen
+msgid "Linke und rechte Maustaste zusammen tun nichts"
+msgstr "Los botones izquierdo y derecho juntos no hacen nada"
+
+#: systempflege-aktionen
+msgid "Mauszeiger mit der Taste Strg anzeigen lassen"
+msgstr "Mostrar dónde está el puntero con la tecla Ctrl"
+
+#: systempflege-aktionen
+msgid "Strg hebt den Mauszeiger nicht mehr hervor"
+msgstr "Ctrl ya no resalta el puntero"
+
+#: systempflege-aktionen
+msgid "Touchpad einschalten"
+msgstr "Activar el panel táctil"
+
+#: systempflege-aktionen
+msgid "Touchpad ausschalten"
+msgstr "Desactivar el panel táctil"
+
+#: systempflege-aktionen
+msgid "Touchpad ausschalten, solange eine Maus angeschlossen ist"
+msgstr "Desactivar el panel táctil mientras haya un ratón conectado"
+
+#: systempflege-aktionen
+msgid "Touchpad auch mit angeschlossener Maus benutzen"
+msgstr "Usar el panel táctil también con un ratón conectado"
+
+#: systempflege-aktionen
+msgid "Mit Tippen auf das Touchpad klicken"
+msgstr "Hacer clic tocando el panel táctil"
+
+#: systempflege-aktionen
+msgid "Tippen auf das Touchpad klickt nicht mehr"
+msgstr "Tocar el panel táctil ya no hace clic"
+
+#: systempflege-aktionen
+msgid "Tempo des Touchpads"
+msgstr "Velocidad del panel táctil"
+
+#: systempflege-aktionen
+msgid "Auf dem Touchpad folgt der Inhalt den Fingern"
+msgstr "En el panel táctil el contenido sigue a los dedos"
+
+#: systempflege-aktionen
+msgid "Auf dem Touchpad blättern wie mit dem Mausrad"
+msgstr "Desplazarse en el panel táctil como con la rueda del ratón"
+
+#: systempflege-aktionen
+msgid "Touchpad beim Schreiben abschalten"
+msgstr "Desactivar el panel táctil al escribir"
+
+#: systempflege-aktionen
+msgid "Touchpad auch beim Schreiben benutzen"
+msgstr "Usar el panel táctil también al escribir"
+
+#: systempflege-aktionen
+msgid "Rechtsklick auf dem Touchpad"
+msgstr "Clic derecho en el panel táctil"
+
+#: systempflege-aktionen
+msgid "Blättern auf dem Touchpad"
+msgstr "Desplazamiento en el panel táctil"
+
+#: systempflege-aktionen
+msgid "Auf dem Touchpad tippen und ziehen"
+msgstr "Tocar y arrastrar en el panel táctil"
+
+#: systempflege-aktionen
+msgid "Nicht mehr durch Tippen und Ziehen verschieben"
+msgstr "No mover más cosas tocando y arrastrando"
+
+#: systempflege-aktionen systempflege-helfer
+msgid "Tastatur"
+msgstr "Teclado"
+
+#: systempflege-aktionen
+msgid "Belegung der Tastatur"
+msgstr "Distribución del teclado"
+
+#: systempflege-aktionen
+msgid "Für jedes Fenster eine eigene Tastaturbelegung merken"
+msgstr "Recordar una distribución de teclado para cada ventana"
+
+#: systempflege-aktionen
+msgid "Dieselbe Tastaturbelegung in allen Fenstern"
+msgstr "La misma distribución de teclado en todas las ventanas"
+
+#: systempflege-aktionen
+msgid "Ziffernblock beim Anmelden einschalten"
+msgstr "Activar el teclado numérico al iniciar sesión"
+
+#: systempflege-aktionen
+msgid "Ziffernblock beim Anmelden nicht einschalten"
+msgstr "No activar el teclado numérico al iniciar sesión"
+
+#: systempflege-aktionen
+msgid "Gedrückte Tasten wiederholen"
+msgstr "Repetir las teclas mantenidas pulsadas"
+
+#: systempflege-aktionen
+msgid "Gedrückte Tasten nicht wiederholen"
+msgstr "No repetir las teclas mantenidas pulsadas"
+
+#: systempflege-aktionen
+msgid "Gedrückte Tasten wiederholen sich"
+msgstr "Las teclas mantenidas se repiten"
+
+#: systempflege-aktionen
+msgid "Die Schreibmarke blinken lassen"
+msgstr "Hacer parpadear el cursor de texto"
+
+#: systempflege-aktionen
+msgid "Die Schreibmarke nicht blinken lassen"
+msgstr "No hacer parpadear el cursor de texto"
+
+#: systempflege-aktionen
+msgid "Die Feststelltaste"
+msgstr "La tecla Bloq Mayús"
+
+#: systempflege-aktionen
+msgid "Taste für Sonderzeichen (Compose)"
+msgstr "Tecla para caracteres especiales (Compose)"
+
+#: systempflege-aktionen
+msgid "Dateien mit Super und E öffnen"
+msgstr "Abrir los archivos con Súper y E"
+
+#: systempflege-aktionen
+msgid "Super und E öffnet nichts mehr"
+msgstr "Súper y E ya no abre nada"
+
+#: systempflege-aktionen
+msgid "Ton"
+msgstr "Sonido"
+
+#: systempflege-aktionen
+msgid "Mikrofon einschalten"
+msgstr "Activar el micrófono"
+
+#: systempflege-aktionen
+msgid "Mikrofon stumm schalten"
+msgstr "Silenciar el micrófono"
+
+#: systempflege-aktionen
+msgid "Lautstärke des Mikrofons"
+msgstr "Volumen del micrófono"
+
+#: systempflege-aktionen
+msgid "Lautsprecher oder Kopfhörer auswählen"
+msgstr "Elegir altavoces o auriculares"
+
+#: systempflege-aktionen
+msgid "Lautstärke über 100 % erlauben"
+msgstr "Permitir un volumen por encima del 100 %"
+
+#: systempflege-aktionen
+msgid "Lautstärke nicht über 100 % erlauben"
+msgstr "No permitir un volumen por encima del 100 %"
+
+#: systempflege-aktionen
+msgid "Töne bei Meldungen und Ereignissen abspielen"
+msgstr "Reproducir sonidos con notificaciones y eventos"
+
+#: systempflege-aktionen
+msgid "Keine Töne bei Meldungen und Ereignissen abspielen"
+msgstr "No reproducir sonidos con notificaciones y eventos"
+
+#: systempflege-aktionen
+msgid "Geräusche beim Klicken und Tippen abspielen"
+msgstr "Reproducir sonidos al hacer clic y escribir"
+
+#: systempflege-aktionen
+msgid "Keine Geräusche beim Klicken und Tippen"
+msgstr "No reproducir sonidos al hacer clic y escribir"
+
+#: systempflege-aktionen systempflege-helfer
+msgid "Energie"
+msgstr "Energía"
+
+#: systempflege-aktionen
+msgid "Die Ein/Aus-Taste am Gerät"
+msgstr "El botón de encendido del aparato"
+
+#: systempflege-aktionen
+msgid "Meldungen und Pausen"
+msgstr "Notificaciones y pausas"
+
+#: systempflege-aktionen
+msgid "Meldungen auf dem Sperrbildschirm zeigen"
+msgstr "Mostrar las notificaciones en la pantalla de bloqueo"
+
+#: systempflege-aktionen
+msgid "Keine Meldungen auf dem Sperrbildschirm zeigen"
+msgstr "No mostrar notificaciones en la pantalla de bloqueo"
+
+#: systempflege-aktionen
+msgid "Einmal im Jahr an eine Spende für GNOME erinnern"
+msgstr "Recordar una vez al año una donación a GNOME"
+
+#: systempflege-aktionen
+msgid "Nicht an Spenden für GNOME erinnern"
+msgstr "No recordar donaciones a GNOME"
+
+#: systempflege-aktionen
+msgid "Alle 20 Minuten an eine Pause für die Augen erinnern"
+msgstr "Recordar una pausa para los ojos cada 20 minutos"
+
+#: systempflege-aktionen
+msgid "Nicht mehr an Pausen für die Augen erinnern"
+msgstr "No recordar más pausas para los ojos"
+
+#: systempflege-aktionen
+msgid "Alle 30 Minuten an eine Pause zum Bewegen erinnern"
+msgstr "Recordar una pausa para moverse cada 30 minutos"
+
+#: systempflege-aktionen
+msgid "Nicht mehr an Pausen zum Bewegen erinnern"
+msgstr "No recordar más pausas para moverse"
+
+#: systempflege-aktionen
+msgid "Bildschirmzeit aufzeichnen"
+msgstr "Registrar el tiempo de pantalla"
+
+#: systempflege-aktionen
+msgid "Bildschirmzeit nicht aufzeichnen"
+msgstr "No registrar el tiempo de pantalla"
+
+#: systempflege-aktionen
+msgid "Grenze für die Bildschirmzeit am Tag"
+msgstr "Límite diario del tiempo de pantalla"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} Stunden"
+msgstr "{} horas"
+
+#: systempflege-aktionen
+msgid "Privatsphäre"
+msgstr "Privacidad"
+
+#: systempflege-aktionen
+msgid "Zuletzt benutzte Dateien merken"
+msgstr "Recordar los archivos usados hace poco"
+
+#: systempflege-aktionen
+msgid "Zuletzt benutzte Dateien nicht merken"
+msgstr "No recordar los archivos usados hace poco"
+
+#: systempflege-aktionen
+msgid "Zuletzt benutzte Dateien merken für"
+msgstr "Recordar los archivos usados hace poco durante"
+
+#: systempflege-aktionen
+msgid "Merken, welche Programme oft benutzt werden"
+msgstr "Recordar qué programas se usan a menudo"
+
+#: systempflege-aktionen
+msgid "Nicht merken, welche Programme oft benutzt werden"
+msgstr "No recordar qué programas se usan a menudo"
+
+#: systempflege-aktionen
+msgid "Programme dürfen nach dem Standort fragen"
+msgstr "Los programas pueden pedir la ubicación"
+
+#: systempflege-aktionen
+msgid "Kein Programm erfährt den Standort"
+msgstr "Ningún programa conoce la ubicación"
+
+#: systempflege-aktionen
+msgid "Programme dürfen nach der Kamera fragen"
+msgstr "Los programas pueden pedir la cámara"
+
+#: systempflege-aktionen
+msgid "Kamera für Programme sperren"
+msgstr "Bloquear la cámara para los programas"
+
+#: systempflege-aktionen
+msgid "Programme dürfen nach dem Mikrofon fragen"
+msgstr "Los programas pueden pedir el micrófono"
+
+#: systempflege-aktionen
+msgid "Mikrofon für Programme sperren"
+msgstr "Bloquear el micrófono para los programas"
+
+#: systempflege-aktionen
+msgid "Dateien und Ordner"
+msgstr "Archivos y carpetas"
+
+#: systempflege-aktionen
+msgid "Versteckte Dateien zeigen"
+msgstr "Mostrar los archivos ocultos"
+
+#: systempflege-aktionen
+msgid "Versteckte Dateien ausblenden"
+msgstr "No mostrar los archivos ocultos"
+
+#: systempflege-aktionen
+msgid "Ordner vor den Dateien zeigen"
+msgstr "Mostrar las carpetas antes que los archivos"
+
+#: systempflege-aktionen
+msgid "Ordner und Dateien gemischt zeigen"
+msgstr "Mostrar carpetas y archivos mezclados"
+
+#: systempflege-aktionen
+msgid "Dateien mit einem einzigen Klick öffnen"
+msgstr "Abrir los archivos con un solo clic"
+
+#: systempflege-aktionen
+msgid "Dateien mit einem Doppelklick öffnen"
+msgstr "Abrir los archivos con doble clic"
+
+#: systempflege-aktionen
+msgid "Dateien zeigen als"
+msgstr "Mostrar los archivos como"
+
+#: systempflege-aktionen
+msgid "Größe der Symbole im Dateimanager"
+msgstr "Tamaño de los iconos en el gestor de archivos"
+
+#: systempflege-aktionen
+msgid "Dateien sortieren"
+msgstr "Ordenar los archivos"
+
+#: systempflege-aktionen
+msgid "Ordner in der Liste aufklappen"
+msgstr "Desplegar las carpetas en la lista"
+
+#: systempflege-aktionen
+msgid "Ordner in der Liste nicht aufklappen"
+msgstr "No desplegar las carpetas en la lista"
+
+#: systempflege-aktionen
+msgid "Den Pfad im Dateimanager immer zum Eintippen zeigen"
+msgstr "Mostrar siempre la ruta para escribirla en el gestor de archivos"
+
+#: systempflege-aktionen
+msgid "Den Pfad im Dateimanager als Knöpfe zeigen"
+msgstr "Mostrar la ruta como botones en el gestor de archivos"
+
+#: systempflege-aktionen
+msgid "Vorschaubilder von Fotos und Dokumenten"
+msgstr "Vistas previas de fotos y documentos"
+
+#: systempflege-aktionen
+msgid "Zahl der Dateien an jedem Ordner"
+msgstr "Número de archivos en cada carpeta"
+
+#: systempflege-aktionen
+msgid "Die Suche im Dateimanager sieht in Unterordnern nach"
+msgstr "La búsqueda del gestor de archivos mira en las subcarpetas"
+
+#: systempflege-aktionen
+msgid "Datum im Dateimanager"
+msgstr "Fecha en el gestor de archivos"
+
+#: systempflege-aktionen
+msgid "Im Menü anbieten, Verknüpfungen anzulegen"
+msgstr "Ofrecer crear enlaces en el menú"
+
+#: systempflege-aktionen
+msgid "Keine Verknüpfungen im Menü anbieten"
+msgstr "No ofrecer enlaces en el menú"
+
+#: systempflege-aktionen
+msgid "Dateien packen als"
+msgstr "Comprimir los archivos como"
+
+#: systempflege-aktionen
+msgid "USB-Sticks und Laufwerke"
+msgstr "Memorias USB y unidades"
+
+#: systempflege-aktionen
+msgid "Eingesteckte Laufwerke von allein einbinden"
+msgstr "Montar automáticamente las unidades conectadas"
+
+#: systempflege-aktionen
+msgid "Eingesteckte Laufwerke nicht von allein einbinden"
+msgstr "No montar automáticamente las unidades conectadas"
+
+#: systempflege-aktionen
+msgid "Ordner öffnen, wenn ein Laufwerk eingesteckt wird"
+msgstr "Abrir la carpeta al conectar una unidad"
+
+#: systempflege-aktionen
+msgid "Beim Einstecken eines Laufwerks keinen Ordner öffnen"
+msgstr "No abrir ninguna carpeta al conectar una unidad"
+
+#: systempflege-aktionen
+msgid "Beim Einstecken fragen, was geschehen soll"
+msgstr "Preguntar qué hacer al conectar algo"
+
+#: systempflege-aktionen
+msgid "Beim Einstecken nichts fragen und nichts starten"
+msgstr "No preguntar ni iniciar nada al conectar algo"
+
+#: systempflege-aktionen
+msgid "Internet und Netzwerk"
+msgstr "Internet y red"
+
+#: systempflege-aktionen
+msgid "WLAN einschalten"
+msgstr "Activar el wifi"
+
+#: systempflege-aktionen
+msgid "WLAN ausschalten"
+msgstr "Desactivar el wifi"
+
+#: systempflege-aktionen
+msgid "Flugmodus einschalten, aller Funk ist aus"
+msgstr "Activar el modo avión, todo lo inalámbrico se apaga"
+
+#: systempflege-aktionen
+msgid "Flugmodus ausschalten"
+msgstr "Desactivar el modo avión"
+
+#: systempflege-aktionen
+msgid "Alle Druckaufträge sind abgebrochen."
+msgstr "Todos los trabajos de impresión están cancelados."
+
+#: systempflege-aktionen systempflege-helfer
+msgid "Drucker"
+msgstr "Impresoras"
+
+#: systempflege-aktionen
+msgid "Wartende Druckaufträge zeigen"
+msgstr "Mostrar los trabajos de impresión pendientes"
+
+#: systempflege-aktionen
+msgid "Alle wartenden Druckaufträge abbrechen"
+msgstr "Cancelar todos los trabajos de impresión pendientes"
+
+#: systempflege-aktionen systempflege-helfer
+msgid "Barrierefreiheit"
+msgstr "Accesibilidad"
+
+#: systempflege-aktionen
+msgid "Den Bildschirm vorlesen lassen"
+msgstr "Hacer que se lea la pantalla en voz alta"
+
+#: systempflege-aktionen
+msgid "Den Bildschirm nicht mehr vorlesen"
+msgstr "No leer más la pantalla en voz alta"
+
+#: systempflege-aktionen
+msgid "Bildschirmlupe einschalten"
+msgstr "Activar la lupa de pantalla"
+
+#: systempflege-aktionen
+msgid "Bildschirmlupe ausschalten"
+msgstr "Desactivar la lupa de pantalla"
+
+#: systempflege-aktionen
+msgid "Vergrößerung der Bildschirmlupe"
+msgstr "Aumento de la lupa de pantalla"
+
+#: systempflege-aktionen
+msgid "Tastatur auf dem Bildschirm zeigen"
+msgstr "Mostrar un teclado en la pantalla"
+
+#: systempflege-aktionen
+msgid "Keine Tastatur auf dem Bildschirm zeigen"
+msgstr "No mostrar un teclado en la pantalla"
+
+#: systempflege-aktionen
+msgid "Hohen Kontrast einschalten"
+msgstr "Activar el contraste alto"
+
+#: systempflege-aktionen
+msgid "Hohen Kontrast ausschalten"
+msgstr "Desactivar el contraste alto"
+
+#: systempflege-aktionen
+msgid "An und aus auf Schaltern mit Zeichen zeigen"
+msgstr "Mostrar encendido y apagado con símbolos en los interruptores"
+
+#: systempflege-aktionen
+msgid "Schalter ohne Zeichen zeigen"
+msgstr "Mostrar los interruptores sin símbolos"
+
+#: systempflege-aktionen
+msgid "Strg, Alt und Umschalt nacheinander drücken können"
+msgstr "Poder pulsar Ctrl, Alt y Mayús una tras otra"
+
+#: systempflege-aktionen
+msgid "Strg, Alt und Umschalt wieder gleichzeitig drücken"
+msgstr "Volver a pulsar Ctrl, Alt y Mayús a la vez"
+
+#: systempflege-aktionen
+msgid "Tasten erst nach längerem Drücken annehmen"
+msgstr "Aceptar las teclas solo tras una pulsación larga"
+
+#: systempflege-aktionen
+msgid "Tasten sofort annehmen"
+msgstr "Aceptar las teclas al instante"
+
+#: systempflege-aktionen
+msgid "Schnell wiederholte Anschläge derselben Taste übergehen"
+msgstr "Pasar por alto pulsaciones repetidas de la misma tecla"
+
+#: systempflege-aktionen
+msgid "Jeden Anschlag annehmen"
+msgstr "Aceptar cada pulsación"
+
+#: systempflege-aktionen
+msgid "Den Mauszeiger mit dem Ziffernblock steuern"
+msgstr "Mover el puntero con el teclado numérico"
+
+#: systempflege-aktionen
+msgid "Den Mauszeiger nicht mehr mit dem Ziffernblock steuern"
+msgstr "No mover más el puntero con el teclado numérico"
+
+#: systempflege-aktionen
+msgid "Bei einem Warnton den Bildschirm aufblitzen lassen"
+msgstr "Hacer destellar la pantalla con un sonido de aviso"
+
+#: systempflege-aktionen
+msgid "Den Bildschirm nicht mehr aufblitzen lassen"
+msgstr "No hacer destellar más la pantalla"
+
+#: systempflege-aktionen
+msgid "Klicken, wenn der Mauszeiger stehen bleibt"
+msgstr "Hacer clic cuando el puntero se queda quieto"
+
+#: systempflege-aktionen
+msgid "Nicht mehr durch Stehenbleiben klicken"
+msgstr "No hacer más clic al quedarse quieto"
+
+#: systempflege-aktionen
+msgid "Lange drücken für einen Rechtsklick"
+msgstr "Pulsación larga para el clic derecho"
+
+#: systempflege-aktionen
+msgid "Langes Drücken macht keinen Rechtsklick mehr"
+msgstr "La pulsación larga ya no hace clic derecho"
+
+#: systempflege-aktionen
+msgid "Ton abspielen, wenn Feststell- oder Num-Taste gedrückt wird"
+msgstr "Reproducir un sonido al pulsar Bloq Mayús o Bloq Num"
+
+#: systempflege-aktionen
+msgid "Kein Ton bei Feststell- und Num-Taste"
+msgstr "Ningún sonido con Bloq Mayús y Bloq Num"
+
+#: systempflege-aktionen
+msgid "Symbol für Barrierefreiheit immer oben zeigen"
+msgstr "Mostrar siempre arriba el icono de accesibilidad"
+
+#: systempflege-aktionen
+msgid "Symbol für Barrierefreiheit nur bei Bedarf zeigen"
+msgstr "Mostrar el icono de accesibilidad solo cuando haga falta"
+
+#: systempflege-aktionen
+msgid "Standard und Autostart"
+msgstr "Predeterminados y arranque"
+
+#: systempflege-aktionen
+msgid "Zeigen, was beim Anmelden startet"
+msgstr "Mostrar qué arranca al iniciar sesión"
+
+#: systempflege-aktionen
+msgid "Montag"
+msgstr "lunes"
+
+#: systempflege-aktionen
+msgid "Dienstag"
+msgstr "martes"
+
+#: systempflege-aktionen
+msgid "Mittwoch"
+msgstr "miércoles"
+
+#: systempflege-aktionen
+msgid "Donnerstag"
+msgstr "jueves"
+
+#: systempflege-aktionen
+msgid "Freitag"
+msgstr "viernes"
+
+#: systempflege-aktionen
+msgid "Samstag"
+msgstr "sábado"
+
+#: systempflege-aktionen
+msgid "Sonntag"
+msgstr "domingo"
+
+#: systempflege-aktionen
+msgid "Auskünfte über den Rechner"
+msgstr "Información sobre el equipo"
+
+#: systempflege-aktionen
+msgid "Zeigen, was für ein Rechner das ist"
+msgstr "Mostrar qué equipo es este"
+
+#: systempflege-aktionen
+msgid "Internet und Netzwerk prüfen"
+msgstr "Comprobar internet y la red"
+
+#: systempflege-aktionen
+msgid "Zeigen, wie es dem Akku geht"
+msgstr "Mostrar cómo está la batería"
+
+#: systempflege-aktionen
+msgid "Zeigen, was den Rechner gerade beschäftigt"
+msgstr "Mostrar qué ocupa al equipo ahora mismo"
+
+#: systempflege-aktionen
+msgid "Zeigen, wie warm der Rechner ist"
+msgstr "Mostrar lo caliente que está el equipo"
+
+#: systempflege-aktionen
+msgid "Zeigen, wie lange der Rechner schon läuft"
+msgstr "Mostrar cuánto tiempo lleva encendido el equipo"
+
+#: systempflege-aktionen
+msgid "Zeigen, was beim Einschalten lange dauert"
+msgstr "Mostrar qué tarda al encender"
+
+#: systempflege-aktionen
+msgid "Angeschlossene Laufwerke zeigen"
+msgstr "Mostrar las unidades conectadas"
+
+#: systempflege-aktionen
+msgid "Datum und Uhrzeit zeigen"
+msgstr "Mostrar la fecha y la hora"
+
+#: systempflege-aktionen
+msgid "Ausschalten und abmelden"
+msgstr "Apagar y cerrar sesión"
+
+#: systempflege-aktionen
+msgid "USB-Sticks, Festplatten und Partitionen"
+msgstr "Memorias USB, discos duros y particiones"
+
+#: systempflege-aktionen
+msgid "Sie kommt zurück, wenn die Maus den Rand berührt"
+msgstr "Vuelve cuando el ratón toca el borde"
+
+#: systempflege-aktionen
+msgid "0 ist ganz durchsichtig"
+msgstr "0 es totalmente transparente"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} in der Leiste anheften"
+msgstr "Anclar {} al dock"
+
+#: systempflege-aktionen
+msgid "Ein Programm in der Leiste anheften"
+msgstr "Anclar un programa al dock"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} aus der Leiste lösen"
+msgstr "Quitar {} del dock"
+
+#: systempflege-aktionen
+msgid "Ein Programm aus der Leiste lösen"
+msgstr "Quitar un programa del dock"
+
+#: systempflege-aktionen
+msgid "Deine Dateien bleiben im Ordner „Schreibtisch“"
+msgstr "Tus archivos siguen en la carpeta «Escritorio»"
+
+#: systempflege-aktionen
+msgid "Gut lesbar auf einem hellen Hintergrund"
+msgstr "Se lee bien sobre un fondo claro"
+
+#: systempflege-aktionen
+msgid "Orange"
+msgstr "Naranja"
+
+#: systempflege-aktionen
+msgid "Blau"
+msgstr "Azul"
+
+#: systempflege-aktionen
+msgid "Türkis"
+msgstr "Turquesa"
+
+#: systempflege-aktionen
+msgid "Grün"
+msgstr "Verde"
+
+#: systempflege-aktionen
+msgid "Gelb"
+msgstr "Amarillo"
+
+#: systempflege-aktionen
+msgid "Rot"
+msgstr "Rojo"
+
+#: systempflege-aktionen
+msgid "Pink"
+msgstr "Rosa"
+
+#: systempflege-aktionen
+msgid "Lila"
+msgstr "Morado"
+
+#: systempflege-aktionen
+msgid "Graugrün"
+msgstr "Verde grisáceo"
+
+#: systempflege-aktionen
+msgid "Braun"
+msgstr "Marrón"
+
+#: systempflege-aktionen
+msgid "Ohne sie wirkt ein älterer Rechner flotter"
+msgstr "Sin ellas, un equipo antiguo parece más ágil"
+
+#: systempflege-aktionen
+msgid "100 % ist die normale Größe"
+msgstr "100 % es el tamaño normal"
+
+#: systempflege-aktionen
+msgid "Zieh ein Fenster an den linken oder rechten Rand, dann füllt es die halbe Fläche"
+msgstr "Arrastra una ventana al borde izquierdo o derecho y ocupa media pantalla"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} Punkte"
+msgstr "{} puntos"
+
+#: systempflege-aktionen
+msgid "50 ist normal"
+msgstr "50 es lo normal"
+
+#: systempflege-aktionen
+msgid "Ohne Beschleunigung spielen viele lieber"
+msgstr "Muchos prefieren jugar sin aceleración"
+
+#: systempflege-aktionen
+msgid "Schalte es nur aus, wenn eine Maus angeschlossen ist"
+msgstr "Desactívalo solo si hay un ratón conectado"
+
+#: systempflege-aktionen
+msgid "So springt der Zeiger nicht, wenn der Handballen das Touchpad berührt"
+msgstr "Así el puntero no salta cuando la palma toca el panel táctil"
+
+#: systempflege-aktionen
+msgid "Deutsch"
+msgstr "Alemán"
+
+#: systempflege-aktionen
+msgid "Deutsch, Schweiz"
+msgstr "Alemán, Suiza"
+
+#: systempflege-aktionen
+msgid "Deutsch, Österreich"
+msgstr "Alemán, Austria"
+
+#: systempflege-aktionen
+msgid "Englisch, USA"
+msgstr "Inglés, EE. UU."
+
+#: systempflege-aktionen
+msgid "Englisch, Großbritannien"
+msgstr "Inglés, Reino Unido"
+
+#: systempflege-aktionen
+msgid "Spanisch"
+msgstr "Español"
+
+#: systempflege-aktionen
+msgid "Spanisch, Lateinamerika"
+msgstr "Español, Latinoamérica"
+
+#: systempflege-aktionen
+msgid "Französisch"
+msgstr "Francés"
+
+#: systempflege-aktionen
+msgid "Italienisch"
+msgstr "Italiano"
+
+#: systempflege-aktionen
+msgid "Portugiesisch"
+msgstr "Portugués"
+
+#: systempflege-aktionen
+msgid "Niederländisch"
+msgstr "Neerlandés"
+
+#: systempflege-aktionen
+msgid "Polnisch"
+msgstr "Polaco"
+
+#: systempflege-aktionen
+msgid "Türkisch"
+msgstr "Turco"
+
+#: systempflege-aktionen
+msgid "Russisch"
+msgstr "Ruso"
+
+#: systempflege-aktionen
+msgid "Ukrainisch"
+msgstr "Ucraniano"
+
+#: systempflege-aktionen
+msgid "Arabisch"
+msgstr "Árabe"
+
+#: systempflege-aktionen
+msgid "Deine anderen Belegungen bleiben, umschalten mit Super und Leertaste"
+msgstr "Tus otras distribuciones se quedan, cambia con Súper y la barra espaciadora"
+
+#: systempflege-aktionen
+msgid "Gegen versehentliches GROSSSCHREIBEN"
+msgstr "Contra ESCRIBIR EN MAYÚSCULAS sin querer"
+
+#: systempflege-aktionen
+msgid "Wie unter Windows"
+msgstr "Como en Windows"
+
+#: systempflege-aktionen
+msgid "Woraus soll der Ton kommen?"
+msgstr "¿Por dónde debe salir el sonido?"
+
+#: systempflege-aktionen
+msgid "Lauter als vorgesehen kann verzerren und Lautsprechern schaden"
+msgstr "Más alto de lo previsto puede distorsionar y dañar los altavoces"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "Keine Meldungen mehr von {}"
+msgstr "No más notificaciones de {}"
+
+#: systempflege-aktionen
+msgid "Meldungen eines Programms abschalten"
+msgstr "Desactivar las notificaciones de un programa"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "Meldungen von {} wieder zeigen"
+msgstr "Volver a mostrar las notificaciones de {}"
+
+#: systempflege-aktionen
+msgid "Meldungen eines Programms wieder zeigen"
+msgstr "Volver a mostrar las notificaciones de un programa"
+
+#: systempflege-aktionen
+msgid "Gilt für Programme, die Ubuntu um Erlaubnis fragen müssen. Ganz sicher ist nur ein Aufkleber auf der Linse"
+msgstr "Vale para programas que deben pedir permiso a Ubuntu. Del todo seguro solo es un adhesivo sobre la lente"
+
+#: systempflege-aktionen
+msgid "Gilt für Programme, die Ubuntu um Erlaubnis fragen müssen"
+msgstr "Vale para programas que deben pedir permiso a Ubuntu"
+
+#: systempflege-aktionen systempflege-helfer systempflege-sicherung
+msgid "Persönlicher Ordner"
+msgstr "Carpeta personal"
+
+#: systempflege-aktionen
+msgid "Downloads"
+msgstr "Descargas"
+
+#: systempflege-aktionen systempflege-automation
+msgid "Bilder"
+msgstr "Imágenes"
+
+#: systempflege-aktionen systempflege-automation
+msgid "Musik"
+msgstr "Música"
+
+#: systempflege-aktionen systempflege-automation
+msgid "Videos"
+msgstr "Vídeos"
+
+#: systempflege-aktionen systempflege-helfer
+msgid "Papierkorb"
+msgstr "Papelera"
+
+#: systempflege-aktionen
+msgid "Einen Ordner öffnen"
+msgstr "Abrir una carpeta"
+
+#: systempflege-aktionen systempflege-app
+msgid "Einen neuen Ordner anlegen"
+msgstr "Crear una carpeta nueva"
+
+#: systempflege-aktionen
+msgid "USB-Stick oder Laufwerk sicher auswerfen"
+msgstr "Expulsar de forma segura una memoria USB o unidad"
+
+#: systempflege-aktionen
+msgid "Ohne WLAN und Kabel gibt es kein Internet"
+msgstr "Sin wifi ni cable no hay internet"
+
+#: systempflege-aktionen
+msgid "VPN verbinden oder trennen"
+msgstr "Conectar o desconectar la VPN"
+
+#: systempflege-aktionen
+msgid "Es wartet kein Druckauftrag."
+msgstr "No hay ningún trabajo de impresión pendiente."
+
+#: systempflege-aktionen
+msgid "Den Standarddrucker wählen"
+msgstr "Elegir la impresora predeterminada"
+
+#: systempflege-aktionen
+msgid "An und aus auch mit Alt, Super und S"
+msgstr "Se activa y desactiva también con Alt, Súper y S"
+
+#: systempflege-aktionen
+msgid "An und aus auch mit Alt, Super und 8"
+msgstr "Se activa y desactiva también con Alt, Súper y 8"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{}-fach"
+msgstr "{} veces"
+
+#: systempflege-aktionen
+msgid "Hilft bei zitternden Händen und prellenden Tasten"
+msgstr "Ayuda con manos temblorosas y teclas que rebotan"
+
+#: systempflege-aktionen
+msgid "E-Mail"
+msgstr "Correo"
+
+#: systempflege-aktionen
+msgid "Fotos"
+msgstr "Fotos"
+
+#: systempflege-aktionen
+msgid "PDF"
+msgstr "PDF"
+
+#: systempflege-aktionen
+msgid "Textdateien"
+msgstr "Archivos de texto"
+
+#: systempflege-aktionen
+msgid "Ein Programm zum Standard machen"
+msgstr "Hacer predeterminado un programa"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} beim Anmelden starten"
+msgstr "Iniciar {} al iniciar sesión"
+
+#: systempflege-aktionen
+msgid "Ein Programm beim Anmelden starten"
+msgstr "Iniciar un programa al iniciar sesión"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} nicht mehr beim Anmelden starten"
+msgstr "No iniciar más {} al iniciar sesión"
+
+#: systempflege-aktionen
+msgid "Ein Programm nicht mehr beim Anmelden starten"
+msgstr "No iniciar más un programa al iniciar sesión"
+
+#: systempflege-aktionen
+msgid "Das ist dein Rechner:"
+msgstr "Este es tu equipo:"
+
+#: systempflege-aktionen
+msgid "Diese Laufwerke sind angeschlossen:"
+msgstr "Estas unidades están conectadas:"
+
+#: systempflege-aktionen
+msgid "Der Rechner schläft. Eine Taste weckt ihn."
+msgstr "El equipo duerme. Cualquier tecla lo despierta."
+
+#: systempflege-aktionen
+msgid "Ubuntu fragt gleich noch einmal nach. Speichere vorher, woran du arbeitest."
+msgstr "Ubuntu preguntará otra vez enseguida. Guarda antes tu trabajo."
+
+#: systempflege-aktionen
+msgid "Rechner ausschalten"
+msgstr "Apagar el equipo"
+
+#: systempflege-aktionen
+msgid "Rechner neu starten"
+msgstr "Reiniciar el equipo"
+
+#: systempflege-aktionen
+msgid "Abmelden"
+msgstr "Cerrar sesión"
+
+#: systempflege-aktionen
+msgid "In Bereitschaft versetzen"
+msgstr "Suspender"
+
+#: systempflege-aktionen
+msgid "Ausschalten, neu starten oder abmelden"
+msgstr "Apagar, reiniciar o cerrar sesión"
+
+#: systempflege-aktionen
+msgid "Ubuntu fragt danach noch einmal nach"
+msgstr "Ubuntu vuelve a preguntar después"
+
+#: systempflege-aktionen systempflege-helfer
+msgid "Das kennt diese Oberfläche nicht."
+msgstr "Este escritorio no lo permite."
+
+#: systempflege-aktionen
+msgid "Das ließ sich nicht umstellen."
+msgstr "No se pudo cambiar."
+
+#: systempflege-aktionen
+msgid "Das lässt sich nicht mehr zurücknehmen."
+msgstr "Esto ya no se puede deshacer."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "Zurückgenommen: {}"
+msgstr "Deshecho: {}"
+
+#: systempflege-aktionen
+msgid "links"
+msgstr "a la izquierda"
+
+#: systempflege-aktionen
+msgid "unten"
+msgstr "abajo"
+
+#: systempflege-aktionen
+msgid "rechts"
+msgstr "a la derecha"
+
+#: systempflege-aktionen
+msgid "oben"
+msgstr "arriba"
+
+#: systempflege-aktionen
+msgid "am Anfang der Leiste"
+msgstr "al principio del dock"
+
+#: systempflege-aktionen
+msgid "am Ende der Leiste"
+msgstr "al final del dock"
+
+#: systempflege-aktionen
+msgid "legt das Fenster ab"
+msgstr "minimiza la ventana"
+
+#: systempflege-aktionen
+msgid "zeigt seine Fenster als Vorschau"
+msgstr "muestra una vista previa de sus ventanas"
+
+#: systempflege-aktionen
+msgid "wechselt durch seine Fenster"
+msgstr "recorre sus ventanas"
+
+#: systempflege-aktionen
+msgid "holt es nach vorn, bei mehreren Fenstern mit Vorschau"
+msgstr "lo trae al frente, con vista previa si hay varias ventanas"
+
+#: systempflege-aktionen
+msgid "tut nichts"
+msgstr "no hace nada"
+
+#: systempflege-aktionen
+msgid "wechselt durch die Fenster"
+msgstr "recorre las ventanas"
+
+#: systempflege-aktionen
+msgid "wechselt die Arbeitsfläche"
+msgstr "cambia de área de trabajo"
+
+#: systempflege-aktionen
+msgid "wie von Ubuntu"
+msgstr "como lo pone Ubuntu"
+
+#: systempflege-aktionen
+msgid "Punkte"
+msgstr "puntos"
+
+#: systempflege-aktionen
+msgid "Striche"
+msgstr "rayas"
+
+#: systempflege-aktionen
+msgid "ein Balken"
+msgstr "una barra"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} ist in der Leiste angeheftet."
+msgstr "{} está anclado al dock."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} ist nicht mehr in der Leiste angeheftet."
+msgstr "{} ya no está anclado al dock."
+
+#: systempflege-aktionen
+msgid "sehr klein"
+msgstr "muy pequeño"
+
+#: systempflege-aktionen
+msgid "klein"
+msgstr "pequeño"
+
+#: systempflege-aktionen
+msgid "normal"
+msgstr "normal"
+
+#: systempflege-aktionen
+msgid "groß"
+msgstr "grande"
+
+#: systempflege-aktionen
+msgid "oben links"
+msgstr "arriba a la izquierda"
+
+#: systempflege-aktionen
+msgid "oben rechts"
+msgstr "arriba a la derecha"
+
+#: systempflege-aktionen
+msgid "unten links"
+msgstr "abajo a la izquierda"
+
+#: systempflege-aktionen
+msgid "unten rechts"
+msgstr "abajo a la derecha"
+
+#: systempflege-aktionen
+msgid "nach Name"
+msgstr "por nombre"
+
+#: systempflege-aktionen
+msgid "nach Datum"
+msgstr "por fecha"
+
+#: systempflege-aktionen
+msgid "nach Art"
+msgstr "por tipo"
+
+#: systempflege-aktionen
+msgid "nach Größe"
+msgstr "por tamaño"
+
+#: systempflege-aktionen
+msgid "24 Stunden, 18:30"
+msgstr "24 horas, 18:30"
+
+#: systempflege-aktionen
+msgid "12 Stunden, 6:30 PM"
+msgstr "12 horas, 6:30 PM"
+
+#: systempflege-aktionen
+msgid "am Montag"
+msgstr "el lunes"
+
+#: systempflege-aktionen
+msgid "am Sonntag"
+msgstr "el domingo"
+
+#: systempflege-aktionen
+msgid "wie in deinem Land üblich"
+msgstr "como es habitual en tu país"
+
+#: systempflege-aktionen
+msgid "mittel"
+msgstr "mediano"
+
+#: systempflege-aktionen
+msgid "sehr groß"
+msgstr "muy grande"
+
+#: systempflege-aktionen
+msgid "riesig"
+msgstr "enorme"
+
+#: systempflege-aktionen
+msgid "leicht warm"
+msgstr "un poco cálido"
+
+#: systempflege-aktionen
+msgid "warm"
+msgstr "cálido"
+
+#: systempflege-aktionen
+msgid "sehr warm"
+msgstr "muy cálido"
+
+#: systempflege-aktionen
+msgid "von Sonnenuntergang bis Sonnenaufgang"
+msgstr "desde la puesta hasta la salida del sol"
+
+#: systempflege-aktionen
+msgid "den ganzen Tag"
+msgstr "todo el día"
+
+#: systempflege-aktionen
+msgid "glatt für Flachbildschirme"
+msgstr "suaves para pantallas planas"
+
+#: systempflege-aktionen
+msgid "glatt"
+msgstr "suaves"
+
+#: systempflege-aktionen
+msgid "nicht geglättet"
+msgstr "sin suavizar"
+
+#: systempflege-aktionen
+msgid "nie"
+msgstr "nunca"
+
+#: systempflege-aktionen
+msgid "links im Fenster"
+msgstr "a la izquierda de la ventana"
+
+#: systempflege-aktionen
+msgid "rechts im Fenster"
+msgstr "a la derecha de la ventana"
+
+#: systempflege-aktionen
+msgid "vergrößert es auf den ganzen Bildschirm"
+msgstr "la amplía a toda la pantalla"
+
+#: systempflege-aktionen
+msgid "legt es ab"
+msgstr "la minimiza"
+
+#: systempflege-aktionen
+msgid "nach einem Klick"
+msgstr "tras un clic"
+
+#: systempflege-aktionen
+msgid "sobald die Maus darüber steht"
+msgstr "en cuanto el ratón está encima"
+
+#: systempflege-aktionen
+msgid "zwischen einzelnen Fenstern"
+msgstr "entre ventanas sueltas"
+
+#: systempflege-aktionen
+msgid "zwischen Programmen"
+msgstr "entre programas"
+
+#: systempflege-aktionen
+msgid "langsam, mehr Zeit"
+msgstr "lento, más tiempo"
+
+#: systempflege-aktionen
+msgid "schnell"
+msgstr "rápido"
+
+#: systempflege-aktionen
+msgid "mit zwei Fingern drücken"
+msgstr "pulsar con dos dedos"
+
+#: systempflege-aktionen
+msgid "unten rechts drücken"
+msgstr "pulsar abajo a la derecha"
+
+#: systempflege-aktionen
+msgid "mit zwei Fingern"
+msgstr "con dos dedos"
+
+#: systempflege-aktionen
+msgid "am rechten Rand"
+msgstr "en el borde derecho"
+
+#: systempflege-aktionen
+msgid "früh und schnell"
+msgstr "pronto y rápido"
+
+#: systempflege-aktionen
+msgid "spät und langsam"
+msgstr "tarde y despacio"
+
+#: systempflege-aktionen
+msgid "schreibt alles groß, wie gewohnt"
+msgstr "escribe todo en mayúsculas, como siempre"
+
+#: systempflege-aktionen
+msgid "wirkt wie Strg"
+msgstr "funciona como Ctrl"
+
+#: systempflege-aktionen
+msgid "wirkt wie Esc"
+msgstr "funciona como Esc"
+
+#: systempflege-aktionen
+msgid "keine"
+msgstr "ninguna"
+
+#: systempflege-aktionen
+msgid "Menütaste"
+msgstr "tecla de menú"
+
+#: systempflege-aktionen
+msgid "rechte Alt-Taste"
+msgstr "tecla Alt derecha"
+
+#: systempflege-aktionen
+msgid "rechte Strg-Taste"
+msgstr "tecla Ctrl derecha"
+
+#: systempflege-aktionen
+msgid "Es ist kein Mikrofon da."
+msgstr "No hay ningún micrófono."
+
+#: systempflege-aktionen
+msgid "Diesen Ausgang gibt es gerade nicht."
+msgstr "Esta salida no está disponible ahora."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "Der Ton kommt jetzt aus: {}"
+msgstr "El sonido sale ahora por: {}"
+
+#: systempflege-aktionen
+msgid "fragt, ob der Rechner ausgehen soll"
+msgstr "pregunta si se debe apagar"
+
+#: systempflege-aktionen
+msgid "schickt ihn in Bereitschaft"
+msgstr "lo suspende"
+
+#: systempflege-aktionen
+msgid "1 Tag"
+msgstr "1 día"
+
+#: systempflege-aktionen
+msgid "7 Tage"
+msgstr "7 días"
+
+#: systempflege-aktionen
+msgid "30 Tage"
+msgstr "30 días"
+
+#: systempflege-aktionen
+msgid "unbegrenzt"
+msgstr "sin límite"
+
+#: systempflege-aktionen
+msgid "Liste"
+msgstr "lista"
+
+#: systempflege-aktionen
+msgid "Symbole"
+msgstr "iconos"
+
+#: systempflege-aktionen
+msgid "neueste zuerst"
+msgstr "los más nuevos primero"
+
+#: systempflege-aktionen
+msgid "größte zuerst"
+msgstr "los más grandes primero"
+
+#: systempflege-aktionen
+msgid "immer, auch auf Netzlaufwerken"
+msgstr "siempre, también en unidades de red"
+
+#: systempflege-aktionen
+msgid "nur auf diesem Rechner"
+msgstr "solo en este equipo"
+
+#: systempflege-aktionen
+msgid "kurz, zum Beispiel „Gestern“"
+msgstr "corta, por ejemplo «Ayer»"
+
+#: systempflege-aktionen
+msgid "genau, mit Uhrzeit"
+msgstr "exacta, con hora"
+
+#: systempflege-aktionen
+msgid "ZIP, für alle Rechner"
+msgstr "ZIP, para todos los equipos"
+
+#: systempflege-aktionen
+msgid "tar.xz, klein und für Linux"
+msgstr "tar.xz, pequeño y para Linux"
+
+#: systempflege-aktionen
+msgid "7z, besonders klein"
+msgstr "7z, especialmente pequeño"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "„{}“ ist offen."
+msgstr "«{}» está abierto."
+
+#: systempflege-aktionen
+msgid "Dieses Laufwerk ist nicht mehr da."
+msgstr "Esta unidad ya no está."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "„{}“ darf jetzt heraus."
+msgstr "Ya puedes retirar «{}»."
+
+#: systempflege-aktionen
+msgid "Auf diesem Rechner ist kein WLAN da."
+msgstr "Este equipo no tiene wifi."
+
+#: systempflege-aktionen
+msgid "Das WLAN ließ sich nicht umschalten."
+msgstr "No se pudo cambiar el wifi."
+
+#: systempflege-aktionen
+msgid "Auf diesem Rechner gibt es keinen Funk, den man abschalten könnte."
+msgstr "Este equipo no tiene nada inalámbrico que apagar."
+
+#: systempflege-aktionen
+msgid "Der Flugmodus ließ sich nicht umschalten."
+msgstr "No se pudo cambiar el modo avión."
+
+#: systempflege-aktionen
+msgid "Es ist kein VPN eingerichtet. Das geht in den Einstellungen unter „Netzwerk“."
+msgstr "No hay ninguna VPN configurada. Se hace en los ajustes, en «Red»."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "VPN verbunden: {}"
+msgstr "VPN conectada: {}"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "VPN getrennt: {}"
+msgstr "VPN desconectada: {}"
+
+#: systempflege-aktionen
+msgid "VPN verbinden"
+msgstr "Conectar la VPN"
+
+#: systempflege-aktionen
+msgid "VPN trennen"
+msgstr "Desconectar la VPN"
+
+#: systempflege-aktionen
+msgid "Ein Druckauftrag wartet."
+msgstr "Hay un trabajo de impresión pendiente."
+
+#: systempflege-aktionen
+msgid "Die Druckaufträge ließen sich nicht alle abbrechen."
+msgstr "No se pudieron cancelar todos los trabajos de impresión."
+
+#: systempflege-aktionen
+msgid "Es ist kein Drucker eingerichtet."
+msgstr "No hay ninguna impresora configurada."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "Gedruckt wird jetzt auf: {}"
+msgstr "Ahora se imprime en: {}"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{}: öffnet jetzt immer {}."
+msgstr "{}: a partir de ahora lo abre siempre {}."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} startet jetzt beim Anmelden."
+msgstr "{} arranca ahora al iniciar sesión."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} startet nicht mehr von allein."
+msgstr "{} ya no arranca solo."
+
+#: systempflege-aktionen
+msgid "Diese Programme starten beim Anmelden:"
+msgstr "Estos programas arrancan al iniciar sesión:"
+
+#: systempflege-aktionen
+msgid "Beim Anmelden startet kein zusätzliches Programm."
+msgstr "Ningun programa adicional arranca al iniciar sesión."
+
+#: systempflege-aktionen
+msgid "Ubuntu"
+msgstr "Ubuntu"
+
+#: systempflege-aktionen
+msgid "Gerät"
+msgstr "Aparato"
+
+#: systempflege-aktionen
+msgid "Name im Netzwerk"
+msgstr "Nombre en la red"
+
+#: systempflege-aktionen
+msgid "Prozessor"
+msgstr "Procesador"
+
+#: systempflege-aktionen
+msgid "Arbeitsspeicher"
+msgstr "Memoria"
+
+#: systempflege-aktionen
+msgid "Grafik"
+msgstr "Gráficos"
+
+#: systempflege-aktionen systempflege-app
+msgid "Speicherplatz"
+msgstr "Espacio"
+
+#: systempflege-aktionen
+msgid "Linux-Kern"
+msgstr "Núcleo de Linux"
+
+#: systempflege-aktionen
+msgid "Das ist deine Verbindung:"
+msgstr "Esta es tu conexión:"
+
+#: systempflege-aktionen
+msgid "Es gibt keine Verbindung."
+msgstr "No hay conexión."
+
+#: systempflege-aktionen
+msgid "Dieser Rechner hat keinen Akku."
+msgstr "Este equipo no tiene batería."
+
+#: systempflege-aktionen
+msgid "Dieser Rechner verrät seine Temperatur nicht."
+msgstr "Este equipo no dice su temperatura."
+
+#: systempflege-aktionen
+msgid "Alles im grünen Bereich."
+msgstr "Todo en orden."
+
+#: systempflege-aktionen
+msgid "Der Rechner ist gerade sehr warm. Das ist bei viel Arbeit normal. Bleibt es so, sind vielleicht die Lüftungsschlitze verstaubt."
+msgstr "El equipo está muy caliente. Es normal cuando trabaja mucho. Si sigue así, quizá las rejillas tengan polvo."
+
+#: systempflege-aktionen
+msgid "Das lässt sich gerade nicht messen."
+msgstr "Ahora no se puede medir."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{}, {}, {} Uhr. Das ist Kalenderwoche {}."
+msgstr "{}, {}, {}. Es la semana {}."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "Erledigt: {}"
+msgstr "Hecho: {}"
+
+#: systempflege-aktionen
+msgid "Diese Farbe gibt es in deinem Ubuntu nicht."
+msgstr "Tu Ubuntu no tiene este color."
+
+#: systempflege-aktionen systempflege-helfer
+msgid "Es ist kein Lautsprecher da."
+msgstr "No hay ningún altavoz."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "Ton ausgeben über: {}"
+msgstr "Reproducir el sonido por: {}"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} darf wieder Meldungen zeigen."
+msgstr "{} puede volver a mostrar notificaciones."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} zeigt keine Meldungen mehr."
+msgstr "{} ya no muestra notificaciones."
+
+#: systempflege-aktionen
+msgid "Der Ordner ließ sich nicht öffnen."
+msgstr "No se pudo abrir la carpeta."
+
+#: systempflege-aktionen
+msgid "Der Ordner ließ sich nicht anlegen."
+msgstr "No se pudo crear la carpeta."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "Der Ordner „{}“ ist angelegt."
+msgstr "La carpeta «{}» está creada."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "Ordner „{}“ öffnen"
+msgstr "Abrir la carpeta «{}»"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "Ordner „{}“ anlegen in: {}"
+msgstr "Crear la carpeta «{}» en: {}"
+
+#: systempflege-aktionen
+msgid "Es ist kein USB-Stick und kein anderes Laufwerk eingesteckt, das sich auswerfen lässt."
+msgstr "No hay ninguna memoria USB ni otra unidad conectada que se pueda expulsar."
+
+#: systempflege-aktionen
+msgid "Welches Laufwerk?"
+msgstr "¿Qué unidad?"
+
+#: systempflege-aktionen
+msgid "Das VPN ist schon verbunden."
+msgstr "La VPN ya está conectada."
+
+#: systempflege-aktionen
+msgid "Es ist gerade kein VPN verbunden."
+msgstr "Ahora no hay ninguna VPN conectada."
+
+#: systempflege-aktionen
+msgid "verbinden"
+msgstr "conectar"
+
+#: systempflege-aktionen
+msgid "trennen"
+msgstr "desconectar"
+
+#: systempflege-aktionen
+msgid "Welcher Drucker?"
+msgstr "¿Qué impresora?"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} immer mit {} öffnen"
+msgstr "Abrir siempre {} con {}"
+
+#: systempflege-aktionen
+msgid "Empfang"
+msgstr "Señal"
+
+#: systempflege-aktionen
+msgid "Das Internet ist da."
+msgstr "Hay internet."
+
+#: systempflege-aktionen
+msgid "Mit dem Netzwerk verbunden, aber ohne Internet."
+msgstr "Conectado a la red, pero sin internet."
+
+#: systempflege-aktionen
+msgid "Das Netzwerk verlangt erst eine Anmeldung im Browser."
+msgstr "La red pide antes iniciar sesión en el navegador."
+
+#: systempflege-aktionen
+msgid "lädt"
+msgstr "cargando"
+
+#: systempflege-aktionen
+msgid "entlädt sich"
+msgstr "descargándose"
+
+#: systempflege-aktionen
+msgid "voll"
+msgstr "llena"
+
+#: systempflege-aktionen
+msgid "lädt nicht"
+msgstr "no carga"
+
+#: systempflege-aktionen
+msgid "Zustand"
+msgstr "Estado"
+
+#: systempflege-aktionen
+msgid "Ladevorgänge"
+msgstr "Ciclos de carga"
+
+#: systempflege-aktionen
+msgid "Noch ungefähr"
+msgstr "Queda aproximadamente"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} von {} Arbeitsspeicher sind belegt."
+msgstr "{} de {} de memoria están ocupados."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "Eingeschaltet {}."
+msgstr "Encendido {}."
+
+#: systempflege-aktionen
+msgid "Laufzeit"
+msgstr "Tiempo encendido"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "Der letzte Start hat {} Sekunden gedauert. Am längsten brauchten:"
+msgstr "El último arranque tardó {} segundos. Lo que más tardó:"
+
+#: systempflege-aktionen
+msgid "Die Bereitschaft ist auf diesem Rechner nicht möglich."
+msgstr "Este equipo no se puede suspender."
+
+#: systempflege-aktionen
+msgid "mehr"
+msgstr "más"
+
+#: systempflege-aktionen
+msgid "weniger"
+msgstr "menos"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} statt {}"
+msgstr "{} en vez de {}"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} ist schon in der Leiste angeheftet."
+msgstr "{} ya está anclado al dock."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} ist nicht angeheftet. Offene Programme verschwinden aus der Leiste, wenn du sie schließt."
+msgstr "{} no está anclado. Los programas abiertos salen del dock cuando los cierras."
+
+#: systempflege-aktionen
+msgid "nach 1 Minute"
+msgstr "tras 1 minuto"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "„{}“ sicher auswerfen"
+msgstr "Expulsar «{}» de forma segura"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} Druckaufträge warten."
+msgstr "Hay {} trabajos de impresión pendientes."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "Immer auf diesem Drucker drucken: {}"
+msgstr "Imprimir siempre en esta impresora: {}"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} startet schon beim Anmelden."
+msgstr "{} ya arranca al iniciar sesión."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} startet nicht von allein."
+msgstr "{} no arranca solo."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "Der Akku steht auf {} %."
+msgstr "La batería está al {} %."
+
+#: systempflege-aktionen
+msgid "Festplatte"
+msgstr "Disco duro"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "nach {} Minuten"
+msgstr "tras {} minutos"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "Es gibt nur einen Ausgang: {}"
+msgstr "Solo hay una salida: {}"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "Den Ordner „{}“ gibt es dort schon."
+msgstr "Allí ya hay una carpeta «{}»."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "„{}“ schreibt noch. Warte einen Moment und versuch es noch einmal."
+msgstr "«{}» todavía está escribiendo. Espera un momento y vuelve a intentarlo."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "„{}“ wird noch benutzt. Schließ offene Dateien darauf und versuch es noch einmal."
+msgstr "«{}» todavía se está usando. Cierra los archivos abiertos y vuelve a intentarlo."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "Die Verbindung „{}“ ließ sich nicht umschalten."
+msgstr "No se pudo cambiar la conexión «{}»."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "fasst noch {} % von dem, was er neu hatte"
+msgstr "todavía guarda el {} % de lo que guardaba nueva"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} Grad"
+msgstr "{} grados"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} Tag"
+msgstr "{} día"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} Tage"
+msgstr "{} días"
+
+#: systempflege-aktionen systempflege-status
+msgid "an"
+msgstr "activado"
+
+#: systempflege-aktionen systempflege-sicherung
+msgid "aus"
+msgstr "desactivada"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} Aktionen, davon {} auf diesem Rechner nicht möglich"
+msgstr "{} acciones, {} de ellas no son posibles en este equipo"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} Minuten"
+msgstr "{} minutos"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "rechnet mit {} % der Leistung"
+msgstr "usa el {} % de la potencia"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "braucht {} Arbeitsspeicher"
+msgstr "necesita {} de memoria"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} h"
+msgstr "{} h"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} min"
+msgstr "{} min"
+
+#: systempflege-aktionen systempflege-helfer
+msgid "WLAN"
+msgstr "Wi-Fi"
+
+#: systempflege-aktionen
+msgid "Kabel"
+msgstr "Cable"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "Adresse {}"
+msgstr "Dirección {}"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} Bereiche"
+msgstr "{} temas"
+
+#: systempflege-anleitung
+msgid "Dazu steht nichts in der Ubuntu-Anleitung."
+msgstr "La guía de Ubuntu no dice nada sobre esto."
+
 #: systempflege-app texte.sh
 msgid "Ubuntu lädt gerade selbst Updates. Ich warte, bis das fertig ist. Das kann einige Minuten dauern …"
 msgstr "Ubuntu está instalando actualizaciones por su cuenta. Espero a que termine. Puede tardar unos minutos …"
@@ -1095,8 +3528,8 @@ msgid "Rechnen, Tage zählen, Feiertage finden"
 msgstr "Calcular, contar días, encontrar festivos"
 
 #: systempflege-app
-msgid "Diesen Rechner bedienen: Ton, Helligkeit, Hintergrund, Energie, Erinnerungen"
-msgstr "Manejar este ordenador: sonido, brillo, fondo, energía, recordatorios"
+msgid "Diesen Rechner bedienen: fast 200 Einstellungen und Auskünfte, dazu Fragen zu Ubuntu"
+msgstr "Manejar este equipo: casi 200 ajustes y datos, además de preguntas sobre Ubuntu"
 
 #: systempflege-app
 msgid "Von sich aus ins Internet. Nachschlagen geht nur bei Wikipedia und nur mit deiner Erlaubnis."
@@ -1260,10 +3693,6 @@ msgid "Sicherung"
 msgstr "Copias"
 
 #: systempflege-app
-msgid "Speicherplatz"
-msgstr "Espacio"
-
-#: systempflege-app
 msgid "KI-Assistenz"
 msgstr "Asistencia de IA"
 
@@ -1294,6 +3723,10 @@ msgstr "Revisar ahora"
 #: systempflege-app
 msgid "Zurückholen"
 msgstr "Recuperar"
+
+#: systempflege-app
+msgid "Anlegen"
+msgstr "Crear"
 
 #: systempflege-app
 msgid "Alle jetzt suchen lassen"
@@ -1724,16 +4157,20 @@ msgid "Los"
 msgstr "Ir"
 
 #: systempflege-app
-msgid "Kurze Aufträge für diesen Rechner, sofort erledigt. Längere Fragen beantwortet die lokale KI-Assistenz."
-msgstr "Encargos cortos para este equipo, hechos al momento. Las preguntas más largas las responde la asistencia de IA local."
+msgid "Sag, was dich stört oder was du haben möchtest. Ich schlage etwas vor, und du sagst Ja."
+msgstr "Di qué te molesta o qué te gustaría. Yo propongo algo y tú dices que sí."
+
+#: systempflege-app
+msgid "Alles ansehen"
+msgstr "Ver todo"
+
+#: systempflege-app
+msgid "Jede Einstellung von Ubuntu, die ich umstellen kann"
+msgstr "Todos los ajustes de Ubuntu que puedo cambiar"
 
 #: systempflege-app
 msgid "Die lokale KI wacht erst auf. Das kann eine Minute dauern, danach geht es schneller."
 msgstr "La IA local se está despertando. Puede tardar un minuto, luego va más rápido."
-
-#: systempflege-app
-msgid "So hat es die lokale KI verstanden."
-msgstr "Así lo ha entendido la IA local."
 
 #: systempflege-app
 msgid "Nein"
@@ -1775,6 +4212,30 @@ msgstr "Hasta ahora no he tenido que detener nada."
 #: systempflege-app
 msgid "noch keine"
 msgstr "aún ninguna"
+
+#: systempflege-app
+msgid "Einstellung suchen"
+msgstr "Buscar un ajuste"
+
+#: systempflege-app
+msgid "Zuletzt umgestellt"
+msgstr "Cambiado hace poco"
+
+#: systempflege-app
+msgid "In der Ubuntu-Anleitung"
+msgstr "En la guía de Ubuntu"
+
+#: systempflege-app
+msgid "Name"
+msgstr "Nombre"
+
+#: systempflege-app
+msgid "Ort"
+msgstr "Lugar"
+
+#: systempflege-app
+msgid "Auskunft"
+msgstr "Información"
 
 #: systempflege-app
 msgid "Abläufe"
@@ -1821,10 +4282,6 @@ msgstr "{} propuestas"
 #: systempflege-app
 msgid "Haken prüfen, bei Bedarf aufklappen und ändern. Jeder Schritt lässt sich zurücknehmen."
 msgstr "Revisa las casillas, despliega y cambia si hace falta. Cada paso se puede deshacer."
-
-#: systempflege-app
-msgid "Name"
-msgstr "Nombre"
 
 #: systempflege-app
 msgid "bleibt hier"
@@ -1891,8 +4348,8 @@ msgid "Den Rechner bedienen"
 msgstr "Manejar el equipo"
 
 #: systempflege-app
-msgid "Stell die Helligkeit auf 40 Prozent."
-msgstr "Pon el brillo al 40 por ciento."
+msgid "Die Laufwerke links in der Leiste stören mich."
+msgstr "Me molestan las unidades de la izquierda en el dock."
 
 #: systempflege-app
 msgid "Rechnen und Tage zählen"
@@ -2188,6 +4645,10 @@ msgid "Richtet {} ein"
 msgstr "Configurando {}"
 
 #: systempflege-app
+msgid "Ubuntu-Anleitung"
+msgstr "Guía de Ubuntu"
+
+#: systempflege-app
 msgid "Bevor es losgeht"
 msgstr "Antes de empezar"
 
@@ -2315,6 +4776,10 @@ msgid "Die Updates laufen im Hintergrund. Das Fenster darfst du schließen."
 msgstr "Las actualizaciones siguen en segundo plano. Puedes cerrar la ventana."
 
 #: systempflege-app
+msgid "In der Ubuntu-Anleitung nachlesen"
+msgstr "Leerlo en la guía de Ubuntu"
+
+#: systempflege-app
 msgid "Im Ordner zeigen"
 msgstr "Mostrar en la carpeta"
 
@@ -2349,6 +4814,14 @@ msgstr "Todo revisado de nuevo."
 #: systempflege-app
 msgid "Die Prüfung läuft im Hintergrund. Das Fenster darfst du schließen."
 msgstr "La revisión sigue en segundo plano. Puedes cerrar la ventana."
+
+#: systempflege-app
+msgid "Ja, das machen"
+msgstr "Sí, hazlo"
+
+#: systempflege-app
+msgid "Hier gibt es gerade nichts auszuwählen."
+msgstr "Ahora no hay nada que elegir aquí."
 
 #: systempflege-app
 msgid "Von Hand suchen"
@@ -2442,6 +4915,10 @@ msgstr "Un pasaje iba dirigido a una IA. No lo he leído."
 #, python-brace-format
 msgid "{} Stellen waren an eine KI gerichtet. Sie habe ich nicht gelesen."
 msgstr "{} pasajes iban dirigidos a una IA. No los he leído."
+
+#: systempflege-app
+msgid "Oder meinst du das?"
+msgstr "¿O te refieres a esto?"
 
 #: systempflege-app
 msgid "Doch nicht"
@@ -2606,14 +5083,6 @@ msgstr "GitHub no responde en este momento."
 #: systempflege-app
 msgid "Du hast schon die neueste Fassung."
 msgstr "Ya tienes la versión más reciente."
-
-#: systempflege-app
-msgid "Freier sprechen"
-msgstr "Hablar con más libertad"
-
-#: systempflege-app
-msgid "Die lokale KI versteht auch umständliche Sätze. Du findest sie unter „Programme“."
-msgstr "La IA local también entiende frases complicadas. La encuentras en “Programas”."
 
 #: systempflege-app
 msgid "Schutz: ein Hinweis auf der Seite „Schutz“."
@@ -2876,12 +5345,12 @@ msgid "In „{}“ liegt der Sicherungsordner selbst."
 msgstr "En “{}” está la propia carpeta de la copia."
 
 #: systempflege-app
-msgid "Die KI-Assistenz fragen"
-msgstr "Preguntar a la asistencia de IA"
+msgid "Freier sprechen"
+msgstr "Hablar con más libertad"
 
 #: systempflege-app
-msgid "Sie beantwortet auch Fragen, die nichts mit dem Rechner zu tun haben."
-msgstr "También responde preguntas que no tienen que ver con el equipo."
+msgid "Die lokale KI versteht auch umständliche Sätze. Du findest sie unter „Programme“."
+msgstr "La IA local también entiende frases complicadas. La encuentras en “Programas”."
 
 #: systempflege-app
 #, python-brace-format
@@ -3033,6 +5502,18 @@ msgid "Du darfst Wichtel kostenlos benutzen, verändern und weitergeben. Beim We
 msgstr "Puedes usar, modificar y compartir Wichtel gratis. Al compartirlo se aplica de nuevo la GPL 3."
 
 #: systempflege-app
+msgid "Die KI-Assistenz fragen"
+msgstr "Preguntar a la asistencia de IA"
+
+#: systempflege-app
+msgid "Sie beantwortet auch Fragen, die nichts mit dem Rechner zu tun haben."
+msgstr "También responde preguntas que no tienen que ver con el equipo."
+
+#: systempflege-app
+msgid "So hat es die lokale KI verstanden."
+msgstr "Así lo ha entendido la IA local."
+
+#: systempflege-app
 msgid "Haken setzen installiert. Haken entfernen löscht das Programm mit allen lokalen Dateien."
 msgstr "Marcar instala. Desmarcar borra el programa con todos sus archivos locales."
 
@@ -3132,18 +5613,6 @@ msgstr "Compruébalo: {}"
 #, python-brace-format
 msgid "„{}“ ist lang. Ich lese den Anfang und das Ende."
 msgstr "«{}» es largo. Leo el principio y el final."
-
-#: systempflege-automation
-msgid "Bilder"
-msgstr "Imágenes"
-
-#: systempflege-automation
-msgid "Videos"
-msgstr "Vídeos"
-
-#: systempflege-automation
-msgid "Musik"
-msgstr "Música"
 
 #: systempflege-automation
 msgid "Archive"
@@ -3481,6 +5950,10 @@ msgid "In der Datei steht nichts, was ich lesen kann."
 msgstr "En el archivo no hay nada que pueda leer."
 
 #: systempflege-gespraech
+msgid "Ich lese in der Ubuntu-Anleitung nach …"
+msgstr "Leyendo la guía de Ubuntu …"
+
+#: systempflege-gespraech
 msgid "Die Datei lässt sich nicht lesen."
 msgstr "El archivo no se puede leer."
 
@@ -3504,6 +5977,11 @@ msgstr "Consulto: {}"
 #: systempflege-gespraech
 msgid "Du"
 msgstr "Tú"
+
+#: systempflege-gespraech systempflege-helfer
+#, python-brace-format
+msgid "Das ist schon so: {}"
+msgstr "Ya está así: {}"
 
 #: systempflege-helfer
 msgid "Das habe ich nicht verstanden. Versuch es zum Beispiel mit „Akku schonen“, „wo ist der Mietvertrag“ oder „erinner mich in 20 Minuten“."
@@ -3538,6 +6016,10 @@ msgid "Die Virenprüfung läuft im Hintergrund. Findet sie etwas, meldet sie sic
 msgstr "El antivirus trabaja en segundo plano. Si encuentra algo, te avisa."
 
 #: systempflege-helfer
+msgid "Die Updates laufen im Hintergrund. Du kannst normal weiterarbeiten."
+msgstr "Las actualizaciones van en segundo plano. Puedes seguir trabajando con normalidad."
+
+#: systempflege-helfer
 msgid "Gesperrt."
 msgstr "Bloqueado."
 
@@ -3570,10 +6052,6 @@ msgid "Schutz und Updates schaltest du nur selbst um, unter „Schutz“ und „
 msgstr "La protección y las actualizaciones solo las cambias tú, en “Protección” y “General”."
 
 #: systempflege-helfer
-msgid "Ausschalten und Neustarten machst du über das Menü oben oder unten rechts, damit nichts Ungespeichertes verloren geht."
-msgstr "Para apagar o reiniciar usa el menú de arriba o abajo a la derecha, así no se pierde nada sin guardar."
-
-#: systempflege-helfer
 msgid "Das Hintergrundbild ist wieder da."
 msgstr "La imagen de fondo está de vuelta."
 
@@ -3586,20 +6064,12 @@ msgid "Der Ton ist aus."
 msgstr "El sonido está desactivado."
 
 #: systempflege-helfer
-msgid "WLAN"
-msgstr "Wi-Fi"
-
-#: systempflege-helfer
 msgid "Netzwerk"
 msgstr "Red"
 
 #: systempflege-helfer
 msgid "Bluetooth"
 msgstr "Bluetooth"
-
-#: systempflege-helfer
-msgid "Drucker"
-msgstr "Impresoras"
 
 #: systempflege-helfer
 msgid "Bildschirme"
@@ -3610,14 +6080,6 @@ msgid "Klang"
 msgstr "Sonido"
 
 #: systempflege-helfer
-msgid "Maus und Touchpad"
-msgstr "Ratón y panel táctil"
-
-#: systempflege-helfer
-msgid "Tastatur"
-msgstr "Teclado"
-
-#: systempflege-helfer
 msgid "Hintergrund"
 msgstr "Fondo"
 
@@ -3626,12 +6088,56 @@ msgid "Benutzer und Passwort"
 msgstr "Usuarios y contraseña"
 
 #: systempflege-helfer
-msgid "Barrierefreiheit"
-msgstr "Accesibilidad"
+msgid "Benachrichtigungen"
+msgstr "Notificaciones"
 
-#: systempflege-helfer systempflege-sicherung
-msgid "Persönlicher Ordner"
-msgstr "Carpeta personal"
+#: systempflege-helfer
+msgid "Datenschutz und Sicherheit"
+msgstr "Privacidad y seguridad"
+
+#: systempflege-helfer
+msgid "Online-Konten"
+msgstr "Cuentas en línea"
+
+#: systempflege-helfer
+msgid "Programme und ihre Rechte"
+msgstr "Programas y sus permisos"
+
+#: systempflege-helfer
+msgid "Suche"
+msgstr "Búsqueda"
+
+#: systempflege-helfer
+msgid "Schreibtisch und Leiste"
+msgstr "Escritorio y dock"
+
+#: systempflege-helfer
+msgid "Datum und Uhrzeit"
+msgstr "Fecha y hora"
+
+#: systempflege-helfer
+msgid "Sprache und Region"
+msgstr "Idioma y región"
+
+#: systempflege-helfer
+msgid "Info über den Rechner"
+msgstr "Acerca del equipo"
+
+#: systempflege-helfer
+msgid "Fernzugriff"
+msgstr "Acceso remoto"
+
+#: systempflege-helfer
+msgid "Freigaben"
+msgstr "Compartir"
+
+#: systempflege-helfer
+msgid "Farbprofile"
+msgstr "Perfiles de color"
+
+#: systempflege-helfer
+msgid "Grafiktablett"
+msgstr "Tableta gráfica"
 
 #: systempflege-helfer
 msgid "Das frühere Hintergrundbild wieder zeigen"
@@ -3654,14 +6160,6 @@ msgid "Am Anschluss der lokalen KI sitzt ein fremdes Programm. Ich schicke ihm n
 msgstr "En la conexión de la IA local hay otro programa. No le envío nada. Reinicia el equipo y mira qué has instalado últimamente."
 
 #: systempflege-helfer
-msgid "Das kennt diese Oberfläche nicht."
-msgstr "Este escritorio no lo permite."
-
-#: systempflege-helfer
-msgid "Das ließ sich nicht umstellen."
-msgstr "No se pudo cambiar."
-
-#: systempflege-helfer
 #, python-brace-format
 msgid "Der Hintergrund ist jetzt einfarbig: {}. Dein Bild kommt mit „altes Hintergrundbild“ zurück."
 msgstr "El fondo tiene ahora un solo color: {}. Tu imagen vuelve con “fondo anterior”."
@@ -3682,10 +6180,6 @@ msgstr "El brillo está al {} %."
 #: systempflege-helfer
 msgid "Die Lautstärke ist geändert."
 msgstr "El volumen ha cambiado."
-
-#: systempflege-helfer
-msgid "Es ist kein Lautsprecher da."
-msgstr "No hay ningún altavoz."
 
 #: systempflege-helfer
 msgid "Auf diesem Rechner ist kein Bluetooth da."
@@ -3752,6 +6246,14 @@ msgid "Helligkeit auf {} % stellen"
 msgstr "Poner el brillo al {} %"
 
 #: systempflege-helfer
+msgid "Helligkeit"
+msgstr "Brillo"
+
+#: systempflege-helfer
+msgid "Lautstärke"
+msgstr "Volumen"
+
+#: systempflege-helfer
 msgid "Bluetooth einschalten"
 msgstr "Activar el Bluetooth"
 
@@ -3774,6 +6276,10 @@ msgstr "Empezar ahora la copia de seguridad"
 #: systempflege-helfer
 msgid "Alle Dateien auf Viren prüfen"
 msgstr "Buscar virus en todos los archivos"
+
+#: systempflege-helfer
+msgid "Jetzt nach Updates suchen und sie einspielen"
+msgstr "Buscar actualizaciones ahora e instalarlas"
 
 #: systempflege-helfer
 msgid "Zeigen, wie es dem Rechner geht"
@@ -3800,6 +6306,14 @@ msgid "Wann denn? Sag zum Beispiel „erinner mich in 20 Minuten an die Nudeln�
 msgstr "¿Cuándo? Di por ejemplo “recuérdame en 20 minutos mirar la pasta” o “a las 15:00”."
 
 #: systempflege-helfer
+msgid "Hier lässt es sich einstellen, und darunter steht, wie es geht."
+msgstr "Aquí se puede ajustar, y debajo pone cómo se hace."
+
+#: systempflege-helfer
+msgid "Such dir etwas aus:"
+msgstr "Elige algo:"
+
+#: systempflege-helfer
 msgid "Es ist schon ein Bild eingestellt. Ein anderes wählst du mit „Hintergrund ändern“."
 msgstr "Ya hay una imagen puesta. Elige otra con “cambia el fondo de pantalla”."
 
@@ -3807,10 +6321,6 @@ msgstr "Ya hay una imagen puesta. Elige otra con “cambia el fondo de pantalla�
 #, python-brace-format
 msgid "Die Einstellungen für „{}“ sind offen. Umgestellt habe ich nichts, das machst du dort selbst."
 msgstr "La configuración de “{}” está abierta. No he cambiado nada, eso lo haces tú allí."
-
-#: systempflege-helfer
-msgid "Papierkorb"
-msgstr "Papelera"
 
 #: systempflege-helfer
 msgid "Erinnerung"
@@ -3837,6 +6347,10 @@ msgstr "Poner el volumen al {} %"
 #: systempflege-helfer
 msgid "Die lokale KI antwortet nicht."
 msgstr "La IA local no responde."
+
+#: systempflege-helfer
+msgid "Meinst du eines davon?"
+msgstr "¿Te refieres a una de estas?"
 
 #: systempflege-helfer
 #, python-brace-format
@@ -3898,6 +6412,15 @@ msgid "Dateien mit „{}“ suchen"
 msgstr "Buscar archivos con “{}”"
 
 #: systempflege-helfer
+msgid "Das steht dazu in der Ubuntu-Anleitung:"
+msgstr "La guía de Ubuntu dice al respecto:"
+
+#: systempflege-helfer
+#, python-brace-format
+msgid "Das gibt es auf diesem Rechner nicht: {}"
+msgstr "No está disponible en este equipo: {}"
+
+#: systempflege-helfer
 #, python-brace-format
 msgid "{} ließ sich nicht starten."
 msgstr "No se pudo abrir {}."
@@ -3911,6 +6434,14 @@ msgstr "{}, se puede vaciar"
 #, python-brace-format
 msgid "Erinnerung von {} Uhr"
 msgstr "Recordatorio de las {}"
+
+#: systempflege-helfer
+msgid "Das kann ich nicht für dich tun, aber hier steht, wie es geht."
+msgstr "No puedo hacerlo por ti, pero aquí pone cómo se hace."
+
+#: systempflege-helfer
+msgid "Es gibt nichts zurückzunehmen."
+msgstr "No hay nada que deshacer."
 
 #: systempflege-helfer
 msgid "mit lokaler KI verstanden"
@@ -4614,10 +7145,6 @@ msgid "Frühere Fassungen"
 msgstr "Versiones anteriores"
 
 #: systempflege-sicherung
-msgid "aus"
-msgstr "desactivada"
-
-#: systempflege-sicherung
 msgid "Aktuell"
 msgstr "Actual"
 
@@ -4756,10 +7283,6 @@ msgstr "sin hallazgos"
 #: systempflege-status
 msgid "Virendatenbank"
 msgstr "Base de datos de virus"
-
-#: systempflege-status
-msgid "an"
-msgstr "activado"
 
 #: systempflege-status
 #, c-format
@@ -5287,6 +7810,14 @@ msgstr "La pantalla se bloquea al apagarse."
 #: systempflege-verwalten
 msgid "Der Bildschirm sperrt nie von selbst."
 msgstr "La pantalla nunca se bloquea sola."
+
+#: systempflege-verwalten
+msgid "Die Ubuntu-Anleitung ließ sich nicht laden. Beim nächsten Update wird es noch einmal versucht."
+msgstr "No se pudo descargar la guía de Ubuntu. Se volverá a intentar en la próxima actualización."
+
+#: systempflege-verwalten
+msgid "Ubuntu-Anleitung zum Nachlesen installiert."
+msgstr "Guía de Ubuntu instalada para consultarla."
 
 #: systempflege-verwalten
 msgid "Wichtel ist vom System entfernt. Die Firewall bleibt an, Ubuntus eigene Sicherheitsupdates laufen weiter."

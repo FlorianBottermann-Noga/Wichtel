@@ -97,7 +97,7 @@ msgstr "Details are in %s"
 msgid "Deine Programme"
 msgstr "Your apps"
 
-#: einrichten.sh systempflege-app systempflege-status
+#: einrichten.sh systempflege-app systempflege-helfer systempflege-status
 msgid "Energiemodus"
 msgstr "Energy mode"
 
@@ -433,7 +433,7 @@ msgstr "Document as PDF"
 msgid "LibreOffice fehlt. Bitte die Einrichtung von Wichtel erneut ausführen."
 msgstr "LibreOffice is missing. Please run the setup of Wichtel again."
 
-#: dokument-als-pdf systempflege-automation
+#: dokument-als-pdf systempflege-aktionen systempflege-automation
 msgid "Dokumente"
 msgstr "Documents"
 
@@ -478,7 +478,7 @@ msgstr "What you enter stays on this computer. Only what you allow beforehand go
 msgid "Büro und Schreiben"
 msgstr "Office and writing"
 
-#: programme.json
+#: programme.json systempflege-aktionen
 msgid "Internet"
 msgstr "Internet"
 
@@ -842,6 +842,2439 @@ msgstr "tomorrow at {}"
 msgid "am {} um {} Uhr"
 msgstr "on {} at {}"
 
+#: systempflege-aktionen
+msgid "Leiste (Dock)"
+msgstr "Dock"
+
+#: systempflege-aktionen
+msgid "Laufwerke in der Leiste zeigen"
+msgstr "Show drives in the dock"
+
+#: systempflege-aktionen
+msgid "Laufwerke in der Leiste ausblenden"
+msgstr "Hide drives in the dock"
+
+#: systempflege-aktionen
+msgid "Auch Laufwerke in der Leiste zeigen, die nicht geöffnet sind"
+msgstr "Also show drives in the dock that are not open"
+
+#: systempflege-aktionen
+msgid "Nur geöffnete Laufwerke in der Leiste zeigen"
+msgstr "Only show open drives in the dock"
+
+#: systempflege-aktionen
+msgid "Netzlaufwerke in der Leiste zeigen"
+msgstr "Show network drives in the dock"
+
+#: systempflege-aktionen
+msgid "Netzlaufwerke in der Leiste ausblenden"
+msgstr "Hide network drives in the dock"
+
+#: systempflege-aktionen
+msgid "Papierkorb in der Leiste zeigen"
+msgstr "Show the trash in the dock"
+
+#: systempflege-aktionen
+msgid "Papierkorb in der Leiste ausblenden"
+msgstr "Hide the trash in the dock"
+
+#: systempflege-aktionen
+msgid "Platz der Leiste"
+msgstr "Position of the dock"
+
+#: systempflege-aktionen
+msgid "Leiste von allein ausblenden"
+msgstr "Hide the dock automatically"
+
+#: systempflege-aktionen
+msgid "Leiste immer zeigen"
+msgstr "Always show the dock"
+
+#: systempflege-aktionen
+msgid "Größe der Symbole in der Leiste"
+msgstr "Size of the icons in the dock"
+
+#: systempflege-aktionen
+msgid "Leiste über den ganzen Rand ziehen"
+msgstr "Stretch the dock along the whole edge"
+
+#: systempflege-aktionen
+msgid "Leiste nur so lang wie nötig machen"
+msgstr "Make the dock only as long as needed"
+
+#: systempflege-aktionen
+msgid "Leiste auf allen Bildschirmen zeigen"
+msgstr "Show the dock on all screens"
+
+#: systempflege-aktionen
+msgid "Leiste nur auf dem Hauptbildschirm zeigen"
+msgstr "Show the dock only on the main screen"
+
+#: systempflege-aktionen
+msgid "Knopf „Apps anzeigen“ in der Leiste zeigen"
+msgstr "Show the “Show Apps” button in the dock"
+
+#: systempflege-aktionen
+msgid "Knopf „Apps anzeigen“ in der Leiste ausblenden"
+msgstr "Hide the “Show Apps” button in the dock"
+
+#: systempflege-aktionen
+msgid "Platz des Knopfs „Apps anzeigen“"
+msgstr "Position of the “Show Apps” button"
+
+#: systempflege-aktionen
+msgid "Klick auf ein offenes Programm in der Leiste"
+msgstr "Clicking an open app in the dock"
+
+#: systempflege-aktionen
+msgid "Mausrad über der Leiste"
+msgstr "Mouse wheel over the dock"
+
+#: systempflege-aktionen
+msgid "Offene Programme in der Leiste zeigen"
+msgstr "Show open apps in the dock"
+
+#: systempflege-aktionen
+msgid "Nur angeheftete Programme in der Leiste zeigen"
+msgstr "Only show pinned apps in the dock"
+
+#: systempflege-aktionen
+msgid "Angeheftete Programme in der Leiste zeigen"
+msgstr "Show pinned apps in the dock"
+
+#: systempflege-aktionen
+msgid "Angeheftete Programme in der Leiste ausblenden"
+msgstr "Hide pinned apps in the dock"
+
+#: systempflege-aktionen
+msgid "In der Leiste nur Fenster dieser Arbeitsfläche zeigen"
+msgstr "Only show windows of this workspace in the dock"
+
+#: systempflege-aktionen
+msgid "In der Leiste Fenster aller Arbeitsflächen zeigen"
+msgstr "Show windows of all workspaces in the dock"
+
+#: systempflege-aktionen
+msgid "In jeder Leiste nur Fenster dieses Bildschirms zeigen"
+msgstr "In each dock only show windows of this screen"
+
+#: systempflege-aktionen
+msgid "In jeder Leiste die Fenster aller Bildschirme zeigen"
+msgstr "In each dock show the windows of all screens"
+
+#: systempflege-aktionen
+msgid "Deckkraft der Leiste"
+msgstr "Opacity of the dock"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} %"
+msgstr "{} %"
+
+#: systempflege-aktionen
+msgid "Anzahl neuer Meldungen an den Symbolen der Leiste zeigen"
+msgstr "Show the number of new notifications on the icons in the dock"
+
+#: systempflege-aktionen
+msgid "Keine Zahlen an den Symbolen der Leiste zeigen"
+msgstr "Show no numbers on the icons in the dock"
+
+#: systempflege-aktionen
+msgid "Symbole in der Leiste wackeln lassen, wenn ein Programm dich ruft"
+msgstr "Let icons in the dock wiggle when an app calls you"
+
+#: systempflege-aktionen
+msgid "Symbole in der Leiste nicht mehr wackeln lassen"
+msgstr "Stop icons in the dock from wiggling"
+
+#: systempflege-aktionen
+msgid "Namen zeigen, wenn die Maus über der Leiste steht"
+msgstr "Show names when the mouse is over the dock"
+
+#: systempflege-aktionen
+msgid "Keine Namen zeigen, wenn die Maus über der Leiste steht"
+msgstr "Show no names when the mouse is over the dock"
+
+#: systempflege-aktionen
+msgid "Programme der Leiste mit Super und einer Zahl öffnen"
+msgstr "Open apps in the dock with Super and a number"
+
+#: systempflege-aktionen
+msgid "Super und eine Zahl öffnet keine Programme mehr"
+msgstr "Super and a number no longer opens apps"
+
+#: systempflege-aktionen
+msgid "Symbole in der Mitte der Leiste anordnen"
+msgstr "Arrange the icons in the middle of the dock"
+
+#: systempflege-aktionen
+msgid "Symbole am Anfang der Leiste anordnen"
+msgstr "Arrange the icons at the start of the dock"
+
+#: systempflege-aktionen
+msgid "Zeichen für offene Programme in der Leiste"
+msgstr "Marks for open apps in the dock"
+
+#: systempflege-aktionen
+msgid "Schreibtisch"
+msgstr "Desktop"
+
+#: systempflege-aktionen
+msgid "Symbole auf dem Schreibtisch zeigen"
+msgstr "Show icons on the desktop"
+
+#: systempflege-aktionen
+msgid "Alle Symbole auf dem Schreibtisch ausblenden"
+msgstr "Hide all icons on the desktop"
+
+#: systempflege-aktionen
+msgid "Persönlichen Ordner auf dem Schreibtisch zeigen"
+msgstr "Show the home folder on the desktop"
+
+#: systempflege-aktionen
+msgid "Persönlichen Ordner auf dem Schreibtisch ausblenden"
+msgstr "Hide the home folder on the desktop"
+
+#: systempflege-aktionen
+msgid "Papierkorb auf dem Schreibtisch zeigen"
+msgstr "Show the trash on the desktop"
+
+#: systempflege-aktionen
+msgid "Papierkorb auf dem Schreibtisch ausblenden"
+msgstr "Hide the trash on the desktop"
+
+#: systempflege-aktionen
+msgid "Laufwerke auf dem Schreibtisch zeigen"
+msgstr "Show drives on the desktop"
+
+#: systempflege-aktionen
+msgid "Laufwerke auf dem Schreibtisch ausblenden"
+msgstr "Hide drives on the desktop"
+
+#: systempflege-aktionen
+msgid "Netzlaufwerke auf dem Schreibtisch zeigen"
+msgstr "Show network drives on the desktop"
+
+#: systempflege-aktionen
+msgid "Netzlaufwerke auf dem Schreibtisch ausblenden"
+msgstr "Hide network drives on the desktop"
+
+#: systempflege-aktionen
+msgid "Größe der Symbole auf dem Schreibtisch"
+msgstr "Size of the icons on the desktop"
+
+#: systempflege-aktionen
+msgid "Neue Symbole auf dem Schreibtisch beginnen"
+msgstr "New icons on the desktop start"
+
+#: systempflege-aktionen
+msgid "Symbole auf dem Schreibtisch immer geordnet halten"
+msgstr "Always keep the icons on the desktop arranged"
+
+#: systempflege-aktionen
+msgid "Symbole auf dem Schreibtisch frei verschieben"
+msgstr "Move the icons on the desktop freely"
+
+#: systempflege-aktionen
+msgid "Gleiche Dateien auf dem Schreibtisch stapeln"
+msgstr "Stack similar files on the desktop"
+
+#: systempflege-aktionen
+msgid "Dateien auf dem Schreibtisch nicht stapeln"
+msgstr "Do not stack files on the desktop"
+
+#: systempflege-aktionen
+msgid "Reihenfolge auf dem Schreibtisch"
+msgstr "Order on the desktop"
+
+#: systempflege-aktionen
+msgid "Namen auf dem Schreibtisch in dunkler Schrift zeigen"
+msgstr "Show names on the desktop in dark text"
+
+#: systempflege-aktionen
+msgid "Namen auf dem Schreibtisch in heller Schrift zeigen"
+msgstr "Show names on the desktop in light text"
+
+#: systempflege-aktionen
+msgid "Uhr und obere Leiste"
+msgstr "Clock and top bar"
+
+#: systempflege-aktionen
+msgid "Sekunden in der Uhr zeigen"
+msgstr "Show seconds in the clock"
+
+#: systempflege-aktionen
+msgid "Keine Sekunden in der Uhr zeigen"
+msgstr "Show no seconds in the clock"
+
+#: systempflege-aktionen
+msgid "Wochentag neben der Uhr zeigen"
+msgstr "Show the weekday next to the clock"
+
+#: systempflege-aktionen
+msgid "Wochentag neben der Uhr ausblenden"
+msgstr "Hide the weekday next to the clock"
+
+#: systempflege-aktionen
+msgid "Datum neben der Uhr zeigen"
+msgstr "Show the date next to the clock"
+
+#: systempflege-aktionen
+msgid "Datum neben der Uhr ausblenden"
+msgstr "Hide the date next to the clock"
+
+#: systempflege-aktionen
+msgid "Uhrzeit"
+msgstr "Time"
+
+#: systempflege-aktionen
+msgid "Kalenderwochen im Kalender zeigen"
+msgstr "Show week numbers in the calendar"
+
+#: systempflege-aktionen
+msgid "Kalenderwochen im Kalender ausblenden"
+msgstr "Hide week numbers in the calendar"
+
+#: systempflege-aktionen
+msgid "Die Woche im Kalender beginnt"
+msgstr "The week in the calendar starts"
+
+#: systempflege-aktionen
+msgid "Zeitzone von allein anpassen"
+msgstr "Adjust the time zone automatically"
+
+#: systempflege-aktionen
+msgid "Zeitzone nur von Hand ändern"
+msgstr "Only change the time zone by hand"
+
+#: systempflege-aktionen
+msgid "Akkustand in Prozent zeigen"
+msgstr "Show the battery level in percent"
+
+#: systempflege-aktionen
+msgid "Akkustand nur als Symbol zeigen"
+msgstr "Show the battery level only as an icon"
+
+#: systempflege-aktionen
+msgid "Übersicht öffnen, wenn die Maus in die Ecke oben links fährt"
+msgstr "Open the overview when the mouse moves into the top left corner"
+
+#: systempflege-aktionen
+msgid "Die Ecke oben links tut nichts mehr"
+msgstr "The top left corner does nothing any more"
+
+#: systempflege-aktionen
+msgid "Aussehen"
+msgstr "Appearance"
+
+#: systempflege-aktionen
+msgid "Farbe für Knöpfe und Ordner"
+msgstr "Colour of buttons and folders"
+
+#: systempflege-aktionen
+msgid "Bewegungen und Animationen zeigen"
+msgstr "Show movements and animations"
+
+#: systempflege-aktionen
+msgid "Ohne Bewegungen und Animationen arbeiten"
+msgstr "Work without movements and animations"
+
+#: systempflege-aktionen
+msgid "Schriftgröße"
+msgstr "Text size"
+
+#: systempflege-aktionen
+msgid "Größe des Mauszeigers"
+msgstr "Size of the mouse pointer"
+
+#: systempflege-aktionen
+msgid "Nachtlicht einschalten, abends wärmere Farben"
+msgstr "Turn on night light, warmer colours in the evening"
+
+#: systempflege-aktionen
+msgid "Nachtlicht ausschalten"
+msgstr "Turn off night light"
+
+#: systempflege-aktionen
+msgid "Farbe des Nachtlichts"
+msgstr "Colour of the night light"
+
+#: systempflege-aktionen
+msgid "Nachtlicht leuchtet"
+msgstr "Night light is on"
+
+#: systempflege-aktionen
+msgid "Bildlaufleisten immer zeigen"
+msgstr "Always show scroll bars"
+
+#: systempflege-aktionen
+msgid "Bildlaufleisten nur beim Blättern zeigen"
+msgstr "Only show scroll bars while scrolling"
+
+#: systempflege-aktionen
+msgid "Kanten der Schrift"
+msgstr "Edges of the text"
+
+#: systempflege-aktionen
+msgid "Bildschirm"
+msgstr "Screen"
+
+#: systempflege-aktionen
+msgid "Bildschirm ausschalten, wenn niemand etwas tut"
+msgstr "Turn the screen off when nobody does anything"
+
+#: systempflege-aktionen
+msgid "Bildschirm nach einer Weile abdunkeln"
+msgstr "Dim the screen after a while"
+
+#: systempflege-aktionen
+msgid "Bildschirm nicht mehr von allein abdunkeln"
+msgstr "No longer dim the screen automatically"
+
+#: systempflege-aktionen
+msgid "Helligkeit an das Licht im Raum anpassen"
+msgstr "Adapt the brightness to the light in the room"
+
+#: systempflege-aktionen
+msgid "Helligkeit nur von Hand ändern"
+msgstr "Only change the brightness by hand"
+
+#: systempflege-aktionen systempflege-helfer
+msgid "Fenster und Arbeitsflächen"
+msgstr "Windows and workspaces"
+
+#: systempflege-aktionen
+msgid "Knöpfe zum Schließen und Verkleinern"
+msgstr "Buttons to close and minimise"
+
+#: systempflege-aktionen
+msgid "Knopf zum Ablegen in jedem Fenster zeigen"
+msgstr "Show a minimise button in every window"
+
+#: systempflege-aktionen
+msgid "Knopf zum Ablegen in Fenstern ausblenden"
+msgstr "Hide the minimise button in windows"
+
+#: systempflege-aktionen
+msgid "Knopf zum Vergrößern in jedem Fenster zeigen"
+msgstr "Show a maximise button in every window"
+
+#: systempflege-aktionen
+msgid "Knopf zum Vergrößern in Fenstern ausblenden"
+msgstr "Hide the maximise button in windows"
+
+#: systempflege-aktionen
+msgid "Neue Fenster in der Mitte öffnen"
+msgstr "Open new windows in the middle"
+
+#: systempflege-aktionen
+msgid "Neue Fenster dort öffnen, wo Platz ist"
+msgstr "Open new windows where there is room"
+
+#: systempflege-aktionen
+msgid "Doppelklick auf die Titelleiste eines Fensters"
+msgstr "Double click on the title bar of a window"
+
+#: systempflege-aktionen
+msgid "Fenster am Bildschirmrand einrasten lassen"
+msgstr "Let windows snap to the edge of the screen"
+
+#: systempflege-aktionen
+msgid "Fenster nicht mehr am Rand einrasten lassen"
+msgstr "No longer let windows snap to the edge"
+
+#: systempflege-aktionen
+msgid "Beim Einrasten ein Fenster für die andere Hälfte vorschlagen"
+msgstr "When snapping, suggest a window for the other half"
+
+#: systempflege-aktionen
+msgid "Beim Einrasten keine weiteren Fenster vorschlagen"
+msgstr "When snapping, suggest no further windows"
+
+#: systempflege-aktionen
+msgid "Abstand zwischen eingerasteten Fenstern"
+msgstr "Gap between snapped windows"
+
+#: systempflege-aktionen
+msgid "Ein Fenster wird aktiv"
+msgstr "A window becomes active"
+
+#: systempflege-aktionen
+msgid "Das aktive Fenster von allein nach vorn holen"
+msgstr "Bring the active window to the front automatically"
+
+#: systempflege-aktionen
+msgid "Fenster erst nach einem Klick nach vorn holen"
+msgstr "Bring windows to the front only after a click"
+
+#: systempflege-aktionen
+msgid "Fenster mit Super und rechter Maustaste in der Größe ändern"
+msgstr "Resize windows with Super and the right mouse button"
+
+#: systempflege-aktionen
+msgid "Fenster mit Super und mittlerer Maustaste in der Größe ändern"
+msgstr "Resize windows with Super and the middle mouse button"
+
+#: systempflege-aktionen
+msgid "Dialoge fest an ihr Fenster heften"
+msgstr "Attach dialogs to their window"
+
+#: systempflege-aktionen
+msgid "Dialoge frei verschieben"
+msgstr "Move dialogs freely"
+
+#: systempflege-aktionen
+msgid "Fast bildschirmgroße Fenster gleich ganz groß öffnen"
+msgstr "Open windows that nearly fill the screen at full size"
+
+#: systempflege-aktionen
+msgid "Fenster in ihrer eigenen Größe öffnen"
+msgstr "Open windows at their own size"
+
+#: systempflege-aktionen
+msgid "Arbeitsflächen nach Bedarf anlegen"
+msgstr "Create workspaces as needed"
+
+#: systempflege-aktionen
+msgid "Eine feste Zahl von Arbeitsflächen behalten"
+msgstr "Keep a fixed number of workspaces"
+
+#: systempflege-aktionen
+msgid "Zahl der Arbeitsflächen"
+msgstr "Number of workspaces"
+
+#: systempflege-aktionen
+msgid "Arbeitsflächen auf allen Bildschirmen wechseln"
+msgstr "Switch workspaces on all screens"
+
+#: systempflege-aktionen
+msgid "Arbeitsflächen nur auf dem Hauptbildschirm wechseln"
+msgstr "Switch workspaces only on the main screen"
+
+#: systempflege-aktionen
+msgid "Beim Wechseln mit Tab nur Fenster dieser Arbeitsfläche zeigen"
+msgstr "When switching with Tab, only show windows of this workspace"
+
+#: systempflege-aktionen
+msgid "Beim Wechseln mit Tab Fenster aller Arbeitsflächen zeigen"
+msgstr "When switching with Tab, show windows of all workspaces"
+
+#: systempflege-aktionen
+msgid "Alt und Tab wechselt"
+msgstr "Alt and Tab switches"
+
+#: systempflege-aktionen systempflege-helfer
+msgid "Maus und Touchpad"
+msgstr "Mouse and touchpad"
+
+#: systempflege-aktionen
+msgid "Tempo der Maus"
+msgstr "Speed of the mouse"
+
+#: systempflege-aktionen
+msgid "Maustasten für Linkshänder vertauschen"
+msgstr "Swap the mouse buttons for left-handed use"
+
+#: systempflege-aktionen
+msgid "Maustasten wie für Rechtshänder"
+msgstr "Mouse buttons as for right-handed use"
+
+#: systempflege-aktionen
+msgid "Mausrad umdrehen, der Inhalt folgt dem Finger"
+msgstr "Reverse the mouse wheel, the content follows your finger"
+
+#: systempflege-aktionen
+msgid "Mausrad in der gewohnten Richtung"
+msgstr "Mouse wheel in the usual direction"
+
+#: systempflege-aktionen
+msgid "Mauszeiger bei schnellen Bewegungen beschleunigen"
+msgstr "Speed up the mouse pointer on fast movements"
+
+#: systempflege-aktionen
+msgid "Mauszeiger immer gleich schnell bewegen"
+msgstr "Always move the mouse pointer at the same speed"
+
+#: systempflege-aktionen
+msgid "Tempo für den Doppelklick"
+msgstr "Speed of the double click"
+
+#: systempflege-aktionen
+msgid "Mit der mittleren Maustaste markierten Text einfügen"
+msgstr "Paste selected text with the middle mouse button"
+
+#: systempflege-aktionen
+msgid "Die mittlere Maustaste fügt nichts mehr ein"
+msgstr "The middle mouse button no longer pastes anything"
+
+#: systempflege-aktionen
+msgid "Linke und rechte Maustaste zusammen als mittlere benutzen"
+msgstr "Use the left and right button together as the middle one"
+
+#: systempflege-aktionen
+msgid "Linke und rechte Maustaste zusammen tun nichts"
+msgstr "The left and right button together do nothing"
+
+#: systempflege-aktionen
+msgid "Mauszeiger mit der Taste Strg anzeigen lassen"
+msgstr "Show where the mouse pointer is with the Ctrl key"
+
+#: systempflege-aktionen
+msgid "Strg hebt den Mauszeiger nicht mehr hervor"
+msgstr "Ctrl no longer highlights the mouse pointer"
+
+#: systempflege-aktionen
+msgid "Touchpad einschalten"
+msgstr "Turn on the touchpad"
+
+#: systempflege-aktionen
+msgid "Touchpad ausschalten"
+msgstr "Turn off the touchpad"
+
+#: systempflege-aktionen
+msgid "Touchpad ausschalten, solange eine Maus angeschlossen ist"
+msgstr "Turn off the touchpad while a mouse is connected"
+
+#: systempflege-aktionen
+msgid "Touchpad auch mit angeschlossener Maus benutzen"
+msgstr "Use the touchpad even with a mouse connected"
+
+#: systempflege-aktionen
+msgid "Mit Tippen auf das Touchpad klicken"
+msgstr "Click by tapping the touchpad"
+
+#: systempflege-aktionen
+msgid "Tippen auf das Touchpad klickt nicht mehr"
+msgstr "Tapping the touchpad no longer clicks"
+
+#: systempflege-aktionen
+msgid "Tempo des Touchpads"
+msgstr "Speed of the touchpad"
+
+#: systempflege-aktionen
+msgid "Auf dem Touchpad folgt der Inhalt den Fingern"
+msgstr "On the touchpad the content follows your fingers"
+
+#: systempflege-aktionen
+msgid "Auf dem Touchpad blättern wie mit dem Mausrad"
+msgstr "Scroll on the touchpad as with the mouse wheel"
+
+#: systempflege-aktionen
+msgid "Touchpad beim Schreiben abschalten"
+msgstr "Turn off the touchpad while typing"
+
+#: systempflege-aktionen
+msgid "Touchpad auch beim Schreiben benutzen"
+msgstr "Use the touchpad even while typing"
+
+#: systempflege-aktionen
+msgid "Rechtsklick auf dem Touchpad"
+msgstr "Right click on the touchpad"
+
+#: systempflege-aktionen
+msgid "Blättern auf dem Touchpad"
+msgstr "Scrolling on the touchpad"
+
+#: systempflege-aktionen
+msgid "Auf dem Touchpad tippen und ziehen"
+msgstr "Tap and drag on the touchpad"
+
+#: systempflege-aktionen
+msgid "Nicht mehr durch Tippen und Ziehen verschieben"
+msgstr "No longer move things by tapping and dragging"
+
+#: systempflege-aktionen systempflege-helfer
+msgid "Tastatur"
+msgstr "Keyboard"
+
+#: systempflege-aktionen
+msgid "Belegung der Tastatur"
+msgstr "Keyboard layout"
+
+#: systempflege-aktionen
+msgid "Für jedes Fenster eine eigene Tastaturbelegung merken"
+msgstr "Remember a separate keyboard layout for each window"
+
+#: systempflege-aktionen
+msgid "Dieselbe Tastaturbelegung in allen Fenstern"
+msgstr "The same keyboard layout in all windows"
+
+#: systempflege-aktionen
+msgid "Ziffernblock beim Anmelden einschalten"
+msgstr "Turn on Num Lock at login"
+
+#: systempflege-aktionen
+msgid "Ziffernblock beim Anmelden nicht einschalten"
+msgstr "Do not turn on Num Lock at login"
+
+#: systempflege-aktionen
+msgid "Gedrückte Tasten wiederholen"
+msgstr "Repeat keys that are held down"
+
+#: systempflege-aktionen
+msgid "Gedrückte Tasten nicht wiederholen"
+msgstr "Do not repeat keys that are held down"
+
+#: systempflege-aktionen
+msgid "Gedrückte Tasten wiederholen sich"
+msgstr "Keys that are held down repeat"
+
+#: systempflege-aktionen
+msgid "Die Schreibmarke blinken lassen"
+msgstr "Let the text cursor blink"
+
+#: systempflege-aktionen
+msgid "Die Schreibmarke nicht blinken lassen"
+msgstr "Do not let the text cursor blink"
+
+#: systempflege-aktionen
+msgid "Die Feststelltaste"
+msgstr "The Caps Lock key"
+
+#: systempflege-aktionen
+msgid "Taste für Sonderzeichen (Compose)"
+msgstr "Key for special characters (Compose)"
+
+#: systempflege-aktionen
+msgid "Dateien mit Super und E öffnen"
+msgstr "Open files with Super and E"
+
+#: systempflege-aktionen
+msgid "Super und E öffnet nichts mehr"
+msgstr "Super and E no longer opens anything"
+
+#: systempflege-aktionen
+msgid "Ton"
+msgstr "Sound"
+
+#: systempflege-aktionen
+msgid "Mikrofon einschalten"
+msgstr "Turn on the microphone"
+
+#: systempflege-aktionen
+msgid "Mikrofon stumm schalten"
+msgstr "Mute the microphone"
+
+#: systempflege-aktionen
+msgid "Lautstärke des Mikrofons"
+msgstr "Volume of the microphone"
+
+#: systempflege-aktionen
+msgid "Lautsprecher oder Kopfhörer auswählen"
+msgstr "Choose speakers or headphones"
+
+#: systempflege-aktionen
+msgid "Lautstärke über 100 % erlauben"
+msgstr "Allow a volume above 100 %"
+
+#: systempflege-aktionen
+msgid "Lautstärke nicht über 100 % erlauben"
+msgstr "Do not allow a volume above 100 %"
+
+#: systempflege-aktionen
+msgid "Töne bei Meldungen und Ereignissen abspielen"
+msgstr "Play sounds for notifications and events"
+
+#: systempflege-aktionen
+msgid "Keine Töne bei Meldungen und Ereignissen abspielen"
+msgstr "Play no sounds for notifications and events"
+
+#: systempflege-aktionen
+msgid "Geräusche beim Klicken und Tippen abspielen"
+msgstr "Play sounds when clicking and typing"
+
+#: systempflege-aktionen
+msgid "Keine Geräusche beim Klicken und Tippen"
+msgstr "Play no sounds when clicking and typing"
+
+#: systempflege-aktionen systempflege-helfer
+msgid "Energie"
+msgstr "Energy"
+
+#: systempflege-aktionen
+msgid "Die Ein/Aus-Taste am Gerät"
+msgstr "The power button on the device"
+
+#: systempflege-aktionen
+msgid "Meldungen und Pausen"
+msgstr "Notifications and breaks"
+
+#: systempflege-aktionen
+msgid "Meldungen auf dem Sperrbildschirm zeigen"
+msgstr "Show notifications on the lock screen"
+
+#: systempflege-aktionen
+msgid "Keine Meldungen auf dem Sperrbildschirm zeigen"
+msgstr "Show no notifications on the lock screen"
+
+#: systempflege-aktionen
+msgid "Einmal im Jahr an eine Spende für GNOME erinnern"
+msgstr "Remind me once a year of a donation to GNOME"
+
+#: systempflege-aktionen
+msgid "Nicht an Spenden für GNOME erinnern"
+msgstr "Do not remind me of donations to GNOME"
+
+#: systempflege-aktionen
+msgid "Alle 20 Minuten an eine Pause für die Augen erinnern"
+msgstr "Remind me of a break for my eyes every 20 minutes"
+
+#: systempflege-aktionen
+msgid "Nicht mehr an Pausen für die Augen erinnern"
+msgstr "No longer remind me of breaks for my eyes"
+
+#: systempflege-aktionen
+msgid "Alle 30 Minuten an eine Pause zum Bewegen erinnern"
+msgstr "Remind me of a break to move every 30 minutes"
+
+#: systempflege-aktionen
+msgid "Nicht mehr an Pausen zum Bewegen erinnern"
+msgstr "No longer remind me of breaks to move"
+
+#: systempflege-aktionen
+msgid "Bildschirmzeit aufzeichnen"
+msgstr "Record screen time"
+
+#: systempflege-aktionen
+msgid "Bildschirmzeit nicht aufzeichnen"
+msgstr "Do not record screen time"
+
+#: systempflege-aktionen
+msgid "Grenze für die Bildschirmzeit am Tag"
+msgstr "Daily limit for screen time"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} Stunden"
+msgstr "{} hours"
+
+#: systempflege-aktionen
+msgid "Privatsphäre"
+msgstr "Privacy"
+
+#: systempflege-aktionen
+msgid "Zuletzt benutzte Dateien merken"
+msgstr "Remember recently used files"
+
+#: systempflege-aktionen
+msgid "Zuletzt benutzte Dateien nicht merken"
+msgstr "Do not remember recently used files"
+
+#: systempflege-aktionen
+msgid "Zuletzt benutzte Dateien merken für"
+msgstr "Remember recently used files for"
+
+#: systempflege-aktionen
+msgid "Merken, welche Programme oft benutzt werden"
+msgstr "Remember which apps are used often"
+
+#: systempflege-aktionen
+msgid "Nicht merken, welche Programme oft benutzt werden"
+msgstr "Do not remember which apps are used often"
+
+#: systempflege-aktionen
+msgid "Programme dürfen nach dem Standort fragen"
+msgstr "Apps may ask for the location"
+
+#: systempflege-aktionen
+msgid "Kein Programm erfährt den Standort"
+msgstr "No app learns the location"
+
+#: systempflege-aktionen
+msgid "Programme dürfen nach der Kamera fragen"
+msgstr "Apps may ask for the camera"
+
+#: systempflege-aktionen
+msgid "Kamera für Programme sperren"
+msgstr "Block the camera for apps"
+
+#: systempflege-aktionen
+msgid "Programme dürfen nach dem Mikrofon fragen"
+msgstr "Apps may ask for the microphone"
+
+#: systempflege-aktionen
+msgid "Mikrofon für Programme sperren"
+msgstr "Block the microphone for apps"
+
+#: systempflege-aktionen
+msgid "Dateien und Ordner"
+msgstr "Files and folders"
+
+#: systempflege-aktionen
+msgid "Versteckte Dateien zeigen"
+msgstr "Show hidden files"
+
+#: systempflege-aktionen
+msgid "Versteckte Dateien ausblenden"
+msgstr "Hide hidden files"
+
+#: systempflege-aktionen
+msgid "Ordner vor den Dateien zeigen"
+msgstr "Show folders before files"
+
+#: systempflege-aktionen
+msgid "Ordner und Dateien gemischt zeigen"
+msgstr "Show folders and files mixed"
+
+#: systempflege-aktionen
+msgid "Dateien mit einem einzigen Klick öffnen"
+msgstr "Open files with a single click"
+
+#: systempflege-aktionen
+msgid "Dateien mit einem Doppelklick öffnen"
+msgstr "Open files with a double click"
+
+#: systempflege-aktionen
+msgid "Dateien zeigen als"
+msgstr "Show files as"
+
+#: systempflege-aktionen
+msgid "Größe der Symbole im Dateimanager"
+msgstr "Size of the icons in the file manager"
+
+#: systempflege-aktionen
+msgid "Dateien sortieren"
+msgstr "Sort files"
+
+#: systempflege-aktionen
+msgid "Ordner in der Liste aufklappen"
+msgstr "Expand folders in the list"
+
+#: systempflege-aktionen
+msgid "Ordner in der Liste nicht aufklappen"
+msgstr "Do not expand folders in the list"
+
+#: systempflege-aktionen
+msgid "Den Pfad im Dateimanager immer zum Eintippen zeigen"
+msgstr "Always show the path in the file manager for typing"
+
+#: systempflege-aktionen
+msgid "Den Pfad im Dateimanager als Knöpfe zeigen"
+msgstr "Show the path in the file manager as buttons"
+
+#: systempflege-aktionen
+msgid "Vorschaubilder von Fotos und Dokumenten"
+msgstr "Previews of photos and documents"
+
+#: systempflege-aktionen
+msgid "Zahl der Dateien an jedem Ordner"
+msgstr "Number of files on each folder"
+
+#: systempflege-aktionen
+msgid "Die Suche im Dateimanager sieht in Unterordnern nach"
+msgstr "Search in the file manager looks in subfolders"
+
+#: systempflege-aktionen
+msgid "Datum im Dateimanager"
+msgstr "Date in the file manager"
+
+#: systempflege-aktionen
+msgid "Im Menü anbieten, Verknüpfungen anzulegen"
+msgstr "Offer to create links in the menu"
+
+#: systempflege-aktionen
+msgid "Keine Verknüpfungen im Menü anbieten"
+msgstr "Offer no links in the menu"
+
+#: systempflege-aktionen
+msgid "Dateien packen als"
+msgstr "Compress files as"
+
+#: systempflege-aktionen
+msgid "USB-Sticks und Laufwerke"
+msgstr "USB sticks and drives"
+
+#: systempflege-aktionen
+msgid "Eingesteckte Laufwerke von allein einbinden"
+msgstr "Mount plugged-in drives automatically"
+
+#: systempflege-aktionen
+msgid "Eingesteckte Laufwerke nicht von allein einbinden"
+msgstr "Do not mount plugged-in drives automatically"
+
+#: systempflege-aktionen
+msgid "Ordner öffnen, wenn ein Laufwerk eingesteckt wird"
+msgstr "Open the folder when a drive is plugged in"
+
+#: systempflege-aktionen
+msgid "Beim Einstecken eines Laufwerks keinen Ordner öffnen"
+msgstr "Open no folder when a drive is plugged in"
+
+#: systempflege-aktionen
+msgid "Beim Einstecken fragen, was geschehen soll"
+msgstr "Ask what to do when something is plugged in"
+
+#: systempflege-aktionen
+msgid "Beim Einstecken nichts fragen und nichts starten"
+msgstr "Ask nothing and start nothing when something is plugged in"
+
+#: systempflege-aktionen
+msgid "Internet und Netzwerk"
+msgstr "Internet and network"
+
+#: systempflege-aktionen
+msgid "WLAN einschalten"
+msgstr "Turn on Wi-Fi"
+
+#: systempflege-aktionen
+msgid "WLAN ausschalten"
+msgstr "Turn off Wi-Fi"
+
+#: systempflege-aktionen
+msgid "Flugmodus einschalten, aller Funk ist aus"
+msgstr "Turn on airplane mode, all wireless is off"
+
+#: systempflege-aktionen
+msgid "Flugmodus ausschalten"
+msgstr "Turn off airplane mode"
+
+#: systempflege-aktionen
+msgid "Alle Druckaufträge sind abgebrochen."
+msgstr "All print jobs are cancelled."
+
+#: systempflege-aktionen systempflege-helfer
+msgid "Drucker"
+msgstr "Printers"
+
+#: systempflege-aktionen
+msgid "Wartende Druckaufträge zeigen"
+msgstr "Show waiting print jobs"
+
+#: systempflege-aktionen
+msgid "Alle wartenden Druckaufträge abbrechen"
+msgstr "Cancel all waiting print jobs"
+
+#: systempflege-aktionen systempflege-helfer
+msgid "Barrierefreiheit"
+msgstr "Accessibility"
+
+#: systempflege-aktionen
+msgid "Den Bildschirm vorlesen lassen"
+msgstr "Have the screen read aloud"
+
+#: systempflege-aktionen
+msgid "Den Bildschirm nicht mehr vorlesen"
+msgstr "No longer read the screen aloud"
+
+#: systempflege-aktionen
+msgid "Bildschirmlupe einschalten"
+msgstr "Turn on the screen magnifier"
+
+#: systempflege-aktionen
+msgid "Bildschirmlupe ausschalten"
+msgstr "Turn off the screen magnifier"
+
+#: systempflege-aktionen
+msgid "Vergrößerung der Bildschirmlupe"
+msgstr "Zoom of the screen magnifier"
+
+#: systempflege-aktionen
+msgid "Tastatur auf dem Bildschirm zeigen"
+msgstr "Show a keyboard on the screen"
+
+#: systempflege-aktionen
+msgid "Keine Tastatur auf dem Bildschirm zeigen"
+msgstr "Show no keyboard on the screen"
+
+#: systempflege-aktionen
+msgid "Hohen Kontrast einschalten"
+msgstr "Turn on high contrast"
+
+#: systempflege-aktionen
+msgid "Hohen Kontrast ausschalten"
+msgstr "Turn off high contrast"
+
+#: systempflege-aktionen
+msgid "An und aus auf Schaltern mit Zeichen zeigen"
+msgstr "Show on and off on switches with symbols"
+
+#: systempflege-aktionen
+msgid "Schalter ohne Zeichen zeigen"
+msgstr "Show switches without symbols"
+
+#: systempflege-aktionen
+msgid "Strg, Alt und Umschalt nacheinander drücken können"
+msgstr "Press Ctrl, Alt and Shift one after the other"
+
+#: systempflege-aktionen
+msgid "Strg, Alt und Umschalt wieder gleichzeitig drücken"
+msgstr "Press Ctrl, Alt and Shift together again"
+
+#: systempflege-aktionen
+msgid "Tasten erst nach längerem Drücken annehmen"
+msgstr "Accept keys only after a longer press"
+
+#: systempflege-aktionen
+msgid "Tasten sofort annehmen"
+msgstr "Accept keys at once"
+
+#: systempflege-aktionen
+msgid "Schnell wiederholte Anschläge derselben Taste übergehen"
+msgstr "Ignore quickly repeated presses of the same key"
+
+#: systempflege-aktionen
+msgid "Jeden Anschlag annehmen"
+msgstr "Accept every press"
+
+#: systempflege-aktionen
+msgid "Den Mauszeiger mit dem Ziffernblock steuern"
+msgstr "Control the mouse pointer with the number pad"
+
+#: systempflege-aktionen
+msgid "Den Mauszeiger nicht mehr mit dem Ziffernblock steuern"
+msgstr "No longer control the mouse pointer with the number pad"
+
+#: systempflege-aktionen
+msgid "Bei einem Warnton den Bildschirm aufblitzen lassen"
+msgstr "Flash the screen on a warning sound"
+
+#: systempflege-aktionen
+msgid "Den Bildschirm nicht mehr aufblitzen lassen"
+msgstr "No longer flash the screen"
+
+#: systempflege-aktionen
+msgid "Klicken, wenn der Mauszeiger stehen bleibt"
+msgstr "Click when the mouse pointer stands still"
+
+#: systempflege-aktionen
+msgid "Nicht mehr durch Stehenbleiben klicken"
+msgstr "No longer click by standing still"
+
+#: systempflege-aktionen
+msgid "Lange drücken für einen Rechtsklick"
+msgstr "Long press for a right click"
+
+#: systempflege-aktionen
+msgid "Langes Drücken macht keinen Rechtsklick mehr"
+msgstr "A long press no longer makes a right click"
+
+#: systempflege-aktionen
+msgid "Ton abspielen, wenn Feststell- oder Num-Taste gedrückt wird"
+msgstr "Play a sound when Caps Lock or Num Lock is pressed"
+
+#: systempflege-aktionen
+msgid "Kein Ton bei Feststell- und Num-Taste"
+msgstr "No sound for Caps Lock and Num Lock"
+
+#: systempflege-aktionen
+msgid "Symbol für Barrierefreiheit immer oben zeigen"
+msgstr "Always show the accessibility icon at the top"
+
+#: systempflege-aktionen
+msgid "Symbol für Barrierefreiheit nur bei Bedarf zeigen"
+msgstr "Show the accessibility icon only when needed"
+
+#: systempflege-aktionen
+msgid "Standard und Autostart"
+msgstr "Defaults and autostart"
+
+#: systempflege-aktionen
+msgid "Zeigen, was beim Anmelden startet"
+msgstr "Show what starts at login"
+
+#: systempflege-aktionen
+msgid "Montag"
+msgstr "Monday"
+
+#: systempflege-aktionen
+msgid "Dienstag"
+msgstr "Tuesday"
+
+#: systempflege-aktionen
+msgid "Mittwoch"
+msgstr "Wednesday"
+
+#: systempflege-aktionen
+msgid "Donnerstag"
+msgstr "Thursday"
+
+#: systempflege-aktionen
+msgid "Freitag"
+msgstr "Friday"
+
+#: systempflege-aktionen
+msgid "Samstag"
+msgstr "Saturday"
+
+#: systempflege-aktionen
+msgid "Sonntag"
+msgstr "Sunday"
+
+#: systempflege-aktionen
+msgid "Auskünfte über den Rechner"
+msgstr "Information about the computer"
+
+#: systempflege-aktionen
+msgid "Zeigen, was für ein Rechner das ist"
+msgstr "Show what kind of computer this is"
+
+#: systempflege-aktionen
+msgid "Internet und Netzwerk prüfen"
+msgstr "Check internet and network"
+
+#: systempflege-aktionen
+msgid "Zeigen, wie es dem Akku geht"
+msgstr "Show how the battery is doing"
+
+#: systempflege-aktionen
+msgid "Zeigen, was den Rechner gerade beschäftigt"
+msgstr "Show what keeps the computer busy right now"
+
+#: systempflege-aktionen
+msgid "Zeigen, wie warm der Rechner ist"
+msgstr "Show how warm the computer is"
+
+#: systempflege-aktionen
+msgid "Zeigen, wie lange der Rechner schon läuft"
+msgstr "Show how long the computer has been running"
+
+#: systempflege-aktionen
+msgid "Zeigen, was beim Einschalten lange dauert"
+msgstr "Show what takes long when starting up"
+
+#: systempflege-aktionen
+msgid "Angeschlossene Laufwerke zeigen"
+msgstr "Show connected drives"
+
+#: systempflege-aktionen
+msgid "Datum und Uhrzeit zeigen"
+msgstr "Show date and time"
+
+#: systempflege-aktionen
+msgid "Ausschalten und abmelden"
+msgstr "Shut down and log out"
+
+#: systempflege-aktionen
+msgid "USB-Sticks, Festplatten und Partitionen"
+msgstr "USB sticks, hard drives and partitions"
+
+#: systempflege-aktionen
+msgid "Sie kommt zurück, wenn die Maus den Rand berührt"
+msgstr "It comes back when the mouse touches the edge"
+
+#: systempflege-aktionen
+msgid "0 ist ganz durchsichtig"
+msgstr "0 is fully transparent"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} in der Leiste anheften"
+msgstr "Pin {} to the dock"
+
+#: systempflege-aktionen
+msgid "Ein Programm in der Leiste anheften"
+msgstr "Pin an app to the dock"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} aus der Leiste lösen"
+msgstr "Unpin {} from the dock"
+
+#: systempflege-aktionen
+msgid "Ein Programm aus der Leiste lösen"
+msgstr "Unpin an app from the dock"
+
+#: systempflege-aktionen
+msgid "Deine Dateien bleiben im Ordner „Schreibtisch“"
+msgstr "Your files stay in the “Desktop” folder"
+
+#: systempflege-aktionen
+msgid "Gut lesbar auf einem hellen Hintergrund"
+msgstr "Easy to read on a light background"
+
+#: systempflege-aktionen
+msgid "Orange"
+msgstr "Orange"
+
+#: systempflege-aktionen
+msgid "Blau"
+msgstr "Blue"
+
+#: systempflege-aktionen
+msgid "Türkis"
+msgstr "Turquoise"
+
+#: systempflege-aktionen
+msgid "Grün"
+msgstr "Green"
+
+#: systempflege-aktionen
+msgid "Gelb"
+msgstr "Yellow"
+
+#: systempflege-aktionen
+msgid "Rot"
+msgstr "Red"
+
+#: systempflege-aktionen
+msgid "Pink"
+msgstr "Pink"
+
+#: systempflege-aktionen
+msgid "Lila"
+msgstr "Purple"
+
+#: systempflege-aktionen
+msgid "Graugrün"
+msgstr "Grey green"
+
+#: systempflege-aktionen
+msgid "Braun"
+msgstr "Brown"
+
+#: systempflege-aktionen
+msgid "Ohne sie wirkt ein älterer Rechner flotter"
+msgstr "Without them an older computer feels faster"
+
+#: systempflege-aktionen
+msgid "100 % ist die normale Größe"
+msgstr "100 % is the normal size"
+
+#: systempflege-aktionen
+msgid "Zieh ein Fenster an den linken oder rechten Rand, dann füllt es die halbe Fläche"
+msgstr "Drag a window to the left or right edge and it fills half of the screen"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} Punkte"
+msgstr "{} points"
+
+#: systempflege-aktionen
+msgid "50 ist normal"
+msgstr "50 is normal"
+
+#: systempflege-aktionen
+msgid "Ohne Beschleunigung spielen viele lieber"
+msgstr "Many people prefer to play without acceleration"
+
+#: systempflege-aktionen
+msgid "Schalte es nur aus, wenn eine Maus angeschlossen ist"
+msgstr "Only turn it off when a mouse is connected"
+
+#: systempflege-aktionen
+msgid "So springt der Zeiger nicht, wenn der Handballen das Touchpad berührt"
+msgstr "This way the pointer does not jump when your palm touches the touchpad"
+
+#: systempflege-aktionen
+msgid "Deutsch"
+msgstr "German"
+
+#: systempflege-aktionen
+msgid "Deutsch, Schweiz"
+msgstr "German, Switzerland"
+
+#: systempflege-aktionen
+msgid "Deutsch, Österreich"
+msgstr "German, Austria"
+
+#: systempflege-aktionen
+msgid "Englisch, USA"
+msgstr "English, US"
+
+#: systempflege-aktionen
+msgid "Englisch, Großbritannien"
+msgstr "English, UK"
+
+#: systempflege-aktionen
+msgid "Spanisch"
+msgstr "Spanish"
+
+#: systempflege-aktionen
+msgid "Spanisch, Lateinamerika"
+msgstr "Spanish, Latin America"
+
+#: systempflege-aktionen
+msgid "Französisch"
+msgstr "French"
+
+#: systempflege-aktionen
+msgid "Italienisch"
+msgstr "Italian"
+
+#: systempflege-aktionen
+msgid "Portugiesisch"
+msgstr "Portuguese"
+
+#: systempflege-aktionen
+msgid "Niederländisch"
+msgstr "Dutch"
+
+#: systempflege-aktionen
+msgid "Polnisch"
+msgstr "Polish"
+
+#: systempflege-aktionen
+msgid "Türkisch"
+msgstr "Turkish"
+
+#: systempflege-aktionen
+msgid "Russisch"
+msgstr "Russian"
+
+#: systempflege-aktionen
+msgid "Ukrainisch"
+msgstr "Ukrainian"
+
+#: systempflege-aktionen
+msgid "Arabisch"
+msgstr "Arabic"
+
+#: systempflege-aktionen
+msgid "Deine anderen Belegungen bleiben, umschalten mit Super und Leertaste"
+msgstr "Your other layouts stay, switch with Super and the space bar"
+
+#: systempflege-aktionen
+msgid "Gegen versehentliches GROSSSCHREIBEN"
+msgstr "Against WRITING IN CAPITALS by accident"
+
+#: systempflege-aktionen
+msgid "Wie unter Windows"
+msgstr "As in Windows"
+
+#: systempflege-aktionen
+msgid "Woraus soll der Ton kommen?"
+msgstr "Where should the sound come from?"
+
+#: systempflege-aktionen
+msgid "Lauter als vorgesehen kann verzerren und Lautsprechern schaden"
+msgstr "Louder than intended can distort and harm speakers"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "Keine Meldungen mehr von {}"
+msgstr "No more notifications from {}"
+
+#: systempflege-aktionen
+msgid "Meldungen eines Programms abschalten"
+msgstr "Turn off the notifications of an app"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "Meldungen von {} wieder zeigen"
+msgstr "Show notifications from {} again"
+
+#: systempflege-aktionen
+msgid "Meldungen eines Programms wieder zeigen"
+msgstr "Show the notifications of an app again"
+
+#: systempflege-aktionen
+msgid "Gilt für Programme, die Ubuntu um Erlaubnis fragen müssen. Ganz sicher ist nur ein Aufkleber auf der Linse"
+msgstr "Applies to apps that have to ask Ubuntu for permission. Only a sticker on the lens is fully safe"
+
+#: systempflege-aktionen
+msgid "Gilt für Programme, die Ubuntu um Erlaubnis fragen müssen"
+msgstr "Applies to apps that have to ask Ubuntu for permission"
+
+#: systempflege-aktionen systempflege-helfer systempflege-sicherung
+msgid "Persönlicher Ordner"
+msgstr "Home folder"
+
+#: systempflege-aktionen
+msgid "Downloads"
+msgstr "Downloads"
+
+#: systempflege-aktionen systempflege-automation
+msgid "Bilder"
+msgstr "Pictures"
+
+#: systempflege-aktionen systempflege-automation
+msgid "Musik"
+msgstr "Music"
+
+#: systempflege-aktionen systempflege-automation
+msgid "Videos"
+msgstr "Videos"
+
+#: systempflege-aktionen systempflege-helfer
+msgid "Papierkorb"
+msgstr "Trash"
+
+#: systempflege-aktionen
+msgid "Einen Ordner öffnen"
+msgstr "Open a folder"
+
+#: systempflege-aktionen systempflege-app
+msgid "Einen neuen Ordner anlegen"
+msgstr "Create a new folder"
+
+#: systempflege-aktionen
+msgid "USB-Stick oder Laufwerk sicher auswerfen"
+msgstr "Safely eject a USB stick or drive"
+
+#: systempflege-aktionen
+msgid "Ohne WLAN und Kabel gibt es kein Internet"
+msgstr "Without Wi-Fi and cable there is no internet"
+
+#: systempflege-aktionen
+msgid "VPN verbinden oder trennen"
+msgstr "Connect or disconnect the VPN"
+
+#: systempflege-aktionen
+msgid "Es wartet kein Druckauftrag."
+msgstr "No print job is waiting."
+
+#: systempflege-aktionen
+msgid "Den Standarddrucker wählen"
+msgstr "Choose the default printer"
+
+#: systempflege-aktionen
+msgid "An und aus auch mit Alt, Super und S"
+msgstr "On and off also with Alt, Super and S"
+
+#: systempflege-aktionen
+msgid "An und aus auch mit Alt, Super und 8"
+msgstr "On and off also with Alt, Super and 8"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{}-fach"
+msgstr "{} times"
+
+#: systempflege-aktionen
+msgid "Hilft bei zitternden Händen und prellenden Tasten"
+msgstr "Helps with trembling hands and bouncing keys"
+
+#: systempflege-aktionen
+msgid "E-Mail"
+msgstr "Email"
+
+#: systempflege-aktionen
+msgid "Fotos"
+msgstr "Photos"
+
+#: systempflege-aktionen
+msgid "PDF"
+msgstr "PDF"
+
+#: systempflege-aktionen
+msgid "Textdateien"
+msgstr "Text files"
+
+#: systempflege-aktionen
+msgid "Ein Programm zum Standard machen"
+msgstr "Make an app the default"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} beim Anmelden starten"
+msgstr "Start {} at login"
+
+#: systempflege-aktionen
+msgid "Ein Programm beim Anmelden starten"
+msgstr "Start an app at login"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} nicht mehr beim Anmelden starten"
+msgstr "No longer start {} at login"
+
+#: systempflege-aktionen
+msgid "Ein Programm nicht mehr beim Anmelden starten"
+msgstr "No longer start an app at login"
+
+#: systempflege-aktionen
+msgid "Das ist dein Rechner:"
+msgstr "This is your computer:"
+
+#: systempflege-aktionen
+msgid "Diese Laufwerke sind angeschlossen:"
+msgstr "These drives are connected:"
+
+#: systempflege-aktionen
+msgid "Der Rechner schläft. Eine Taste weckt ihn."
+msgstr "The computer is asleep. Any key wakes it."
+
+#: systempflege-aktionen
+msgid "Ubuntu fragt gleich noch einmal nach. Speichere vorher, woran du arbeitest."
+msgstr "Ubuntu is about to ask once more. Save your work first."
+
+#: systempflege-aktionen
+msgid "Rechner ausschalten"
+msgstr "Shut down the computer"
+
+#: systempflege-aktionen
+msgid "Rechner neu starten"
+msgstr "Restart the computer"
+
+#: systempflege-aktionen
+msgid "Abmelden"
+msgstr "Log out"
+
+#: systempflege-aktionen
+msgid "In Bereitschaft versetzen"
+msgstr "Put to sleep"
+
+#: systempflege-aktionen
+msgid "Ausschalten, neu starten oder abmelden"
+msgstr "Shut down, restart or log out"
+
+#: systempflege-aktionen
+msgid "Ubuntu fragt danach noch einmal nach"
+msgstr "Ubuntu asks once more afterwards"
+
+#: systempflege-aktionen systempflege-helfer
+msgid "Das kennt diese Oberfläche nicht."
+msgstr "This desktop does not support that."
+
+#: systempflege-aktionen
+msgid "Das ließ sich nicht umstellen."
+msgstr "That could not be changed."
+
+#: systempflege-aktionen
+msgid "Das lässt sich nicht mehr zurücknehmen."
+msgstr "This can no longer be undone."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "Zurückgenommen: {}"
+msgstr "Undone: {}"
+
+#: systempflege-aktionen
+msgid "links"
+msgstr "left"
+
+#: systempflege-aktionen
+msgid "unten"
+msgstr "at the bottom"
+
+#: systempflege-aktionen
+msgid "rechts"
+msgstr "right"
+
+#: systempflege-aktionen
+msgid "oben"
+msgstr "at the top"
+
+#: systempflege-aktionen
+msgid "am Anfang der Leiste"
+msgstr "at the start of the dock"
+
+#: systempflege-aktionen
+msgid "am Ende der Leiste"
+msgstr "at the end of the dock"
+
+#: systempflege-aktionen
+msgid "legt das Fenster ab"
+msgstr "minimises the window"
+
+#: systempflege-aktionen
+msgid "zeigt seine Fenster als Vorschau"
+msgstr "shows previews of its windows"
+
+#: systempflege-aktionen
+msgid "wechselt durch seine Fenster"
+msgstr "switches through its windows"
+
+#: systempflege-aktionen
+msgid "holt es nach vorn, bei mehreren Fenstern mit Vorschau"
+msgstr "brings it to the front, with previews for several windows"
+
+#: systempflege-aktionen
+msgid "tut nichts"
+msgstr "does nothing"
+
+#: systempflege-aktionen
+msgid "wechselt durch die Fenster"
+msgstr "switches through the windows"
+
+#: systempflege-aktionen
+msgid "wechselt die Arbeitsfläche"
+msgstr "switches the workspace"
+
+#: systempflege-aktionen
+msgid "wie von Ubuntu"
+msgstr "as set by Ubuntu"
+
+#: systempflege-aktionen
+msgid "Punkte"
+msgstr "dots"
+
+#: systempflege-aktionen
+msgid "Striche"
+msgstr "dashes"
+
+#: systempflege-aktionen
+msgid "ein Balken"
+msgstr "a bar"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} ist in der Leiste angeheftet."
+msgstr "{} is pinned to the dock."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} ist nicht mehr in der Leiste angeheftet."
+msgstr "{} is no longer pinned to the dock."
+
+#: systempflege-aktionen
+msgid "sehr klein"
+msgstr "very small"
+
+#: systempflege-aktionen
+msgid "klein"
+msgstr "small"
+
+#: systempflege-aktionen
+msgid "normal"
+msgstr "normal"
+
+#: systempflege-aktionen
+msgid "groß"
+msgstr "large"
+
+#: systempflege-aktionen
+msgid "oben links"
+msgstr "top left"
+
+#: systempflege-aktionen
+msgid "oben rechts"
+msgstr "top right"
+
+#: systempflege-aktionen
+msgid "unten links"
+msgstr "bottom left"
+
+#: systempflege-aktionen
+msgid "unten rechts"
+msgstr "bottom right"
+
+#: systempflege-aktionen
+msgid "nach Name"
+msgstr "by name"
+
+#: systempflege-aktionen
+msgid "nach Datum"
+msgstr "by date"
+
+#: systempflege-aktionen
+msgid "nach Art"
+msgstr "by type"
+
+#: systempflege-aktionen
+msgid "nach Größe"
+msgstr "by size"
+
+#: systempflege-aktionen
+msgid "24 Stunden, 18:30"
+msgstr "24 hours, 18:30"
+
+#: systempflege-aktionen
+msgid "12 Stunden, 6:30 PM"
+msgstr "12 hours, 6:30 PM"
+
+#: systempflege-aktionen
+msgid "am Montag"
+msgstr "on Monday"
+
+#: systempflege-aktionen
+msgid "am Sonntag"
+msgstr "on Sunday"
+
+#: systempflege-aktionen
+msgid "wie in deinem Land üblich"
+msgstr "as usual in your country"
+
+#: systempflege-aktionen
+msgid "mittel"
+msgstr "medium"
+
+#: systempflege-aktionen
+msgid "sehr groß"
+msgstr "very large"
+
+#: systempflege-aktionen
+msgid "riesig"
+msgstr "huge"
+
+#: systempflege-aktionen
+msgid "leicht warm"
+msgstr "slightly warm"
+
+#: systempflege-aktionen
+msgid "warm"
+msgstr "warm"
+
+#: systempflege-aktionen
+msgid "sehr warm"
+msgstr "very warm"
+
+#: systempflege-aktionen
+msgid "von Sonnenuntergang bis Sonnenaufgang"
+msgstr "from sunset to sunrise"
+
+#: systempflege-aktionen
+msgid "den ganzen Tag"
+msgstr "all day"
+
+#: systempflege-aktionen
+msgid "glatt für Flachbildschirme"
+msgstr "smooth for flat screens"
+
+#: systempflege-aktionen
+msgid "glatt"
+msgstr "smooth"
+
+#: systempflege-aktionen
+msgid "nicht geglättet"
+msgstr "not smoothed"
+
+#: systempflege-aktionen
+msgid "nie"
+msgstr "never"
+
+#: systempflege-aktionen
+msgid "links im Fenster"
+msgstr "on the left of the window"
+
+#: systempflege-aktionen
+msgid "rechts im Fenster"
+msgstr "on the right of the window"
+
+#: systempflege-aktionen
+msgid "vergrößert es auf den ganzen Bildschirm"
+msgstr "enlarges it to the whole screen"
+
+#: systempflege-aktionen
+msgid "legt es ab"
+msgstr "minimises it"
+
+#: systempflege-aktionen
+msgid "nach einem Klick"
+msgstr "after a click"
+
+#: systempflege-aktionen
+msgid "sobald die Maus darüber steht"
+msgstr "as soon as the mouse is over it"
+
+#: systempflege-aktionen
+msgid "zwischen einzelnen Fenstern"
+msgstr "between single windows"
+
+#: systempflege-aktionen
+msgid "zwischen Programmen"
+msgstr "between apps"
+
+#: systempflege-aktionen
+msgid "langsam, mehr Zeit"
+msgstr "slow, more time"
+
+#: systempflege-aktionen
+msgid "schnell"
+msgstr "fast"
+
+#: systempflege-aktionen
+msgid "mit zwei Fingern drücken"
+msgstr "press with two fingers"
+
+#: systempflege-aktionen
+msgid "unten rechts drücken"
+msgstr "press at the bottom right"
+
+#: systempflege-aktionen
+msgid "mit zwei Fingern"
+msgstr "with two fingers"
+
+#: systempflege-aktionen
+msgid "am rechten Rand"
+msgstr "at the right edge"
+
+#: systempflege-aktionen
+msgid "früh und schnell"
+msgstr "early and fast"
+
+#: systempflege-aktionen
+msgid "spät und langsam"
+msgstr "late and slow"
+
+#: systempflege-aktionen
+msgid "schreibt alles groß, wie gewohnt"
+msgstr "writes everything in capitals, as usual"
+
+#: systempflege-aktionen
+msgid "wirkt wie Strg"
+msgstr "works like Ctrl"
+
+#: systempflege-aktionen
+msgid "wirkt wie Esc"
+msgstr "works like Esc"
+
+#: systempflege-aktionen
+msgid "keine"
+msgstr "none"
+
+#: systempflege-aktionen
+msgid "Menütaste"
+msgstr "menu key"
+
+#: systempflege-aktionen
+msgid "rechte Alt-Taste"
+msgstr "right Alt key"
+
+#: systempflege-aktionen
+msgid "rechte Strg-Taste"
+msgstr "right Ctrl key"
+
+#: systempflege-aktionen
+msgid "Es ist kein Mikrofon da."
+msgstr "There is no microphone."
+
+#: systempflege-aktionen
+msgid "Diesen Ausgang gibt es gerade nicht."
+msgstr "This output is not available right now."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "Der Ton kommt jetzt aus: {}"
+msgstr "The sound now comes from: {}"
+
+#: systempflege-aktionen
+msgid "fragt, ob der Rechner ausgehen soll"
+msgstr "asks whether to shut down"
+
+#: systempflege-aktionen
+msgid "schickt ihn in Bereitschaft"
+msgstr "puts it to sleep"
+
+#: systempflege-aktionen
+msgid "1 Tag"
+msgstr "1 day"
+
+#: systempflege-aktionen
+msgid "7 Tage"
+msgstr "7 days"
+
+#: systempflege-aktionen
+msgid "30 Tage"
+msgstr "30 days"
+
+#: systempflege-aktionen
+msgid "unbegrenzt"
+msgstr "without limit"
+
+#: systempflege-aktionen
+msgid "Liste"
+msgstr "list"
+
+#: systempflege-aktionen
+msgid "Symbole"
+msgstr "icons"
+
+#: systempflege-aktionen
+msgid "neueste zuerst"
+msgstr "newest first"
+
+#: systempflege-aktionen
+msgid "größte zuerst"
+msgstr "largest first"
+
+#: systempflege-aktionen
+msgid "immer, auch auf Netzlaufwerken"
+msgstr "always, even on network drives"
+
+#: systempflege-aktionen
+msgid "nur auf diesem Rechner"
+msgstr "only on this computer"
+
+#: systempflege-aktionen
+msgid "kurz, zum Beispiel „Gestern“"
+msgstr "short, for example “Yesterday”"
+
+#: systempflege-aktionen
+msgid "genau, mit Uhrzeit"
+msgstr "exact, with time"
+
+#: systempflege-aktionen
+msgid "ZIP, für alle Rechner"
+msgstr "ZIP, for all computers"
+
+#: systempflege-aktionen
+msgid "tar.xz, klein und für Linux"
+msgstr "tar.xz, small and for Linux"
+
+#: systempflege-aktionen
+msgid "7z, besonders klein"
+msgstr "7z, especially small"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "„{}“ ist offen."
+msgstr "“{}” is open."
+
+#: systempflege-aktionen
+msgid "Dieses Laufwerk ist nicht mehr da."
+msgstr "This drive is no longer there."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "„{}“ darf jetzt heraus."
+msgstr "You can take “{}” out now."
+
+#: systempflege-aktionen
+msgid "Auf diesem Rechner ist kein WLAN da."
+msgstr "This computer has no Wi-Fi."
+
+#: systempflege-aktionen
+msgid "Das WLAN ließ sich nicht umschalten."
+msgstr "Wi-Fi could not be switched."
+
+#: systempflege-aktionen
+msgid "Auf diesem Rechner gibt es keinen Funk, den man abschalten könnte."
+msgstr "This computer has no wireless that could be turned off."
+
+#: systempflege-aktionen
+msgid "Der Flugmodus ließ sich nicht umschalten."
+msgstr "Airplane mode could not be switched."
+
+#: systempflege-aktionen
+msgid "Es ist kein VPN eingerichtet. Das geht in den Einstellungen unter „Netzwerk“."
+msgstr "No VPN is set up. You can do that in the settings under “Network”."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "VPN verbunden: {}"
+msgstr "VPN connected: {}"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "VPN getrennt: {}"
+msgstr "VPN disconnected: {}"
+
+#: systempflege-aktionen
+msgid "VPN verbinden"
+msgstr "Connect the VPN"
+
+#: systempflege-aktionen
+msgid "VPN trennen"
+msgstr "Disconnect the VPN"
+
+#: systempflege-aktionen
+msgid "Ein Druckauftrag wartet."
+msgstr "One print job is waiting."
+
+#: systempflege-aktionen
+msgid "Die Druckaufträge ließen sich nicht alle abbrechen."
+msgstr "Not all print jobs could be cancelled."
+
+#: systempflege-aktionen
+msgid "Es ist kein Drucker eingerichtet."
+msgstr "No printer is set up."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "Gedruckt wird jetzt auf: {}"
+msgstr "Printing now goes to: {}"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{}: öffnet jetzt immer {}."
+msgstr "{}: always opened by {} from now on."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} startet jetzt beim Anmelden."
+msgstr "{} now starts at login."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} startet nicht mehr von allein."
+msgstr "{} no longer starts by itself."
+
+#: systempflege-aktionen
+msgid "Diese Programme starten beim Anmelden:"
+msgstr "These apps start at login:"
+
+#: systempflege-aktionen
+msgid "Beim Anmelden startet kein zusätzliches Programm."
+msgstr "No extra app starts at login."
+
+#: systempflege-aktionen
+msgid "Ubuntu"
+msgstr "Ubuntu"
+
+#: systempflege-aktionen
+msgid "Gerät"
+msgstr "Device"
+
+#: systempflege-aktionen
+msgid "Name im Netzwerk"
+msgstr "Name in the network"
+
+#: systempflege-aktionen
+msgid "Prozessor"
+msgstr "Processor"
+
+#: systempflege-aktionen
+msgid "Arbeitsspeicher"
+msgstr "Memory"
+
+#: systempflege-aktionen
+msgid "Grafik"
+msgstr "Graphics"
+
+#: systempflege-aktionen systempflege-app
+msgid "Speicherplatz"
+msgstr "Disk space"
+
+#: systempflege-aktionen
+msgid "Linux-Kern"
+msgstr "Linux kernel"
+
+#: systempflege-aktionen
+msgid "Das ist deine Verbindung:"
+msgstr "This is your connection:"
+
+#: systempflege-aktionen
+msgid "Es gibt keine Verbindung."
+msgstr "There is no connection."
+
+#: systempflege-aktionen
+msgid "Dieser Rechner hat keinen Akku."
+msgstr "This computer has no battery."
+
+#: systempflege-aktionen
+msgid "Dieser Rechner verrät seine Temperatur nicht."
+msgstr "This computer does not tell its temperature."
+
+#: systempflege-aktionen
+msgid "Alles im grünen Bereich."
+msgstr "All good."
+
+#: systempflege-aktionen
+msgid "Der Rechner ist gerade sehr warm. Das ist bei viel Arbeit normal. Bleibt es so, sind vielleicht die Lüftungsschlitze verstaubt."
+msgstr "The computer is very warm right now. That is normal when it works hard. If it stays that way, the air vents may be dusty."
+
+#: systempflege-aktionen
+msgid "Das lässt sich gerade nicht messen."
+msgstr "This cannot be measured right now."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{}, {}, {} Uhr. Das ist Kalenderwoche {}."
+msgstr "{}, {}, {}. This is week {}."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "Erledigt: {}"
+msgstr "Done: {}"
+
+#: systempflege-aktionen
+msgid "Diese Farbe gibt es in deinem Ubuntu nicht."
+msgstr "Your Ubuntu does not have this colour."
+
+#: systempflege-aktionen systempflege-helfer
+msgid "Es ist kein Lautsprecher da."
+msgstr "There is no speaker."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "Ton ausgeben über: {}"
+msgstr "Play sound through: {}"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} darf wieder Meldungen zeigen."
+msgstr "{} may show notifications again."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} zeigt keine Meldungen mehr."
+msgstr "{} no longer shows notifications."
+
+#: systempflege-aktionen
+msgid "Der Ordner ließ sich nicht öffnen."
+msgstr "The folder could not be opened."
+
+#: systempflege-aktionen
+msgid "Der Ordner ließ sich nicht anlegen."
+msgstr "The folder could not be created."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "Der Ordner „{}“ ist angelegt."
+msgstr "The folder “{}” is created."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "Ordner „{}“ öffnen"
+msgstr "Open the folder “{}”"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "Ordner „{}“ anlegen in: {}"
+msgstr "Create the folder “{}” in: {}"
+
+#: systempflege-aktionen
+msgid "Es ist kein USB-Stick und kein anderes Laufwerk eingesteckt, das sich auswerfen lässt."
+msgstr "No USB stick and no other drive is plugged in that could be ejected."
+
+#: systempflege-aktionen
+msgid "Welches Laufwerk?"
+msgstr "Which drive?"
+
+#: systempflege-aktionen
+msgid "Das VPN ist schon verbunden."
+msgstr "The VPN is already connected."
+
+#: systempflege-aktionen
+msgid "Es ist gerade kein VPN verbunden."
+msgstr "No VPN is connected right now."
+
+#: systempflege-aktionen
+msgid "verbinden"
+msgstr "connect"
+
+#: systempflege-aktionen
+msgid "trennen"
+msgstr "disconnect"
+
+#: systempflege-aktionen
+msgid "Welcher Drucker?"
+msgstr "Which printer?"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} immer mit {} öffnen"
+msgstr "Always open {} with {}"
+
+#: systempflege-aktionen
+msgid "Empfang"
+msgstr "Signal"
+
+#: systempflege-aktionen
+msgid "Das Internet ist da."
+msgstr "The internet is there."
+
+#: systempflege-aktionen
+msgid "Mit dem Netzwerk verbunden, aber ohne Internet."
+msgstr "Connected to the network but without internet."
+
+#: systempflege-aktionen
+msgid "Das Netzwerk verlangt erst eine Anmeldung im Browser."
+msgstr "The network first wants you to sign in in the browser."
+
+#: systempflege-aktionen
+msgid "lädt"
+msgstr "charging"
+
+#: systempflege-aktionen
+msgid "entlädt sich"
+msgstr "discharging"
+
+#: systempflege-aktionen
+msgid "voll"
+msgstr "full"
+
+#: systempflege-aktionen
+msgid "lädt nicht"
+msgstr "not charging"
+
+#: systempflege-aktionen
+msgid "Zustand"
+msgstr "State"
+
+#: systempflege-aktionen
+msgid "Ladevorgänge"
+msgstr "Charge cycles"
+
+#: systempflege-aktionen
+msgid "Noch ungefähr"
+msgstr "Roughly left"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} von {} Arbeitsspeicher sind belegt."
+msgstr "{} of {} memory is in use."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "Eingeschaltet {}."
+msgstr "Switched on {}."
+
+#: systempflege-aktionen
+msgid "Laufzeit"
+msgstr "Running time"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "Der letzte Start hat {} Sekunden gedauert. Am längsten brauchten:"
+msgstr "The last start took {} seconds. These took longest:"
+
+#: systempflege-aktionen
+msgid "Die Bereitschaft ist auf diesem Rechner nicht möglich."
+msgstr "This computer cannot be put to sleep."
+
+#: systempflege-aktionen
+msgid "mehr"
+msgstr "more"
+
+#: systempflege-aktionen
+msgid "weniger"
+msgstr "less"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} statt {}"
+msgstr "{} instead of {}"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} ist schon in der Leiste angeheftet."
+msgstr "{} is already pinned to the dock."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} ist nicht angeheftet. Offene Programme verschwinden aus der Leiste, wenn du sie schließt."
+msgstr "{} is not pinned. Open apps leave the dock when you close them."
+
+#: systempflege-aktionen
+msgid "nach 1 Minute"
+msgstr "after 1 minute"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "„{}“ sicher auswerfen"
+msgstr "Safely eject “{}”"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} Druckaufträge warten."
+msgstr "{} print jobs are waiting."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "Immer auf diesem Drucker drucken: {}"
+msgstr "Always print on this printer: {}"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} startet schon beim Anmelden."
+msgstr "{} already starts at login."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} startet nicht von allein."
+msgstr "{} does not start by itself."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "Der Akku steht auf {} %."
+msgstr "The battery is at {} %."
+
+#: systempflege-aktionen
+msgid "Festplatte"
+msgstr "Hard drive"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "nach {} Minuten"
+msgstr "after {} minutes"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "Es gibt nur einen Ausgang: {}"
+msgstr "There is only one output: {}"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "Den Ordner „{}“ gibt es dort schon."
+msgstr "There is already a folder “{}” there."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "„{}“ schreibt noch. Warte einen Moment und versuch es noch einmal."
+msgstr "“{}” is still writing. Wait a moment and try again."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "„{}“ wird noch benutzt. Schließ offene Dateien darauf und versuch es noch einmal."
+msgstr "“{}” is still in use. Close open files on it and try again."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "Die Verbindung „{}“ ließ sich nicht umschalten."
+msgstr "The connection “{}” could not be switched."
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "fasst noch {} % von dem, was er neu hatte"
+msgstr "still holds {} % of what it held when new"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} Grad"
+msgstr "{} degrees"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} Tag"
+msgstr "{} day"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} Tage"
+msgstr "{} days"
+
+#: systempflege-aktionen systempflege-status
+msgid "an"
+msgstr "on"
+
+#: systempflege-aktionen systempflege-sicherung
+msgid "aus"
+msgstr "off"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} Aktionen, davon {} auf diesem Rechner nicht möglich"
+msgstr "{} actions, {} of them not possible on this computer"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} Minuten"
+msgstr "{} minutes"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "rechnet mit {} % der Leistung"
+msgstr "uses {} % of the power"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "braucht {} Arbeitsspeicher"
+msgstr "needs {} of memory"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} h"
+msgstr "{} h"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} min"
+msgstr "{} min"
+
+#: systempflege-aktionen systempflege-helfer
+msgid "WLAN"
+msgstr "Wi-Fi"
+
+#: systempflege-aktionen
+msgid "Kabel"
+msgstr "Cable"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "Adresse {}"
+msgstr "Address {}"
+
+#: systempflege-aktionen
+#, python-brace-format
+msgid "{} Bereiche"
+msgstr "{} topics"
+
+#: systempflege-anleitung
+msgid "Dazu steht nichts in der Ubuntu-Anleitung."
+msgstr "The Ubuntu guide says nothing about this."
+
 #: systempflege-app texte.sh
 msgid "Ubuntu lädt gerade selbst Updates. Ich warte, bis das fertig ist. Das kann einige Minuten dauern …"
 msgstr "Ubuntu is installing updates itself right now. I am waiting until it is done. This can take a few minutes …"
@@ -1095,8 +3528,8 @@ msgid "Rechnen, Tage zählen, Feiertage finden"
 msgstr "Calculate, count days, find public holidays"
 
 #: systempflege-app
-msgid "Diesen Rechner bedienen: Ton, Helligkeit, Hintergrund, Energie, Erinnerungen"
-msgstr "Work this computer: sound, brightness, background, energy, reminders"
+msgid "Diesen Rechner bedienen: fast 200 Einstellungen und Auskünfte, dazu Fragen zu Ubuntu"
+msgstr "Operating this computer: almost 200 settings and facts, and questions about Ubuntu"
 
 #: systempflege-app
 msgid "Von sich aus ins Internet. Nachschlagen geht nur bei Wikipedia und nur mit deiner Erlaubnis."
@@ -1260,10 +3693,6 @@ msgid "Sicherung"
 msgstr "Backup"
 
 #: systempflege-app
-msgid "Speicherplatz"
-msgstr "Disk space"
-
-#: systempflege-app
 msgid "KI-Assistenz"
 msgstr "AI assistant"
 
@@ -1294,6 +3723,10 @@ msgstr "Scan now"
 #: systempflege-app
 msgid "Zurückholen"
 msgstr "Restore"
+
+#: systempflege-app
+msgid "Anlegen"
+msgstr "Create"
 
 #: systempflege-app
 msgid "Alle jetzt suchen lassen"
@@ -1724,16 +4157,20 @@ msgid "Los"
 msgstr "Go"
 
 #: systempflege-app
-msgid "Kurze Aufträge für diesen Rechner, sofort erledigt. Längere Fragen beantwortet die lokale KI-Assistenz."
-msgstr "Short jobs for this computer, done at once. Longer questions are answered by the local AI assistant."
+msgid "Sag, was dich stört oder was du haben möchtest. Ich schlage etwas vor, und du sagst Ja."
+msgstr "Say what bothers you or what you would like. I suggest something and you say yes."
+
+#: systempflege-app
+msgid "Alles ansehen"
+msgstr "See everything"
+
+#: systempflege-app
+msgid "Jede Einstellung von Ubuntu, die ich umstellen kann"
+msgstr "Every Ubuntu setting that I can change"
 
 #: systempflege-app
 msgid "Die lokale KI wacht erst auf. Das kann eine Minute dauern, danach geht es schneller."
 msgstr "The local AI is just waking up. That can take a minute, after that it is faster."
-
-#: systempflege-app
-msgid "So hat es die lokale KI verstanden."
-msgstr "This is how the local AI understood it."
 
 #: systempflege-app
 msgid "Nein"
@@ -1775,6 +4212,30 @@ msgstr "So far I have not had to stop anything."
 #: systempflege-app
 msgid "noch keine"
 msgstr "none yet"
+
+#: systempflege-app
+msgid "Einstellung suchen"
+msgstr "Search settings"
+
+#: systempflege-app
+msgid "Zuletzt umgestellt"
+msgstr "Last changed"
+
+#: systempflege-app
+msgid "In der Ubuntu-Anleitung"
+msgstr "In the Ubuntu guide"
+
+#: systempflege-app
+msgid "Name"
+msgstr "Name"
+
+#: systempflege-app
+msgid "Ort"
+msgstr "Place"
+
+#: systempflege-app
+msgid "Auskunft"
+msgstr "Information"
 
 #: systempflege-app
 msgid "Abläufe"
@@ -1821,10 +4282,6 @@ msgstr "{} suggestions"
 #: systempflege-app
 msgid "Haken prüfen, bei Bedarf aufklappen und ändern. Jeder Schritt lässt sich zurücknehmen."
 msgstr "Check the boxes, unfold and change if needed. Every step can be undone."
-
-#: systempflege-app
-msgid "Name"
-msgstr "Name"
 
 #: systempflege-app
 msgid "bleibt hier"
@@ -1891,8 +4348,8 @@ msgid "Den Rechner bedienen"
 msgstr "Work the computer"
 
 #: systempflege-app
-msgid "Stell die Helligkeit auf 40 Prozent."
-msgstr "Set the brightness to 40 percent."
+msgid "Die Laufwerke links in der Leiste stören mich."
+msgstr "The drives on the left in the dock bother me."
 
 #: systempflege-app
 msgid "Rechnen und Tage zählen"
@@ -2188,6 +4645,10 @@ msgid "Richtet {} ein"
 msgstr "Setting up {}"
 
 #: systempflege-app
+msgid "Ubuntu-Anleitung"
+msgstr "Ubuntu guide"
+
+#: systempflege-app
 msgid "Bevor es losgeht"
 msgstr "Before we start"
 
@@ -2315,6 +4776,10 @@ msgid "Die Updates laufen im Hintergrund. Das Fenster darfst du schließen."
 msgstr "The updates run in the background. You can close the window."
 
 #: systempflege-app
+msgid "In der Ubuntu-Anleitung nachlesen"
+msgstr "Read about it in the Ubuntu guide"
+
+#: systempflege-app
 msgid "Im Ordner zeigen"
 msgstr "Show in folder"
 
@@ -2349,6 +4814,14 @@ msgstr "Everything checked again."
 #: systempflege-app
 msgid "Die Prüfung läuft im Hintergrund. Das Fenster darfst du schließen."
 msgstr "The scan runs in the background. You can close the window."
+
+#: systempflege-app
+msgid "Ja, das machen"
+msgstr "Yes, do it"
+
+#: systempflege-app
+msgid "Hier gibt es gerade nichts auszuwählen."
+msgstr "There is nothing to choose here right now."
 
 #: systempflege-app
 msgid "Von Hand suchen"
@@ -2442,6 +4915,10 @@ msgstr "One passage was aimed at an AI. I did not read it."
 #, python-brace-format
 msgid "{} Stellen waren an eine KI gerichtet. Sie habe ich nicht gelesen."
 msgstr "{} passages were aimed at an AI. I did not read them."
+
+#: systempflege-app
+msgid "Oder meinst du das?"
+msgstr "Or do you mean this?"
 
 #: systempflege-app
 msgid "Doch nicht"
@@ -2606,14 +5083,6 @@ msgstr "GitHub cannot be reached right now."
 #: systempflege-app
 msgid "Du hast schon die neueste Fassung."
 msgstr "You already have the latest version."
-
-#: systempflege-app
-msgid "Freier sprechen"
-msgstr "Speak more freely"
-
-#: systempflege-app
-msgid "Die lokale KI versteht auch umständliche Sätze. Du findest sie unter „Programme“."
-msgstr "The local AI also understands complicated sentences. You will find it under “Apps”."
 
 #: systempflege-app
 msgid "Schutz: ein Hinweis auf der Seite „Schutz“."
@@ -2876,12 +5345,12 @@ msgid "In „{}“ liegt der Sicherungsordner selbst."
 msgstr "“{}” contains the backup folder itself."
 
 #: systempflege-app
-msgid "Die KI-Assistenz fragen"
-msgstr "Ask the AI assistant"
+msgid "Freier sprechen"
+msgstr "Speak more freely"
 
 #: systempflege-app
-msgid "Sie beantwortet auch Fragen, die nichts mit dem Rechner zu tun haben."
-msgstr "It also answers questions that have nothing to do with the computer."
+msgid "Die lokale KI versteht auch umständliche Sätze. Du findest sie unter „Programme“."
+msgstr "The local AI also understands complicated sentences. You will find it under “Apps”."
 
 #: systempflege-app
 #, python-brace-format
@@ -3033,6 +5502,18 @@ msgid "Du darfst Wichtel kostenlos benutzen, verändern und weitergeben. Beim We
 msgstr "You may use, change and share Wichtel free of charge. When you share him, the GPL 3 applies again."
 
 #: systempflege-app
+msgid "Die KI-Assistenz fragen"
+msgstr "Ask the AI assistant"
+
+#: systempflege-app
+msgid "Sie beantwortet auch Fragen, die nichts mit dem Rechner zu tun haben."
+msgstr "It also answers questions that have nothing to do with the computer."
+
+#: systempflege-app
+msgid "So hat es die lokale KI verstanden."
+msgstr "This is how the local AI understood it."
+
+#: systempflege-app
 msgid "Haken setzen installiert. Haken entfernen löscht das Programm mit allen lokalen Dateien."
 msgstr "Ticking a box installs. Unticking it deletes the app with all its local files."
 
@@ -3132,18 +5613,6 @@ msgstr "Please check: {}"
 #, python-brace-format
 msgid "„{}“ ist lang. Ich lese den Anfang und das Ende."
 msgstr "“{}” is long. I will read the beginning and the end."
-
-#: systempflege-automation
-msgid "Bilder"
-msgstr "Pictures"
-
-#: systempflege-automation
-msgid "Videos"
-msgstr "Videos"
-
-#: systempflege-automation
-msgid "Musik"
-msgstr "Music"
 
 #: systempflege-automation
 msgid "Archive"
@@ -3481,6 +5950,10 @@ msgid "In der Datei steht nichts, was ich lesen kann."
 msgstr "There is nothing in this file that I can read."
 
 #: systempflege-gespraech
+msgid "Ich lese in der Ubuntu-Anleitung nach …"
+msgstr "Reading the Ubuntu guide …"
+
+#: systempflege-gespraech
 msgid "Die Datei lässt sich nicht lesen."
 msgstr "The file cannot be read."
 
@@ -3504,6 +5977,11 @@ msgstr "Looking up: {}"
 #: systempflege-gespraech
 msgid "Du"
 msgstr "You"
+
+#: systempflege-gespraech systempflege-helfer
+#, python-brace-format
+msgid "Das ist schon so: {}"
+msgstr "It is already like that: {}"
 
 #: systempflege-helfer
 msgid "Das habe ich nicht verstanden. Versuch es zum Beispiel mit „Akku schonen“, „wo ist der Mietvertrag“ oder „erinner mich in 20 Minuten“."
@@ -3538,6 +6016,10 @@ msgid "Die Virenprüfung läuft im Hintergrund. Findet sie etwas, meldet sie sic
 msgstr "The virus scan runs in the background. If it finds something, it will tell you."
 
 #: systempflege-helfer
+msgid "Die Updates laufen im Hintergrund. Du kannst normal weiterarbeiten."
+msgstr "The updates run in the background. You can go on working as usual."
+
+#: systempflege-helfer
 msgid "Gesperrt."
 msgstr "Locked."
 
@@ -3570,10 +6052,6 @@ msgid "Schutz und Updates schaltest du nur selbst um, unter „Schutz“ und „
 msgstr "Only you can switch protection and updates, under “Protection” and “General”."
 
 #: systempflege-helfer
-msgid "Ausschalten und Neustarten machst du über das Menü oben oder unten rechts, damit nichts Ungespeichertes verloren geht."
-msgstr "Shut down and restart from the menu at the top or bottom right, so that no unsaved work gets lost."
-
-#: systempflege-helfer
 msgid "Das Hintergrundbild ist wieder da."
 msgstr "Your background picture is back."
 
@@ -3586,20 +6064,12 @@ msgid "Der Ton ist aus."
 msgstr "The sound is off."
 
 #: systempflege-helfer
-msgid "WLAN"
-msgstr "Wi-Fi"
-
-#: systempflege-helfer
 msgid "Netzwerk"
 msgstr "Network"
 
 #: systempflege-helfer
 msgid "Bluetooth"
 msgstr "Bluetooth"
-
-#: systempflege-helfer
-msgid "Drucker"
-msgstr "Printers"
 
 #: systempflege-helfer
 msgid "Bildschirme"
@@ -3610,14 +6080,6 @@ msgid "Klang"
 msgstr "Sound"
 
 #: systempflege-helfer
-msgid "Maus und Touchpad"
-msgstr "Mouse and touchpad"
-
-#: systempflege-helfer
-msgid "Tastatur"
-msgstr "Keyboard"
-
-#: systempflege-helfer
 msgid "Hintergrund"
 msgstr "Background"
 
@@ -3626,12 +6088,56 @@ msgid "Benutzer und Passwort"
 msgstr "Users and password"
 
 #: systempflege-helfer
-msgid "Barrierefreiheit"
-msgstr "Accessibility"
+msgid "Benachrichtigungen"
+msgstr "Notifications"
 
-#: systempflege-helfer systempflege-sicherung
-msgid "Persönlicher Ordner"
-msgstr "Home folder"
+#: systempflege-helfer
+msgid "Datenschutz und Sicherheit"
+msgstr "Privacy and security"
+
+#: systempflege-helfer
+msgid "Online-Konten"
+msgstr "Online accounts"
+
+#: systempflege-helfer
+msgid "Programme und ihre Rechte"
+msgstr "Apps and their permissions"
+
+#: systempflege-helfer
+msgid "Suche"
+msgstr "Search"
+
+#: systempflege-helfer
+msgid "Schreibtisch und Leiste"
+msgstr "Desktop and dock"
+
+#: systempflege-helfer
+msgid "Datum und Uhrzeit"
+msgstr "Date and time"
+
+#: systempflege-helfer
+msgid "Sprache und Region"
+msgstr "Language and region"
+
+#: systempflege-helfer
+msgid "Info über den Rechner"
+msgstr "About the computer"
+
+#: systempflege-helfer
+msgid "Fernzugriff"
+msgstr "Remote access"
+
+#: systempflege-helfer
+msgid "Freigaben"
+msgstr "Sharing"
+
+#: systempflege-helfer
+msgid "Farbprofile"
+msgstr "Colour profiles"
+
+#: systempflege-helfer
+msgid "Grafiktablett"
+msgstr "Graphics tablet"
 
 #: systempflege-helfer
 msgid "Das frühere Hintergrundbild wieder zeigen"
@@ -3654,14 +6160,6 @@ msgid "Am Anschluss der lokalen KI sitzt ein fremdes Programm. Ich schicke ihm n
 msgstr "Another program is sitting at the local AI’s connection. I am not sending it anything. Restart the computer and check what you installed last."
 
 #: systempflege-helfer
-msgid "Das kennt diese Oberfläche nicht."
-msgstr "This desktop does not support that."
-
-#: systempflege-helfer
-msgid "Das ließ sich nicht umstellen."
-msgstr "That could not be changed."
-
-#: systempflege-helfer
 #, python-brace-format
 msgid "Der Hintergrund ist jetzt einfarbig: {}. Dein Bild kommt mit „altes Hintergrundbild“ zurück."
 msgstr "The background is one plain colour now: {}. Your picture comes back with “old wallpaper”."
@@ -3682,10 +6180,6 @@ msgstr "The brightness is at {}%."
 #: systempflege-helfer
 msgid "Die Lautstärke ist geändert."
 msgstr "The volume has been changed."
-
-#: systempflege-helfer
-msgid "Es ist kein Lautsprecher da."
-msgstr "There is no speaker."
 
 #: systempflege-helfer
 msgid "Auf diesem Rechner ist kein Bluetooth da."
@@ -3752,6 +6246,14 @@ msgid "Helligkeit auf {} % stellen"
 msgstr "Set brightness to {}%"
 
 #: systempflege-helfer
+msgid "Helligkeit"
+msgstr "Brightness"
+
+#: systempflege-helfer
+msgid "Lautstärke"
+msgstr "Volume"
+
+#: systempflege-helfer
 msgid "Bluetooth einschalten"
 msgstr "Turn on Bluetooth"
 
@@ -3774,6 +6276,10 @@ msgstr "Start the backup now"
 #: systempflege-helfer
 msgid "Alle Dateien auf Viren prüfen"
 msgstr "Scan all files for viruses"
+
+#: systempflege-helfer
+msgid "Jetzt nach Updates suchen und sie einspielen"
+msgstr "Look for updates now and install them"
 
 #: systempflege-helfer
 msgid "Zeigen, wie es dem Rechner geht"
@@ -3800,6 +6306,14 @@ msgid "Wann denn? Sag zum Beispiel „erinner mich in 20 Minuten an die Nudeln�
 msgstr "When? Say for example “remind me in 20 minutes to check the pasta” or “at 3 pm”."
 
 #: systempflege-helfer
+msgid "Hier lässt es sich einstellen, und darunter steht, wie es geht."
+msgstr "You can set it here, and below you can read how it works."
+
+#: systempflege-helfer
+msgid "Such dir etwas aus:"
+msgstr "Pick one:"
+
+#: systempflege-helfer
 msgid "Es ist schon ein Bild eingestellt. Ein anderes wählst du mit „Hintergrund ändern“."
 msgstr "A picture is already set. Choose another one with “change the wallpaper”."
 
@@ -3807,10 +6321,6 @@ msgstr "A picture is already set. Choose another one with “change the wallpape
 #, python-brace-format
 msgid "Die Einstellungen für „{}“ sind offen. Umgestellt habe ich nichts, das machst du dort selbst."
 msgstr "The settings for “{}” are open. I have not changed anything, you do that there yourself."
-
-#: systempflege-helfer
-msgid "Papierkorb"
-msgstr "Trash"
 
 #: systempflege-helfer
 msgid "Erinnerung"
@@ -3837,6 +6347,10 @@ msgstr "Set the volume to {}%"
 #: systempflege-helfer
 msgid "Die lokale KI antwortet nicht."
 msgstr "The local AI is not answering."
+
+#: systempflege-helfer
+msgid "Meinst du eines davon?"
+msgstr "Do you mean one of these?"
 
 #: systempflege-helfer
 #, python-brace-format
@@ -3898,6 +6412,15 @@ msgid "Dateien mit „{}“ suchen"
 msgstr "Search for files with “{}”"
 
 #: systempflege-helfer
+msgid "Das steht dazu in der Ubuntu-Anleitung:"
+msgstr "The Ubuntu guide says about this:"
+
+#: systempflege-helfer
+#, python-brace-format
+msgid "Das gibt es auf diesem Rechner nicht: {}"
+msgstr "Not available on this computer: {}"
+
+#: systempflege-helfer
 #, python-brace-format
 msgid "{} ließ sich nicht starten."
 msgstr "{} could not be started."
@@ -3911,6 +6434,14 @@ msgstr "{}, can be emptied"
 #, python-brace-format
 msgid "Erinnerung von {} Uhr"
 msgstr "Reminder from {}"
+
+#: systempflege-helfer
+msgid "Das kann ich nicht für dich tun, aber hier steht, wie es geht."
+msgstr "I cannot do this for you, but here is how it works."
+
+#: systempflege-helfer
+msgid "Es gibt nichts zurückzunehmen."
+msgstr "There is nothing to undo."
 
 #: systempflege-helfer
 msgid "mit lokaler KI verstanden"
@@ -4614,10 +7145,6 @@ msgid "Frühere Fassungen"
 msgstr "Earlier versions"
 
 #: systempflege-sicherung
-msgid "aus"
-msgstr "off"
-
-#: systempflege-sicherung
 msgid "Aktuell"
 msgstr "Current"
 
@@ -4756,10 +7283,6 @@ msgstr "nothing found"
 #: systempflege-status
 msgid "Virendatenbank"
 msgstr "Virus database"
-
-#: systempflege-status
-msgid "an"
-msgstr "on"
 
 #: systempflege-status
 #, c-format
@@ -5287,6 +7810,14 @@ msgstr "The screen locks when it turns off."
 #: systempflege-verwalten
 msgid "Der Bildschirm sperrt nie von selbst."
 msgstr "The screen never locks by itself."
+
+#: systempflege-verwalten
+msgid "Die Ubuntu-Anleitung ließ sich nicht laden. Beim nächsten Update wird es noch einmal versucht."
+msgstr "The Ubuntu guide could not be downloaded. The next update will try again."
+
+#: systempflege-verwalten
+msgid "Ubuntu-Anleitung zum Nachlesen installiert."
+msgstr "Ubuntu guide installed for reading."
 
 #: systempflege-verwalten
 msgid "Wichtel ist vom System entfernt. Die Firewall bleibt an, Ubuntus eigene Sicherheitsupdates laufen weiter."

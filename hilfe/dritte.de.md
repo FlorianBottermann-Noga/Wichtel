@@ -14,6 +14,7 @@ Wichtel bringt fast nur eigenen Code mit. Alles andere holt er auf deinem Rechne
 - **Evince, Papers oder Okular** (GPL 2 oder später): zeigen PDF-Dateien an
 - **Poppler** (GPL 2 oder 3): liest Text aus PDF-Dateien
 - **Pillow** (HPND): liest und verkleinert Fotos für die lokale KI
+- **GNOME- und Ubuntu-Anleitung** (`gnome-user-docs`, CC BY-SA 3.0): Darin sucht „Frag Wichtel“ und zeigt dir die Seite. Wichtel selbst enthält nichts daraus
 - **Liberation, Carlito und Caladea:** freie Schriften
 - **power-profiles-daemon** (GPL 3), **fwupd** (LGPL 2.1 oder später), **zram-generator** (MIT) und **curl** (curl License): Energie, Firmware, Arbeitsspeicher, Downloads
 

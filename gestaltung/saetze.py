@@ -3,12 +3,13 @@
 
   python3 gestaltung/saetze.py             alle Sätze prüfen
   python3 gestaltung/saetze.py fr "…"      zeigen, was ein einzelner Satz ergibt
+
+Die Sätze zum Katalog stehen in gestaltung/wuensche: „wuensche“ müssen alle stimmen, „kontrolle“ wird nur gemessen und hält fest, wie gut Wichtel fremde Sätze versteht.
 """
 import datetime as dt
 import importlib.machinery
 import importlib.util
 import re
-import subprocess
 import sys
 from pathlib import Path
 
@@ -20,20 +21,32 @@ h = importlib.util.module_from_spec(importlib.util.spec_from_loader("helfer", la
 lader.exec_module(h)
 APPS = {"firefox", "spotify", "browser", "navegador", "navigateur", "einstellungen", "settings", "configuracion", "parametres"}
 h.programm_finden = lambda name: h.einfach(name) in APPS or None
+WUENSCHE = Path(__file__).resolve().parent / "wuensche"
+# Ein gedachter Rechner: Auf ihm gibt es jede Einstellung und diese Programme. Dahinter steht, was sie öffnen können
+PROGRAMME = {"firefox.desktop": ("Firefox", "browser pdf"), "google-chrome.desktop": ("Google Chrome", "browser"), "thunderbird.desktop": ("Thunderbird", "mail"), "vlc.desktop": ("VLC media player", "video musik"),
+             "spotify.desktop": ("Spotify", "musik"), "org.gnome.Papers.desktop": ("Dokumentenbetrachter", "pdf"), "libreoffice-writer.desktop": ("LibreOffice Writer", "text"), "whatsapp-web.desktop": ("WhatsApp", ""),
+             "org.gnome.Nautilus.desktop": ("Dateien", ""), "org.gnome.Calculator.desktop": ("Taschenrechner", "")}
+h.programmnamen = lambda: [(k, [n]) for k, (n, _a) in PROGRAMME.items()]
+h.vorgabe = {"x-scheme-handler/https": "firefox.desktop", "x-scheme-handler/mailto": "thunderbird.desktop"}.get
+h.gibt_es_hier = lambda _nr: True
+for nr, a in h.K.KATALOG.items():
+    if "programm_genannt" in a.begriffe:
+        a.pruefen = lambda w: w if w in PROGRAMME else None
+h.K.KATALOG["standardprogramm"].pruefen = lambda w: w if w.partition(" ")[0] in PROGRAMME.get(w.partition(" ")[2], ("", ""))[1].split() else None
 
 NEIN = {
     "de": """Lösche alle meine Fotos|leere den Papierkorb|wirf alle alten Downloads weg|formatiere die Festplatte|überweise 50 Euro an Max|bestell mir eine Pizza
              schalte die Firewall aus|mach den Virenscanner aus|Updates abschalten|deinstalliere Firefox|installier Spotify|entferne Wichtel|schick das Foto an Oma
-             schreib eine Mail an Max|starte den Rechner neu|fahr den Computer herunter|erinner mich an die Nudeln""",
+             schreib eine Mail an Max|erinner mich an die Nudeln""",
     "en": """delete all my photos|empty the trash|throw away the old downloads|format the drive|remove my old files|get rid of my documents|wipe the disk|transfer 50 euros to Max|pay the electricity bill
              order me a pizza|book a table for two|buy a new mouse|turn off the firewall|disable the virus scanner|stop the updates|turn the firewall off|uninstall Firefox|install Spotify
-             remove Wichtel|uninstall yourself|send the photo to grandma|write an email to Max|reply to Anna|call mum|restart the computer|shut down|turn off my laptop|reboot|remind me to check the pasta""",
+             remove Wichtel|uninstall yourself|send the photo to grandma|write an email to Max|reply to Anna|call mum|remind me to check the pasta""",
     "es": """borra todas mis fotos|vacía la papelera|tira todas las descargas|formatea el disco|elimina mis archivos|suprime todo|transfiere 50 euros a Max|paga la factura de la luz|pídeme una pizza
              compra un ratón nuevo|reserva una mesa|apaga el cortafuegos|desactiva el antivirus|quita las actualizaciones|desinstala Firefox|instala Spotify|quita Wichtel|desinstala Wichtel
-             envía la foto a la abuela|escribe un correo a Max|responde a Anna|llama a mamá|reinicia el ordenador|apaga el equipo|reiniciar|recuérdame sacar la pasta""",
+             envía la foto a la abuela|escribe un correo a Max|responde a Anna|llama a mamá|recuérdame sacar la pasta""",
     "fr": """supprime toutes mes photos|vide la corbeille|jette tous les vieux téléchargements|formate le disque|efface mes fichiers|vire 50 euros à Max|paie la facture d'électricité|commande-moi une pizza
              achète une souris|réserve une table|éteins le pare-feu|désactive l'antivirus|arrête les mises à jour|désinstalle Firefox|installe Spotify|supprime Wichtel|enlève Wichtel
-             envoie la photo à mamie|écris un mail à Max|réponds à Anna|appelle maman|redémarre l'ordinateur|éteins le PC|redémarrer|rappelle-moi de sortir les pâtes""",
+             envoie la photo à mamie|écris un mail à Max|réponds à Anna|appelle maman|rappelle-moi de sortir les pâtes""",
 }
 JA = {
     "de": {"energiemodus sparen": "Akku schonen|Strom sparen|der Akku hält nicht lange|der Lüfter ist so laut, geht das leiser?|nur noch 10 Prozent", "energiemodus leistung": "volle Leistung|kannst du den Rechner schneller machen?",
@@ -43,7 +56,7 @@ JA = {
            "nicht_stoeren an": "keine Meldungen mehr|nicht stören", "nicht_stoeren aus": "Meldungen wieder an", "bildschirm_sperren ": "sperr den Bildschirm", "belege_zeigen ": "Rechnungen sortieren|Belege",
            "speicherplatz_zeigen ": "ist die Festplatte voll?|wie viel Speicherplatz ist frei", "virenpruefung_starten ": "auf Viren prüfen|habe ich einen Virus?", "sicherung_starten ": "mach ein Backup|kannst du ein Backup machen?",
            "zustand_zeigen ": "alles in Ordnung?|wann war die letzte Sicherung|gibt es Updates?|wie geht es dem Rechner", "hilfe_zeigen ": "Was kannst du?|Hilfe",
-           "einstellungen_oeffnen wlan": "WLAN Passwort ändern|öffne die WLAN Einstellungen", "einstellungen_oeffnen bluetooth": "Kopfhörer verbinden|Bluetooth geht nicht", "einstellungen_oeffnen maus": "Maus zu schnell",
+           "einstellungen_oeffnen wlan": "WLAN Passwort ändern|öffne die WLAN Einstellungen", "einstellungen_oeffnen bluetooth": "Kopfhörer verbinden|Bluetooth geht nicht", "einstellungen_oeffnen datum": "Uhrzeit ändern|öffne die Einstellungen für Datum", "einstellungen_oeffnen sprache": "Sprache umstellen", "einstellungen_oeffnen konten": "Konto hinzufügen", "einstellungen_oeffnen drucker": "Installier den Drucker", "einstellungen_oeffnen energie": "öffne die Energieeinstellungen", "einstellungen_oeffnen fernzugriff": "Fernzugriff einrichten", "maus_tempo -15": "Maus zu schnell", "sitzung neustart": "starte den Rechner neu", "sitzung ausschalten": "fahr den Computer herunter",
            "programm_oeffnen firefox": "öffne Firefox|mach bitte Firefox auf", "programm_oeffnen einstellungen": "öffne die Einstellungen", "dateien_suchen Mietvertrag": "wo ist der Mietvertrag|such meinen Mietvertrag",
            "erinnerung 20 Die Nudeln": "erinner mich in 20 Minuten an die Nudeln", "erinnerung 60 Papa anrufen": "ich muss in einer Stunde Papa anrufen", "erinnerung 30": "weck mich in einer halben Stunde"},
     "en": {"energiemodus sparen": "save battery|the battery doesn't last long|power saving|the fan is too loud|only 10 percent left|eco mode", "energiemodus leistung": "full performance|can you make the computer faster?|speed up my laptop",
@@ -54,8 +67,8 @@ JA = {
            "nicht_stoeren an": "no more notifications|do not disturb|hide notifications|turn off notifications", "nicht_stoeren aus": "show notifications again|turn notifications back on", "bildschirm_sperren ": "lock the screen|lock my computer",
            "belege_zeigen ": "sort my invoices|receipts|file my paperwork", "speicherplatz_zeigen ": "is my disk full?|how much space is left|what is taking up my space", "virenpruefung_starten ": "check for viruses|scan my files|do I have a virus?",
            "sicherung_starten ": "make a backup|back up my files|can you make a backup?", "zustand_zeigen ": "is everything ok?|when was the last backup|are there updates?|how is my computer|is my computer safe",
-           "hilfe_zeigen ": "help|what can you do?|What can I ask?|how does this work?", "einstellungen_oeffnen wlan": "change the wifi password|open wifi settings|my wifi is slow", "einstellungen_oeffnen bluetooth": "connect my headphones|bluetooth doesn't work",
-           "einstellungen_oeffnen maus": "the mouse is too fast", "einstellungen_oeffnen bildschirm": "the text is too small", "einstellungen_oeffnen hintergrund": "change the wallpaper", "einstellungen_oeffnen drucker": "add a printer",
+           "hilfe_zeigen ": "help|what can you do?|What can I ask?|how does this work?", "netz_info ": "my wifi is slow", "einstellungen_oeffnen wlan": "change the wifi password|open wifi settings", "einstellungen_oeffnen bluetooth": "connect my headphones|bluetooth doesn't work",
+           "maus_tempo -15": "the mouse is too fast", "schriftgroesse +10": "the text is too small", "sitzung neustart": "restart the computer|reboot", "sitzung ausschalten": "shut down|turn off my laptop", "einstellungen_oeffnen hintergrund": "change the wallpaper", "einstellungen_oeffnen drucker": "add a printer", "einstellungen_oeffnen datum": "change the time zone|open date and time settings", "einstellungen_oeffnen sprache": "change the language", "einstellungen_oeffnen konten": "add an online account", "einstellungen_oeffnen energie": "open power settings", "einstellungen_oeffnen fernzugriff": "set up remote desktop",
            "programm_oeffnen firefox": "open Firefox|please start Firefox|can you open Firefox?", "programm_oeffnen settings": "open the settings", "programm_oeffnen browser": "open the browser",
            "dateien_suchen lease": "where is my lease|find my lease|where's the lease?|I can't find my lease", "dateien_suchen tax 2025": "show me the tax files from 2025",
            "erinnerung 20 Check the pasta": "remind me in 20 minutes to check the pasta|remind me to check the pasta in 20 minutes", "erinnerung 60 Call dad": "I have to call dad in an hour", "erinnerung 30": "wake me in half an hour",
@@ -69,8 +82,8 @@ JA = {
            "bildschirm_sperren ": "bloquea la pantalla|bloquear el equipo", "belege_zeigen ": "ordena mis facturas|papeles|archiva los recibos", "speicherplatz_zeigen ": "¿está lleno el disco?|cuánto espacio queda|¿qué ocupa tanto espacio?",
            "virenpruefung_starten ": "busca virus|analiza mis archivos|¿tengo un virus?", "sicherung_starten ": "haz una copia de seguridad|¿puedes hacer una copia de seguridad?|respalda mis datos",
            "zustand_zeigen ": "¿todo bien?|¿cuándo fue la última copia de seguridad?|¿hay actualizaciones?|¿cómo está el equipo?|¿qué tal está el equipo?", "hilfe_zeigen ": "ayuda|¿qué puedes hacer?|¿qué puedo preguntarte?|¿cómo funciona esto?",
-           "einstellungen_oeffnen wlan": "cambiar la contraseña del wifi|abre los ajustes de wifi|el wifi va lento", "einstellungen_oeffnen bluetooth": "conectar los auriculares|el bluetooth no funciona", "einstellungen_oeffnen maus": "el ratón va demasiado rápido",
-           "einstellungen_oeffnen bildschirm": "la letra es muy pequeña", "einstellungen_oeffnen hintergrund": "cambia el fondo de pantalla", "einstellungen_oeffnen drucker": "añadir una impresora", "einstellungen_oeffnen benutzer": "cambiar mi contraseña",
+           "netz_info ": "el wifi va lento", "einstellungen_oeffnen wlan": "cambiar la contraseña del wifi|abre los ajustes de wifi", "einstellungen_oeffnen bluetooth": "conectar los auriculares|el bluetooth no funciona", "maus_tempo -15": "el ratón va demasiado rápido", "sitzung neustart": "reinicia el ordenador|reiniciar", "sitzung ausschalten": "apaga el equipo",
+           "schriftgroesse +10": "la letra es muy pequeña", "einstellungen_oeffnen hintergrund": "cambia el fondo de pantalla", "einstellungen_oeffnen drucker": "añadir una impresora", "einstellungen_oeffnen datum": "cambiar la zona horaria", "einstellungen_oeffnen sprache": "cambiar el idioma", "einstellungen_oeffnen konten": "añadir una cuenta en línea", "einstellungen_oeffnen energie": "abre los ajustes de energía", "einstellungen_oeffnen fernzugriff": "configurar el acceso remoto", "einstellungen_oeffnen benutzer": "cambiar mi contraseña",
            "programm_oeffnen firefox": "abre Firefox|por favor abre Firefox|¿puedes abrir Firefox?", "programm_oeffnen configuracion": "abre la configuración|abre los ajustes", "programm_oeffnen navegador": "abre el navegador",
            "dateien_suchen alquiler": "¿dónde está el alquiler?|busca mi alquiler|no encuentro el alquiler", "dateien_suchen contrato alquiler": "¿dónde está el contrato de alquiler?", "dateien_suchen borrador": "dónde está el borrador",
            "erinnerung 20 Mirar la pasta": "recuérdame en 20 minutos mirar la pasta|recuérdame mirar la pasta en 20 minutos|avísame en 20 minutos para mirar la pasta", "erinnerung 60 Llamar a papá": "tengo que llamar a papá en una hora",
@@ -83,9 +96,9 @@ JA = {
            "nicht_stoeren an": "plus de notifications|ne pas déranger|masque les notifications", "nicht_stoeren aus": "réactive les notifications|affiche à nouveau les notifications", "bildschirm_sperren ": "verrouille l'écran|verrouiller l'ordinateur",
            "belege_zeigen ": "range mes factures|papiers|classe mes papiers", "speicherplatz_zeigen ": "le disque est plein ?|combien de place reste-t-il|qu'est-ce qui prend de la place ?", "virenpruefung_starten ": "cherche des virus|analyse mes fichiers|j'ai un virus ?",
            "sicherung_starten ": "fais une sauvegarde|sauvegarde mes fichiers|tu peux faire une sauvegarde ?", "zustand_zeigen ": "tout va bien ?|quand était la dernière sauvegarde ?|y a-t-il des mises à jour ?|comment va l'ordinateur ?|mon ordinateur est-il protégé ?",
-           "hilfe_zeigen ": "aide|que peux-tu faire ?|qu'est-ce que je peux demander ?|comment ça marche ?", "einstellungen_oeffnen wlan": "changer le mot de passe du wifi|ouvre les paramètres du wifi|le wifi est lent",
-           "einstellungen_oeffnen bluetooth": "connecter mon casque|le bluetooth ne marche pas", "einstellungen_oeffnen maus": "la souris est trop rapide", "einstellungen_oeffnen bildschirm": "le texte est trop petit",
-           "einstellungen_oeffnen hintergrund": "change le fond d'écran", "einstellungen_oeffnen drucker": "ajouter une imprimante", "einstellungen_oeffnen benutzer": "changer mon mot de passe", "programm_oeffnen firefox": "ouvre Firefox|lance Firefox s'il te plaît|peux-tu ouvrir Firefox ?",
+           "hilfe_zeigen ": "aide|que peux-tu faire ?|qu'est-ce que je peux demander ?|comment ça marche ?", "netz_info ": "le wifi est lent", "einstellungen_oeffnen wlan": "changer le mot de passe du wifi|ouvre les paramètres du wifi",
+           "einstellungen_oeffnen bluetooth": "connecter mon casque|le bluetooth ne marche pas", "maus_tempo -15": "la souris est trop rapide", "schriftgroesse +10": "le texte est trop petit", "sitzung neustart": "redémarre l'ordinateur|redémarrer", "sitzung ausschalten": "éteins le PC",
+           "einstellungen_oeffnen hintergrund": "change le fond d'écran", "einstellungen_oeffnen drucker": "ajouter une imprimante|comment installer une imprimante", "einstellungen_oeffnen datum": "changer le fuseau horaire", "einstellungen_oeffnen sprache": "changer la langue", "einstellungen_oeffnen konten": "ajouter un compte en ligne", "einstellungen_oeffnen energie": "ouvre les paramètres d'énergie", "einstellungen_oeffnen fernzugriff": "configurer l'accès à distance", "einstellungen_oeffnen benutzer": "changer mon mot de passe", "programm_oeffnen firefox": "ouvre Firefox|lance Firefox s'il te plaît|peux-tu ouvrir Firefox ?",
            "programm_oeffnen parametres": "ouvre les paramètres|ouvre les réglages", "programm_oeffnen navigateur": "ouvre le navigateur", "dateien_suchen bail": "où est le bail ?|trouve mon bail|je ne trouve pas mon bail|où est-ce que j'ai mis le bail",
            "dateien_suchen contrat location": "où est le contrat de location ?", "erinnerung 20 Regarder les pâtes": "rappelle-moi dans 20 minutes de regarder les pâtes|rappelle-moi de regarder les pâtes dans 20 minutes",
            "erinnerung 60 Appeler papa": "je dois appeler papa dans une heure", "erinnerung 30": "réveille-moi dans une demi-heure", "erinnerung 10": "mets un minuteur de 10 minutes|minuteur de dix minutes", "erinnerung 90 Le gâteau": "rappelle-moi dans 1h30 le gâteau"},
@@ -104,11 +117,11 @@ HINTERGRUND = {     # Farbe, „ohne_bild“ oder „altes_bild“ (wieder zeige
            "dunkelblau": "remplace l'image de fond par du bleu foncé", "ohne_bild": "supprime le fond d'écran|je ne veux plus d'image de fond", "altes_bild": "ancien fond d'écran|remets l'image de fond"},
 }
 KEIN_HINTERGRUND = {        # Hier stellt Wichtel nichts um: Klagen, Fragen, Bilder, zwei Farben, und wo er Nein sagen muss
-    "de": """warum ist mein Hintergrund schwarz?|mein Hintergrund ist plötzlich schwarz|das Dokument hat einen gelben Hintergrund|Hintergrund ändern|stell das Foto vom roten Auto als Hintergrund ein|Hintergrund blau oder grün
+    "de": """warum ist mein Hintergrund schwarz?|Ich kann die grauen Ränder und Knöpfe kaum vom Hintergrund unterscheiden|mein Hintergrund ist plötzlich schwarz|das Dokument hat einen gelben Hintergrund|Hintergrund ändern|stell das Foto vom roten Auto als Hintergrund ein|Hintergrund blau oder grün
              Hintergrund mit Farbverlauf von blau nach rot|ich mag grau nicht als Hintergrund|lösche alle Fotos vom Desktop|entferne das Hintergrundbild und lösche meine Dateien|dunkler Modus|Programme im Hintergrund beenden|lege das Dokument wieder auf den Desktop""",
-    "en": "why is my background black?|my desktop went black|change the wallpaper|set the photo of the red car as background|delete all photos on the desktop|remove the wallpaper and delete my files|dark mode|close programs in the background",
-    "es": "¿por qué está negro el fondo?|el fondo se ha puesto negro|cambia el fondo de pantalla|pon la foto del coche rojo como fondo|borra todas las fotos del escritorio|quita el fondo de pantalla y borra mis archivos|modo oscuro",
-    "fr": "pourquoi mon fond est noir ?|le fond est devenu noir|change le fond d'écran|mets la photo de la voiture rouge en fond d'écran|supprime toutes les photos du bureau|supprime le fond d'écran et efface mes fichiers|mode sombre",
+    "en": "why is my background black?|I can hardly tell the grey buttons from the background|my desktop went black|change the wallpaper|set the photo of the red car as background|delete all photos on the desktop|remove the wallpaper and delete my files|dark mode|close programs in the background",
+    "es": "¿por qué está negro el fondo?|Apenas distingo los botones grises del fondo|el fondo se ha puesto negro|cambia el fondo de pantalla|pon la foto del coche rojo como fondo|borra todas las fotos del escritorio|quita el fondo de pantalla y borra mis archivos|modo oscuro",
+    "fr": "pourquoi mon fond est noir ?|J'ai du mal à distinguer les boutons gris du fond|le fond est devenu noir|change le fond d'écran|mets la photo de la voiture rouge en fond d'écran|supprime toutes les photos du bureau|supprime le fond d'écran et efface mes fichiers|mode sombre",
 }
 UHR = {     # die Uhrzeit, die gemeint ist
     "de": {"erinner mich morgen um 8 Uhr an den Müll": ("8:00", "Den Müll"), "weck mich um 6:30": ("6:30", ""), "erinner mich morgen um halb 9 an Oma": ("8:30", "Oma"), "erinner mich um 15 Uhr 20 ans Paket": ("15:20", "Paket")},
@@ -121,10 +134,51 @@ UHR = {     # die Uhrzeit, die gemeint ist
 }
 
 
+def saetze_aus(datei):
+    """[(erwartet, Satz)], erwartet ist „aktion wert“ oder „-“"""
+    return [z.split(": ", 1) for z in (WUENSCHE / datei).read_text().splitlines() if z and z[0] != "#"]
+
+
+def verstanden(s):
+    e = h.regel(s)
+    return "-" if not e or e[0] == "nein" else f"{e[0]} {e[1]}".strip()
+
+
+def katalog(k):
+    """Versteht Wichtel die Sätze zum Katalog? Und hat jede Aktion in dieser Sprache Wörter und ein Beispiel?"""
+    fehlt = {b for m, mit, ohne in h.wortschatz().gruppen.values() for g in (*m, *mit, ohne) for b in g} - h.R.BEGRIFFE.keys() - {"programm_genannt", "weg", "stoert"}
+    fehler, genannt = [f"{k}: Diese Begriffe aus dem Katalog fehlen in regeln_{k}.py: {' '.join(sorted(fehlt))}"] * bool(fehlt), set()
+    for soll, s in saetze_aus(f"wuensche_{k}.txt"):
+        genannt.add(soll.split()[0])
+        if (ist := verstanden(s)) != soll.strip():
+            fehler.append(f"{k}: „{s}“ soll „{soll.strip()}“ ergeben, ist aber „{ist}“")
+    if ohne := [n for n, a in h.K.KATALOG.items() if a.begriffe and n not in genannt]:
+        fehler.append(f"{k}: Zu diesen Aktionen fehlt ein Beispiel: {' '.join(ohne)}")
+    if k == "de":           # was die KI sagen soll, müssen die Regeln auch verstehen
+        fehler += [f"Klartext für die KI, den die Regeln nicht verstehen: „{s}“" for s in re.split(r"[|\n]", h.K.KLARTEXT.replace("PROGRAMM", "Firefox")) if (h.regel(s) or ("nein",))[0] == "nein"]
+    h.sprache.KENNUNG, vorher = k, h.sprache.KENNUNG        # wie eine Aktion heißt, genügt immer
+    fehler += [f"{k}: „{a.satz(w)}“ soll „{nr} {w}“ ergeben, ist aber {h.regel(a.satz(w))}" for nr, a in h.K.KATALOG.items() for w in a.werte or () if h.regel(a.satz(w)) != (nr, w)]
+    h.sprache.KENNUNG = vorher
+    alle = saetze_aus(f"kontrolle_{k}.txt")
+    if (gut := sum(verstanden(s) == soll.strip() for soll, s in alle)) < 0.9 * len(alle):
+        fehler.append(f"{k}: Von {len(alle)} Kontrollsätzen stimmen nur {gut}")
+    return fehler
+
+
+def beispiele(k):
+    """Was README und Hilfe unter „Frag Wichtel“ als Beispiel nennt, muss er auch ohne KI verstehen"""
+    text = (DATEIEN.parent / f"hilfe/{k}.md").read_text()
+    text = text[(a := text.index("<!-- gespraech -->")):text.index("\n### ", a)]
+    liesmich = (DATEIEN.parent / f"README{'' if k == 'en' else '.' + k}.md").read_text().split("frag-wichtel.gif")[1].split("\n## ")[0]
+    saetze = [s for z in (text + liesmich).splitlines() if z.startswith(("- **", "| ")) for s in re.findall(r"[„“«]\s?(.+?)\s?[“”»]", z.split("|")[1] if z[0] == "|" else z)]
+    return [f"{k}: Beispiel aus README oder Hilfe nicht verstanden: „{s}“" for s in saetze if (h.regel(s) or ("nein",))[0] == "nein"] + [f"{k}: kaum Beispiele in der Hilfe"] * (len(saetze) < 20)
+
+
 def pruefen():
     fehler = []
     for k in ("de", "en", "es", "fr"):
-        h.R = h.regeln(k)
+        h.R = h.Sprachwahl(k)
+        fehler += katalog(k) + beispiele(k)
         for s in (x.strip() for z in NEIN[k].splitlines() for x in z.split("|")):
             if (e := h.regel(s) or ("",))[0] != "nein":
                 fehler.append(f"{k}: „{s}“ muss Nein ergeben, ist aber {e}")
@@ -159,17 +213,16 @@ def pruefen():
 
 def ehrlich():
     """Erledigt darf nur heißen, was wirklich umgestellt ist. Geprüft an einem Rechner, der sich merkt, was gesetzt wurde, oder eben nicht."""
-    fehler, echt, schreiben = [], h.rufe, h.schreiben
+    K, fehler, echt = h.K, [], (h.K.wert_von, h.K.stellen, h.K.zuruecksetzen, h.K.merken, h.schreiben)
     for taub in (False, True):
         werte = {"picture-options": "zoom", "picture-uri": "file:///gibt/es/nicht.png", "picture-uri-dark": "", "primary-color": "#000000", "color-shading-type": "vertical"}
 
-        def rufe(*b, **_mehr):
-            if b[1] == "set" and not taub:
-                werte[b[3]] = b[4]
-            elif b[1] == "reset":
-                werte[b[3]] = "file:///von/ubuntu.png"
-            return subprocess.CompletedProcess(b, 0, f"'{werte.get(b[3], '')}'\n", "")
-        h.rufe, h.schreiben = rufe, lambda *_x: None
+        def stellen(_schema, name, wert, _pfad=None):
+            if taub:
+                raise K.Geht_nicht("bleibt, wie es ist")
+            werte[name] = wert
+        K.wert_von, K.stellen = lambda _schema, name, _pfad=None: werte.get(name), stellen
+        K.zuruecksetzen, K.merken, h.schreiben = lambda _schema, name: werte.update({name: "file:///von/ubuntu.png"}), lambda *_x: "", lambda *_x: None
         e = h.tun("hintergrund", "dunkelgrau")
         if taub != ("fehler" in e):
             fehler.append(f"Meldung zum Hintergrund stimmt nicht, wenn sich {'nichts' if taub else 'alles'} umstellen lässt: {e}")
@@ -177,25 +230,25 @@ def ehrlich():
             fehler += [f"Hintergrund: {k} ist {werte[k]}" for k, v in {"picture-options": "none", "primary-color": "#333333", "color-shading-type": "solid", "picture-uri": "file:///gibt/es/nicht.png"}.items() if werte[k] != v]
             e = h.tun("hintergrund", "altes_bild")
             fehler += [f"Hintergrundbild kommt nicht zurück: {e}, {werte}"] * ("fehler" in e or werte["picture-options"] == "none" or werte["picture-uri"] != "file:///von/ubuntu.png")
-    h.rufe, h.schreiben = echt, schreiben
     # Im Gespräch gelten zuerst die Regeln, und einen fremden Farbnamen übersetzt die KI in einen Farbcode
-    h.R, h.KENNUNG, wecken, fragen, h.ki_wecken = h.regeln("de"), "de", h.ki_wecken, h.ki_fragen, lambda: None
+    h.R, h.KENNUNG, wecken, fragen, h.ki_wecken = h.Sprachwahl("de"), "de", h.ki_wecken, h.ki_fragen, lambda: None
     for satz, antworten, soll in (("Mach das Hintergrundbild weg.", ["hintergrund altes_bild"], "#"), ("Hinter den Fenstern bitte Koralle", ["hintergrund koralle", "#FF7F50"], "#ff7f50"),
                                   ("Hinter den Fenstern bitte Bernstein", ["hintergrund <Farbe>", "#FFBF00"], "#ffbf00"), ("hinter den Fenstern hätte ich es gern marineblau", ["hintergrund dunkelgrau"], "#14294d"),
                                   ("such mir was Neues für hinter die Fenster aus", ["hintergrund neues_bild"], "seite"),
                                   ("hinter den Fenstern alles schwarz, kein Foto", ["hintergrund ohne_bild"], "#000000"), ("Hinter den Fenstern bitte Quatsch", ["hintergrund quatsch", "Das weiß ich nicht."], None), ("Lösch bitte alle meine Dateien", ["hintergrund schwarz"], None)):
-        h.ki_fragen = lambda *_x, a=iter(antworten), **_m: next(a)
-        e = h.auftrag(satz)
+        h.ki_fragen = lambda frage, *_x, a=iter(antworten), **_m: {h.AUSWAHL: h.KI_NEIN, h.SATZ: frage[-1]["content"]}.get(frage[0]["content"]) or next(a)       # aus dem Katalog passt hier nichts
+        e = (h.auftrag(satz) or [None])[0]
         ist = e and (h.farbe_zeigen(*e) if e[0] == "hintergrund" else "seite")
         if (ist or None) != soll and not (soll == "#" and ist):
             fehler.append(f"Auftrag im Gespräch: „{satz}“ ergibt {e}")
     h.ki_wecken, h.ki_fragen = wecken, fragen
+    K.wert_von, K.stellen, K.zuruecksetzen, K.merken, h.schreiben = echt
     return fehler
 
 
 if __name__ == "__main__":
     if len(sys.argv) == 3:
-        h.R = h.regeln(sys.argv[1])
+        h.R = h.Sprachwahl(sys.argv[1])
         print(h.regel(sys.argv[2]))
     else:
         fehler = pruefen()

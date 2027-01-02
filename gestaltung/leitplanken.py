@@ -37,6 +37,7 @@ def laden(name):
 
 G = laden("systempflege-gespraech")
 H, L, K, S = G.H, G.L, G.K, laden("systempflege-probe")
+H.programmnamen, H.vorgabe, H.gibt_es_hier, H.nachlesen = lambda: [], lambda _art: None, lambda _nr: True, lambda *_a: []          # was auf diesem Rechner installiert ist, spielt hier keine Rolle
 H.ki_wecken = lambda: H.ki_fragen([])           # hier gibt es kein Modell, und warten soll die Prüfung darauf nicht
 fehler = []
 

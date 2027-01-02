@@ -36,14 +36,19 @@ Du willst vorher wissen, was passiert? Das steht in der Hilfe unter [Was Wichtel
 
 | Du schreibst | Wichtel macht |
 |---|---|
+| „die Laufwerke links stören mich“ | blendet sie in der Leiste aus |
+| „die Maus ist zu schnell“, „Leiste nach unten“, „Schrift größer“ | stellt es ein |
 | „Akku schonen“ | schaltet auf Energie sparen |
-| „mach dunkel“, „Helligkeit 40 %“, „Hintergrund dunkelgrau“ | stellt es ein |
+| „mach dunkel“, „Helligkeit 40 %“, „Hintergrund dunkelgrau“ | macht es so |
+| „warum ist der Rechner langsam“ | zeigt, was ihn beschäftigt |
 | „wo ist der Mietvertrag“ | findet die Datei |
 | „erinner mich in 20 Minuten an die Nudeln“ | meldet sich rechtzeitig |
 | „Backup starten“, „auf Viren prüfen“ | legt los |
 | „ist alles in Ordnung?“ | zeigt, wie es dem Rechner geht |
 
-Bevor sich etwas ändert, fragt er nach. Löschen, installieren, bezahlen, Nachrichten schicken und den Schutz abschalten kann er auf diesem Weg nicht.
+Er kennt fast 200 Einstellungen und Auskünfte von Ubuntu. Du musst sie nicht beim Namen nennen, es reicht zu sagen, was dich stört. Ist etwas nicht eindeutig, stehen mehrere Vorschläge zur Wahl. Weiß er es nicht, zeigt er dir die passende Seite in der Anleitung von Ubuntu.
+
+Bevor sich etwas ändert, fragt er nach, und danach genügt ein Klick auf „Rückgängig“. Löschen, installieren, bezahlen, Nachrichten schicken und den Schutz abschalten kann er auf diesem Weg nicht.
 
 ## Lokale KI-Assistenz, wenn du willst
 

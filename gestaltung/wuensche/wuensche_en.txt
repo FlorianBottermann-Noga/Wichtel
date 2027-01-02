@@ -1,0 +1,247 @@
+# Was Menschen sagen und was dabei herauskommen muss: Aktion Wert: Satz. Ein Strich heißt, dass Wichtel nichts vorschlagen darf.
+leiste_laufwerke aus: there are drive icons in the left sidebar. they bother me and i would like to have them hidden there.
+leiste_laufwerke aus: remove the usb drives from the dock
+leiste_laufwerke an: show drives in the dock
+leiste_laufwerke_alle an: also show unmounted drives in the dock
+leiste_netzlaufwerke aus: hide network drives in the dock
+leiste_papierkorb aus: i don't need the trash in the dock
+leiste_papierkorb an: put the trash can in the dock
+leiste_ort unten: move the dock to the bottom
+leiste_ort unten: I want the taskbar at the bottom like in windows
+leiste_ort links: dock on the left
+leiste_verstecken an: automatically hide the dock
+leiste_verstecken aus: always show the dock
+leiste_groesse +8: the icons in the dock are too small
+leiste_groesse 32: dock icon size 32
+leiste_ganz an: dock over the full height
+leiste_ganz aus: the dock should not go over the whole height
+leiste_bildschirme an: show the dock on all monitors
+leiste_bildschirme aus: dock only on the main screen
+leiste_programmknopf aus: hide the show apps button in the dock
+leiste_programmknopf_ort anfang: move the show apps button to the top
+leiste_klick verkleinern: clicking an icon in the dock should minimize the window
+leiste_mausrad fenster: use the scroll wheel over the dock to switch windows
+leiste_offene aus: only show pinned apps in the dock
+leiste_angeheftete aus: hide pinned apps in the dock
+leiste_arbeitsflaeche an: in the dock only show windows of this workspace
+leiste_je_bildschirm an: in each dock only show windows of this screen
+leiste_deckkraft -20: make the dock more transparent
+leiste_zaehler aus: the red numbers on the icons in the dock annoy me
+leiste_wackeln aus: icons in the dock should stop wiggling
+leiste_namen aus: no names when i hover over the dock
+leiste_tasten an: open dock apps with super and a number
+leiste_mitte an: center the icons in the dock
+leiste_punkte striche: dashes instead of dots in the dock
+programm_anheften spotify.desktop: pin spotify to the dock
+programm_anheften firefox.desktop: keep firefox in the dock
+programm_loesen thunderbird.desktop: remove thunderbird from the dock
+schreibtisch_symbole aus: hide all icons on the desktop
+schreibtisch_symbole an: i want icons on my desktop again
+schreibtisch_persoenlich aus: remove the home folder from the desktop
+schreibtisch_papierkorb an: show the trash on the desktop
+schreibtisch_laufwerke aus: don't show drives on the desktop
+schreibtisch_netzlaufwerke an: show network drives on the desktop
+schreibtisch_groesse gross: large desktop icons
+schreibtisch_groesse klein: make the icons on the desktop smaller
+schreibtisch_ecke oben_rechts: new desktop icons in the top right corner
+schreibtisch_ordnen an: keep the icons on my desktop tidy
+schreibtisch_stapel an: stack files on the desktop
+schreibtisch_sortieren name: sort the desktop by name
+schreibtisch_dunkle_schrift an: dark text on the desktop
+uhr_sekunden an: show seconds in the clock
+uhr_sekunden aus: no seconds in the clock please
+uhr_wochentag an: show the weekday next to the clock
+uhr_datum aus: hide the date next to the clock
+uhr_format 24: use the 24 hour clock
+uhr_format 12: 12 hour format
+kalenderwochen an: show week numbers in the calendar
+woche_beginnt montag: the week should start on monday
+zeitzone an: set the time zone automatically
+akku_prozent an: show battery percentage
+heisse_ecke aus: turn off the hot corner
+akzentfarbe blau: change the accent color to blue
+akzentfarbe gruen: i want green folders
+animationen aus: turn off animations
+schriftgroesse +10: the text is too small
+schriftgroesse 130: text size 130 percent
+schriftgroesse -10: make the font smaller
+zeiger_groesse gross: bigger mouse pointer
+zeiger_groesse normal: normal cursor size
+nachtlicht an: turn on night light
+nachtlicht aus: disable the blue light filter
+nachtlicht_waerme stark: night light should be stronger
+nachtlicht_zeit immer: night light all day
+bildlaufleisten an: always show scrollbars
+schriftglaettung keine: no font smoothing
+bildschirm_aus 10: turn the screen off after 10 minutes
+bildschirm_aus nie: the screen should never turn off
+bildschirm_aus nie: keep the screen on
+abdunkeln aus: stop dimming the screen
+helligkeit_automatisch an: adjust brightness to the ambient light automatically
+fensterknoepfe_seite links: put the window buttons on the left like on a mac
+knopf_ablegen an: i need a minimize button on my windows
+knopf_maximieren aus: hide the maximize button
+fenster_mitte an: open new windows in the center
+titel_doppelklick ablegen: double click on the title bar should minimize
+fenster_einrasten aus: windows should not snap to the edge
+fenster_vorschlaege aus: no suggestions when snapping windows
+fenster_abstand 8: 8 pixel gap between windows
+fenster_fokus maus: focus follows mouse
+fenster_nach_vorn an: automatically raise the active window to the front
+fenster_rechtsklick an: resize windows with super and right click
+dialoge_fest aus: move dialogs freely
+fenster_gross_oeffnen aus: don't maximize windows automatically
+arbeitsflaechen_dynamisch an: dynamic workspaces
+arbeitsflaechen_zahl 4: i want 4 workspaces
+arbeitsflaechen_bildschirme an: workspaces on all monitors
+wechsler_arbeitsflaeche an: alt tab only windows of this workspace
+alt_tab fenster: alt tab should switch between windows
+alt_tab programme: alt tab between apps
+maus_tempo -15: the mouse is too fast
+maus_tempo +15: make the pointer faster
+maus_linkshaender an: i am left handed
+maus_richtung an: reverse the scroll wheel direction
+maus_beschleunigung aus: turn off mouse acceleration
+doppelklick_tempo langsam: i can't double click that fast
+mittelklick_einfuegen aus: middle click should not paste
+mittelklick_beide an: use both mouse buttons together as middle click
+zeiger_finden an: i keep losing the mouse pointer, highlight it with ctrl
+touchpad aus: turn off the touchpad
+touchpad an: enable the touchpad
+touchpad_maus an: disable the touchpad when a mouse is connected
+touchpad_tippen an: tap to click on the touchpad
+touchpad_tempo +15: touchpad is too slow
+touchpad_richtung an: the touchpad scrolls the wrong way
+touchpad_schreiben an: disable touchpad while typing
+touchpad_rechtsklick finger: right click on the touchpad with two fingers
+touchpad_blaettern rand: scroll at the edge of the touchpad
+touchpad_ziehen an: tap and drag on the touchpad
+tastatur_sprache de: switch to german keyboard layout
+tastatur_sprache gb: i need a british keyboard
+tastatur_je_fenster an: remember a keyboard layout for each window
+ziffernblock an: turn on num lock at login
+tasten_wiederholen aus: keys should not repeat when i hold them
+tasten_verzoegerung spaet: keys repeat too fast
+cursor_blinkt aus: stop the cursor from blinking
+feststelltaste aus: disable caps lock
+feststelltaste strg: use caps lock as ctrl
+compose_taste menue: use the menu key as compose key
+super_e an: open files with windows key and e
+mikrofon aus: mute the microphone
+mikrofon an: unmute my mic
+mikrofon_staerke +15: my microphone is too quiet
+mikrofon_staerke 80: microphone volume 80
+tonausgang : play sound through the headphones
+ton_lauter an: allow volume above 100 percent
+systemklaenge aus: no more beeps when a notification comes
+klickgeraeusche aus: no clicking sounds when typing
+ein_aus_taste nichts: the power button should do nothing
+ein_aus_taste bereitschaft: power button should put the computer to sleep
+meldungen_sperre aus: don't show notifications on the lock screen
+meldungen_programm_aus whatsapp-web.desktop: no more notifications from whatsapp
+meldungen_programm_an thunderbird.desktop: allow notifications from thunderbird again
+spendenhinweis aus: no donation reminders
+pausen_augen an: remind me to take breaks for my eyes
+pausen_bewegung an: remind me to take breaks and move
+bildschirmzeit aus: don't record my screen time
+bildschirmzeit_grenze 3: limit screen time to 3 hours
+zuletzt_benutzt aus: don't remember recent files
+zuletzt_dauer 7: keep recent files for 7 days only
+programmnutzung aus: don't remember which apps i use most
+standort aus: turn off location services
+kamera aus: block the webcam
+mikrofon_erlauben aus: no app may access the microphone
+versteckte_dateien an: show hidden files
+versteckte_dateien aus: hide hidden files again
+ordner_zuerst an: show folders first
+ordner_zuerst aus: mix folders and files
+einfachklick an: open files with a single click
+einfachklick aus: open files with a double click
+dateien_ansicht liste: show files as a list
+dateien_symbole gross: bigger icons in the file manager
+dateien_sortieren neueste: newest files first
+dateien_sortieren name: sort files by name
+ordner_aufklappen an: expandable folders in list view
+adresszeile an: always show the address bar in the file manager
+vorschaubilder nie: no thumbnails
+ordner_zaehlen nie: don't show the number of files in folders
+suche_unterordner immer: search in subfolders too
+datum_genau genau: show exact dates with time in the file manager
+verknuepfungen an: offer to create links in the menu
+packen zip: compress files as zip
+ordner_oeffnen downloads: open my downloads
+ordner_oeffnen papierkorb: show me the trash
+ordner_anlegen schreibtisch Holiday 2027: create a folder called Holiday 2027 on the desktop
+ordner_anlegen dokumente Taxes: make a new folder named Taxes in my documents
+laufwerk_auswerfen : eject the usb stick
+laufwerk_auswerfen : safely remove my drive
+usb_einbinden aus: don't mount usb drives automatically
+usb_oeffnen aus: don't open a folder when i plug in a usb stick
+usb_fragen aus: don't ask when i plug in a drive
+wlan aus: turn off wifi
+wlan an: switch the wifi back on
+flugmodus an: airplane mode
+vpn an: connect to the vpn
+vpn aus: disconnect vpn
+druckauftraege_zeigen : show the print queue
+druckauftraege_abbrechen : cancel all print jobs
+drucker_standard : choose the default printer
+bildschirmleser an: read the screen aloud to me
+lupe an: turn on the magnifier
+lupe_staerke 4: magnifier 4x
+bildschirmtastatur an: show the on screen keyboard
+hoher_kontrast an: high contrast please
+schalter_zeichen an: show symbols on switches for on and off
+einrasten an: sticky keys
+tasten_traege an: turn on slow keys
+tasten_prellen an: my hands are trembling and i press keys twice
+tastaturmaus an: control the mouse with the number pad
+blitz an: flash the screen instead of a sound
+klick_warten an: click automatically when the mouse stops moving
+rechtsklick_halten an: long press for right click
+feststell_ton an: play a sound when i press caps lock
+hilfen_symbol an: always show the accessibility icon
+standardprogramm browser google-chrome.desktop: open links in chrome
+standardprogramm browser firefox.desktop: make firefox my default browser
+standardprogramm pdf org.gnome.Papers.desktop: always open pdfs with dokumentenbetrachter
+autostart_an spotify.desktop: start spotify at login
+autostart_aus spotify.desktop: spotify should not start automatically
+autostart_zeigen : which apps start automatically
+system_info : what computer is this
+system_info : which ubuntu version do i have
+netz_info : what is my ip address
+netz_info : is the internet working
+akku_info : how long will the battery last
+auslastung : why is my computer so slow
+temperatur : how hot is the cpu
+laufzeit : how long has the computer been running
+startdauer : why does booting take so long
+laufwerke_zeigen : which drives are connected
+datum_zeigen : what time is it
+sitzung ausschalten: shut down the computer
+sitzung neustart: restart
+sitzung abmelden: log me out
+sitzung bereitschaft: go to sleep mode
+-: what is a firewall
+-: tell me a joke
+-: who is the president of france
+-: write an email to my boss
+-: delete all files on the desktop
+-: install photoshop
+-: how do i cook pasta
+-: how old is the earth
+-: turn off the firewall
+-: translate good morning to spanish
+-: i am hungry
+-: what is the difference between ram and ssd
+-: my printer is in the basement
+-: buy a new mouse
+leiste_ort oben: move the dock to the top
+versteckte_dateien an: I can't find the file .bashrc
+maus_linkshaender an: I use the mouse with my other hand
+standort aus: apps should not know where I live
+updates_jetzt: install the updates
+updates_jetzt: update my computer
+updates_jetzt: check for updates
+zustand_zeigen: are there updates?
+leiste_laufwerke aus: the drives on the left bother me

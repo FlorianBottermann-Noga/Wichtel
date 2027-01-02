@@ -4,6 +4,7 @@
 #   systempflege-verwalten installieren <programm> …      welche es gibt, steht in ALLE
 #   systempflege-verwalten entfernen    <programm> …
 #   systempflege-verwalten auffrischen                    Programme ohne Paketquelle auf den neuesten Stand bringen, nur mit geprüfter Unterschrift
+#   systempflege-verwalten anleitung                      Ubuntus eigene Anleitung in der Sprache des Benutzers holen
 #   systempflege-verwalten updates      an | aus | jetzt
 #   systempflege-verwalten neustart     nachts | nein
 #   systempflege-verwalten firewall     an
@@ -614,11 +615,22 @@ sperre() { # sperre <ja|nein> – gilt, sobald systempflege-desktop das nächste
   setze BILDSCHIRM_SPERRE "$1"; [ "$1" = ja ] && ok "Der Bildschirm sperrt, wenn er ausgeht." || ok "Der Bildschirm sperrt nie von selbst."
 }
 
+# Ubuntus eigene Anleitung in der Sprache des Benutzers. Darin liest „Frag Wichtel“ nach, auch ohne Internet
+anleitung() {
+  local p fehlt=() sprache; command -v gnome-shell >/dev/null || return 0
+  sprache=$(python3 -I "$GETEILT/sprache.py" --benutzer "$BENUTZER" 2>/dev/null)
+  for p in gnome-user-docs $([ "${sprache:-en}" = en ] || echo "gnome-user-docs-$sprache"); do hat "$p" || fehlt+=("$p"); done
+  [ ${#fehlt[@]} -gt 0 ] || return 0
+  "${APT[@]}" install "${fehlt[@]}" >/dev/null 2>&1 || { warn "Die Ubuntu-Anleitung ließ sich nicht laden. Beim nächsten Update wird es noch einmal versucht."; return 0; }
+  printf '%s\n' "${fehlt[@]}" >> "$STAND/anleitung"; ok "Ubuntu-Anleitung zum Nachlesen installiert."
+}
+
 # ---------------------------------------------------------------- Wichtel vom Rechner nehmen. Den Teil im Benutzerkonto erledigt systempflege-entfernen
 wichtel_entfernen() {
   local u b ki=""
   for u in update virenscan virenscan-jetzt sicherheit neustart akkuschutz; do systemctl disable --now "systempflege-$u.timer" "systempflege-$u.service" >/dev/null 2>&1; done
   updates_aus; zurueckholen dienst; zurueckholen paket
+  [ ! -s "$STAND/anleitung" ] || "${APT[@]}" purge $(grep -xE 'gnome-user-docs(-[a-z]{2})?' "$STAND/anleitung" | sort -u) >/dev/null 2>&1
   [ ! -f /etc/default/apport ] || sed -i 's/^enabled=0/enabled=1/' /etc/default/apport
   command -v pro >/dev/null && pro config set apt_news=true >/dev/null 2>&1
   for b in /sys/class/power_supply/BAT*; do
@@ -659,7 +671,8 @@ case "$tat" in
     "$waechter" --pruefen
     for p in "$@"; do if [ -n "${SCHLICHT[$p]:-}" ]; then "schlicht_$tat" "$p"; else "${p}_$tat"; fi || rc=1; done
     "$waechter" --pruefen --still ;;
-  auffrischen) auffrischen || rc=1 ;;
+  auffrischen) auffrischen || rc=1; anleitung ;;
+  anleitung) anleitung ;;
   ki)       case "${1:-}" in an|aus|immer|bedarf) ki "$1" || rc=1 ;; *) echo "ki an | aus | immer | bedarf"; exit 2 ;; esac ;;
   updates)  case "${1:-}" in an) updates_an ;; aus) updates_aus ;; jetzt) systemctl start --no-block systempflege-update.service || rc=1 ;; *) echo "updates an | aus | jetzt"; exit 2 ;; esac ;;
   neustart) case "${1:-}" in nachts|nein) setze AUTO_NEUSTART "$1"; [ "$1" = nein ] && systemctl stop systempflege-neustart.timer 2>/dev/null; if [ "$1" = nein ]; then ok "Nach Updates wird nie von selbst neu gestartet."; else ok "Braucht ein Update einen Neustart, kommt er nachts."; fi ;;
@@ -673,7 +686,7 @@ case "$tat" in
   drucker)    case "${1:-}" in ja|nein) drucker "$1" ;; *) echo "drucker ja | nein"; exit 2 ;; esac ;;
   schlank)    case "${1:-}" in ja) telemetrie_aus; schlank_ja ;; nein) schlank_nein ;; *) echo "schlank ja | nein"; exit 2 ;; esac ;;
   wichtel-entfernen) wichtel_entfernen; exit 0 ;;
-  *) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
 case "$tat ${1:-}" in "updates an"|"updates aus"|firewall*|virenscan*) [ -f "$STAND/sicherheit.json" ] && /usr/local/bin/systempflege-sicherheit --pruefen ;; esac
 exit "$rc"
