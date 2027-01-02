@@ -7,6 +7,7 @@ wieder das erste passende gilt. Besondere Muster: None passt immer, "?" bei eine
 """
 MENGE = "<menge>"
 ERSATZ = (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss"))
+KURZFORMEN = {}
 FRAGE = r"^(ist|sind|hat|haben|laeuft|laufen|wann|bin|kann|gibt|wie|warum|wieso|was|wer|welche\w*)\b"
 HOEFLICH = r"^(bitte )?(kannst|koenntest|wuerdest|magst) (du|mal|bitte)\b"          # Das ist trotz Fragezeichen keine Frage
 PROZENT = r"\b(\d{1,3}) ?(?:%|prozent)|\b(?:auf|helligkeit|lautstaerke) (\d{1,3})\b"
@@ -48,25 +49,25 @@ NIE = [
 VORHER = [
     (r"^(hilfe|hilf mir( mal| bitte)?|help|anleitung|was (kannst|machst) du( alles| so)*|wer bist du|was kann (ich|man) (hier |dich |dir |alles )*(sagen|fragen|tun|machen|schreiben)"
      r"|wie (geht|funktioniert|bedient man) (das|das hier|wichtel))$", None, "hilfe_zeigen", ""),
-    (r"\b(sperr\w*|verriegel\w*)\b|\bschliess\w* .*\bab\b|\babschliessen\b", r"entsperr|\b(app|seite|website|kinder)\b", "bildschirm_sperren", ""),
+    (r"\b(sperr(?!bild)\w*|verriegel\w*)\b|\bschliess\w* .*\bab\b|\babschliessen\b", r"entsperr|\b(app|seite|website|kinder)\b", "bildschirm_sperren", ""),
     (r"\b(beleg\w*|rechnung\w*|quittung\w*|brief\w*|unterlagen)\b.*\b(ab(zu)?leg\w*|ablage|sortier\w*|einsortier\w*|aufraeum\w*|umbenenn\w*)\b|^(die |meine )?belege$",
      None, "belege_zeigen", ""),
     (r"\b(fest)?platte\b.*\b(voll|frei|platz)|\bspeicherplatz|\b(wenig|kein\w*|viel|mehr|genug|ganzer|ganze) (speicher|platz)\b|\bspeicher\b.*\b(voll|frei|weg|hin|belegt)\b"
-     r"|\bplatte laeuft ueber\b", None, "speicherplatz_zeigen", ""),
+     r"|\bplatte laeuft ueber\b", r"\b(symbol\w*|leiste\w*|fenster\w*|nehm\w*|nimmt) .*\bplatz\b", "speicherplatz_zeigen", ""),
     (r"\b(vir(us|en)\w*|trojaner|malware|schadsoftware|schadprogramm\w*)\b|\b(datei\w*|rechner|computer|alles|download\w*)\b.*\bscann\w*|\bscann?\w*.*\b(datei\w*|rechner|computer|alles|download\w*)\b",
      r"\b(letzte\w*|wann)\b", "virenpruefung_starten", ""),
     (r"\b(backup|datensicherung|sicherung)\b|^(jetzt |bitte )*sichern( bitte| jetzt)*$|\bsicher\w* .*\b(daten|dateien|sachen|dokumente|fotos|alles)\b"
      r"|\b(daten|dateien|sachen|dokumente|fotos)\b.*\bsichern?\b", None, "sicherung_starten",
      [(("zustand_zeigen", ""), "?"), (("zustand_zeigen", ""), r"\b(letzte\w*|wann|aktuell|gesichert)\b"), ("", None)]),
     (r"\bbluetooth\b", None, "bluetooth",
-     [(("einstellungen_oeffnen", "bluetooth"), KAPUTT), ("aus", AUS), ("an", r"\b(an|ein|aktivier\w*|einschalt\w*|anmach\w*|brauche?)\b"), (("einstellungen_oeffnen", "bluetooth"), None)]),
+     [(("einstellungen_oeffnen", "bluetooth"), KAPUTT), ("an", r"\bist (?:immer |schon wieder |gerade |leider )?aus\b"), ("aus", AUS), ("an", r"\b(an|ein|aktivier\w*|einschalt\w*|anmach\w*|brauche?)\b"), (("einstellungen_oeffnen", "bluetooth"), None)]),
     (r"\bnicht stoeren\b|\bruhe modus\b", None, "nicht_stoeren", [("aus", r"\b(aus|weg|beend\w*|ab|ausschalt\w*)\b"), ("an", None)]),
     (r"\b(meldung\w*|benachrichtigung\w*|mitteilung\w*|hinweise)\b", None, "nicht_stoeren",
      [("aus", r"\b(wieder|an|ein|zulass\w*|einschalt\w*|erlaub\w*)\b", r"\b(keine|aus|nicht)\b"), ("an", r"\b(keine|aus|nicht|weg|ruhe|stumm|ab|unterdrueck\w*|nerv\w*)\b")]),
     (r"\b(dunkel|dunkl|nacht)(es|er|en|e)? ?(modus|design|mode|aussehen|thema|ansicht)\b|\bdark ?mode\b", None, "dunkles_design", [("aus", AUS), ("an", None)]),
     (r"\b(design|aussehen|modus)\b.* auf hell$|\bhelle?(s|r|n)? ?(modus|design|mode|aussehen|thema|ansicht)\b|\blight ?mode\b", None, "dunkles_design", [("an", AUS), ("aus", None)]),
-    (r"^(mach\w*|stell\w*)( mal| bitte| es| alles| hier| wieder)* dunkel$", None, "dunkles_design", "an"),
-    (r"^(mach\w*|stell\w*)( mal| bitte| es| alles| hier| wieder)* hell$", None, "dunkles_design", "aus"),
+    (r"^(mach\w*|stell\w*)( mal| bitte| es| alles| hier| wieder)* dunkel$|\balles (ist |soll |wird )?dunkel\b(?!er)", r"\bbildschirm\b|\b(zu|nicht|warum|ploetzlich) ", "dunkles_design", "an"),
+    (r"^(mach\w*|stell\w*)( mal| bitte| es| alles| hier| wieder)* hell$|\balles (?:ist |soll |wird |wieder )*hell\b", None, "dunkles_design", "aus"),
     (r"\b(energie|strom|akku|batterie)\w* ?spar\w*|\bspar\w* .*(strom|energie|akku|batterie)|\b(strom|energie|akku|batterie)\w*\b.* (spar\w*|schon\w*)|\bsparmodus\b"
      r"|\b(nur noch|noch) \d{1,2} ?(%|prozent)|\b(akku|batterie)\b.*\b(haelt|halten|laenger|leer|schwach|schnell)\b|\b(luefter|lueftung)\b.*\b(laut|lauter|leise|leiser|ruhig\w*|nerv\w*)\b", None, "energiemodus", "sparen"),
     (r"\b(volle|maximale|max|hoechste|mehr) (leistung|power|pulle|kraft)|\bhochleistung\w*|\bturbo\b|\bleistungsmodus\b"
@@ -145,8 +146,8 @@ BEGRIFFE = {
     "laufwerk": r"datentraeger\w*|laufwerk(?!e?s?\w*netz)\w*|festplatten?\w*|platten?|partition\w*|volumes?|usb ?sticks?|usb|usb geraet\w*|sticks?|speicherkarten?|externe\w* (?:platte|geraet)\w*",
     "netzlaufwerk": r"netzlaufwerk\w*|netzwerklaufwerk\w*|nas|netzwerkordner|freigaben?|serverlaufwerk\w*",
     "papierkorb": r"papierkorb\w*|muelleimer|abfalleimer|muell|tonne",
-    "persoenlich": r"persoenliche[nrms]? ordner|home ?(?:ordner|verzeichnis)?|mein(?:en|em)? (?:eigene[nrm]? )?ordner|benutzerordner|heimverzeichnis|persoenlicher",
-    "symbole": r"\w*symbole?n?|icons?|bildchen|piktogramme?|zeichen|knoepfe",
+    "persoenlich": r"persoenliche[nrms]? ordner|ordner mit (?:meinem|dem eigenen|meinem eigenen) namen|home ?(?:ordner|verzeichnis)?|mein(?:en|em)? (?:eigene[nrm]? )?ordner|benutzerordner|heimverzeichnis|persoenlicher",
+    "symbole": r"\w*symbole?n?|(?:so viel|lauter|das ganze|zu viel)? ?(?:zeugs?|krams?|kruemel|sachen)|(?:her)?um ?lieg\w*|liegt (?:\w+ ){0,4}(?:he)?rum|icons?|bildchen|piktogramme?|zeichen|knoepfe",
     "programme": r"programme?n?|apps?|anwendung\w*|software",
     "fenster": r"fenstern?|fensters",
     "dialog": r"dialoge?n?|dialogfenster\w*|unterfenster\w*",
@@ -178,7 +179,7 @@ BEGRIFFE = {
     "mauszeiger": r"(?:maus)?zeigers?|mauszeiger\w*|cursor|mauspfeil\w*|pfeil(?:chens?|s)?(?! (?:nach|taste))|maus ?cursor",
     "kontrast": r"\w*kontrast\w*|(?:schlecht|schwer|kaum|nicht) (?:\w+ ){0,5}unterscheid\w*",
     "nachtlicht": r"nacht ?licht\w*|blau(?:licht|lichtfilter|filter)\w*|nachtmodus (?:der|fuer die) augen|waermere[ns]? (?:farben|licht)|gelbliche\w* (?:licht|bildschirm)|augenschonend\w* (?:licht|farben)?|weniger blau\w*|f ?lux|redshift",
-    "waermeres_licht": r"(?:bildschirm|licht|display|farben)\w* (?:\w+ ){0,3}(?:waermer\w*|gelblicher|zu blau|so blau|zu kalt)|waermere\w* (?:licht|farben|bildschirm)",
+    "waermeres_licht": r"(?:bildschirm|display|monitor|anzeige) (?:\w+ ){0,4}(?:gelb|gelblich|orange|roetlich)(?! machen)|(?:bildschirm|licht|display|farben)\w* (?:\w+ ){0,3}(?:waermer\w*|gelblicher|zu blau|so blau|zu kalt)|waermere\w* (?:licht|farben|bildschirm)",
     "waerme": r"warm|waermer\w*|kaelter\w*|roetlich\w*|farbtemperatur|gelber|gelblicher|orangener",
     "zeitplan": r"(?:den )?ganzen tag|tagsueber|rund um die uhr|immer|sofort|jetzt gleich|sonnenuntergang|sonnenaufgang|zeitplan|auch am tag",
     "abends": r"abends|nachts|sonnenuntergang|automatisch",
@@ -186,7 +187,7 @@ BEGRIFFE = {
     "ausgehen": r"(?:nicht )?(?:mehr )?(?:so (?:schnell|frueh) )?(?:aus(?:geht|gehen|schalten|schaltet)?|abschalten|abschaltet)|geht (?:\w+ ){0,4}aus|schaltet (?:\w+ ){0,5}(?:aus|ab)|abschaltzeit|schwarz",
     "schwarz_werden": r"(?:wird|werden|bleibt) (?:\w+ ){0,4}(?:schwarz|dunkel)|dunkel wird|schwarz wird|bleiben (?:an|hell)|bleib\w* (?:\w+ ){0,3}an\b|anbleib\w*|anlassen",
     "anbleiben": r"(?:nie|nicht|niemals) (?:mehr )?(?:\w+ ){0,3}(?:aus|ausgeh\w*|ausschalt\w*|abschalt\w*|schwarz|ab)|immer an(?:bleib\w*|lassen)?|anbleib\w*|(?:soll|muss|dauerhaft) (?:\w+ ){0,3}an(?:bleiben|lassen)?|geht (?:\w+ ){0,3}aus (?:und )?das (?:stoert|nervt)|dauernd an",
-    "abdunkeln": r"abdunkel\w*|abgedunkelt|dimm\w*|gedimmt|(?:von allein|automatisch|nach einer weile|ploetzlich|immer wieder|staendig) (?:\w+ ){0,2}(?:dunkler|dunkel)|dunkler wird|wird (?:\w+ ){0,3}dunkler",
+    "abdunkeln": r"wird (?:\w+ ){0,5}(?:immer |von allein |automatisch )dunkler|abdunkel\w*|abgedunkelt|dimm\w*|gedimmt|(?:von allein|automatisch|nach einer weile|ploetzlich|immer wieder|staendig) (?:\w+ ){0,2}(?:dunkler|dunkel)|dunkler wird|wird (?:\w+ ){0,3}dunkler",
     "helligkeit": r"helligkeit\w*|heller|dunkler|(?<=bildschirm )hell",
     "umgebungslicht": r"umgebungslicht|raumlicht|licht im raum|lichtsensor|tageslicht|umgebung",
     "fensterknoepfe": r"(?:fenster)?(?:knoepfe|schaltflaechen|buttons|tasten|knopf|kreuz|x) (?:zum |fuer das |der )?(?:schliessen|minimieren|fenster|verkleinern|maximieren|im fenster)\w*|fenster ?(?:knoepfe|tasten|buttons|schaltflaechen|leiste)|schliessen ?(?:knopf|button|kreuz)|kreuz(?:chen)? (?:zum schliessen)?|knoepfe (?:\w+ ){0,3}(?:fenstern?|fensters)|(?:schliessen|minimieren) und (?:minimieren|maximieren|schliessen)",
@@ -207,13 +208,13 @@ BEGRIFFE = {
     "maus": r"maus|maus(?:beschleunig|geschwindig|empfindlich|tempo)\w*|mouse|funkmaus",
     "touchpad": r"touch ?pads?|trackpads?|mauspad|tastfeld|touchfeld|beruehrungsfeld",
     "mausrad": r"maus ?rads?|scroll ?rads?|radl?\b",
-    "maustasten_tauschen": r"maustasten (?:\w+ )?(?:ver)?tausch\w*|tausch\w* (?:\w+ ){0,3}maustasten|(?:linke|rechte) (?:und|mit) (?:rechte\w*|linke\w*) maustaste (?:\w+ )?(?:ver)?tausch\w*|maustasten andersrum",
+    "maustasten_tauschen": r"maustasten (?:\w+ )?(?:ver)?tausch\w*|tausch\w* (?:\w+ ){0,3}maustasten|(?:linke|rechte) (?:und|mit) (?:rechte\w*|linke\w*) maustaste (?:\w+ )?(?:ver)?tausch\w*|maustasten (?:\w+ )?(?:andersrum|umdreh\w*|anders ?herum)|(?:umdreh\w*|dreh\w*) (?:\w+ ){0,3}maustasten(?: um)?",
     "linkshaender": r"linkshaend\w*|links ?haend\w*|mit links|(?:mit )?der (?:linken|anderen) hand|linke hand",
     "rechtshaender": r"rechtshaend\w*|mit der rechten hand|rechte hand",
     "tempo": r"\w*tempo|\w*geschwindigkeit\w*|\w+empfindlichkeit|schnell\w*|langsam\w*|traege|empfindlich\w*|flott\w*|lahm\w*|rast|schleicht",
     "schnell": r"schnell\w*|flott\w*|frueh\w*",
     "langsam": r"langsam\w*|gemaechlich\w*|mehr zeit|lahm\w*",
-    "zu_schnell": r"zu schnell|nicht (?:mehr )?so schnell|zu flott|zu kurz|zu frueh",
+    "zu_schnell": r"(?:ich bin|bin ich) (?:\w+ )?zu langsam|zu schnell|nicht (?:mehr )?so schnell|zu flott|zu kurz|zu frueh",
     "zu_langsam": r"zu langsam|nicht (?:mehr )?so langsam|zu traege|zu lang\w*|zu lahm|zu spaet",
     "spaeter": r"spaeter|laenger warten",
     "scrollen": r"scroll\w*|blaetter\w*|roll\w*|rauf und runter",
@@ -228,7 +229,7 @@ BEGRIFFE = {
     "beide": r"beiden?|gleichzeitig|zusammen|linke und rechte|rechte und linke",
     "finden": r"(?:wieder)?finden|finde (?:\w+ ){0,4}nicht|sehe (?:\w+ )?nicht|suche|verlier\w*|verloren|hervorheb\w*|wo (?:ist|der)|anzeigen mit strg|strg",
     "angeschlossen": r"angeschlossen\w*|angesteckt\w*|(?:wenn|sobald|solange) (?:\w+ ){0,3}maus|mit maus|eingesteckt\w*|verbunden\w*|haengen",
-    "tippen": r"tipp\w*|antipp\w*|beruehr\w*|tap",
+    "tippen": r"tipp\w*(?: (?:\w+ ){0,3}nicht (?:\w+ ){0,2}druecken)?|antipp\w*|beruehr\w*|tap",
     "schreiben": r"schreib(?!tisch|marke)\w*|(?:beim|waehrend des) tippen|handballen|schreibe",
     "rechtsklick": r"rechts ?klick\w*|rechte[nr]? (?:maus)?taste|kontextmenue",
     "zwei_finger": r"zwei fingern?|2 fingern?|beiden fingern|zweifinger\w*",
@@ -238,7 +239,7 @@ BEGRIFFE = {
     "tastatur": r"tastatur\w*|keyboard\w*",
     "tastaturbelegung": r"tastatur ?(?:belegung|layout|sprache)\w*|tastenbelegung|layouts?|belegung\w*|y und z|z und y|umlaute?",
     "taste": r"tasten?|tastendr\w*|buchstaben?|anschlaeg\w*|anschlag",
-    "wiederholen": r"wiederhol\w*|mehrfach|gedrueckt (?:halt\w*|bleib\w*)|gedrueckte\w*|festhalt\w*",
+    "wiederholen": r"(?:viele|mehrere|lauter) (?:gleiche )?buchstaben|wiederhol\w*|mehrfach|gedrueckt (?:halt\w*|bleib\w*)|gedrueckte\w*|festhalt\w*",
     "schreibmarke": r"schreibmarke\w*|textcursor|eingabemarke|einfuegemarke|cursor|strich (?:beim schreiben|im text)",
     "blinken": r"blink\w*",
     "feststelltaste": r"feststell ?taste\w*|caps ?lock|shift ?lock|grossschreib\w*|grossschreibtaste|umschaltsperre",
@@ -253,7 +254,7 @@ BEGRIFFE = {
     # Ton, Energie, Meldungen
     "ton": r"ton|sound|audio|musik|klang",
     "klang": r"klaenge?|toene?|ton|geraeusche?|gepiepse?|klick ?geraeusch\w*|sounds?|piep\w*|klackern",
-    "systemklang": r"ton (?:\w+ ){0,5}(?:meldung|benachrichtigung|ereignis)\w*|system ?(?:klaenge?|toene|sounds|geraeusche)|benachrichtigungs(?:ton|toene|sounds)|warnton|warntoene|hinweiston|hinweistoene|(?:toene|klaenge|sounds|geraeusche|ton|gepiepse|piepen|pling|gebimmel) (?:bei|von|fuer|der|zu) (?:\w+ )?(?:meldung\w*|ereignis\w*|benachrichtigung\w*|fehler\w*|warnung\w*|hinweis\w*)|(?:meldung\w*|benachrichtigung\w*) (?:\w+ ){0,2}(?:ton|toene|klang|geraeusch|sound)|pling\w*|gebimmel|signalton|signaltoene",
+    "systemklang": r"ton (?:\w+ ){0,5}(?:meldung|benachrichtigung|ereignis)\w*|(?:geraeusche?|piep\w*|klingel\w*|ton|bimmel\w*) (?:\w+ ){0,4}(?:wenn|sobald|bei) (?:\w+ ){0,3}(?:meldung|nachricht|benachrichtigung)\w*(?: (?:kommt|da ist|erscheint|ankommt|reinkommt))?|system ?(?:klaenge?|toene|sounds|geraeusche)|benachrichtigungs(?:ton|toene|sounds)|warnton|warntoene|hinweiston|hinweistoene|(?:toene|klaenge|sounds|geraeusche|ton|gepiepse|piepen|pling|gebimmel) (?:bei|von|fuer|der|zu) (?:\w+ )?(?:meldung\w*|ereignis\w*|benachrichtigung\w*|fehler\w*|warnung\w*|hinweis\w*)|(?:meldung\w*|benachrichtigung\w*) (?:\w+ ){0,2}(?:ton|toene|klang|geraeusch|sound)|pling\w*|gebimmel|signalton|signaltoene",
     "mikrofon": r"mikro(?:fon|phon)?\w*|mic",
     "stumm": r"stumm\w*|mute\w*",
     "lautstaerke": r"laut\w*|leise\w*|lautstaerke\w*",
@@ -266,17 +267,17 @@ BEGRIFFE = {
     "ein_aus_taste": r"(?:ein ?aus|ein ?und ?aus|power|an ?aus|netz|einschalt) ?(?:schalter|taste|knopf|button)\w*|(?:taste|knopf) (?:zum|fuer das) (?:ein|aus)schalten|geraetetaste",
     "fragen": r"frag\w*|nachfrag\w*",
     "bereitschaft": r"bereitschaft\w*|stand ?by|energiesparmodus|schlaf\w*|ruhezustand|einschlaf\w*|suspend|ruhemodus",
-    "meldung": r"meldung\w*|benachrichtigung\w*|mitteilung\w*|hinweise|notification\w*|popups?",
+    "meldung": r"meldung\w*|benachrichtigung\w*|nachrichten? (?:von|aus)|nachrichten(?= (?:\w+ ){0,3}(?:angezeigt|anzeig\w*|erschein\w*|sichtbar|sehen|zeig\w*))|mitteilung\w*|hinweise|notification\w*|popups?",
     "sperrbildschirm": r"sperr ?bildschirm\w*|gesperrt\w* (?:bildschirm|zustand)|wenn (?:\w+ ){0,3}gesperrt|anmeldebildschirm|im gesperrten",
     "spende": r"spenden?\w*",
-    "pause": r"pausen?\w*|unterbrechung\w*",
+    "pause": r"(?=augen (?:aus(?:zu)?ruhen|entspannen|schonen))|aus(?:zu)?ruhen|pausen?\w*|unterbrechung\w*",
     "augen": r"augen\w*",
     "bewegen": r"beweg\w*|aufsteh\w*|streck\w*|dehn\w*|rueckenpause",
     "erinnern": r"erinner\w*|bescheid",
     "bildschirmzeit": r"bildschirm ?zeit\w*|nutzungszeit\w*|nutzungsdauer|wie lange ich (?:am|vor)",
     "grenze": r"grenze|begrenz\w*|limit\w*|hoechstens|maximal|beschraenk\w*",
     # Privatsphäre, Dateien
-    "zuletzt_benutzt": r"(?:zuletzt|kuerzlich|letzte[nr]?|juengst) (?:\w+ )?(?:benutzt\w*|verwendet\w*|geoeffnet\w*|benutzen|gebraucht\w*|dateien|dokumente|sachen)|dateiverlauf|verlauf (?:der|von) (?:dateien|dokumente\w*)|datei ?historie|zuletzt verwendet",
+    "zuletzt_benutzt": r"zuletzt (?:\w+ ){0,3}(?:auf ?gemacht|aufgemacht|auf ?hatte|offen|geoeffnet|angesehen)\w*|(?:zuletzt|kuerzlich|letzte[nr]?|juengst) (?:\w+ )?(?:benutzt\w*|verwendet\w*|geoeffnet\w*|benutzen|gebraucht\w*|dateien|dokumente|sachen)|dateiverlauf|verlauf (?:der|von) (?:dateien|dokumente\w*)|datei ?historie|zuletzt verwendet",
     "merken": r"merk\w*|speicher\w*|aufzeichn\w*|protokollier\w*|aufschreib\w*",
     "oft": r"oft|haeufig\w*|meist\w*|nutzung\w*|benutze",
     "tage": r"tage?n?|wochen?|monate?n?",
@@ -289,7 +290,7 @@ BEGRIFFE = {
     "dateien": r"dateien?|dateimanagers?|explorers?|dateiverwaltung|nautilus|dateifenster|dateibrowser",
     "ordner": r"(?<!persoenlicher )(?<!persoenlichen )ordnern?|ordners|verzeichniss?e?n?|ordner\w*",
     "ordner_neu": r"(?:erstell|anleg|leg|mach|erzeug)\w* (?:\w+ ){0,5}ein\w* (?:neue\w* )?(?:ordner|verzeichnis)|(?:neue[nr]?|erstell\w*|anleg\w*|leg\w*|mach\w*|erzeug\w*|brauche?) (?:mir |bitte |mal )*(?:einen? )?(?:neuen? )?(?:ordner|verzeichnis)|(?:ordner|verzeichnis) (?:\w+ ){1,6}(?:anleg\w*|an(?:legen)?|erstell\w*|erzeug\w*)$",
-    "zuerst": r"zuerst|oben|vor den|am anfang|ganz oben|erst",
+    "zuerst": r"(?:oben|zuerst) (?:\w+ ){0,5}(?=dateien)|zuerst|oben|vor den|am anfang|ganz oben|erst",
     "gemischt": r"gemischt\w*|durcheinander|zwischen|alphabetisch gemischt",
     "ansicht_liste": r"listen?(?:ansicht|form|darstellung)?|als liste|tabelle\w*|untereinander",
     "ansicht_symbole": r"symbol ?(?:ansicht|darstellung)|als (?:symbole?|icons?|kacheln|raster|bilder)|rasteransicht|kachelansicht",
@@ -330,7 +331,7 @@ BEGRIFFE = {
     "abbrechen": r"abbrech\w*|brich .*ab|stopp\w*|anhalten|hoer\w* auf|streich\w*|weg|loesch\w*|leer\w*",
     # Barrierefreiheit
     "barrierefrei": r"barriere ?frei\w*|bedienungshilf\w*|eingabehilf\w*|zugangshilf\w*",
-    "vorlesen": r"vorles\w*|lies .*\bvor|screen ?reader|bildschirm ?(?:leser|vorleser)|sprachausgabe|orca|blind\w*|spricht|stimme",
+    "vorlesen": r"vorlesen (?:\w+ ){0,2}was (?:\w+ ){0,4}steht|vorles\w*|lies .*\bvor|screen ?reader|bildschirm ?(?:leser|vorleser)|sprachausgabe|orca|blind\w*|spricht|stimme",
     "lupe": r"(?:bildschirm)?lupe\w*|vergroesserungsglas|zoom\w*|heranzoom\w*|bildschirmausschnitt",
     "bildschirmtastatur": r"tastatur\b.{0,40}\bauf dem (?:bildschirm|monitor)|bildschirm ?tastatur\w*|tastatur auf dem bildschirm|virtuelle\w* tastatur\w*|mit der maus tippen|touch ?tastatur",
     "schalter_wort": r"schaltern?|(?:fuer )?an und aus|an aus schalter\w*",
@@ -355,7 +356,7 @@ BEGRIFFE = {
     "welche": r"welche\w*|was fuer|wieviele?|wie viele|zeig\w*|liste",
     # Auskunft
     "rechner_welcher": r"(?:was|welchen?) (?:\w+ ){0,4}fuer ein\w* (?:rechner|computer|pc|laptop|geraet|notebook)|(?:was fuer|welche[nrs]?) (?:\w+ )?(?:rechner|computer|pc|laptop|geraet|hardware|modell|notebook)|hardware\w*|technische daten|(?:rechner|computer|pc|laptop|geraete?|system) ?(?:daten|infos?|informationen|modell|angaben)|systeminfo\w*|ausstattung|infos? (?:ueber|zu) (?:\w+ )?(?:rechner|computer|pc|laptop|geraet|system)|wie heisst (?:mein|der|dieser) (?:rechner|computer|pc|laptop)",
-    "ubuntu_fassung": r"welche\w* (?:ubuntu|linux) (?:version|fassung)|(?:welche[sr]? |was fuer ein )(?:ubuntu\w*|linux\w*|version|fassung|betriebssystem|kernel)|ubuntu ?(?:version|fassung)|version (?:von|des) (?:ubuntu|linux|betriebssystem\w*)|kernel ?version|linux ?version",
+    "ubuntu_fassung": r"was (?:\w+ ){0,3}fuer ein (?:ubuntu|linux)|welche\w* (?:ubuntu|linux) (?:version|fassung)|(?:welche[sr]? |was fuer ein )(?:ubuntu\w*|linux\w*|version|fassung|betriebssystem|kernel)|ubuntu ?(?:version|fassung)|version (?:von|des) (?:ubuntu|linux|betriebssystem\w*)|kernel ?version|linux ?version",
     "prozessor": r"(?:welche[nrs]?|was fuer) (?:\w+ )?(?:prozessor|cpu)",
     "grafikkarte": r"(?:welche[nrs]?|was fuer) (?:\w+ )?(?:grafik(?:karte|chip|prozessor)\w*|gpu)",
     "arbeitsspeicher_wieviel": r"(?:wie ?viel|welche[nr]?|groesse) (?:\w+ )?(?:arbeitsspeicher|ram|speicher hat|hauptspeicher)",
@@ -431,7 +432,7 @@ BEGRIFFE = {
 # An oder aus, mehr oder weniger. WEG wird durch ein „nicht“ davor zum Gegenteil: „nicht mehr ausblenden“
 WEG = (r"aus(?! (?:de[rmn]|mein\w*|ein\w*|versehen)\b)|ab|weg\w*|raus\w*|aus(?:ge)?blend\w*|blende?t? (?:\w+ ){0,6}aus|versteck\w*|verberg\w*|unsichtbar|(?:ent|ge)fern\w*|loesch\w*|loswerden|verschwind\w*|verschwunden|deaktivier\w*|abschalt\w*|abgeschaltet"
        r"|ausschalt\w*|ausgeschaltet|ausmach\w*|abstell\w*|unterbind\w*|verhinder\w*|verbiet\w*|verboten|aufhoer\w*|hoer\w* (?:\w+ )?auf|schluss|stopp\w*|stumm\w*|sperr\w*|unterdrueck\w*|beend\w*|(?:brauche|will|moechte|mag) (?:\w+ ){0,5}nicht|nehmen|entzieh\w*|wegnehm\w*|lass\w* (?:\w+ ){0,4}weg")
-STOERT = r"stoer(?!ung)\w*|nerv\w*|aerger\w*|lenk\w* (?:\w+ ){0,2}ab|ablenk\w*|geht mir auf|haesslich\w*|unnoetig\w*|ueberfluessig\w*|unuebersichtlich\w*|im weg|zu viel\w*|hass\w*|bloed\w*|satt|aus versehen|versehentlich\w*|unabsichtlich\w*|ungewollt\w*|wahnsinnig|verrueckt"
+STOERT = r"stoer(?!ung)\w*|nerv\w*|aerger\w*|lenk\w* (?:\w+ ){0,2}ab|ablenk\w*|geht mir auf|haesslich\w*|unnoetig\w*|ueberfluessig\w*|unuebersichtlich\w*|im weg|zu viel\w*|hass\w*|bloed\w*|satt|(?:das |die )?will (?:ich )?(?:das |die )?nicht(?: mehr)?(?= *$| *\.)|aus versehen|versehentlich\w*|unabsichtlich\w*|ungewollt\w*|wahnsinnig|verrueckt"
 NICHT = r"nicht|nie|niemals|niemand\w*|kein\w*|ohne|nix|nichts"
 DOCH = r"zeig\w*|anzeig\w*|angezeigt\w*|ein(?:ge)?blend\w*|blende?t? (?:\w+ ){0,6}ein|sichtbar\w*|sehen|an|ein|ein(?:ge)?schalt\w*|aktivier\w*|erlaub\w*|her|hinzufueg\w*|brauche?|vermiss\w*|haette gern\w*|zulass\w*|fehl\w*"
 WIEDER = r"wieder\w*|zurueck\w*"            # zählt nur, wenn sonst nichts eine Richtung nennt: „blende sie wieder aus“
@@ -450,6 +451,11 @@ ORDNERNAME = (r"\b(?:namens|mit dem namen|mit namen|genannt|er soll|der|heißt|n
               r"\bfür\s+(?:die\s+|den\s+|das\s+|meine?n?\s+)?(\S.*?)(?:\s+(?:an|anlegen|erstellen|machen))?$")
 WIE = r"^(?:wie|wo)\b(?! (?:viel\w*|lang\w*|warm|heiss|spaet|geht es|gross|voll))"       # „Wie richte ich … ein?“: Dann hilft die Ubuntu-Anleitung mehr als eine offene Einstellungsseite
 BEFEHL = r"\b(?:befehl\w*|kommando\w*|terminal|konsole)\b"       # „Mit welchem Befehl sehe ich …?“ will eine Antwort und keinen Knopf
+NICHT_MIT = r"(?:und |aber )?nicht (?:mehr )?(?:mit|in|von|der|den|das)|statt(?: mit| in)?|anstatt(?: mit)?|anstelle von"
+HALBE = {r"(?:eine[rn]? )?halbe[rn]? stunde": "30 minuten", r"(?:eine[rn]? )?viertel ?stunde": "15 minuten"}
+ZEITWORT = r"minute|tag|woche"
+BEKANNTES = r"der|die|das|den|dem|diese\w*|meine?\w?"
+DASS = r"dass|das"
 WISSEN = r"^(?:was (?:ist|sind|heisst|bedeutet|bedeuten|versteht|kostet|kosten)|wer|erklaer\w*|wie funktionier\w*|was ist der unterschied|wozu|wofuer|definier\w*|uebersetz\w*)\b"
 ARTIKEL = r"der|die|das|den|dem|am|im|ganz|so|mehr|noch"
 ZU = "zu "

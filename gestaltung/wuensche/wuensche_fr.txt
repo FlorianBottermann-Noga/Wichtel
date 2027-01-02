@@ -239,3 +239,25 @@ standort aus: les applications ne doivent pas savoir où j'habite
 updates_jetzt: installe les mises à jour
 updates_jetzt: mets à jour l'ordinateur
 leiste_laufwerke aus: les disques à gauche me gênent
+leiste_ort unten: je voudrais la barre des programmes en bas comme sur windows
+schriftgroesse +10: c'est écrit trop petit, je n'arrive pas à lire
+bildschirm_aus nie: l'écran s'éteint tout le temps et je ne veux pas
+meldungen_programm_aus spotify.desktop: je ne veux plus de notifications de spotify
+dunkles_design an: mets tout en sombre
+standardprogramm browser google-chrome.desktop: je veux que les liens s'ouvrent avec chrome et pas avec firefox
+maus_tempo -15: la souris va trop vite
+auslastung: pourquoi mon ordi est si lent
+leiste_papierkorb aus: je n'ai pas besoin de la corbeille dans le dock
+uhr_sekunden an: j'aimerais voir les secondes sur l'horloge
+lautstaerke -15: c'est trop fort
+versteckte_dateien an: je dois voir les fichiers cachés
+leiste_verstecken an: cache le dock quand je ne l'utilise pas
+nachtlicht an: l'écran est trop bleu le soir
+helligkeit -20: l'écran est beaucoup trop lumineux
+autostart_aus spotify.desktop: spotify ne doit pas s'ouvrir tout seul au démarrage
+touchpad_tippen an: je veux cliquer en tapotant le pavé tactile
+einfachklick an: ouvrir les fichiers avec un seul clic
+bluetooth an: active le bluetooth s'il te plaît
+akku_prozent an: affiche le pourcentage de la batterie
+schreibtisch_symbole aus: je ne veux pas d'icônes sur le bureau
+sitzung neustart: redémarre le pc

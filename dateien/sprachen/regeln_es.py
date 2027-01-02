@@ -1,6 +1,7 @@
 """Frag Wichtel auf Spanisch. Aufbau und Bedeutung wie in regeln_de.py. Akzente und Tilden sind hier schon entfernt (mañana = manana)."""
 MENGE = "<menge>"
 ERSATZ = ()
+KURZFORMEN = {}
 FRAGE = r"^(es|esta|estan|hay|cuando|como|por que|que|cual\w*|quien|cuanto\w*|tengo|donde|se)\b"
 HOEFLICH = r"^(por favor )?(me )?(puedes|podrias|quieres|puede|podria)\b"
 PROZENT = r"\b(\d{1,3}) ?(?:%|por ciento)|\b(?:al|a|brillo|volumen) (\d{1,3})\b"
@@ -54,7 +55,7 @@ VORHER = [
     (r"\bcopias? de (seguridad|respaldo)\b|\bbackup\b|\brespald\w*|\bguarda\w* (mis |los |las |todos )*(datos|fotos|documentos|archivos)\b", None, "sicherung_starten",
      [(("zustand_zeigen", ""), "?"), (("zustand_zeigen", ""), r"\b(ultim\w*|cuando|hecha)\b"), ("", None)]),
     (r"\bbluetooth\b", None, "bluetooth",
-     [(("einstellungen_oeffnen", "bluetooth"), KAPUTT), ("aus", AUS), ("an", r"\b(encend\w*|enciend\w*|activ\w*|pon\w*|necesito|on|prende\w*)\b"), (("einstellungen_oeffnen", "bluetooth"), None)]),
+     [(("einstellungen_oeffnen", "bluetooth"), KAPUTT), ("an", r"\besta (?:siempre )?(?:apagado|desactivado)\b"), ("aus", AUS), ("an", r"\b(encend\w*|enciend\w*|activ\w*|pon\w*|necesito|on|prende\w*)\b"), (("einstellungen_oeffnen", "bluetooth"), None)]),
     (r"\bno (me )?molest\w*\b|\bmodo (de )?concentracion\b", None, "nicht_stoeren", [("aus", r"\b(desactiv\w*|apag\w*|quita\w*|termina\w*|fuera)\b"), ("an", None)]),
     (r"\b(notificacion\w*|avisos?|alertas?)\b", None, "nicht_stoeren",
      [("aus", r"\b(activ\w*|muestra\w*|mostrar|de nuevo|otra vez|permit\w*|vuelve\w*|enciend\w*)\b", r"\b(no|sin|desactiv\w*|quita\w*)\b"),
@@ -207,10 +208,10 @@ BEGRIFFE = {
     "maustasten_tauschen": r"(?:intercambi\w*|cambi\w*|invert\w*|inviert\w*) (?:\w+ ){0,3}botones(?: del raton)?|botones (?:del raton )?(?:intercambiados|invertidos|al reves)",
     "linkshaender": r"zurd[oa]s?|mano izquierda|con la otra mano",
     "rechtshaender": r"diestr[oa]s?|mano derecha",
-    "tempo": r"velocidad\w*|rapid\w*|lent\w*|sensib\w*|veloz",
-    "schnell": r"rapid\w*|pronto|antes",
+    "tempo": r"deprisa|aprisa|velocidad\w*|rapid\w*|lent\w*|sensib\w*|veloz",
+    "schnell": r"rapid\w*|deprisa|aprisa|pronto|antes",
     "langsam": r"lent\w*|despacio|mas tiempo",
-    "zu_schnell": r"(?:demasiado|muy|tan) (?:rapid\w*|pronto)|no (?:\w+ ){0,5}tan rapid\w*",
+    "zu_schnell": r"soy (?:\w+ )?demasiado lent\w*|(?:demasiado|muy|tan) (?:rapid\w*|pronto)|no (?:\w+ ){0,5}tan rapid\w*",
     "zu_langsam": r"(?:demasiado|muy|tan) (?:lent\w*|tarde)|tarda\w* (?:mucho|demasiado)",
     "spaeter": r"mas tarde|esperar mas",
     "scrollen": r"desplaz\w*|scroll\w*",
@@ -388,7 +389,7 @@ BEGRIFFE = {
     "ganzer_rand": r"(?:tod[oa]|complet[oa]|enter[oa]) (?:el |la )?(?:\w+ )?(?:alto|altura|ancho|largo|borde|lado|pantalla)|de (?:arriba|lado) a (?:abajo|lado)|(?:altura|anchura) completa",
     "nur_noetig": r"(?:solo )?(?:lo|tan) (?:necesari[oa]|larg[oa] como)|mas corta|flotante",
     "alle": r"tod[oa]s?|cada|ambos|ambas|en todas partes", "nur": r"solo|solamente|unicamente", "immer": r"siempre|todo el (?:dia|tiempo|rato)|sin limite|las 24 horas", "sofort": r"ahora mismo|ya|de inmediato",
-    "nie": r"nunca|jamas|no quiero (?:eso|que)|que (?:no lo haga|deje de)|deja de",
+    "nie": r"no quiero(?= *$| *\.)|nunca|jamas|no quiero (?:eso|que)|que (?:no lo haga|deje de)|deja de",
     "nichts": r"nada|desactiv\w*|ningun\w*|sin|no",
     "standard": r"normal\w*|por defecto|predeterminad\w*|como (?:antes|siempre)|habitual|original\w*",
     "automatisch": r"automatic\w*|sol[oa]s?|por su cuenta|adapt\w*|ajust\w*",
@@ -413,7 +414,7 @@ DOCH = r"muestr\w*|mostr\w*|ver|vea|vean|visible\w*|aparec\w*|aparezc\w*|activ\w
 WIEDER = r"de nuevo|otra vez|de vuelta|vuelve\w*|volver"
 MEHR = (r"(?<!no )mas (?:grand\w*|alt\w*|rapid\w*|fuerte\w*|anch\w*|larg\w*|veloz|sensible\w*|opac\w*|grues\w*)|sub\w*|aument\w*|increment\w*|agrand\w*|ampli\w*|aceler\w*|(?:demasiado|muy|tan|super) (?:pequen\w*|lent\w*|baj\w*|debil\w*|cort\w*|estrech\w*|diminut\w*)|diminut\w*"
         r"|(?:no|apenas) (?:\w+ ){0,3}(?:leer|lee|leo|ver|veo|oir|oye|oyen|escucha\w*)|ilegible|opac\w*|lentisim\w*|va (?:\w+ )?lent\w*|mas(?= (?:volumen|velocidad|tamano|opacidad))|grandes?")
-WENIGER = (r"mas (?:pequen\w*|baj\w*|lent\w*|debil\w*|estrech\w*|cort\w*|transparen\w*|fin\w*|chic\w*|despacio)|menos|baj(?:a|ar|e|es|ame)|reduc\w*|reduzc\w*|disminu\w*|achic\w*|(?:demasiado|muy|tan|super) (?:grand\w*|rapid\w*|alt\w*|fuerte\w*|sensible\w*|larg\w*|anch\w*|enorme\w*)|enormes?|rapidisim\w*|transparen\w*|vuela|pequen\w*")
+WENIGER = (r"mas (?:pequen\w*|baj\w*|lent\w*|debil\w*|estrech\w*|cort\w*|transparen\w*|fin\w*|chic\w*|despacio)|menos|baj(?:a|ar|e|es|ame)|reduc\w*|reduzc\w*|disminu\w*|achic\w*|(?:demasiado|muy|tan|super) (?:grand\w*|rapid\w*|deprisa|alt\w*|fuerte\w*|sensible\w*|larg\w*|anch\w*|enorme\w*)|enormes?|rapidisim\w*|transparen\w*|vuela|pequen\w*")
 FEHLT = (r"no (?:\w+ )?(?:veo|encuentro|oigo|aparecen?|se ven?|se muestran?|se ve|estan?|salen?)(?! bien)|(?:ha|han) desaparecido|falta\w*|(?:no tienen?|no hay|no tengo)")
 KANN_NICHT = r" porque no puedo\b"
 NEBENSATZ = (r"ocupa\w* (?:\w+ ){0,4}(?:espacio|sitio)|(?:cuando|mientras|si) (?:yo )?no (?:la |lo |las |los )?(?:\w+ )?(?:necesit\w*|us\w*|utilic\w*)|(?:cuando|mientras|si) (?:\w+ )?no (?:hago|haga|hay|toque|toco) (?:nada|nadie)?")
@@ -423,6 +424,11 @@ ORDNERNAME = (r"\b(?:llamad[oa]|con (?:el )?nombre|que se llame|de nombre|nombre
               r"\b(?:carpeta|directorio)\s+(?:para\s+(?:la\s+|el\s+|las\s+|los\s+|mis?\s+)?)?(?!en |llamad|con |que |nueva)(\S.*?)(?:\s+(?:en|dentro de)\s+(?:el|la|los|las|mis?)\s.*)?$")
 WIE = r"^(?:como|donde)\b(?! (?:esta|va|estas))"       # „Wie richte ich … ein?“: Dann hilft die Ubuntu-Anleitung mehr als eine offene Einstellungsseite
 BEFEHL = r"\b(?:comandos?|linea de ordenes|terminal|consola)\b"       # „Mit welchem Befehl sehe ich …?“ will eine Antwort und keinen Knopf
+NICHT_MIT = r"(?:y |pero )?no (?:con|en)|en (?:vez|lugar) de|ya no con"
+HALBE = {r"media hora": "30 minutos", r"(?:un )?cuarto de hora": "15 minutos"}
+ZEITWORT = r"minuto|dia|semana"
+BEKANNTES = r"(?!)"         # hier steht das Eigenschaftswort hinter dem Ding
+DASS = r"que"
 WISSEN = r"^(?:que (?:es|son|significa|hace un)|quien|explica\w*|como funciona|cuanto (?:cuesta|vale|mide)|traduc\w*|cual es la diferencia|para que sirve|define)"
 SO = r"(?:tan|muy|mas|demasiado)"
 SONDERN = r"sino|pero|prefiero|quiero|mejor|deberia|quisiera|necesito|a|para"

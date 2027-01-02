@@ -429,3 +429,87 @@ updates_jetzt: aktualisiere den Rechner
 zustand_zeigen: Gibt es Updates?
 leiste_laufwerke aus: die Laufwerke links stören mich
 schreibtisch_laufwerke aus: die Laufwerke links auf dem Schreibtisch stören mich
+leiste_ort unten: ich hätte die leiste mit den programmen lieber wie bei windows ganz unten, geht das?
+leiste_groesse -8: die symbole links sind mir viel zu groß die nehmen zu viel platz weg
+schreibtisch_symbole aus: auf meinem desktop liegt so viel rum, ich will das nicht mehr sehn
+schreibtisch_persoenlich aus: der ordner mit meinem namen auf dem schreibtisch soll da weg
+uhr_sekunden an: kannst du machen das die uhr auch die sekunden anzeigt
+dunkles_design an: ich will das alles dunkel ist, das helle tut mir in den augen weh
+schriftgroesse +10: die schrift ist viel zu klein ich kann das kaum lesen
+bildschirm_aus nie: der bildschirm geht immer nach ein paar minuten aus, das nervt total. er soll an bleiben
+maus_tempo -15: die maus ist mir zu schnel ich komm damit nicht klar
+nachtlicht an: abends ist der bildschirm zu blau, kann man das wärmer machen
+meldungen_programm_aus spotify.desktop: ständig kommen nachrichten von spotify hoch ich will das nicht
+systemklaenge aus: der rechner soll nicht immer so ein geräusch machen wenn eine meldung kommt
+autostart_aus whatsapp-web.desktop: whatsapp soll nicht jedes mal von alleine aufgehen wenn ich den computer anmache
+standardprogramm browser google-chrome.desktop: ich möchte das alle internetseiten mit chrome aufgehen und nicht mit firefox
+versteckte_dateien an: ich brauch die versteckten datein im dateimanager
+dateien_ansicht liste: die dateien sollen als liste untereinander stehen und nicht als bilder
+touchpad_tippen an: ich will auf dem touchpad nur tippen müssen und nicht richtig drücken
+feststelltaste aus: ich komme immer auf die feststelltaste, die soll aus sein
+zuletzt_benutzt aus: ich möchte nicht das man sehen kann welche dateien ich zuletzt auf hatte
+auslastung: warum ist mein laptop heute so langsam??
+speicherplatz_zeigen: meine festplatte ist voll was kann ich da machen
+energiemodus sparen: der akku hält nicht lange genug, was kannst du da tun
+laufwerk_auswerfen: ich will den usb stick rausziehen
+sitzung neustart: starte mal bitte neu
+fensterknoepfe_seite links: das x zum schließen soll links sein wie beim mac
+bluetooth an: ich will meine bluetooth kopfhörer benutzen aber bluetooth ist aus
+akku_prozent an: ich will oben sehen wieviel prozent der akku noch hat
+leiste_verstecken an: die leiste links soll verschwinden wenn ich sie nicht benutze
+leiste_papierkorb aus: warum ist da ein papierkorb in der leiste, den will ich da nicht
+programm_loesen thunderbird.desktop: thunderbird brauche ich nicht in der leiste
+programm_anheften google-chrome.desktop: ich hätte gern chrome immer links in der leiste
+schreibtisch_papierkorb an: ich vermisse den papierkorb auf dem desktop
+schreibtisch_groesse gross: die symbole auf dem schreibtisch könnten ruhig größer sein
+uhr_datum an: ich will neben der uhrzeit auch das datum sehen
+uhr_format 24: die uhr soll 24 stunden anzeigen und nicht am und pm
+dunkles_design aus: es soll wieder alles hell sein und nicht mehr dunkel
+hintergrund blau: ich möchte einen blauen hintergrund ohne bild
+akzentfarbe gruen: kannst du die orangen ordner grün machen
+animationen aus: diese ganzen animationen machen den pc langsam, schalt die ab
+zeiger_groesse gross: der mauszeiger ist zu klein ich find den nie
+helligkeit -20: der bildschirm ist zu hell
+bildschirm_aus 30: der bildschirm soll erst nach einer halben stunde ausgehen
+fenster_mitte an: neue fenster sollen sich immer in der mitte öffnen
+knopf_maximieren an: bei den fenstern fehlt der knopf zum groß machen
+maus_linkshaender an: ich bin linkshänder, kannst du die maustasten umdrehen
+touchpad aus: ich brauche das touchpad nicht, mach es aus
+tastatur_sprache de: die tastatur ist auf englisch, ich brauche deutsch
+lautstaerke +15: ich höre fast nichts, mach lauter
+mikrofon aus: schalt mein mikro stumm
+meldungen_sperre aus: auf dem sperrbildschirm sollen keine nachrichten angezeigt werden
+kamera aus: kein programm soll an meine kamera kommen
+dateien_sortieren neueste: sortier die dateien so das die neuesten oben sind
+einfachklick an: dateien sollen schon mit einem klick aufgehen
+usb_oeffnen aus: wenn ich einen usb stick einstecke soll sich kein fenster öffnen
+netz_info: mein internet geht nicht
+druckauftraege_abbrechen: stopp den drucker, der druckt das falsche
+autostart_zeigen: was startet alles beim hochfahren
+leiste_ort rechts: kann die leiste auch auf die rechte seite
+leiste_bildschirme an: ich hab zwei monitore und will die leiste auf beiden haben
+leiste_laufwerke an: ich sehe meine festplatten nicht mehr in der leiste, die sollen wieder hin
+schreibtisch_laufwerke an: usb sticks sollen auf dem schreibtisch erscheinen
+kalenderwochen an: ich brauch die kw im kalender
+heisse_ecke aus: immer wenn ich mit der maus oben links in die ecke komme geht die übersicht auf, das soll aufhören
+schriftgroesse -10: die schrift ist jetzt zu groß, mach sie wieder etwas kleiner
+nachtlicht aus: der bildschirm ist so gelb, mach das weg
+helligkeit +20: ich seh kaum was, der bildschirm ist zu dunkel
+abdunkeln aus: der bildschirm wird nach kurzer zeit immer dunkler, das will ich nicht
+fenster_einrasten aus: fenster sollen nicht mehr am rand einrasten
+doppelklick_tempo langsam: ich bin zu langsam für den doppelklick
+touchpad_schreiben an: beim schreiben komme ich immer ans touchpad und der cursor springt
+tasten_wiederholen aus: wenn ich eine taste zu lange drücke kommen ganz viele buchstaben, das soll nicht sein
+ton_lauter an: ich will lauter als 100 prozent machen können
+tonausgang: der ton soll aus dem kopfhörer kommen und nicht aus den lautsprechern
+nicht_stoeren an: ich will jetzt mal keine meldungen haben
+pausen_augen an: erinnere mich regelmäßig daran die augen auszuruhen
+standort aus: apps sollen meinen standort nicht kennen
+vorschaubilder nie: ich will keine vorschaubilder im dateimanager
+wlan aus: mach das wlan aus
+flugmodus an: flugmodus bitte
+lupe an: ich brauche eine lupe für den bildschirm
+bildschirmleser an: der computer soll mir vorlesen was auf dem bildschirm steht
+system_info: was hab ich für ein ubuntu
+temperatur: wie heiß ist mein pc
+sitzung ausschalten: ich will den computer ausmachen

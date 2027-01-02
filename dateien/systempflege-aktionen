@@ -419,7 +419,7 @@ wahl("leiste_ort", N_("Platz der Leiste"), "leiste ort_links|ort_rechts|ort_unte
     "rechts": (N_("rechts"), "ort_rechts", (DOCK, "dock-position", "RIGHT")), "oben": (N_("oben"), "ort_oben", (DOCK, "dock-position", "TOP"))}, buch="gnome-on-ubuntu")
 schalter("leiste_verstecken", N_("Leiste von allein ausblenden"), N_("Leiste immer zeigen"), "leiste verstecken|immer_sichtbar", nicht(DOCK, "dock-fixed"), (DOCK, "autohide", True, True),
          (DOCK, "intellihide", True, False), gleich={"immer_sichtbar": "aus"}, hinweis=N_("Sie kommt zurück, wenn die Maus den Rand berührt"))
-zahl("leiste_groesse", N_("Größe der Symbole in der Leiste"), "leiste groesse ?symbole -klick", 16, 64, 8, (DOCK, "dash-max-icon-size"), dazu=[(DOCK, "icon-size-fixed", True)])
+zahl("leiste_groesse", N_("Größe der Symbole in der Leiste"), "leiste|ort_links groesse ?symbole -klick -fensterknoepfe -schreibtisch", 16, 64, 8, (DOCK, "dash-max-icon-size"), dazu=[(DOCK, "icon-size-fixed", True)])
 schalter("leiste_ganz", N_("Leiste über den ganzen Rand ziehen"), N_("Leiste nur so lang wie nötig machen"), "leiste ganzer_rand|nur_noetig", (DOCK, "extend-height"), gleich={"nur_noetig": "aus"})
 schalter("leiste_bildschirme", N_("Leiste auf allen Bildschirmen zeigen"), N_("Leiste nur auf dem Hauptbildschirm zeigen"), "leiste bildschirm|hauptbildschirm alle|hauptbildschirm -fenster", (DOCK, "multi-monitor"),
          gleich={"hauptbildschirm": "aus"})
@@ -470,9 +470,9 @@ def loesen(w):
     return _("{} ist nicht mehr in der Leiste angeheftet.").format(programm_name(w))
 
 
-tat("programm_anheften", mit_programm(N_("{} in der Leiste anheften")), anheften, "programm_genannt leiste|anheften -abloesen -starten", pruefen=programm_wert, zeichen="pin",
+tat("programm_anheften", mit_programm(N_("{} in der Leiste anheften")), anheften, "programm_genannt leiste|anheften -abloesen -starten -weg", pruefen=programm_wert, zeichen="pin",
     titel=N_("Ein Programm in der Leiste anheften"), ki="<Programm>", buch="shell-apps-favorites")
-tat("programm_loesen", mit_programm(N_("{} aus der Leiste lösen")), loesen, "programm_genannt leiste|anheften abloesen", pruefen=programm_wert, zeichen="pin",
+tat("programm_loesen", mit_programm(N_("{} aus der Leiste lösen")), loesen, "programm_genannt leiste|anheften abloesen|weg", pruefen=programm_wert, zeichen="pin",
     titel=N_("Ein Programm aus der Leiste lösen"), ki="<Programm>", buch="shell-apps-favorites")
 
 

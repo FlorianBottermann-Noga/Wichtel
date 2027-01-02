@@ -534,7 +534,8 @@ def einfach(text):
     for a, b in R.ERSATZ:
         text = text.replace(a, b)
     text = "".join(z for z in unicodedata.normalize("NFD", text) if not unicodedata.combining(z))
-    return re.sub(r"\s+", " ", re.sub(r"[^\w%+:]|_|:(?!\d)", " ", text)).strip()
+    text = re.sub(r"\s+", " ", re.sub(r"[^\w%+:]|_|:(?!\d)", " ", text)).strip()
+    return " ".join(R.KURZFORMEN.get(w, w) for w in text.split()) if R.KURZFORMEN else text
 
 
 # ---- Hintergrund: Welche Farbe ist gemeint, und soll das Bild weg oder zurück?

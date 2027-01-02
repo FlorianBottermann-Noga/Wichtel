@@ -1,6 +1,7 @@
 """Frag Wichtel auf Englisch. Aufbau und Bedeutung wie in regeln_de.py."""
 MENGE = "<menge>"
 ERSATZ = ()
+KURZFORMEN = {"dont": "don t", "doesnt": "doesn t", "shouldnt": "shouldn t", "wouldnt": "wouldn t", "couldnt": "couldn t", "cant": "can t", "wont": "won t", "isnt": "isn t", "didnt": "didn t", "im": "i m", "id": "i d", "ive": "i ve", "whats": "what s", "wheres": "where s"}          # viele lassen das Zeichen weg
 FRAGE = r"^(is|are|has|have|did|does|do|when|am|how|why|what|who|which|was|were|where)\b"
 HOEFLICH = r"^(please )?(can|could|would|will) you\b"
 PROZENT = r"\b(\d{1,3}) ?(?:%|per ?cent)|\b(?:to|at|brightness|volume) (\d{1,3})\b"
@@ -53,14 +54,14 @@ VORHER = [
     (r"\bback(ed|ing)? ?ups?\b|\bsave (my |the |all )*(data|files|photos|documents)\b", None, "sicherung_starten",
      [(("zustand_zeigen", ""), "?"), (("zustand_zeigen", ""), r"\b(last|when|latest|backed)\b"), ("", None)]),
     (r"\bbluetooth\b", None, "bluetooth",
-     [(("einstellungen_oeffnen", "bluetooth"), KAPUTT), ("aus", AUS), ("an", r"\b(on|enable|activate|start|need)\b"), (("einstellungen_oeffnen", "bluetooth"), None)]),
+     [(("einstellungen_oeffnen", "bluetooth"), KAPUTT), ("an", r"\bis (?:always |still |currently )?off\b"), ("aus", AUS), ("an", r"\b(on|enable|activate|start|need)\b"), (("einstellungen_oeffnen", "bluetooth"), None)]),
     (r"\b(do not|don t) disturb\b|\b(quiet|focus) mode\b", None, "nicht_stoeren", [("aus", r"\b(off|end|stop|disable|deactivate)\b"), ("an", None)]),
     (r"\b(notifications?|alerts?|pop ?ups?)\b", None, "nicht_stoeren",
      [("aus", r"\b(on|again|back|allow|enable|show)\b", r"\b(no|off|stop|don t|hide|disable)\b"),
       ("an", r"\b(no|off|not|hide|mute|silence|stop|disable|annoying|less|quiet|block|don t|fewer)\b")]),
     (r"\bdark(er)? ?(mode|theme|design|look|style|appearance)\b|\bnight mode\b", None, "dunkles_design", [("aus", AUS), ("an", None)]),
     (r"\blight ?(mode|theme|design|look|style|appearance)\b|\b(theme|mode|design|look)\b.* (light|bright)$", None, "dunkles_design", [("an", AUS), ("aus", None)]),
-    (r"^(make|turn|set|switch|go)( it| everything| this| to| all| please)* dark$", None, "dunkles_design", "an"),
+    (r"^(make|turn|set|switch|go)( it| everything| this| to| all| please)* dark$|\b(everything|all|make it) (to be |be )?dark( please)?$", r"\b(too|why)\b", "dunkles_design", "an"),
     (r"^(make|turn|set|switch|go)( it| everything| this| to| all| please)* light$", None, "dunkles_design", "aus"),
     (r"\b(sav\w*|conserv\w*|preserv\w*) (the |my |some |more )*(power|energy|battery|electricity)\b|\b(power|energy|battery) ?sav\w*"
      r"|\bbattery\b.*\b(last\w*|longer|low|empty|dying|drain\w*|dead|fast|quickly)\b|\b(only|just)\b.*\b\d{1,2} ?(%|per ?cent)|\b(eco|low power) mode\b|\bfans?\b.*\b(loud\w*|noisy|noise|quiet\w*|annoying)\b", None, "energiemodus", "sparen"),
@@ -208,7 +209,7 @@ BEGRIFFE = {
     "tempo": r"speed\w*|fast\w*|slow\w*|sensitiv\w*|quick\w*|sluggish|crawls?",
     "schnell": r"fast\w*|quick\w*|early|sooner",
     "langsam": r"slow\w*|more time|longer",
-    "zu_schnell": r"too (?:fast|quick\w*|soon|early)|(?:not|can t|isn t) (?:\w+ ){0,5}(?:so|that|as) (?:fast|quick\w*)|fast enough|quick\w* enough",
+    "zu_schnell": r"i (?:m|am) (?:\w+ )?too slow|too (?:fast|quick\w*|soon|early)|(?:not|can t|isn t) (?:\w+ ){0,5}(?:so|that|as) (?:fast|quick\w*)|fast enough|quick\w* enough",
     "zu_langsam": r"too (?:slow\w*|late|long)|not fast enough",
     "spaeter": r"later|wait longer",
     "scrollen": r"scroll\w*",
@@ -423,6 +424,11 @@ ARTIKEL = r"the|a|an|at|on|in|so|more|too|to"
 ORDNERNAME = (r"\b(?:called|named|with the name|name:?)\s+(\S.*?)(?:\s+(?:on|in|under)\s+(?:the|my)\s.*)?$", r"\b(?:folder|directory)\s+(?:for\s+(?:my\s+|the\s+)?)?(?!on |in |called|named|with)(\S.*?)(?:\s+(?:on|in|under)\s+(?:the|my)\s.*)?$")
 WIE = r"^(?:how (?:do|can|to|would|should)|where (?:do|can))\b"       # „Wie richte ich … ein?“: Dann hilft die Ubuntu-Anleitung mehr als eine offene Einstellungsseite
 BEFEHL = r"\b(?:commands?|command line|terminal|console)\b"       # „Mit welchem Befehl sehe ich …?“ will eine Antwort und keinen Knopf
+NICHT_MIT = r"(?:and |but )?not(?: with| in)?|instead of|rather than"
+HALBE = {r"half an hour|half hour": "30 minutes", r"(?:a )?quarter of an hour|quarter hour": "15 minutes"}
+ZEITWORT = r"minute|day|week"
+BEKANNTES = r"the|my|these|those"
+DASS = r"that|people|anyone|anybody|others"
 WISSEN = r"^(?:what (?:is|are|does|s) (?!(?:the|my) (?:time|date|day|ip|temperature)|(?:slowing|using|making|starting|eating|being|wrong))|who|explain\w*|how does|how do (?:\w+ )?work|define|translat\w*|what s the difference|why (?:is|are|do) (?:there|people))"
 SO = r"(?:so|as|too)"
 SONDERN = r"but|rather|instead|should|would like|d like|want|need|prefer|to"

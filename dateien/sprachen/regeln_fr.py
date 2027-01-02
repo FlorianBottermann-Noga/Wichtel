@@ -1,6 +1,7 @@
 """Frag Wichtel auf Französisch. Aufbau und Bedeutung wie in regeln_de.py. Akzente sind hier schon entfernt, aus einem Apostroph wird eine Lücke."""
 MENGE = "<menge>"
 ERSATZ = (("œ", "oe"), ("æ", "ae"))
+KURZFORMEN = {}
 FRAGE = r"^(est|sont|ai je|as tu|quand|comment|pourquoi|que|qu|quel\w*|qui|combien|y a t il|ou|suis je)\b"
 HOEFLICH = r"^(s il te plait |stp )?(peux tu|tu peux|pourrais tu|tu pourrais|est ce que tu (peux|pourrais)|pouvez vous|pourriez vous)\b"
 PROZENT = r"\b(\d{1,3}) ?(?:%|pour ?cent)|\b(?:a|luminosite|volume) (\d{1,3})\b"
@@ -52,7 +53,7 @@ VORHER = [
     (rf"\b(virus|cheval de troie|malware|logiciels? malveillants?)\b|\b(analyse|scanne)\w*\b.*\b(fichiers?|{DING}|tout|telechargements?)\b", r"\b(derni\w*|quand)\b", "virenpruefung_starten", ""),
     (r"\b(sauvegard\w*|backup)\b", None, "sicherung_starten", [(("zustand_zeigen", ""), "?"), (("zustand_zeigen", ""), r"\b(derni\w*|quand)\b"), ("", None)]),
     (r"\bbluetooth\b", None, "bluetooth",
-     [(("einstellungen_oeffnen", "bluetooth"), KAPUTT), ("aus", AUS), ("an", r"\b(activ\w*|allum\w*|mets|besoin|on)\b"), (("einstellungen_oeffnen", "bluetooth"), None)]),
+     [(("einstellungen_oeffnen", "bluetooth"), KAPUTT), ("an", r"\best (?:toujours )?(?:eteint|desactive|coupe)\b"), ("aus", AUS), ("an", r"\b(activ\w*|allum\w*|mets|besoin|on)\b"), (("einstellungen_oeffnen", "bluetooth"), None)]),
     (r"\bne pas (me )?derang\w*\b|\bne (me )?derange\w* pas\b|\bmode concentration\b", None, "nicht_stoeren",
      [("aus", r"\b(desactiv\w*|eteins?|coupe\w*|arret\w*|enlev\w*|quitt\w*|stop)\b"), ("an", None)]),
     (r"\b(notifications?|alertes?)\b", None, "nicht_stoeren",
@@ -210,7 +211,7 @@ BEGRIFFE = {
     "tempo": r"vitesse|rapid\w*|lente?s?|lentement|sensib\w*|vite",
     "schnell": r"rapid\w*|vite|tot",
     "langsam": r"lente?s?|lentement|plus de temps|doucement",
-    "zu_schnell": r"(?:trop|si|aussi) (?:rapid\w*|vite|tot)",
+    "zu_schnell": r"je suis (?:\w+ )?trop lent\w*|(?:trop|si|aussi) (?:rapid\w*|vite|tot)",
     "zu_langsam": r"trop (?:lente?s?|lentement|tard|longtemps)",
     "spaeter": r"plus tard|attendre plus",
     "scrollen": r"defil\w*|scroll\w*",
@@ -225,8 +226,8 @@ BEGRIFFE = {
     "beide": r"les deux|en meme temps|ensemble|gauche et droit\w*|simultanement",
     "finden": r"(?:re)?trouv\w*|perd\w*|localis\w*|ou est|mettre en evidence|reper\w*|voir",
     "angeschlossen": r"branche\w*|connecte\w*|(?:quand|si|lorsque?|tant que) (?:\w+ ){0,3}souris",
-    "tippen": r"tap\w*|touch(?:er|ant|e)|toucher|effleur\w*",
-    "schreiben": r"ecri\w*|frapp\w*|saisi\w*|(?:pendant|en) (?:que je )?tap\w*|paume",
+    "tippen": r"tap\w*(?: (?:sur )?(?:le )?pave tactile)?|touch(?:er|ant|e)|toucher|effleur\w*",
+    "schreiben": r"ecri\w*|frapp\w*|saisi\w*|(?:pendant|en) (?:que je )?tap(?!ot)\w*|paume",
     "rechtsklick": r"(?:clic|click|bouton) (?:\w+ )?droit|clic secondaire|menu contextuel",
     "zwei_finger": r"(?:deux|2) doigts",
     "ecke": r"coins?",
@@ -388,7 +389,7 @@ BEGRIFFE = {
     "ganzer_rand": r"(?:toute?|entiere?|complete?) (?:la |le |l )?(?:\w+ )?(?:hauteur|largeur|longueur|bord|cote|ecran)|de (?:haut|bord|gauche) (?:en|a) (?:bas|bord|droite)|(?:hauteur|largeur) (?:entiere|complete|totale)|pleine (?:hauteur|largeur)",
     "nur_noetig": r"(?:juste |seulement )?(?:ce qu il faut|aussi (?:longue|large) que necessaire)|plus courte|flottante?",
     "alle": r"tou(?:s|te|tes|t)|chaque|partout", "nur": r"seulement|uniquement|que(?= (?:les|des|la|le|l|sur))|juste", "immer": r"toujours|toute la journee|tout le temps|en permanence|sans limite|illimite\w*", "sofort": r"tout de suite|immediatement|maintenant",
-    "nie": r"jamais|(?:il |elle |ca )?ne (?:doit|devrait) pas|je ne veux pas (?:ca|de ca)|(?:que )?(?:ca |cela )?(?:arrete|cesse)",
+    "nie": r"je ne veux pas(?= *$| *\.)|jamais|(?:il |elle |ca )?ne (?:doit|devrait) pas|je ne veux pas (?:ca|de ca)|(?:que )?(?:ca |cela )?(?:arrete|cesse)",
     "nichts": r"rien|desactiv\w*|aucun\w*|sans|pas",
     "standard": r"normal\w*|par defaut|comme (?:avant|d habitude)|habituel\w*|d origine|standard",
     "automatisch": r"automatique\w*|toute? seule?|adapt\w*|ajust\w*",
@@ -424,6 +425,11 @@ ORDNERNAME = (r"\b(?:nomm[ée]|appel[ée]|du nom de|avec le nom|qui s['’]appel
               r"\b(?:dossier|répertoire)\s+(?:pour\s+(?:la\s+|le\s+|les\s+|mes\s+|mon\s+|ma\s+)?)?(?!sur |dans |nomm|appel|avec |qui |du )(\S.*?)(?:\s+(?:sur|dans)\s+(?:le|la|les|mes|mon|ma)\s.*)?$")
 WIE = r"^(?:comment|ou)\b(?! (?:va|vas|est|sont))"       # „Wie richte ich … ein?“: Dann hilft die Ubuntu-Anleitung mehr als eine offene Einstellungsseite
 BEFEHL = r"\b(?:commandes?|terminal|console)\b"       # „Mit welchem Befehl sehe ich …?“ will eine Antwort und keinen Knopf
+NICHT_MIT = r"(?:et |mais )?(?:pas|plus) (?:avec|dans)|au lieu de(?: l| la| le)?|et non"
+HALBE = {r"(?:une )?demi heure": "30 minutes", r"(?:un )?quart d heure": "15 minutes"}
+ZEITWORT = r"minute|jour|semaine"
+BEKANNTES = r"(?!)"         # hier steht das Eigenschaftswort hinter dem Ding
+DASS = r"que|qu"
 WISSEN = (r"^(?:qu est ce qu (?:un|une)|qu est ce que (?:c est|le |la |l |les )|c est quoi|qui (?:est|a )|expliqu\w*|comment (?:fonctionne|marche)|combien (?:coute|mesure|pese)|tradui\w*|quelle est la difference|a quoi sert|definis)")
 SO = r"(?:si|aussi|plus|trop)"
 SONDERN = r"mais|plutot|veux|voudrais|prefere|devrait|doit|aimerais|a|au|en"

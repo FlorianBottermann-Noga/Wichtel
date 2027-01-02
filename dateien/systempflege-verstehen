@@ -90,6 +90,8 @@ class Wortschatz:
 
     def programm_im_satz(self, t):
         """(Kennung, Spanne) des installierten Programms, dessen Name im Satz steht. Der längste Name gewinnt."""
+        if (ohne := re.sub(rf"\b(?:{self.R.NICHT_MIT}) \w+", " ", t)) != t and (p := self.programm_im_satz(ohne)):          # „mit Chrome und nicht mit Firefox“
+            return p
         beste = None
         for kennung, namen in self.programme():
             for n in namen:
@@ -111,6 +113,8 @@ class Wortschatz:
         Tippfehler werden erst berichtigt, wenn der Satz so, wie er dasteht, nichts Sicheres ergibt."""
         t = " . ".join(x for x in map(self.einfach, re.split(r"[.,;:!?]+(?:\s|$)", satz)) if x)           # ein Punkt trennt, was nicht zusammengehört
         t = re.sub(rf"\b(?:{self.R.NEBENSATZ})(?!\w)", ".", t)
+        for muster, minuten in self.R.HALBE.items():
+            t = re.sub(rf"\b(?:{muster})\b", minuten, t)
         liste = self.suchen(t, auch_halb)
         if not (liste and liste[0].sicher) and (neu := self.tippfehler(t)) != t:
             zweite = self.suchen(neu, auch_halb)
@@ -127,6 +131,7 @@ class Wortschatz:
         stellen = [(m.start(), m.end()) for m in re.finditer(r"\S+", t)]
         inhalt = {i for i, (a, b) in enumerate(stellen) if t[a:b] not in self.fuell and t[a:b] != "." and not t[a:b].isdigit()}
         richtung = self.treffen(stellen, [x.span() for m in (self.weg, self.doch, self.wieder, self.nicht, self.stoert, self.mehr, self.weniger) for x in m.finditer(t)])
+        tun = self.weg.search(t) or self.doch.search(t)           # wer etwas abschalten will, möchte nicht nur nachsehen
         dinge = {i for b, s in da.items() if b not in NEBENBEI for i in self.treffen(stellen, s)}
         liste = []
         for nr, (muss, mit, ohne) in self.gruppen.items():
@@ -143,6 +148,7 @@ class Wortschatz:
             alle = {b for g in getroffen for b in g} | {b for g in mit for b in g if b in da}
             wert, wertworte = self.wert(nr, a, t, da, alle, p)
             punkte -= wert is None
+            punkte -= 0.8 * (a.art == "zeigen" and bool(tun))
             eigene = {b for _n, x in a.auswahl.values() for b in re.split(r"[|+]", x)} | set(a.gleich)          # auch der Wert, den jemand gerade nicht will, gehört zur Sache
             erklaert = self.treffen(stellen, [x for b in alle | wertworte | eigene for x in da.get(b, ())]) | richtung
             rest = inhalt - erklaert
@@ -220,7 +226,7 @@ class Wortschatz:
                 continue
             ende = -b
             for n in list(verneint):
-                if n[1] <= a and "." not in r[n[1]:a] and len(r[n[1]:a].split()) <= 7 and not re.match(self.R.KANN_NICHT, r[ende:]):
+                if n[1] <= a and "." not in r[n[1]:a] and len(r[n[1]:a].split()) <= 7 and (not re.match(self.R.KANN_NICHT, r[ende:]) or re.match(rf" (?:{self.R.DASS})\b", r[n[1]:])):          # „kann ich nicht sehen“ ist eine Klage, „nicht, dass man es sehen kann“ ein Wunsch
                     z = -z
                     verneint.remove(n)
                     break
@@ -265,7 +271,7 @@ class Wortschatz:
                 if teil == "weg" and aus or teil == "stoert" and stoert:
                     funde.append((0.5, 0, w, teil))
                 elif re.fullmatch(r"z\d+", teil):
-                    if m := re.search(rf"(?<![\w:]){teil[1:]}(?![\w:])", t) or next((re.search(rf"\b{x}\b", t) for x, n in self.R.ZAHLWORTE.items() if str(n) == teil[1:] and re.search(rf"\b{x}\b", t)), None):
+                    if m := re.search(rf"(?<![\w:]){teil[1:]}(?![\w:])", t) or next((m for x, n in self.R.ZAHLWORTE.items() if str(n) == teil[1:] and (m := re.search(rf"\b{x}\b" + (rf"(?= (?:{self.R.ZEITWORT}))" if n == 1 else ""), t))), None):
                         funde.append((1, m.start(), w, teil))
                 elif all(b in da for b in teile):
                     gut = [s for s in da[teile[0]] if (t.startswith(self.R.ZU, s[0]) or not re.search(rf"\b(?:{self.R.STATT})(?: (?:{self.R.ARTIKEL}))? $", t[:s[0]]))
@@ -276,6 +282,8 @@ class Wortschatz:
             return None, set()
         if len({f[2] for f in funde}) > 1 and (wende := [m.end() for m in re.finditer(rf"\b(?:{self.R.SONDERN})(?!\w)", t)]):       # „fängt sonntags an, soll aber montags“
             funde = [f for f in funde if f[1] >= wende[-1]] or funde
+        if len({f[2] for f in funde}) > 1:            # „die orangen Ordner grün“: Was der Artikel nennt, ist schon so
+            funde = [f for f in funde if not re.search(rf"\b(?:{self.R.BEKANNTES}) $", t[:f[1]])] or funde
         beste = max(f[0] for f in funde)
         oben = [f for f in funde if f[0] >= int(beste) or f[0] == beste]
         if len({f[2] for f in oben}) > 1:           # mehrere passen: das längste Wort gilt, „sehr groß“ vor „groß“

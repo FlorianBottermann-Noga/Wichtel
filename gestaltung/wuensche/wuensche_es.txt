@@ -239,3 +239,25 @@ standort aus: las aplicaciones no deben saber dónde vivo
 updates_jetzt: instala las actualizaciones
 updates_jetzt: actualiza el equipo
 leiste_laufwerke aus: me molestan las unidades de la izquierda
+leiste_ort unten: quiero la barra de programas abajo como en windows
+schriftgroesse +10: la letra es demasiado pequeña, no la veo bien
+bildschirm_aus nie: la pantalla se apaga sola todo el rato y no quiero
+meldungen_programm_aus spotify.desktop: no quiero más avisos de spotify
+dunkles_design an: pon todo en oscuro
+standardprogramm browser google-chrome.desktop: quiero que los enlaces se abran con chrome y no con firefox
+maus_tempo -15: el ratón se mueve demasiado deprisa
+auslastung: por qué va tan lento mi portátil
+leiste_papierkorb aus: no necesito la papelera en el dock
+uhr_sekunden an: me gustaría ver los segundos en el reloj
+lautstaerke -15: está muy alto
+versteckte_dateien an: necesito ver los archivos ocultos
+leiste_verstecken an: esconde el dock cuando no lo uso
+nachtlicht an: la pantalla está muy azul por la noche
+helligkeit -20: la pantalla brilla demasiado
+autostart_aus spotify.desktop: spotify no debe abrirse solo al encender el ordenador
+touchpad_tippen an: quiero hacer clic tocando el panel táctil
+einfachklick an: abrir los archivos con un solo clic
+bluetooth an: activa el bluetooth por favor
+akku_prozent an: muéstrame el porcentaje de la batería
+schreibtisch_symbole aus: no quiero iconos en el escritorio
+sitzung neustart: reinicia el pc

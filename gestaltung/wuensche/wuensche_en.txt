@@ -245,3 +245,24 @@ updates_jetzt: update my computer
 updates_jetzt: check for updates
 zustand_zeigen: are there updates?
 leiste_laufwerke aus: the drives on the left bother me
+leiste_ort unten: i want the dock at the bottom like on my mac
+schriftgroesse +10: everything is so tiny i cant read the text
+bildschirm_aus nie: my screen keeps turning off after a few minutes and i dont want that
+meldungen_programm_aus spotify.desktop: stop spotify from showing notifications all the time
+dunkles_design an: can you make everything dark please
+standardprogramm browser google-chrome.desktop: i want links to open in chrome not firefox
+auslastung: why is my laptop so slow today
+leiste_papierkorb aus: i dont need the trash can in the dock
+fensterknoepfe_seite links: put the close button on the left side
+lautstaerke -15: its too loud
+uhr_sekunden an: id like to see seconds on the clock
+leiste_verstecken an: hide the dock when im not using it
+nachtlicht an: the screen is too blue at night
+helligkeit -20: screen is way too bright
+autostart_aus spotify.desktop: spotify shouldnt open by itself when i start the computer
+touchpad_tippen an: i want to tap the touchpad to click
+einfachklick an: open files with one click instead of two
+bluetooth an: turn bluetooth on please
+akku_prozent an: show me the battery percentage
+schreibtisch_symbole aus: i dont want any icons on my desktop
+sitzung neustart: restart my pc
