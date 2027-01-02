@@ -286,6 +286,7 @@ BEGRIFFE = {
     "ordner": r"folders?|director(?:y|ies)",
     "ordner_neu": r"(?:create|make|add|new)(?: me)?(?: an?| the)? (?:new )?(?:folder|directory)",
     "zuerst": r"first|before (?:the )?files|at the top|on top",
+    "ordner_vor": r"(?:folders?|directories) (?:[\w.]+ ){0,6}(?:top|first|before|above|ahead of) (?:[\w.]+ ){0,6}files?",
     "gemischt": r"mix\w*|together|in between",
     "ansicht_liste": r"(?:as (?:a )?|in (?:a )?)?list(?: view| form)?|details view|table",
     "ansicht_symbole": r"(?:as|in) (?:an? )?(?:icons?|grid|tiles|thumbnails)|(?:icons?|grid|tiles) view",

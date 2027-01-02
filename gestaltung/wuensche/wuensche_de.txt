@@ -513,3 +513,5 @@ bildschirmleser an: der computer soll mir vorlesen was auf dem bildschirm steht
 system_info: was hab ich für ein ubuntu
 temperatur: wie heiß ist mein pc
 sitzung ausschalten: ich will den computer ausmachen
+ordner_zuerst an: ordner sollen immer oben stehen und danach erst die dateien
+ordner_zuerst an: ordner sollen ganz oben stehen, erst danach die dateien

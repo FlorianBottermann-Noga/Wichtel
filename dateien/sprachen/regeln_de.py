@@ -291,6 +291,7 @@ BEGRIFFE = {
     "ordner": r"(?<!persoenlicher )(?<!persoenlichen )ordnern?|ordners|verzeichniss?e?n?|ordner\w*",
     "ordner_neu": r"(?:erstell|anleg|leg|mach|erzeug)\w* (?:\w+ ){0,5}ein\w* (?:neue\w* )?(?:ordner|verzeichnis)|(?:neue[nr]?|erstell\w*|anleg\w*|leg\w*|mach\w*|erzeug\w*|brauche?) (?:mir |bitte |mal )*(?:einen? )?(?:neuen? )?(?:ordner|verzeichnis)|(?:ordner|verzeichnis) (?:\w+ ){1,6}(?:anleg\w*|an(?:legen)?|erstell\w*|erzeug\w*)$",
     "zuerst": r"(?:oben|zuerst) (?:\w+ ){0,5}(?=dateien)|zuerst|oben|vor den|am anfang|ganz oben|erst",
+    "ordner_vor": r"ordner (?:[\w.]+ ){0,6}(?:oben|zuerst|vor|am anfang) (?:[\w.]+ ){0,6}dateien",
     "gemischt": r"gemischt\w*|durcheinander|zwischen|alphabetisch gemischt",
     "ansicht_liste": r"listen?(?:ansicht|form|darstellung)?|als liste|tabelle\w*|untereinander",
     "ansicht_symbole": r"symbol ?(?:ansicht|darstellung)|als (?:symbole?|icons?|kacheln|raster|bilder)|rasteransicht|kachelansicht",

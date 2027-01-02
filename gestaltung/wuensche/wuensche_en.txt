@@ -266,3 +266,4 @@ bluetooth an: turn bluetooth on please
 akku_prozent an: show me the battery percentage
 schreibtisch_symbole aus: i dont want any icons on my desktop
 sitzung neustart: restart my pc
+ordner_zuerst an: i want folders at the top and files below them

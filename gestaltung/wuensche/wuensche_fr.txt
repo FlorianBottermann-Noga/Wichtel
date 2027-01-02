@@ -261,3 +261,4 @@ bluetooth an: active le bluetooth s'il te plaît
 akku_prozent an: affiche le pourcentage de la batterie
 schreibtisch_symbole aus: je ne veux pas d'icônes sur le bureau
 sitzung neustart: redémarre le pc
+ordner_zuerst an: je veux les dossiers en haut et les fichiers en dessous

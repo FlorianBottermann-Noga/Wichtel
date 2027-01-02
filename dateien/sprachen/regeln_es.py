@@ -288,6 +288,7 @@ BEGRIFFE = {
     "ordner": r"carpetas?|directorios?",
     "ordner_neu": r"(?:crea\w*|haz\w*|anad\w*|hacer|nueva)(?: \w+){0,5} (?:carpeta|directorio)|carpeta nueva",
     "zuerst": r"primero|antes (?:que|de)|arriba|al principio|delante",
+    "ordner_vor": r"carpetas (?:[\w.]+ ){0,6}(?:arriba|primero|antes|delante|encima|al principio) (?:[\w.]+ ){0,6}archivos",
     "gemischt": r"mezcl\w*|juntos|juntas",
     "ansicht_liste": r"(?:en |como |vista (?:de |en )?)(?:una )?lista|lista|tabla",
     "ansicht_symbole": r"(?:en|como|vista (?:de|en)) (?:iconos|cuadricula|mosaico)|cuadricula",

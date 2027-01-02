@@ -938,7 +938,7 @@ wahl("dateien_symbole", N_("Größe der Symbole im Dateimanager"), "dateien symb
     "mittel": (N_("mittel"), "mittel|standard", (NAUT_SYMBOLE, "default-zoom-level", "medium"), (NAUT_LISTE, "default-zoom-level", "medium")),
     "gross": (N_("groß"), "gross|groesser", (NAUT_SYMBOLE, "default-zoom-level", "large"), (NAUT_LISTE, "default-zoom-level", "large")),
     "sehr_gross": (N_("sehr groß"), "riesig", (NAUT_SYMBOLE, "default-zoom-level", "extra-large"), (NAUT_LISTE, "default-zoom-level", "large"))}, buch="nautilus-views")
-wahl("dateien_sortieren", N_("Dateien sortieren"), "dateien|ordner sortieren|neueste|zuerst -schreibtisch", {
+wahl("dateien_sortieren", N_("Dateien sortieren"), "dateien|ordner sortieren|neueste|zuerst -schreibtisch -ordner_vor", {
     "name": (N_("nach Name"), "name", (NAUT, "default-sort-order", "name"), (NAUT, "default-sort-in-reverse-order", False)),
     "neueste": (N_("neueste zuerst"), "datum|neueste", (NAUT, "default-sort-order", "mtime"), (NAUT, "default-sort-in-reverse-order", True)),
     "groesste": (N_("größte zuerst"), "groesse", (NAUT, "default-sort-order", "size"), (NAUT, "default-sort-in-reverse-order", True)),
