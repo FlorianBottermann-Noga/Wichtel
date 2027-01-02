@@ -5,13 +5,14 @@
 #   WEG="claude …"               was entfernt wird (in der Auswahl bestätigt)
 #   ENERGIE=…  UPDATES=ja|nein  NEUSTART=nachts|nein  VIRENSCAN=…  SPERRE=ja|nein  DRUCKER=ja|nein  SCHLANK=ja|nein
 #                                                            nur direkt nach der Auswahl, sonst gilt /etc/systempflege.conf
+#   NUR_WICHTEL=ja               Update aus dem Fenster heraus: nur Wichtel selbst, ohne Ubuntus Updates und ohne neue Programme
 # Prüft jeden Teil vorher und ergänzt nur, was fehlt. Ein erneuter Lauf schadet nicht.
 set -u
 BENUTZER="${1:?Benutzer fehlt}"; HIER="${2:?Ordner fehlt}"; DESKTOP="${3:-}"
-BAUSTEINE="pdf virenschutz"; NEU=$BAUSTEINE; WEG=""; ENERGIE=""; UPDATES_NEU=""; NEUSTART=""; VIRENSCAN_NEU=""; SPERRE_NEU=""; DRUCKER_NEU=""; SCHLANK_NEU=""
+BAUSTEINE="pdf virenschutz"; NEU=$BAUSTEINE; WEG=""; ENERGIE=""; UPDATES_NEU=""; NEUSTART=""; VIRENSCAN_NEU=""; SPERRE_NEU=""; DRUCKER_NEU=""; SCHLANK_NEU=""; NUR_WICHTEL=""
 for a in "${@:4}"; do case "$a" in
   BAUSTEINE=*) BAUSTEINE="${a#*=}" ;; NEU=*) NEU="${a#*=}" ;; WEG=*) WEG="${a#*=}" ;; ENERGIE=*) ENERGIE="${a#*=}" ;;
-  UPDATES=*) UPDATES_NEU="${a#*=}" ;; NEUSTART=*) NEUSTART="${a#*=}" ;;
+  UPDATES=*) UPDATES_NEU="${a#*=}" ;; NEUSTART=*) NEUSTART="${a#*=}" ;; NUR_WICHTEL=ja) NUR_WICHTEL=ja ;;
   SPERRE=ja|SPERRE=nein) SPERRE_NEU="${a#*=}" ;; DRUCKER=ja|DRUCKER=nein) DRUCKER_NEU="${a#*=}" ;; SCHLANK=ja|SCHLANK=nein) SCHLANK_NEU="${a#*=}" ;;
   VIRENSCAN=taeglich|VIRENSCAN=woechentlich|VIRENSCAN=monatlich|VIRENSCAN=nie) VIRENSCAN_NEU="${a#*=}" ;; esac; done
 # apt sagt hier laufend, wie weit es ist. Das Fenster der Einrichtung liest mit
@@ -70,28 +71,38 @@ if [ ${#sich_fehlt[@]} -eq 0 ]; then ok "Datensicherung: alle Bausteine schon da
 else ok "Datensicherung: wird ergänzt um %s" "${sich_fehlt[*]}"; pakete+=("${sich_fehlt[@]}"); fi
 
 # ================================================================ Vollupdate + Pakete
-schritt "Systemupdate und benötigte Pakete"
-dpkg --configure -a >/dev/null 2>&1
-apt_listen || warn "Paketlisten nicht vollständig aktualisiert."
-drive=rclone; apt-cache show python3-pydrive2 >/dev/null 2>&1 && drive=python3-pydrive2      # damit erreicht Déjà Dup Google Drive, bis Ubuntu 24.04 über PyDrive2, danach über rclone
-hat "$drive" || pakete+=("$drive")
-warte_auf_ubuntu
-"${APT[@]}" full-upgrade || { sag "Systemupdate fehlgeschlagen, Einrichtung abgebrochen."; exit 2; }
-if ! "${APT[@]}" install "${pakete[@]}"; then
-  sag "Paketinstallation fehlgeschlagen, Einrichtung abgebrochen. Sonst wurde nichts verändert."; exit 2
-fi
-ok "System aktuell, Pakete vorhanden: %s" "${pakete[*]}"
+if [ -n "$NUR_WICHTEL" ]; then      # um Ubuntus Updates kümmert sich der Zeitplan. Geladen wird nur, was der neuen Fassung noch fehlt
+  fehlt=(); for p in "${pakete[@]}"; do hat "$p" || fehlt+=("$p"); done
+  if [ ${#fehlt[@]} -gt 0 ]; then
+    schritt "Was die neue Fassung zusätzlich braucht"
+    apt_listen || warn "Paketlisten nicht vollständig aktualisiert."
+    "${APT[@]}" install "${fehlt[@]}" || { sag "Paketinstallation fehlgeschlagen, Einrichtung abgebrochen. Sonst wurde nichts verändert."; exit 2; }
+    ok "System aktuell, Pakete vorhanden: %s" "${fehlt[*]}"
+  fi
+else
+  schritt "Systemupdate und benötigte Pakete"
+  dpkg --configure -a >/dev/null 2>&1
+  apt_listen || warn "Paketlisten nicht vollständig aktualisiert."
+  drive=rclone; apt-cache show python3-pydrive2 >/dev/null 2>&1 && drive=python3-pydrive2      # damit erreicht Déjà Dup Google Drive, bis Ubuntu 24.04 über PyDrive2, danach über rclone
+  hat "$drive" || pakete+=("$drive")
+  warte_auf_ubuntu
+  "${APT[@]}" full-upgrade || { sag "Systemupdate fehlgeschlagen, Einrichtung abgebrochen."; exit 2; }
+  if ! "${APT[@]}" install "${pakete[@]}"; then
+    sag "Paketinstallation fehlgeschlagen, Einrichtung abgebrochen. Sonst wurde nichts verändert."; exit 2
+  fi
+  ok "System aktuell, Pakete vorhanden: %s" "${pakete[*]}"
 
-# NVIDIA-Grafik ohne Treiber? Ubuntus empfohlenen Treiber einspielen
-if lspci 2>/dev/null | grep -qiE '(vga|3d).*nvidia' && ! lsmod | grep -q '^nvidia '; then
-  command -v ubuntu-drivers >/dev/null || "${APT[@]}" install ubuntu-drivers-common >/dev/null
-  ubuntu-drivers install >/dev/null 2>&1 && ok "NVIDIA-Treiber installiert (aktiv nach einem Neustart)."
-fi
+  # NVIDIA-Grafik ohne Treiber? Ubuntus empfohlenen Treiber einspielen
+  if lspci 2>/dev/null | grep -qiE '(vga|3d).*nvidia' && ! lsmod | grep -q '^nvidia '; then
+    command -v ubuntu-drivers >/dev/null || "${APT[@]}" install ubuntu-drivers-common >/dev/null
+    ubuntu-drivers install >/dev/null 2>&1 && ok "NVIDIA-Treiber installiert (aktiv nach einem Neustart)."
+  fi
 
-# Ubuntu Pro (kostenlos für private Nutzung): längere Sicherheitsupdates auch für Universe-Pakete
-if command -v pro >/dev/null; then
-  pro status --format json 2>/dev/null | grep '"attached": *true' >/dev/null && ok "Ubuntu Pro ist aktiv, erweiterte Sicherheitsupdates (ESM) laufen mit."
-  pro config set apt_news=false >/dev/null 2>&1 && ok "Keine Ubuntu-Pro-Werbung mehr in apt."
+  # Ubuntu Pro (kostenlos für private Nutzung): längere Sicherheitsupdates auch für Universe-Pakete
+  if command -v pro >/dev/null; then
+    pro status --format json 2>/dev/null | grep '"attached": *true' >/dev/null && ok "Ubuntu Pro ist aktiv, erweiterte Sicherheitsupdates (ESM) laufen mit."
+    pro config set apt_news=false >/dev/null 2>&1 && ok "Keine Ubuntu-Pro-Werbung mehr in apt."
+  fi
 fi
 
 # ================================================================ Einstellungen + Skripte
@@ -136,9 +147,12 @@ mkdir -p /usr/local/share/systempflege; rm -rf /usr/local/share/systempflege/{sp
 install -m644 "$HIER"/dateien/{gemeinsam.sh,texte.sh,sprache.py} /usr/local/share/systempflege/
 cp -R "$HIER/dateien/sprachen" "$HIER/hilfe" /usr/local/share/systempflege/; chmod -R u=rwX,go=rX /usr/local/share/systempflege/{sprachen,hilfe}
 install -Dm755 "$HIER/installieren.sh" /usr/local/share/systempflege/installieren.sh
+install -Dm755 "$HIER/lib/benutzer-einrichtung.sh" /usr/local/share/systempflege/benutzer-einrichtung.sh
 install -m644 "$HIER/LICENSE" "$HIER/dateien/chatgpt.asc" "$HIER/dateien/openoffice.desktop" /usr/local/share/systempflege/
-# Woher diese Fassung stammt, damit Wichtel auf neue hinweisen kann
-runuser -u "$BENUTZER" -- git -C "$HIER" config --get remote.origin.url 2>/dev/null | sed -nE 's#^https://github\.com/([^/]+/[^/]+)$#\1#p' | sed 's/\.git$//' > /usr/local/share/systempflege/quelle
+# Woher diese Fassung stammt, damit Wichtel auf neue hinweisen kann. Bei einem Update aus dem Fenster heraus bleibt, was dort steht
+if [ -z "$NUR_WICHTEL" ]; then
+  runuser -u "$BENUTZER" -- git -C "$HIER" config --get remote.origin.url 2>/dev/null | sed -nE 's#^https://github\.com/([^/]+/[^/]+)$#\1#p' | sed 's/\.git$//' > /usr/local/share/systempflege/quelle
+fi
 
 # Vorlagen, aus denen einzelne Programme eingerichtet werden
 install -Dm644 "$HIER/dateien/programme.json" /usr/local/share/systempflege/programme.json
@@ -339,6 +353,8 @@ print(p.get("name", ""), "" if len(p.get("dazu", [])) > 1 else p.get("laedt", ""
 }
 # Was schon da ist, wird nur geprüft und steht gemeinsam in einem Schritt. Ein eigener Schritt mit „lädt rund …“ sähe so aus, als käme alles noch einmal
 vorhanden=(); for b in $BAUSTEINE; do case " $NEU " in *" $b "*) ;; *) vorhanden+=("$b") ;; esac; done
+# Diese drei sähen dabei im Internet nach und lüden gleich ihre eigene neue Fassung mit. Dafür ist hier nicht der Moment
+if [ -n "$NUR_WICHTEL" ]; then for b in "${!vorhanden[@]}"; do case "${vorhanden[$b]}" in alias|publisher|openoffice) unset "vorhanden[$b]" ;; esac; done; fi
 if [ ${#vorhanden[@]} -gt 0 ]; then
   schritt "Programme, die schon da sind"
   "$VERWALTEN" installieren "${vorhanden[@]}"
@@ -456,7 +472,7 @@ schritt "Hintergrunddienste"
 if [ "${SCHLANK:-ja}" = ja ]; then "$VERWALTEN" schlank ja; else "$VERWALTEN" schlank nein; fi
 [ "${BLUETOOTH:-ja}" = ja ] || { systemctl disable --now bluetooth.service >/dev/null 2>&1 && ok "aus: %s" Bluetooth; }
 "$VERWALTEN" drucker "$([ "${NETZWERKDRUCKER:-ja}" = nein ] && echo nein || echo ja)"
-"${APT[@]}" autoremove --purge >/dev/null 2>&1 && ok "Nicht mehr benötigte Pakete entfernt."
+[ -n "$NUR_WICHTEL" ] || { "${APT[@]}" autoremove --purge >/dev/null 2>&1 && ok "Nicht mehr benötigte Pakete entfernt."; }
 
 # ================================================================ Start
 schritt "Automatische Updates"

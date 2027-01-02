@@ -13,6 +13,7 @@
 !/hilfe/??.md
 !/hilfe/dritte.??.md
 !/hilfe/bedingungen.??.md
+!/hilfe/neuerungen.??.md
 !/hilfe/lizenz.md
 !/LICENSE
 !/CHANGELOG.md
@@ -31,6 +32,7 @@
 !/pruefen.sh
 !/lib/
 !/lib/root-einrichtung.sh
+!/lib/benutzer-einrichtung.sh
 !/gestaltung/
 !/gestaltung/symbole.py
 !/gestaltung/texte.py

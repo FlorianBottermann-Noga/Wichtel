@@ -810,6 +810,9 @@ if __name__ == "__main__":
     if a == ["--wurzel-neu"]:
         print(*dict.fromkeys(b for i in gewaehlt() if not hindernis(i) for b in fehlend(i)))
         sys.exit(0)
+    if a == ["--wurzel-da"]:        # was ausgewählt und schon da ist, beim Update von Wichtel selbst
+        print(*dict.fromkeys(b for i in gewaehlt() for b in bausteine(i) if b not in fehlend(i)))
+        sys.exit(0)
     if len(a) == 2 and a[0] == "--da" and a[1] in MERKMAL:
         sys.exit(a[1] in fehlend(a[1]))
     if a == ["--wurzel-weg"]:

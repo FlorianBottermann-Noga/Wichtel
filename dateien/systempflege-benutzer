@@ -1,17 +1,38 @@
 #!/usr/bin/env bash
 # systempflege-benutzer – der Teil der Pflege, der als normaler Benutzer läuft, zweimal am Tag:
-# Einstellungen der Sitzung erneut setzen, Flatpaks des Benutzers aktualisieren, einmal pro Woche nach einer neuen Fassung von Wichtel sehen.
-#   systempflege-benutzer --fassung   nur nach einer neuen Fassung sehen, und zwar jetzt. Ergibt 1, wenn GitHub nicht antwortet
+# Einstellungen der Sitzung erneut setzen, Flatpaks des Benutzers aktualisieren, einmal am Tag nach einer neuen Fassung von Wichtel sehen.
+#   systempflege-benutzer --fassung         nur nach einer neuen Fassung sehen, und zwar jetzt. Ergibt 1, wenn GitHub nicht antwortet
+#   systempflege-benutzer --aktualisieren   Wichtel selbst aktualisieren, aufgerufen vom Fenster nach einem Klick. Ergibt 3, wenn es nichts
+#                                           Neueres gibt, und 126 oder 127, wenn das Passwort fehlt
 set -u
-stand="${XDG_STATE_HOME:-$HOME/.local/state}/systempflege"; quelle=$(cat /usr/local/share/systempflege/quelle 2>/dev/null)
+stand="${XDG_STATE_HOME:-$HOME/.local/state}/systempflege"; geteilt=/usr/local/share/systempflege; quelle=$(cat "$geteilt/quelle" 2>/dev/null)
+von_hand="${XDG_CONFIG_HOME:-$HOME/.config}/systempflege/fassung-von-hand"      # liegt sie da, sucht Wichtel nur auf Knopfdruck
 
 fassung_suchen() { # Nur nachsehen und im Fenster zeigen, nie von selbst einspielen. Übertragen wird dabei nichts außer der Anfrage selbst
-  local neu; [ -n "$quelle" ] || return 1
-  neu=$(curl -fsSL -m 20 "https://raw.githubusercontent.com/$quelle/main/dateien/version" 2>/dev/null | head -1)
+  local neu adresse; [[ "$quelle" =~ ^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$ ]] || return 1
+  adresse="https://raw.githubusercontent.com/$quelle/main"
+  neu=$(curl -fsSL --proto '=https' -m 20 "$adresse/dateien/version" 2>/dev/null | head -1)
   [[ "$neu" =~ ^[0-9]+(\.[0-9]+){1,2}$ ]] || return 1
-  mkdir -p "$stand"; echo "$neu" > "$stand/neue-fassung"
+  mkdir -p "$stand"
+  # Was neu ist, zeigt das Fenster schon vor dem Klick auf „Installieren“
+  if [ "$neu" != "$(cat "$geteilt/version" 2>/dev/null)" ]; then
+    curl -fsSL --proto '=https' -m 20 --max-filesize 65536 -o "$stand/neuerungen.neu" "$adresse/hilfe/neuerungen.$(python3 -B "$geteilt/sprache.py").md" 2>/dev/null \
+      && mv "$stand/neuerungen.neu" "$stand/neuerungen.md" || rm -f "$stand"/neuerungen.{neu,md}
+  fi
+  echo "$neu" > "$stand/neue-fassung"
+}
+aktualisieren() { # Das Laden und Einspielen macht root selbst, siehe systempflege-verwalten. Danach folgt der Teil im Benutzerkonto, schon aus der neuen Fassung
+  local rc
+  # shellcheck disable=SC2046
+  pkexec --disable-internal-agent /usr/local/sbin/systempflege-verwalten wichtel-aktualisieren $(python3 -B /usr/local/bin/systempflege-programme --wurzel-da); rc=$?
+  [ "$rc" -ne 3 ] || fassung_suchen
+  [ "$rc" -eq 0 ] || return "$rc"
+  bash "$geteilt/benutzer-einrichtung.sh"
+  rm -f "$stand/neuerungen.md"
+  return 0
 }
 if [ "${1:-}" = --fassung ]; then fassung_suchen; exit; fi
+if [ "${1:-}" = --aktualisieren ]; then aktualisieren; exit; fi      # in einer Zeile, denn diese Datei wird dabei ersetzt
 
 systempflege-desktop
 python3 -B /usr/local/share/systempflege/sprache.py --merken      # hat sich die Sprache von Ubuntu geändert? Nach ihr richten sich auch die Systemdienste
@@ -19,5 +40,5 @@ if command -v flatpak >/dev/null; then
   flatpak update --user -y --noninteractive >/dev/null 2>&1 || true
   flatpak uninstall --user --unused -y --noninteractive >/dev/null 2>&1 || true
 fi
-[ -n "$(find "$stand/neue-fassung" -mtime -6 2>/dev/null)" ] || fassung_suchen
+[ -e "$von_hand" ] || [ -n "$(find "$stand/neue-fassung" -mmin -1200 2>/dev/null)" ] || fassung_suchen
 exit 0

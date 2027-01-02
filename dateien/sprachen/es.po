@@ -94,51 +94,6 @@ msgid "Details stehen in %s"
 msgstr "Los detalles están en %s"
 
 #: einrichten.sh
-msgid "Deine Programme"
-msgstr "Tus programas"
-
-#: einrichten.sh systempflege-app systempflege-helfer systempflege-status
-msgid "Energiemodus"
-msgstr "Modo de energía"
-
-#: einrichten.sh
-#, c-format
-msgid "Für diese Oberfläche eingestellt (%s)."
-msgstr "Ajustado para este escritorio (%s)."
-
-#: einrichten.sh
-msgid "Was mit der Anmeldung startet"
-msgstr "Lo que arranca al iniciar sesión"
-
-#: einrichten.sh
-msgid "Die Pflege im Benutzerkonto läuft."
-msgstr "El mantenimiento de tu cuenta está activo."
-
-#: einrichten.sh
-msgid "Wichtel in der Leiste"
-msgstr "Wichtel en la barra"
-
-#: einrichten.sh
-msgid "Leiste mit Uhr und Symbolen steht nach dem nächsten Anmelden unten."
-msgstr "La barra con el reloj y los iconos estará abajo en el próximo inicio de sesión."
-
-#: einrichten.sh
-msgid "Wichtel fragen"
-msgstr "Preguntar a Wichtel"
-
-#: einrichten.sh
-msgid "Super + W öffnet die Eingabezeile."
-msgstr "Super + W abre la línea de texto."
-
-#: einrichten.sh
-msgid "X schließt nur das Fenster. Beenden: Rechtsklick auf das Symbol."
-msgstr "La X solo cierra la ventana. Para salir: clic derecho en el icono."
-
-#: einrichten.sh
-msgid "Datensicherung"
-msgstr "Copia de seguridad"
-
-#: einrichten.sh
 msgid "Systemprüfung (nachher)"
 msgstr "Revisión del sistema (después)"
 
@@ -199,17 +154,13 @@ msgstr "Copia de seguridad: ya está todo lo necesario."
 msgid "Datensicherung: wird ergänzt um %s"
 msgstr "Copia de seguridad: se añade %s"
 
-#: lib/root-einrichtung.sh systempflege-app
-msgid "Systemupdate und benötigte Pakete"
-msgstr "Actualización del sistema y paquetes necesarios"
+#: lib/root-einrichtung.sh
+msgid "Was die neue Fassung zusätzlich braucht"
+msgstr "Lo que la versión nueva necesita además"
 
 #: lib/root-einrichtung.sh
 msgid "Paketlisten nicht vollständig aktualisiert."
 msgstr "Las listas de paquetes no se actualizaron del todo."
-
-#: lib/root-einrichtung.sh
-msgid "Systemupdate fehlgeschlagen, Einrichtung abgebrochen."
-msgstr "La actualización del sistema ha fallado, instalación interrumpida."
 
 #: lib/root-einrichtung.sh
 msgid "Paketinstallation fehlgeschlagen, Einrichtung abgebrochen. Sonst wurde nichts verändert."
@@ -219,6 +170,14 @@ msgstr "La instalación de los paquetes ha fallado y se ha interrumpido. No se h
 #, c-format
 msgid "System aktuell, Pakete vorhanden: %s"
 msgstr "Sistema al día, paquetes presentes: %s"
+
+#: lib/root-einrichtung.sh systempflege-app
+msgid "Systemupdate und benötigte Pakete"
+msgstr "Actualización del sistema y paquetes necesarios"
+
+#: lib/root-einrichtung.sh
+msgid "Systemupdate fehlgeschlagen, Einrichtung abgebrochen."
+msgstr "La actualización del sistema ha fallado, instalación interrumpida."
 
 #: lib/root-einrichtung.sh
 msgid "NVIDIA-Treiber installiert (aktiv nach einem Neustart)."
@@ -424,6 +383,51 @@ msgstr "Revisado. A partir de ahora cada día, y se avisa de lo sospechoso."
 #: lib/root-einrichtung.sh
 msgid "Wichtel läuft."
 msgstr "Wichtel está en marcha."
+
+#: lib/benutzer-einrichtung.sh
+msgid "Deine Programme"
+msgstr "Tus programas"
+
+#: lib/benutzer-einrichtung.sh systempflege-app systempflege-helfer systempflege-status
+msgid "Energiemodus"
+msgstr "Modo de energía"
+
+#: lib/benutzer-einrichtung.sh
+#, c-format
+msgid "Für diese Oberfläche eingestellt (%s)."
+msgstr "Ajustado para este escritorio (%s)."
+
+#: lib/benutzer-einrichtung.sh
+msgid "Was mit der Anmeldung startet"
+msgstr "Lo que arranca al iniciar sesión"
+
+#: lib/benutzer-einrichtung.sh
+msgid "Die Pflege im Benutzerkonto läuft."
+msgstr "El mantenimiento de tu cuenta está activo."
+
+#: lib/benutzer-einrichtung.sh
+msgid "Wichtel in der Leiste"
+msgstr "Wichtel en la barra"
+
+#: lib/benutzer-einrichtung.sh
+msgid "Leiste mit Uhr und Symbolen steht nach dem nächsten Anmelden unten."
+msgstr "La barra con el reloj y los iconos estará abajo en el próximo inicio de sesión."
+
+#: lib/benutzer-einrichtung.sh
+msgid "Wichtel fragen"
+msgstr "Preguntar a Wichtel"
+
+#: lib/benutzer-einrichtung.sh
+msgid "Super + W öffnet die Eingabezeile."
+msgstr "Super + W abre la línea de texto."
+
+#: lib/benutzer-einrichtung.sh
+msgid "X schließt nur das Fenster. Beenden: Rechtsklick auf das Symbol."
+msgstr "La X solo cierra la ventana. Para salir: clic derecho en el icono."
+
+#: lib/benutzer-einrichtung.sh
+msgid "Datensicherung"
+msgstr "Copia de seguridad"
 
 #: dokument-als-pdf programme.json
 msgid "Dokument als PDF"
@@ -3636,6 +3640,10 @@ msgid "Das hat nicht geklappt."
 msgstr "No ha funcionado."
 
 #: systempflege-app
+msgid "Rückgängig"
+msgstr "Deshacer"
+
+#: systempflege-app
 msgid "Hilfe"
 msgstr "Ayuda"
 
@@ -3705,8 +3713,24 @@ msgid "Aktualisieren"
 msgstr "Actualizar"
 
 #: systempflege-app
+msgid "Was ist neu"
+msgstr "Novedades"
+
+#: systempflege-app
 msgid "Zum Beispiel: kurz und ohne Fachwörter, sprich mich mit Sie an"
 msgstr "Por ejemplo: corto y sin tecnicismos, trátame de usted"
+
+#: systempflege-app
+msgid "Die lokale KI antwortet noch. Versuch es gleich noch einmal."
+msgstr "La IA local todavía está respondiendo. Inténtalo de nuevo enseguida."
+
+#: systempflege-app
+msgid "Gerade wird ein Programm geändert. Versuch es gleich noch einmal."
+msgstr "Se está cambiando un programa. Inténtalo de nuevo enseguida."
+
+#: systempflege-app
+msgid "Du hast noch eine angefangene Nachricht. Schick sie ab oder lösche sie, dann geht es weiter."
+msgstr "Tienes un mensaje sin terminar. Envíalo o bórralo y podrás continuar."
 
 #: systempflege-app systempflege-gespraech
 msgid "Ich denke nach …"
@@ -3785,6 +3809,10 @@ msgstr "Detener"
 #: systempflege-app
 msgid "Lokale KI-Assistenz"
 msgstr "Asistencia de IA local"
+
+#: systempflege-app
+msgid "Ubuntu fragt gleich nach deinem Passwort. Danach dauert es einen Moment, und Wichtel startet von selbst neu."
+msgstr "Ubuntu te pedirá ahora la contraseña. Después tarda un momento y Wichtel se reinicia solo."
 
 #: systempflege-app
 msgid "Nutzungsbedingungen"
@@ -3885,10 +3913,6 @@ msgstr "Me ocupo de Ubuntu para que no tengas que hacerlo tú."
 #: systempflege-app
 msgid "Abschnitte dieser Seite"
 msgstr "Secciones de esta página"
-
-#: systempflege-app
-msgid "Rückgängig"
-msgstr "Deshacer"
 
 #: systempflege-app
 msgid "Das Wichtigste"
@@ -4051,6 +4075,10 @@ msgid "Überblick"
 msgstr "Resumen"
 
 #: systempflege-app
+msgid "Installieren"
+msgstr "Instalar"
+
+#: systempflege-app
 msgid "Wichtel läuft weiter"
 msgstr "Wichtel sigue en marcha"
 
@@ -4061,10 +4089,6 @@ msgstr "El icono está a la derecha en la barra. Para cerrarlo del todo: clic de
 #: systempflege-app
 msgid "Deine Einstellungen bleiben, wie sie sind"
 msgstr "Tus ajustes se conservan"
-
-#: systempflege-app
-msgid "Die neueste Fassung, soweit ich weiß"
-msgstr "La versión más reciente, que yo sepa"
 
 #: systempflege-app
 msgid "Nachsehen"
@@ -4113,6 +4137,14 @@ msgid "{} Abläufe eingeschaltet"
 msgstr "{} tareas activadas"
 
 #: systempflege-app
+msgid "Nach neuen Fassungen von Wichtel sehen"
+msgstr "Buscar versiones nuevas de Wichtel"
+
+#: systempflege-app
+msgid "Einmal am Tag bei GitHub. Installiert wird erst, wenn du es sagst."
+msgstr "Una vez al día en GitHub. Solo se instala cuando tú lo digas."
+
+#: systempflege-app
 msgid "Im Internet nachschlagen"
 msgstr "Consultar en internet"
 
@@ -4140,13 +4172,13 @@ msgstr "Bloqueado mientras “Muy estricto” esté activado"
 msgid "Läuft gerade …"
 msgstr "En curso …"
 
-#: systempflege-app
-msgid "Kein Terminal gefunden"
-msgstr "No se ha encontrado ningún terminal"
+#: systempflege-app systempflege-sicherung systempflege-status
+msgid "noch nie"
+msgstr "nunca"
 
 #: systempflege-app
-msgid "Führe den Befehl zum Installieren noch einmal aus. Er steht auf der Seite bei GitHub."
-msgstr "Ejecuta otra vez la orden de instalación. Está en la página de GitHub."
+msgid "Einen Moment noch"
+msgstr "Un momento"
 
 #: systempflege-app
 msgid "Was soll ich tun?"
@@ -4492,8 +4524,36 @@ msgid "Was aufgehalten wurde"
 msgstr "Lo que se ha detenido"
 
 #: systempflege-app
+msgid "Schließen"
+msgstr "Cerrar"
+
+#: systempflege-app
+msgid "Noch einmal versuchen"
+msgstr "Intentarlo de nuevo"
+
+#: systempflege-app
+msgid "Im Terminal versuchen"
+msgstr "Probar en el terminal"
+
+#: systempflege-app
+msgid "Wichtel startet neu …"
+msgstr "Wichtel se reinicia …"
+
+#: systempflege-app
+msgid "Kein Terminal gefunden"
+msgstr "No se ha encontrado ningún terminal"
+
+#: systempflege-app
+msgid "Führe den Befehl zum Installieren noch einmal aus. Er steht auf der Seite bei GitHub."
+msgstr "Ejecuta otra vez la orden de instalación. Está en la página de GitHub."
+
+#: systempflege-app
 msgid "Los geht’s"
 msgstr "Empezar"
+
+#: systempflege-app
+msgid "Die letzten Fassungen von Wichtel"
+msgstr "Las últimas versiones de Wichtel"
 
 #: systempflege-app
 msgid "Mit Haftungsausschluss und Datenschutz"
@@ -4957,6 +5017,11 @@ msgid "Mit dem Sprachmodell hast du es noch nicht ausprobiert. Das dauert einige
 msgstr "Aún no lo has probado con el modelo de lenguaje. Tarda unos minutos."
 
 #: systempflege-app
+#, python-brace-format
+msgid "Wichtel {} wird installiert"
+msgstr "Instalando Wichtel {}"
+
+#: systempflege-app
 msgid "Du findest mich rechts in der Leiste."
 msgstr "Me encuentras a la derecha en la barra."
 
@@ -4997,10 +5062,6 @@ msgid "Kopiert"
 msgstr "Copiado"
 
 #: systempflege-app
-msgid "Schließen"
-msgstr "Cerrar"
-
-#: systempflege-app
 msgid "Sprache"
 msgstr "Idioma"
 
@@ -5008,7 +5069,7 @@ msgstr "Idioma"
 msgid "Die Vorauswahl passt für die meisten. Später änderst du alles im Fenster."
 msgstr "Lo ya marcado sirve para la mayoría. Después puedes cambiarlo todo en la ventana."
 
-#: systempflege-app
+#: systempflege-app systempflege-verwalten
 msgid "Wichtel wird aktualisiert"
 msgstr "Wichtel se está actualizando"
 
@@ -5077,10 +5138,15 @@ msgid "Hinzufügen"
 msgstr "Añadir"
 
 #: systempflege-app
+#, python-brace-format
+msgid "Zuletzt nachgesehen: {}"
+msgstr "Última comprobación: {}"
+
+#: systempflege-app systempflege-verwalten
 msgid "GitHub ist gerade nicht erreichbar."
 msgstr "GitHub no responde en este momento."
 
-#: systempflege-app
+#: systempflege-app systempflege-verwalten
 msgid "Du hast schon die neueste Fassung."
 msgstr "Ya tienes la versión más reciente."
 
@@ -5343,6 +5409,11 @@ msgstr "Dejar de copiar {}"
 #, python-brace-format
 msgid "In „{}“ liegt der Sicherungsordner selbst."
 msgstr "En “{}” está la propia carpeta de la copia."
+
+#: systempflege-app
+#, python-brace-format
+msgid "Wichtel ist jetzt auf Fassung {}"
+msgstr "Wichtel está ahora en la versión {}"
 
 #: systempflege-app
 msgid "Freier sprechen"
@@ -7148,10 +7219,6 @@ msgstr "Versiones anteriores"
 msgid "Aktuell"
 msgstr "Actual"
 
-#: systempflege-sicherung systempflege-status
-msgid "noch nie"
-msgstr "nunca"
-
 #: systempflege-sicherung
 msgid "Für Google Drive gibt es oben einen eigenen Schalter. Bitte hier einen Ordner auf einer Festplatte oder im Netzwerk wählen."
 msgstr "Google Drive tiene su propio interruptor arriba. Elige aquí una carpeta en un disco o en la red."
@@ -7818,6 +7885,27 @@ msgstr "No se pudo descargar la guía de Ubuntu. Se volverá a intentar en la pr
 #: systempflege-verwalten
 msgid "Ubuntu-Anleitung zum Nachlesen installiert."
 msgstr "Guía de Ubuntu instalada para consultarla."
+
+#: systempflege-verwalten
+msgid "Woher Wichtel stammt, ist nicht bekannt. Bitte den Befehl zum Installieren noch einmal ausführen."
+msgstr "No se sabe de dónde viene Wichtel. Ejecuta otra vez la orden de instalación."
+
+#: systempflege-verwalten
+msgid "Wichtel wird gerade schon aktualisiert."
+msgstr "Wichtel ya se está actualizando."
+
+#: systempflege-verwalten
+msgid "Neue Fassung laden"
+msgstr "Descargar la versión nueva"
+
+#: systempflege-verwalten
+msgid "Die neue Fassung kam nicht vollständig an. Es wurde nichts verändert."
+msgstr "La versión nueva no llegó completa. No se ha cambiado nada."
+
+#: systempflege-verwalten
+#, c-format
+msgid "Wichtel %s ist geladen, bisher war %s da."
+msgstr "Wichtel %s está descargado, hasta ahora tenías la %s."
 
 #: systempflege-verwalten
 msgid "Wichtel ist vom System entfernt. Die Firewall bleibt an, Ubuntus eigene Sicherheitsupdates laufen weiter."

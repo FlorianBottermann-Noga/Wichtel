@@ -64,7 +64,11 @@ MODI = [
 PFLEGE = Path("/var/lib/systempflege")
 FORTSCHRITT = "/run/systempflege/fortschritt"                  # Meldungen von apt während der Einrichtung, schreibt root-einrichtung.sh
 GETEILT = P.GETEILT
-NEUE_FASSUNG = S.STAND.with_name("neue-fassung")               # schreibt systempflege-benutzer einmal pro Woche
+NEUE_FASSUNG = S.STAND.with_name("neue-fassung")               # schreibt systempflege-benutzer einmal am Tag
+NEUERUNGEN = S.STAND.with_name("neuerungen.md")                # was darin neu ist, in der Sprache des Benutzers. Schreibt er auch
+FASSUNG_VON_HAND = P.KONFIG / "systempflege/fassung-von-hand"  # liegt sie da, sucht Wichtel nur auf Knopfdruck
+UPDATE_LOG = S.STAND.with_name("update.log")
+SUCHE_NACH = 20 * 3600         # Sekunden, dann sieht auch das Fenster wieder nach
 BEGRUESST = S.STAND.with_name("begruesst")
 ZUGESTIMMT = P.KONFIG / "systempflege/bedingungen"             # „2026-12-31 …“: Stand der Bedingungen, denen dieser Benutzer zugestimmt hat, und wann
 BEGRUESSUNG = [("neu-laden", N_("Immer aktuell"), N_("Ich spiele Updates für Ubuntu und deine Programme ein. Von allein und im Hintergrund.")),
@@ -170,12 +174,21 @@ def viren_text(was):
     return mehrzahl(int(zahl), "Keine Funde, {} neue Datei geprüft", "Keine Funde, {} neue Dateien geprüft") if art == "sauber-neu" else mehrzahl(int(zahl), "Keine Funde, {} Datei geprüft", "Keine Funde, {} Dateien geprüft")
 
 
+def nummer(fassung):
+    """„2.10“ → [2, 10], damit sich Fassungen vergleichen lassen. Sonst leer."""
+    return [int(z) for z in fassung.split(".")] if re.fullmatch(r"\d+(\.\d+){1,2}", fassung) else []
+
+
 def neue_fassung():
     """Nummer der neuen Fassung, wenn es auf GitHub eine gibt, sonst leer."""
-    def nummer(text):
-        return [int(z) for z in text.split(".")] if re.fullmatch(r"\d+(\.\d+){1,2}", text) else []
     neu, hier = text_aus(NEUE_FASSUNG), text_aus(GETEILT / "version")
     return neu if nummer(neu) and nummer(neu) > nummer(hier) and nummer(hier) else ""
+
+
+def neuerungen(text, seit=""):
+    """Aus „## 2.1 …“ nur, was neuer ist als seit"""
+    teile = [t for t in re.split(r"^(?=## )", text, flags=re.M) if t.startswith("## ")]
+    return "\n".join(t for t in teile if nummer(t[3:].partition("\n")[0].strip()) > nummer(seit)).strip()
 
 
 def beilage(name):
@@ -234,11 +247,26 @@ class Lauf:
     GROSS = 6       # so viel wie sechs andere Schritte zählt das Systemupdate, auf einem frischen Ubuntu dauert es am längsten
     EINHEIT = {"B": 1, "kB": 1e3, "MB": 1e6, "GB": 1e9}
 
-    def __init__(self, programme):
+    def __init__(self, programme, nur_wichtel=False):
         alle, neue = ({b for nr in programme for b in welche(nr)} for welche in (P.bausteine, P.fehlend))
-        self.gesamt = 15 + self.GROSS + len(neue) + bool(alle - neue)         # was schon da ist, kommt in einem einzigen Schritt
+        self.gesamt = 14 if nur_wichtel else 15 + self.GROSS + len(neue) + bool(alle - neue)         # was schon da ist, kommt in einem einzigen Schritt
+        self.stellen = {}
         self.schritte, self.zeilen, self.bericht, self.anteil, self.gerade = [], [], False, 0.0, ""        # Schritte: [Titel, Meldungen, Hinweise]
         self.geladen = self.zu_laden = self.laden = self.einspielen = 0.0
+
+    def neue_zeilen(self, datei):
+        """Nur, was seit dem letzten Mal dazugekommen ist. Fängt die Datei neu an, geht es auch hier von vorn los."""
+        try:
+            with open(datei, "rb") as f:
+                if f.seek(0, 2) < self.stellen.get(datei, 0):
+                    self.stellen[datei] = 0
+                f.seek(self.stellen.get(datei, 0))
+                roh = f.read()
+        except OSError:
+            return []
+        ganz = roh.rfind(b"\n") + 1         # halbe Zeilen bleiben für das nächste Mal
+        self.stellen[datei] = self.stellen.get(datei, 0) + ganz
+        return roh[:ganz].decode(errors="replace").split("\n")[:-1]
 
     def bytes(self, zahl, einheit):
         return float(zahl.replace(",", "")) * self.EINHEIT.get(einheit, 1)
@@ -555,6 +583,9 @@ entry.suche {{ border: 1px solid {rand}; border-radius: 10px; min-height: 36px; 
 .sprungreihe {{ border-bottom: 1px solid {rand}; }}
 .heading {{ transition: color 300ms; }}
 .ziel .heading {{ color: {akzent}; }}
+banner > revealer > widget {{ background: mix({flaeche}, {akzent}, 0.14); color: {text}; }}
+banner button {{ background: #2f6fd6; color: #ffffff; border-radius: 8px; }}
+banner button:hover {{ background: mix(#2f6fd6, #000000, 0.1); }}
 progressbar.duenn trough, progressbar.duenn progress {{ min-height: 4px; border-radius: 2px; }}
 """
 
@@ -908,11 +939,11 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             g.add(self.reihen(*zeilen))
             return g
 
-        def toast(self, text, rueckgaengig=None):
-            t = Adw.Toast(title=GLib.markup_escape_text(text), timeout=8 if rueckgaengig else 6)
-            if rueckgaengig:
-                t.set_button_label(_("Rückgängig"))
-                t.connect("button-clicked", lambda *_x: rueckgaengig())
+        def toast(self, text, tat=None, beschriftet=_("Rückgängig")):
+            t = Adw.Toast(title=GLib.markup_escape_text(text), timeout=8 if tat else 6)
+            if tat:
+                t.set_button_label(beschriftet)
+                t.connect("button-clicked", lambda *_x: tat())
             self.toasts.add_toast(t)
 
         def kachel(self, titel, zeichen, tat=None, breit=False):
@@ -1433,6 +1464,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
 
         def __init__(self, app):
             super().__init__(app, **fenstergroesse(1240, 860))
+            self.gesucht = float("-inf")            # wann das Fenster zuletzt selbst nach einer neuen Fassung gesehen hat
             self.seiten = Adw.ViewStack()
             self.ki = KiSeite(self)
             for inhalt, nr, titel, zeichen in ((self.seite_ueberblick(), "ueberblick", _("Überblick"), "tacho"),
@@ -1458,6 +1490,9 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             kopf.pack_start(self.hilfe_knopf())
             kopf.pack_start(self.hilfe_knopf("brief", _("Kontakt"), "kontakt"))
             ansicht.add_top_bar(kopf)
+            self.angebot = Adw.Banner(button_label=_("Installieren"))         # auf jeder Seite zu sehen, sobald es eine neue Fassung gibt
+            self.angebot.connect("button-clicked", self.fassung_holen)
+            ansicht.add_top_bar(self.angebot)
             ansicht.add_bottom_bar(unten)
             self.set_content(ansicht)
             for stufe in self.stufen:
@@ -1466,6 +1501,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             self.fuellt = False
             self.quellen_zeigen()
             self.auffrischen()
+            self.fassung_melden()
             tasten = Gtk.ShortcutController(scope=Gtk.ShortcutScope.GLOBAL)
             tasten.add_shortcut(Gtk.Shortcut.new(Gtk.ShortcutTrigger.parse_string("<Control>n"),
                                                  Gtk.CallbackAction.new(lambda *_x: (self.seiten.set_visible_child_name("ki"), self.ki.neu()) and True)))
@@ -1495,11 +1531,14 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             self.stand.set_css_classes(["stand"] if gut else ["stand", "warnung"])
             self.stand_text.set_text(dazu)
             neu = neue_fassung()
-            self.g_fassung.set_visible(bool(neu))
-            self.z_fassung.set_title(_("Wichtel {} ist da").format(neu))
+            self.angebot.set_title(_("Wichtel {} ist da").format(neu))
+            self.angebot.set_revealed(bool(neu))
             self.z_wichtel.set_title(_("Wichtel {} ist da").format(neu) if neu else f"Wichtel {text_aus(GETEILT / 'version')}")
-            self.z_wichtel.set_subtitle(_("Deine Einstellungen bleiben, wie sie sind") if neu else _("Die neueste Fassung, soweit ich weiß"))
-            self.b_wichtel.set_label(_("Aktualisieren") if neu else _("Nachsehen"))
+            self.z_wichtel.set_subtitle(_("Deine Einstellungen bleiben, wie sie sind") if neu else _("Zuletzt nachgesehen: {}").format(self.zuletzt_gesucht()))
+            self.b_wichtel.set_label(_("Installieren") if neu else _("Nachsehen"))
+            self.b_wichtel.set_css_classes(["suggested-action"] if neu else [])
+            self.b_neues.set_visible(bool(neu and NEUERUNGEN.exists()))
+            self.von_selbst_suchen()
             self.updates_stand()
             self.schutz_zeigen()
             self.kacheln_zeigen()
@@ -1510,10 +1549,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
         # ---- Seite „Überblick“: ein Blick, und du weißt, wie es dem Rechner geht
         def seite_ueberblick(self):
             self.stand, self.stand_text = beschriftung("stand"), beschriftung("leise")
-            self.z_fassung = mit_zeichen(Adw.ActionRow(subtitle=_("Deine Einstellungen bleiben, wie sie sind")), "neu-laden")
-            self.z_fassung.add_suffix(knopf(_("Aktualisieren"), self.fassung_holen))
-            self.g_fassung = gruppe(self.z_fassung)
-            kopf = kasten(HOCH, 24, kasten(HOCH, 4, logo(72, 6), self.stand, self.stand_text), self.g_fassung)
+            kopf = kasten(HOCH, 4, logo(72, 6), self.stand, self.stand_text)
             self.k_schutz = self.kachel(_("Schutz"), "schild", lambda: self.seiten.set_visible_child_name("schutz"))
             self.k_updates = self.kachel(_("Updates"), "neu-laden", lambda: self.einstellung_zeigen("updates"))
             self.k_sicherung = self.kachel(_("Sicherung"), "archiv", lambda: self.seiten.set_visible_child_name("sicherung"))
@@ -1592,8 +1628,13 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             self.b_wichtel = knopf("", lambda *_x: self.fassung_holen() if neue_fassung() else self.fassung_suchen())
             self.z_wichtel = Adw.ActionRow()
             self.z_wichtel.add_prefix(Gtk.Image(icon_name=ZEICHEN_NAME, pixel_size=20, css_classes=["zeichen"]))
-            self.z_wichtel.add_suffix(self.b_wichtel)
-            updates = self.abschnitt(_("Updates"), *self.updates_schalter(), self.z_lauf, self.z_wichtel)
+            self.b_neues = knopf(_("Was ist neu"), lambda *_x: self.hilfe("neuerungen"))
+            self.b_neues.add_css_class("flat")
+            self.z_wichtel.add_suffix(kasten(QUER, 6, self.b_neues, self.b_wichtel))
+            suche = Adw.SwitchRow(title=_("Nach neuen Fassungen von Wichtel sehen"), active=not FASSUNG_VON_HAND.exists(),
+                                  subtitle=_("Einmal am Tag bei GitHub. Installiert wird erst, wenn du es sagst."))
+            suche.connect("notify::active", lambda s, _x: self.suche_merken(s.get_active()))
+            updates = self.abschnitt(_("Updates"), *self.updates_schalter(), self.z_lauf, self.z_wichtel, mit_zeichen(suche, "lupe"))
             eigene = ((_("Energiemodus"), "blitz", self.energie_gruppe()), (_("Updates"), "neu-laden", updates),
                       (_("KI-Assistenz"), "prozessor", self.ki_gruppe()), (_("Rechner"), "bildschirm", self.rechner_abschnitt()))
             self.katalog = Katalog(self)
@@ -1651,6 +1692,30 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
                 return False
             GLib.timeout_add_seconds(5, nochmal)
 
+        # ---- Neue Fassungen von Wichtel selbst
+        def zuletzt_gesucht(self):
+            try:
+                return S.zeit_text(dt.datetime.fromtimestamp(NEUE_FASSUNG.stat().st_mtime).isoformat())
+            except OSError:
+                return _("noch nie")
+
+        def suche_merken(self, an):
+            if an:
+                FASSUNG_VON_HAND.unlink(missing_ok=True)
+            else:
+                FASSUNG_VON_HAND.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+                FASSUNG_VON_HAND.touch()
+
+        def von_selbst_suchen(self):
+            """Auch wenn das Fenster tagelang offen bleibt. Antwortet GitHub nicht, dann frühestens nach einer Stunde wieder."""
+            try:
+                alt = time.time() - NEUE_FASSUNG.stat().st_mtime > SUCHE_NACH
+            except OSError:
+                alt = True
+            if alt and time.monotonic() - self.gesucht > 3600 and not FASSUNG_VON_HAND.exists() and (GETEILT / "version").exists():
+                self.gesucht = time.monotonic()
+                self.im_hintergrund([str(HIER / "systempflege-benutzer"), "--fassung"], lambda *_x: self.auffrischen())
+
         def fassung_suchen(self):
             self.b_wichtel.set_sensitive(False)
 
@@ -1661,11 +1726,30 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
                 self.auffrischen()
             self.im_hintergrund([str(HIER / "systempflege-benutzer"), "--fassung"], fertig)
 
+        def noch_offen(self):
+            """Was verloren ginge, wenn das Fenster jetzt neu anfängt, sonst leer"""
+            if self.ki.laeuft_seit:
+                return _("Die lokale KI antwortet noch. Versuch es gleich noch einmal.")
+            if any(d.get_visible() for d in self.dreher_p.values()):
+                return _("Gerade wird ein Programm geändert. Versuch es gleich noch einmal.")
+            if self.ki.text() or self.entwurf.get_char_count():
+                return _("Du hast noch eine angefangene Nachricht. Schick sie ab oder lösche sie, dann geht es weiter.")
+            return ""
+
         def fassung_holen(self, *_x):
-            if im_terminal(f"bash {GETEILT}/installieren.sh"):
-                self.close()            # nach dem Aktualisieren gehört ein neues Fenster dazu
+            if grund := self.noch_offen():
+                self.hinweis(_("Einen Moment noch"), grund)
             else:
-                self.hinweis(_("Kein Terminal gefunden"), _("Führe den Befehl zum Installieren noch einmal aus. Er steht auf der Seite bei GitHub."))
+                Aktualisierung(self, neue_fassung()).present(self)
+
+        def fassung_melden(self):
+            """Einmal sagen, dass Wichtel jetzt neuer ist. Beim allerersten Öffnen ist nichts neu."""
+            jetzt, st = text_aus(GETEILT / "version"), S.lesen(S.STAND)
+            vorher = str(st.get("fassung") or "")
+            if nummer(jetzt) and jetzt != vorher:
+                S.schreiben(S.STAND, {**st, "fassung": jetzt})
+                if BEGRUESST.exists() and nummer(jetzt) > nummer(vorher):
+                    self.toast(_("Wichtel ist jetzt auf Fassung {}").format(jetzt), lambda: self.hilfe("neuerungen"), _("Was ist neu"))
 
         # ---- „Frag Wichtel“: eine Zeile, eine Antwort. Was etwas verändert, wird erst gezeigt und dann bestätigt.
         def frage_gruppe(self):
@@ -3299,6 +3383,90 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
         def hilfe_knopf(self, zeichen="hilfe", titel=_("Hilfe"), thema=""):
             return super().hilfe_knopf(zeichen, titel, thema)
 
+    class Aktualisierung(Adw.Dialog):
+        """Wichtel bringt sich selbst auf die neueste Fassung: ein Klick, einmal das Passwort, und danach geht das Fenster in der neuen Fassung wieder auf.
+        Die Arbeit macht systempflege-benutzer. Sie läuft auch zu Ende, wenn jemand Wichtel dabei beendet."""
+
+        def __init__(self, fenster, neu):
+            super().__init__(title="Wichtel", content_width=440, can_close=False)
+            self.fenster, self.neu = fenster, neu
+            self.titel, self.text = beschriftung("stand"), beschriftung("leise")
+            self.balken = Gtk.ProgressBar(margin_top=16, margin_bottom=8, width_request=280, halign=MITTE, css_classes=["duenn"])
+            self.gerade = Gtk.Label(css_classes=["leise", "caption"], ellipsize=Pango.EllipsizeMode.MIDDLE, max_width_chars=48)
+
+            def taste(beschriftet, tat, *klassen):
+                b = knopf(beschriftet, tat)
+                b.set_css_classes(list(klassen))
+                return b
+            haupt = kasten(QUER, 10, taste(_("Schließen"), lambda *_x: self.force_close(), "pill"), taste(_("Noch einmal versuchen"), lambda *_x: self.starten(), "pill", "suggested-action"), halign=MITTE)
+            neben = kasten(QUER, 6, taste(_("Protokoll ansehen"), lambda *_x: fenster.starten("xdg-open", str(UPDATE_LOG)), "flat", "caption"),
+                           taste(_("Im Terminal versuchen"), self.im_terminal, "flat", "caption"), halign=MITTE)
+            self.tasten = kasten(HOCH, 14, haupt, neben, margin_top=18, visible=False)
+            for reihe in (haupt, neben):
+                fenster.schmal.add_setter(reihe, "orientation", HOCH)
+            self.set_child(kasten(HOCH, 6, logo(72, 10), self.titel, self.text, self.balken, self.gerade, self.tasten, margin_top=32, margin_bottom=32, margin_start=28, margin_end=28))
+            self.starten()
+
+        def starten(self):
+            self.zeigen(True)
+            self.titel.set_text(_("Wichtel {} wird installiert").format(self.neu))
+            self.text.set_text(_("Ubuntu fragt gleich nach deinem Passwort. Danach dauert es einen Moment, und Wichtel startet von selbst neu."))
+            self.lauf = Lauf([], nur_wichtel=True)
+            self.balken.set_fraction(0)
+            UPDATE_LOG.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+            with open(UPDATE_LOG, "wb") as log:
+                self.arbeit = subprocess.Popen([str(HIER / "systempflege-benutzer"), "--aktualisieren"], stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+            GLib.timeout_add(300, self.nachsehen)
+
+        def zeigen(self, laeuft):
+            for ding in (self.balken, self.gerade):
+                ding.set_visible(laeuft)
+            self.tasten.set_visible(not laeuft)
+            self.titel.set_css_classes(["stand"] if laeuft else ["stand", "warnung"])
+            self.set_can_close(not laeuft)
+
+        def nachsehen(self):
+            rc = self.arbeit.poll()             # erst fragen, dann lesen, sonst fehlte das Ende
+            for z in self.lauf.neue_zeilen(UPDATE_LOG):
+                self.lauf.zeile(z)
+            for z in self.lauf.neue_zeilen(FORTSCHRITT):
+                self.lauf.apt(z)
+            if self.lauf.schritte:
+                jetzt, ziel = self.balken.get_fraction(), self.lauf.weit()
+                self.balken.set_fraction(max(jetzt + (ziel - jetzt) * 0.3, min(jetzt + 0.001, 0.97)))
+                self.gerade.set_text(self.lauf.gerade or self.lauf.schritte[-1][0])
+            if rc is None:
+                return True
+            self.zu_ende(rc)
+            return False
+
+        def zu_ende(self, rc):
+            if rc == 0:
+                self.balken.set_fraction(1)
+                self.gerade.set_text(_("Wichtel startet neu …"))
+                GLib.timeout_add(500, self.neu_starten)
+            elif rc in (3, 126):                # nichts Neueres, oder das Passwort wurde nicht eingegeben
+                self.force_close()
+                self.fenster.toast(_("Du hast schon die neueste Fassung.") if rc == 3 else _("Nichts geändert."))
+                self.fenster.auffrischen()
+            else:
+                hinweise = [h for _titel, _meldungen, hinweise in self.lauf.schritte for h in hinweise]
+                self.titel.set_text(_("Das hat nicht geklappt"))
+                self.text.set_text(hinweise[-1] if hinweise else warum_nicht(rc))
+                self.zeigen(False)
+
+        def neu_starten(self):
+            sys.stdout.flush()
+            os.execv(sys.executable, [sys.executable, "-B", str(HIER / "systempflege-app"), "--seite", self.fenster.seiten.get_visible_child_name()])       # dasselbe Programm von vorn, jetzt neu
+
+        def im_terminal(self, *_x):
+            """Der bisherige Weg. Er richtet alles noch einmal ein und repariert dabei, was fehlt."""
+            self.force_close()
+            if im_terminal(f"bash {GETEILT}/installieren.sh"):
+                self.fenster.close()
+            else:
+                self.fenster.hinweis(_("Kein Terminal gefunden"), _("Führe den Befehl zum Installieren noch einmal aus. Er steht auf der Seite bei GitHub."))
+
     class Hilfe(Adw.Dialog):
         """Hilfe, Kontakt, Begrüßung, Bedingungen und Lizenz. Die Texte sind dieselben Dateien wie auf GitHub."""
 
@@ -3315,8 +3483,8 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
                 los.set_margin_bottom(16)
                 self.seiten.add(self.blatt("Wichtel", self.begruessung(), los))
                 self.set_focus(los)
-            elif thema in ("kontakt", "bedingungen", "lizenz"):
-                self.seiten.add({"kontakt": self.kontakt, "bedingungen": self.bedingungen, "lizenz": self.lizenz}[thema]())
+            elif thema in ("kontakt", "bedingungen", "lizenz", "neuerungen"):
+                self.seiten.add({"kontakt": self.kontakt, "bedingungen": self.bedingungen, "lizenz": self.lizenz, "neuerungen": self.neues}[thema]())
             elif thema and (blatt := self.thema_blatt(thema)):
                 self.seiten.add(blatt)
             else:
@@ -3335,6 +3503,17 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
 
         def lizenz(self):
             return self.blatt(_("Lizenz"), lesetext(lizenztext()))
+
+        def neues(self):
+            """Vor dem Update steht hier, was kommt. Danach, was sich geändert hat."""
+            los = None
+            if kommt := neue_fassung() and not self.fenster.maske and neuerungen(text_aus(NEUERUNGEN), text_aus(GETEILT / "version")):
+                los = knopf(_("Installieren"), lambda *_x: (self.close(), self.fenster.fassung_holen()))
+                los.set_css_classes(["pill", "suggested-action"])
+                los.set_halign(MITTE)
+                los.set_margin_top(12)
+                los.set_margin_bottom(16)
+            return self.blatt(_("Was ist neu"), lesetext(kommt or neuerungen(beilage("hilfe/neuerungen.{}.md"))), los)
 
         @staticmethod
         def blatt(titel, inhalt, unten=None):
@@ -3370,7 +3549,8 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
                     continue
                 themen.append(self.weiter(titel.strip(), m[1] if m else "dokument",
                                           lambda titel=titel.strip(), text=text[m.end():] if m else text: self.seiten.push(self.blatt(titel, lesetext(text)))))
-            ueber = [self.weiter(_("Nutzungsbedingungen"), "dokument", lambda: self.seiten.push(self.bedingungen()), _("Mit Haftungsausschluss und Datenschutz")),
+            ueber = [self.weiter(_("Was ist neu"), "neu-laden", lambda: self.seiten.push(self.neues()), _("Die letzten Fassungen von Wichtel")),
+                     self.weiter(_("Nutzungsbedingungen"), "dokument", lambda: self.seiten.push(self.bedingungen()), _("Mit Haftungsausschluss und Datenschutz")),
                      self.weiter(_("Lizenz"), "dokument", lambda: self.seiten.push(self.lizenz()), _("Open Source, kostenlos für alle")),
                      self.weiter(_("Fremde Programme"), "programme", lambda: self.seiten.push(self.blatt(_("Fremde Programme"), lesetext(beilage("hilfe/dritte.{}.md").partition("\n")[2]))),
                                  _("Was Wichtel benutzt und wem es gehört"))]
@@ -3640,7 +3820,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             self.unten.set_reveal_child(False)
             self.d_sprache.set_visible(False)
             self.stapel.set_visible_child_name("lauf")
-            self.lauf, self.stellen, self.laeuft = Lauf(programme), {}, True
+            self.lauf, self.laeuft = Lauf(programme), True
             GLib.timeout_add(400, self.nachsehen)
 
         def seite_lauf(self):
@@ -3695,27 +3875,13 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
                 self.gezeigt += 1
             self.g_fertige.set_visible(self.gezeigt > 0)
 
-        def neue_zeilen(self, datei):
-            """Nur, was seit dem letzten Mal dazugekommen ist. Fängt die Datei neu an, geht es auch hier von vorn los."""
-            try:
-                with open(datei, "rb") as f:
-                    if f.seek(0, 2) < self.stellen.get(datei, 0):
-                        self.stellen[datei] = 0
-                    f.seek(self.stellen.get(datei, 0))
-                    roh = f.read()
-            except OSError:
-                return []
-            ganz = roh.rfind(b"\n") + 1         # halbe Zeilen bleiben für das nächste Mal
-            self.stellen[datei] = self.stellen.get(datei, 0) + ganz
-            return roh[:ganz].decode(errors="replace").split("\n")[:-1]
-
         def nachsehen(self):
             lebt = Path("/proc", lauf_pid).is_dir()         # erst fragen, dann das Ergebnis lesen, sonst entginge es uns am Schluss
             ergebnis = text_aus(Path(log_datei).with_name("ergebnis"))
-            neue = self.neue_zeilen(log_datei)
+            neue = self.lauf.neue_zeilen(log_datei)
             for z in neue:
                 self.lauf.zeile(z)
-            for z in self.neue_zeilen(FORTSCHRITT):
+            for z in self.lauf.neue_zeilen(FORTSCHRITT):
                 self.lauf.apt(z)
             self.protokoll_zeigen(neue)
             schritte = self.lauf.schritte

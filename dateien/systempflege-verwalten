@@ -14,6 +14,7 @@
 #   systempflege-verwalten virenscan    taeglich | woechentlich | monatlich | nie | jetzt
 #   systempflege-verwalten sicherheit   pruefen
 #   systempflege-verwalten ki           an | aus | immer | bedarf
+#   systempflege-verwalten wichtel-aktualisieren [programm] …   Wichtel selbst auf die neueste Fassung bringen. Genannt wird, welche Programme da sind
 #   systempflege-verwalten wichtel-entfernen              Wichtel vom Rechner nehmen, Ubuntu wieder wie vorher
 #
 # Aufgerufen von der Einrichtung (sudo) und vom Fenster (pkexec mit Passwortabfrage). Ohne Passwort gehen nur „ki …“,
@@ -625,6 +626,34 @@ anleitung() {
   printf '%s\n' "${fehlt[@]}" >> "$STAND/anleitung"; ok "Ubuntu-Anleitung zum Nachlesen installiert."
 }
 
+# ---------------------------------------------------------------- Wichtel selbst aktualisieren
+# root lädt die neue Fassung selbst von GitHub, und zwar in einen Ordner, in den nur root schreiben darf. Woher sie kommt, steht in einer Datei, die
+# ebenfalls nur root ändern kann. Vom Aufrufer kommen nur die Namen der Programme. So kann kein Programm im Benutzerkonto etwas unterschieben,
+# und eine ältere Fassung kommt nie zurück.
+wichtel_aktualisieren() {
+  local quelle alt neu ordner wer rc wach
+  quelle=$(head -n 1 "$GETEILT/quelle" 2>/dev/null); alt=$(head -n 1 "$GETEILT/version" 2>/dev/null)
+  [[ "$quelle" =~ ^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$ ]] || { warn "Woher Wichtel stammt, ist nicht bekannt. Bitte den Befehl zum Installieren noch einmal ausführen."; return 1; }
+  wer=$(id -nu "${PKEXEC_UID:-${SUDO_UID:-}}" 2>/dev/null); [ -n "$wer" ] && [ "$wer" != root ] || wer=$BENUTZER
+  exec 9>/run/systempflege-aktualisieren.sperre; flock -n 9 || { warn "Wichtel wird gerade schon aktualisiert."; return 1; }
+  rm -rf "$STAND"/neu.??????      # von einem Versuch, bei dem der Strom ausfiel
+  ordner=$(mktemp -d "$STAND/neu.XXXXXX") || return 1
+  schritt "Neue Fassung laden"
+  if ! curl -fsSL --proto '=https' --retry 2 -m 900 --max-filesize 104857600 -o "$ordner/paket" "https://codeload.github.com/$quelle/tar.gz/refs/heads/main"; then
+    warn "GitHub ist gerade nicht erreichbar."; rm -rf "$ordner"; return 1
+  fi
+  mkdir "$ordner/wichtel"; tar -xzf "$ordner/paket" -C "$ordner/wichtel" --strip-components=1 --no-same-owner 2>/dev/null; rc=$?
+  neu=$(head -n 1 "$ordner/wichtel/dateien/version" 2>/dev/null)
+  if [ "$rc" -ne 0 ] || ! [[ "$neu" =~ ^[0-9]+(\.[0-9]+){1,2}$ ]] || ! bash -n "$ordner/wichtel/lib/root-einrichtung.sh" 2>/dev/null; then
+    warn "Die neue Fassung kam nicht vollständig an. Es wurde nichts verändert."; rm -rf "$ordner"; return 1
+  fi
+  if ! dpkg --compare-versions "$neu" gt "${alt:-0}"; then ok "Du hast schon die neueste Fassung."; rm -rf "$ordner"; return 3; fi
+  ok "Wichtel %s ist geladen, bisher war %s da." "$neu" "${alt:-?}"
+  wach=(systemd-inhibit --what=shutdown:sleep:handle-lid-switch --who=Wichtel --why="$(t "Wichtel wird aktualisiert")"); "${wach[@]}" true 2>/dev/null || wach=()
+  "${wach[@]}" bash "$ordner/wichtel/lib/root-einrichtung.sh" "$wer" "$ordner/wichtel" "" BAUSTEINE="$*" NEU="" NUR_WICHTEL=ja; rc=$?
+  rm -rf "$ordner"; [ "$rc" -eq 0 ] || return 1
+}
+
 # ---------------------------------------------------------------- Wichtel vom Rechner nehmen. Den Teil im Benutzerkonto erledigt systempflege-entfernen
 wichtel_entfernen() {
   local u b ki=""
@@ -685,8 +714,11 @@ case "$tat" in
   sperre)     case "${1:-}" in ja|nein) sperre "$1" ;; *) echo "sperre ja | nein"; exit 2 ;; esac ;;
   drucker)    case "${1:-}" in ja|nein) drucker "$1" ;; *) echo "drucker ja | nein"; exit 2 ;; esac ;;
   schlank)    case "${1:-}" in ja) telemetrie_aus; schlank_ja ;; nein) schlank_nein ;; *) echo "schlank ja | nein"; exit 2 ;; esac ;;
+  wichtel-aktualisieren)      # diese Datei wird dabei ersetzt, danach darf bash nichts mehr daraus lesen
+    for p in "$@"; do [[ "$p" =~ ^[a-z]+$ && "$ALLE" == *" $p "* ]] || { sag "Unbekannt: %s" "$p"; exit 2; }; done
+    wichtel_aktualisieren "$@"; exit $? ;;
   wichtel-entfernen) wichtel_entfernen; exit 0 ;;
-  *) sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
 case "$tat ${1:-}" in "updates an"|"updates aus"|firewall*|virenscan*) [ -f "$STAND/sicherheit.json" ] && /usr/local/bin/systempflege-sicherheit --pruefen ;; esac
 exit "$rc"

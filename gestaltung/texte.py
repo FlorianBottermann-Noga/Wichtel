@@ -63,7 +63,7 @@ def aus_bash(pfad, melde):
 def sammeln(melde):
     """{Text: [Fundstellen]} in der Reihenfolge der Dateien"""
     alle = {}
-    dateien = [WURZEL / "einrichten.sh", WURZEL / "lib/root-einrichtung.sh", *sorted((WURZEL / "dateien").iterdir())]
+    dateien = [WURZEL / "einrichten.sh", WURZEL / "lib/root-einrichtung.sh", WURZEL / "lib/benutzer-einrichtung.sh", *sorted((WURZEL / "dateien").iterdir())]
     for pfad in dateien:
         if not pfad.is_file():
             continue

@@ -1,5 +1,13 @@
 # Changes / Änderungen
 
+## 3.0
+
+- **Updates with one click:** A new version of Wichtel now installs itself right in the window. Your password once, a few seconds, and Wichtel restarts. No terminal needed.
+
+**Deutsch:**
+
+- **Updates mit einem Klick:** Eine neue Fassung von Wichtel installiert sich jetzt direkt im Fenster. Einmal dein Passwort, ein paar Sekunden, und Wichtel startet neu. Ein Terminal braucht es nicht mehr.
+
 ## 2.0
 
 Say what bothers you. Wichtel now knows almost 200 settings and facts of Ubuntu, finds the right one, asks, and does it.
