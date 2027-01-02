@@ -50,6 +50,10 @@ He knows almost 200 settings and facts of Ubuntu. You do not have to know their 
 
 He asks before anything changes, and afterwards one click on “Undo” takes it back. He cannot delete, install, pay, send messages or turn off the protection this way.
 
+If you prefer to browse, everything is under “Settings”, sorted by topic and with a search field.
+
+![Settings: the topics of Ubuntu on the left, the switches for the dock on the right](bilder/en/einstellungen.png)
+
 ## Local AI assistant, if you like
 
 With one tick you add Gemma 4, a language model that runs entirely on your computer. You get an assistant that works the way you expect: your chats on the left, the conversation on the right. It writes texts, explains, translates and reads PDF, Word files and photos. It looks up facts on Wikipedia if you allow it, and names the source. Calculating and counting days Wichtel does himself. Your chats stay on the computer.

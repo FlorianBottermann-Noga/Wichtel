@@ -50,6 +50,10 @@ Conoce casi 200 ajustes y datos de Ubuntu. No hace falta saber cómo se llaman, 
 
 Antes de cambiar algo, pregunta, y después basta un clic en “Deshacer”. Por esta vía no puede borrar, instalar, pagar, enviar mensajes ni desactivar la protección.
 
+Si prefieres curiosear, todo está en “Ajustes”, ordenado por temas y con un campo de búsqueda.
+
+![Ajustes: a la izquierda los temas de Ubuntu, a la derecha los interruptores del dock](bilder/es/einstellungen.png)
+
 ## Asistencia de IA local, si quieres
 
 Con una marca añades Gemma 4, un modelo de lenguaje que funciona por completo en tu equipo. Tienes una asistencia como las que ya conoces: a la izquierda tus chats, a la derecha la conversación. Escribe textos, explica, traduce y lee PDF, archivos de Word y fotos. Consulta los datos en Wikipedia si se lo permites y nombra la fuente. Calcular y contar los días lo hace Wichtel mismo. Tus chats se quedan en el equipo.

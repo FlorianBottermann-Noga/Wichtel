@@ -50,6 +50,10 @@ Il connaît presque 200 réglages et renseignements d’Ubuntu. Pas besoin de co
 
 Avant de changer quelque chose, il demande, et ensuite un clic sur « Annuler » suffit. Par ce moyen, il ne peut pas supprimer, installer, payer, envoyer des messages ni désactiver la protection.
 
+Si tu préfères parcourir, tout se trouve sous « Réglages », classé par thème et avec un champ de recherche.
+
+![Réglages : à gauche les thèmes d’Ubuntu, à droite les interrupteurs du dock](bilder/fr/einstellungen.png)
+
 ## Assistance IA locale, si tu veux
 
 Avec une coche, tu ajoutes Gemma 4, un modèle de langage qui tourne entièrement sur ton ordinateur. Tu obtiens une assistance comme tu en as l’habitude : à gauche tes discussions, à droite la conversation. Elle écrit des textes, explique, traduit et lit les PDF, les fichiers Word et les photos. Elle vérifie les faits sur Wikipédia si tu l’autorises et cite la source. Calculer et compter les jours, Wichtel s’en charge lui-même. Tes discussions restent sur l’ordinateur.

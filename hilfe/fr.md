@@ -46,7 +46,7 @@ Wichtel parle français, allemand, anglais et espagnol. Il suit la langue d’Ub
 ## Demande à Wichtel
 <!-- gespraech -->
 
-Appuie sur **Super + W** ou écris en bas de la page « Aperçu », dans la ligne « Que dois-je faire ? ». Super est la touche avec le signe de Windows. Tu n’as besoin de connaître aucune commande. Dis simplement ce que tu veux ou ce qui te gêne. Par exemple :
+Appuie sur **Super + W** ou écris sur la page « Aperçu », dans le champ « Que puis-je faire ? ». Super est la touche avec le signe de Windows. Tu n’as besoin de connaître aucune commande. Dis simplement ce que tu veux ou ce qui te gêne. Par exemple :
 
 - **Dock et bureau :** « les disques à gauche me gênent », « mets le dock en bas », « épingle Firefox »
 - **Affichage :** « passe en sombre », « texte plus grand », « fond gris foncé », « active l’éclairage nocturne »

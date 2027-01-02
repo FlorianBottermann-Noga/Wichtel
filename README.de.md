@@ -50,6 +50,10 @@ Er kennt fast 200 Einstellungen und Auskünfte von Ubuntu. Du musst sie nicht be
 
 Bevor sich etwas ändert, fragt er nach, und danach genügt ein Klick auf „Rückgängig“. Löschen, installieren, bezahlen, Nachrichten schicken und den Schutz abschalten kann er auf diesem Weg nicht.
 
+Wer lieber stöbert, findet alles unter „Einstellungen“, nach Themen geordnet und mit Suchfeld.
+
+![Einstellungen: links die Themen von Ubuntu, rechts die Schalter für die Leiste](bilder/de/einstellungen.png)
+
 ## Lokale KI-Assistenz, wenn du willst
 
 Mit einem Haken holst du dir Gemma 4 dazu, ein Sprachmodell, das ganz auf deinem Rechner läuft. Du bekommst eine Assistenz wie gewohnt: links deine Chats, rechts das Gespräch. Sie schreibt Texte, erklärt, übersetzt und liest PDF, Word-Dateien und Fotos. Fakten schlägt sie bei Wikipedia nach, wenn du es erlaubst, und nennt die Quelle. Rechnen und Tage zählen übernimmt Wichtel selbst. Deine Chats bleiben auf dem Rechner.

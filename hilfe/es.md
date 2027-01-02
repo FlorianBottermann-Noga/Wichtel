@@ -46,7 +46,7 @@ Wichtel habla español, alemán, inglés y francés. Sigue el idioma de Ubuntu. 
 ## Pregunta a Wichtel
 <!-- gespraech -->
 
-Pulsa **Súper + W** o escribe abajo en la página “Resumen”, en la línea “¿Qué debo hacer?”. Súper es la tecla con el símbolo de Windows. No necesitas conocer ninguna orden. Di simplemente qué quieres o qué te molesta. Por ejemplo:
+Pulsa **Súper + W** o escribe en la página “Resumen”, en el campo “¿Qué hago por ti?”. Súper es la tecla con el símbolo de Windows. No necesitas conocer ninguna orden. Di simplemente qué quieres o qué te molesta. Por ejemplo:
 
 - **Dock y escritorio:** “me molestan las unidades de la izquierda”, “pon el dock abajo”, “ancla Firefox”
 - **Pantalla:** “ponlo oscuro”, “letra más grande”, “fondo gris oscuro”, “activa la luz nocturna”

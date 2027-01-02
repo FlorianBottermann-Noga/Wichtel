@@ -46,7 +46,7 @@ Wichtel spricht Deutsch, Englisch, Spanisch und Französisch. Er richtet sich na
 ## Frag Wichtel
 <!-- gespraech -->
 
-Drücke **Super + W** oder schreib unten auf der Seite „Überblick“ in die Zeile „Was soll ich tun?“. Super ist die Taste mit dem Windows-Zeichen. Du musst keine Befehle kennen. Sag einfach, was du haben möchtest oder was dich stört. Zum Beispiel:
+Drücke **Super + W** oder schreib auf der Seite „Überblick“ in das Feld „Was soll ich tun?“. Super ist die Taste mit dem Windows-Zeichen. Du musst keine Befehle kennen. Sag einfach, was du haben möchtest oder was dich stört. Zum Beispiel:
 
 - **Leiste und Schreibtisch:** „die Laufwerke links stören mich“, „Leiste nach unten“, „Firefox anheften“
 - **Anzeige:** „mach dunkel“, „Schrift größer“, „Hintergrund dunkelgrau“, „Nachtlicht an“

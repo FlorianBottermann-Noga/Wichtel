@@ -46,7 +46,7 @@ Wichtel speaks English, German, Spanish and French. He follows the language of U
 ## Ask Wichtel
 <!-- gespraech -->
 
-Press **Super + W**, or type at the bottom of the “Overview” page in the row “What shall I do?”. Super is the key with the Windows logo. You do not need to know any commands. Just say what you would like or what bothers you. For example:
+Press **Super + W**, or type on the “Overview” page in the field “What can I do for you?”. Super is the key with the Windows logo. You do not need to know any commands. Just say what you would like or what bothers you. For example:
 
 - **Dock and desktop:** “the drives on the left bother me”, “move the dock to the bottom”, “pin Firefox”
 - **Display:** “make it dark”, “bigger text”, “dark grey background”, “night light on”
