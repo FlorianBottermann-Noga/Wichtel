@@ -456,6 +456,16 @@ Fast alles stellst du im Fenster ein. Der Rest steht in der Datei `/etc/systempf
 - `BLUETOOTH`: mit `nein` ist der Bluetooth-Dienst aus
 - `ZUSATZ_QUELLEN`: weitere fremde Paketquellen, deren Updates von allein kommen sollen
 
+### Eigene Programme mit der lokalen KI
+
+Der Dienst hört unter `http://127.0.0.1:8336/v1` auf die Sprache der OpenAI-Schnittstelle. Solange die KI läuft, kannst du ihn mit eigenen Programmen benutzen. Den Schlüssel zeigt dir dieser Befehl:
+
+```
+cat /var/lib/systempflege/ki-schluessel
+```
+
+Der Befehl `gemma4 chat` im Terminal nimmt keinen Schlüssel an und geht deshalb nicht mehr. Dasselbe gilt für die Chat-Seite des Snaps. Nimm stattdessen die KI-Assistenz.
+
 ## Was Wichtel an Ubuntu ändert
 <!-- zeilen -->
 

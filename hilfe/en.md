@@ -456,6 +456,16 @@ You set almost everything in the window. The rest is in the file `/etc/systempfl
 - `BLUETOOTH`: with `nein` the Bluetooth service is off
 - `ZUSATZ_QUELLEN`: more third-party package sources to update automatically
 
+### Your own programs with the local AI
+
+The service speaks the language of the OpenAI interface at `http://127.0.0.1:8336/v1`. While the AI is running, you can use it with your own programs. This command shows you the key:
+
+```
+cat /var/lib/systempflege/ki-schluessel
+```
+
+The command `gemma4 chat` in the terminal does not accept a key and therefore no longer works. The same goes for the chat page of the snap. Use the AI assistant instead.
+
 ## What Wichtel changes in Ubuntu
 <!-- zeilen -->
 

@@ -14,6 +14,7 @@ The local AI now sits in a cage, and you can see that the cage is in place.
 - **Suggestions expire:** Your “Yes” counts once and only for ten minutes.
 - **Try out attacks:** With one click Wichtel attacks his own AI twelve times and shows you the result.
 - **Extra strict:** A switch for those who want to be even more careful.
+- **Good to know:** The command `gemma4 chat` in the terminal does not accept a key and no longer works. Use the AI assistant instead. How your own programs get the key is in the help.
 
 **Deutsch:** Die lokale KI sitzt jetzt in einem Käfig, und du siehst, dass er steht.
 
@@ -27,6 +28,7 @@ The local AI now sits in a cage, and you can see that the cage is in place.
 - **Vorschläge laufen ab:** Dein „Ja“ gilt ein einziges Mal und nur zehn Minuten lang.
 - **Angriffe ausprobieren:** Mit einem Klick greift Wichtel seine eigene KI zwölfmal an und zeigt dir das Ergebnis.
 - **Besonders streng:** Ein Schalter für alle, die noch vorsichtiger sein möchten.
+- **Gut zu wissen:** Der Befehl `gemma4 chat` im Terminal nimmt keinen Schlüssel an und geht nicht mehr. Nimm stattdessen die KI-Assistenz. Wie eigene Programme an den Schlüssel kommen, steht in der Hilfe.
 
 ## 1.8.3
 

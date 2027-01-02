@@ -456,6 +456,16 @@ Presque tout se règle dans la fenêtre. Le reste est dans le fichier `/etc/syst
 - `BLUETOOTH` : avec `nein`, le service Bluetooth est désactivé
 - `ZUSATZ_QUELLEN` : autres sources de paquets tierces à mettre à jour automatiquement
 
+### Tes propres programmes avec l’IA locale
+
+Le service parle la langue de l’interface OpenAI à l’adresse `http://127.0.0.1:8336/v1`. Tant que l’IA tourne, tu peux l’utiliser avec tes propres programmes. Cette commande t’affiche la clé :
+
+```
+cat /var/lib/systempflege/ki-schluessel
+```
+
+La commande `gemma4 chat` dans le terminal n’accepte pas de clé et ne fonctionne donc plus. Il en va de même pour la page de discussion du snap. Utilise plutôt l’assistance IA.
+
 ## Ce que Wichtel change dans Ubuntu
 <!-- zeilen -->
 

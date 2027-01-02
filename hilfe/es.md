@@ -354,7 +354,7 @@ Con este interruptor la IA nunca va a internet, no hace propuestas para el equip
 - **Ningún filtro lo detecta todo.** Por eso lo más importante es que la IA no puede ejecutar nada.
 - **El texto en las fotos** no se puede revisar antes. La IA lo lee, pero aun así no puede hacer nada.
 - **Los datos falsos** en un texto no los nota nadie. Comprueba siempre tú los números de cuenta y los importes.
-- **OpenCode** no forma parte de esto. Puede cambiar archivos y ejecutar comandos, pero te pregunta cada vez.
+- **OpenCode** no forma parte de esto. Puede cambiar archivos y ejecutar órdenes, pero te pregunta cada vez.
 
 ## Taller
 <!-- werkstatt -->
@@ -455,6 +455,16 @@ Casi todo se ajusta en la ventana. El resto está en el archivo `/etc/systempfle
 - `AUTO_ANMELDUNG`: con `ja` entras sin contraseña al encender, pero también cualquier otra persona
 - `BLUETOOTH`: con `nein` el servicio Bluetooth está desactivado
 - `ZUSATZ_QUELLEN`: otras fuentes de paquetes ajenas que deben actualizarse solas
+
+### Tus propios programas con la IA local
+
+El servicio habla el idioma de la interfaz de OpenAI en `http://127.0.0.1:8336/v1`. Mientras la IA esté en marcha, puedes usarlo con tus propios programas. Esta orden te muestra la clave:
+
+```
+cat /var/lib/systempflege/ki-schluessel
+```
+
+La orden `gemma4 chat` en el terminal no acepta ninguna clave y por eso ya no funciona. Lo mismo vale para la página de chat del snap. Usa en su lugar la asistencia de IA.
 
 ## Lo que Wichtel cambia en Ubuntu
 <!-- zeilen -->

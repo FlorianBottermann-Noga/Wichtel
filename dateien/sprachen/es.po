@@ -860,7 +860,7 @@ msgstr "Si un texto contiene algo falso, ninguno de nosotros lo nota. Comprueba 
 
 #: systempflege-app
 msgid "OpenCode gehört nicht dazu. Es darf Dateien ändern und Befehle ausführen, fragt dich aber jedes Mal."
-msgstr "OpenCode no forma parte de esto. Puede cambiar archivos y ejecutar comandos, pero te pregunta cada vez."
+msgstr "OpenCode no forma parte de esto. Puede cambiar archivos y ejecutar órdenes, pero te pregunta cada vez."
 
 #: systempflege-app systempflege-helfer systempflege-status
 msgid "Maximale Leistung"
@@ -3922,7 +3922,7 @@ msgstr "Recién probado: desde dentro de la jaula no se pudo nada, ni leer otros
 
 #: systempflege-kaefig
 msgid "Die Sperre fehlt. Aktualisiere Wichtel oder führe den Befehl zum Installieren noch einmal aus."
-msgstr "Falta el bloqueo. Actualiza Wichtel o ejecuta otra vez el comando de instalación."
+msgstr "Falta el bloqueo. Actualiza Wichtel o ejecuta otra vez la orden de instalación."
 
 #: systempflege-kaefig
 msgid "Am Anschluss sitzt wirklich der Dienst der KI, und ohne Schlüssel antwortet er niemandem, auch keiner Webseite in deinem Browser."
@@ -3971,7 +3971,7 @@ msgstr "También está abierta a otros dispositivos. El bloqueo de arriba los de
 
 #: systempflege-kaefig
 msgid "Der Dienst antwortet auch ohne Schlüssel, also jeder Webseite in deinem Browser. Aktualisiere Wichtel oder führe den Befehl zum Installieren noch einmal aus."
-msgstr "El servicio responde también sin clave, es decir, a cualquier página web en tu navegador. Actualiza Wichtel o ejecuta otra vez el comando de instalación."
+msgstr "El servicio responde también sin clave, es decir, a cualquier página web en tu navegador. Actualiza Wichtel o ejecuta otra vez la orden de instalación."
 
 #: systempflege-leitplanken
 msgid "Anweisungen an eine KI"
