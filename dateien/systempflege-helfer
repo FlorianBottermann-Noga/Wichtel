@@ -1019,7 +1019,7 @@ def auftrag(satz, mit_ki=True):
     """Für das Gespräch: Was die Regeln sicher verstehen, entscheiden sie. Nur der Rest geht an die KI, die ist weniger genau. mit_ki=False: nur, was sicher ist.
     Ergibt [(aktion, wert), …], die beste zuerst, oder eine leere Liste"""
     gefunden = regel(satz) if len(satz) <= 150 else None
-    if gefunden and gefunden[0] == "nein" or anleitung_zu(gefunden, satz):
+    if gefunden and gefunden[0] == "nein" or anleitung_zu(gefunden, satz) or re.search(R.BEFEHL, t := einfach(satz)) and not re.search(R.OEFFNEN, t):
         return []
     if gefunden and not vage(gefunden, satz) and (wert := AKTIONEN[gefunden[0]].gueltig(gefunden[1])) is not None and gibt_es_hier(gefunden[0]):
         return [] if re.search(R.WIE, einfach(satz)) and schon_so(gefunden[0], wert) else [(gefunden[0], wert)]          # wer fragt, wie etwas geht, das schon an ist, möchte es erklärt haben

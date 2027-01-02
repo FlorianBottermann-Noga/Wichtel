@@ -241,6 +241,10 @@ def ehrlich():
         ist = e and (h.farbe_zeigen(*e) if e[0] == "hintergrund" else "seite")
         if (ist or None) != soll and not (soll == "#" and ist):
             fehler.append(f"Auftrag im Gespräch: „{satz}“ ergibt {e}")
+    h.ki_fragen = lambda *_x, **_m: h.KI_NEIN
+    for satz, soll in (("Mit welchem Befehl zeige ich in Ubuntu den freien Speicherplatz an?", []), ("Was braucht so viel Platz?", [("speicherplatz_zeigen", "")])):
+        if h.auftrag(satz) != soll:
+            fehler.append(f"Auftrag im Gespräch: „{satz}“ ergibt {h.auftrag(satz)}")
     h.ki_wecken, h.ki_fragen = wecken, fragen
     K.wert_von, K.stellen, K.zuruecksetzen, K.merken, h.schreiben = echt
     return fehler

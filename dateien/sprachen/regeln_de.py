@@ -449,6 +449,7 @@ ORDNERNAME = (r"\b(?:namens|mit dem namen|mit namen|genannt|er soll|der|heißt|n
               r"\b(?:ordner|verzeichnis)\s+(?:für\s+(?:die\s+|den\s+|das\s+|meine?n?\s+)?)?(?!auf |in |im |an$|anlegen|erstellen|machen)(\S.*?)(?:\s+(?:auf|in|im|unter)\s.*?)?(?:\s+(?:an|anlegen|erstellen|machen))?$",
               r"\bfür\s+(?:die\s+|den\s+|das\s+|meine?n?\s+)?(\S.*?)(?:\s+(?:an|anlegen|erstellen|machen))?$")
 WIE = r"^(?:wie|wo)\b(?! (?:viel\w*|lang\w*|warm|heiss|spaet|geht es|gross|voll))"       # „Wie richte ich … ein?“: Dann hilft die Ubuntu-Anleitung mehr als eine offene Einstellungsseite
+BEFEHL = r"\b(?:befehl\w*|kommando\w*|terminal|konsole)\b"       # „Mit welchem Befehl sehe ich …?“ will eine Antwort und keinen Knopf
 WISSEN = r"^(?:was (?:ist|sind|heisst|bedeutet|bedeuten|versteht|kostet|kosten)|wer|erklaer\w*|wie funktionier\w*|was ist der unterschied|wozu|wofuer|definier\w*|uebersetz\w*)\b"
 ARTIKEL = r"der|die|das|den|dem|am|im|ganz|so|mehr|noch"
 ZU = "zu "

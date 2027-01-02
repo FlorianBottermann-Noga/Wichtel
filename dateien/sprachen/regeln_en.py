@@ -422,6 +422,7 @@ ZU = "too "
 ARTIKEL = r"the|a|an|at|on|in|so|more|too|to"
 ORDNERNAME = (r"\b(?:called|named|with the name|name:?)\s+(\S.*?)(?:\s+(?:on|in|under)\s+(?:the|my)\s.*)?$", r"\b(?:folder|directory)\s+(?:for\s+(?:my\s+|the\s+)?)?(?!on |in |called|named|with)(\S.*?)(?:\s+(?:on|in|under)\s+(?:the|my)\s.*)?$")
 WIE = r"^(?:how (?:do|can|to|would|should)|where (?:do|can))\b"       # „Wie richte ich … ein?“: Dann hilft die Ubuntu-Anleitung mehr als eine offene Einstellungsseite
+BEFEHL = r"\b(?:commands?|command line|terminal|console)\b"       # „Mit welchem Befehl sehe ich …?“ will eine Antwort und keinen Knopf
 WISSEN = r"^(?:what (?:is|are|does|s) (?!(?:the|my) (?:time|date|day|ip|temperature)|(?:slowing|using|making|starting|eating|being|wrong))|who|explain\w*|how does|how do (?:\w+ )?work|define|translat\w*|what s the difference|why (?:is|are|do) (?:there|people))"
 SO = r"(?:so|as|too)"
 SONDERN = r"but|rather|instead|should|would like|d like|want|need|prefer|to"

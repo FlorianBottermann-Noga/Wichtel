@@ -422,6 +422,7 @@ ARTIKEL = r"el|la|los|las|un|una|tan|mas|a|al|en|de|del|por"
 ORDNERNAME = (r"\b(?:llamad[oa]|con (?:el )?nombre|que se llame|de nombre|nombre:?)\s+(\S.*?)(?:\s+(?:en|dentro de)\s+(?:el|la|los|las|mis?)\s.*)?$",
               r"\b(?:carpeta|directorio)\s+(?:para\s+(?:la\s+|el\s+|las\s+|los\s+|mis?\s+)?)?(?!en |llamad|con |que |nueva)(\S.*?)(?:\s+(?:en|dentro de)\s+(?:el|la|los|las|mis?)\s.*)?$")
 WIE = r"^(?:como|donde)\b(?! (?:esta|va|estas))"       # „Wie richte ich … ein?“: Dann hilft die Ubuntu-Anleitung mehr als eine offene Einstellungsseite
+BEFEHL = r"\b(?:comandos?|linea de ordenes|terminal|consola)\b"       # „Mit welchem Befehl sehe ich …?“ will eine Antwort und keinen Knopf
 WISSEN = r"^(?:que (?:es|son|significa|hace un)|quien|explica\w*|como funciona|cuanto (?:cuesta|vale|mide)|traduc\w*|cual es la diferencia|para que sirve|define)"
 SO = r"(?:tan|muy|mas|demasiado)"
 SONDERN = r"sino|pero|prefiero|quiero|mejor|deberia|quisiera|necesito|a|para"

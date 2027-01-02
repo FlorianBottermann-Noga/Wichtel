@@ -423,6 +423,7 @@ ARTIKEL = r"le|la|les|l|un|une|si|aussi|plus|au|aux|a|en|du|des"
 ORDNERNAME = (r"\b(?:nomm[ée]|appel[ée]|du nom de|avec le nom|qui s['’]appelle|nom ?:?)\s+(\S.*?)(?:\s+(?:sur|dans)\s+(?:le|la|les|mes|mon|ma)\s.*)?$",
               r"\b(?:dossier|répertoire)\s+(?:pour\s+(?:la\s+|le\s+|les\s+|mes\s+|mon\s+|ma\s+)?)?(?!sur |dans |nomm|appel|avec |qui |du )(\S.*?)(?:\s+(?:sur|dans)\s+(?:le|la|les|mes|mon|ma)\s.*)?$")
 WIE = r"^(?:comment|ou)\b(?! (?:va|vas|est|sont))"       # „Wie richte ich … ein?“: Dann hilft die Ubuntu-Anleitung mehr als eine offene Einstellungsseite
+BEFEHL = r"\b(?:commandes?|terminal|console)\b"       # „Mit welchem Befehl sehe ich …?“ will eine Antwort und keinen Knopf
 WISSEN = (r"^(?:qu est ce qu (?:un|une)|qu est ce que (?:c est|le |la |l |les )|c est quoi|qui (?:est|a )|expliqu\w*|comment (?:fonctionne|marche)|combien (?:coute|mesure|pese)|tradui\w*|quelle est la difference|a quoi sert|definis)")
 SO = r"(?:si|aussi|plus|trop)"
 SONDERN = r"mais|plutot|veux|voudrais|prefere|devrait|doit|aimerais|a|au|en"
