@@ -616,7 +616,7 @@ sperre() { # sperre <ja|nein> – gilt, sobald systempflege-desktop das nächste
 
 # ---------------------------------------------------------------- Wichtel vom Rechner nehmen. Den Teil im Benutzerkonto erledigt systempflege-entfernen
 wichtel_entfernen() {
-  local u b
+  local u b ki=""
   for u in update virenscan virenscan-jetzt sicherheit neustart akkuschutz; do systemctl disable --now "systempflege-$u.timer" "systempflege-$u.service" >/dev/null 2>&1; done
   updates_aus; zurueckholen dienst; zurueckholen paket
   [ ! -f /etc/default/apport ] || sed -i 's/^enabled=0/enabled=1/' /etc/default/apport
@@ -634,12 +634,15 @@ wichtel_entfernen() {
         /etc/systemd/{journald,coredump,logind,sleep}.conf.d/90-systempflege.conf /etc/systemd/system/systempflege-* /etc/systemd/user/systempflege-* \
         /etc/systemd/user/*.wants/systempflege-* /etc/xdg/autostart/de.systempflege.* /usr/local/share/applications/de.systempflege.* \
         /usr/local/share/icons/hicolor/symbolic/apps/{wichtel-*,de.systempflege.*}-symbolic.svg /usr/share/polkit-1/actions/de.systempflege.policy
+  # Bleibt die lokale KI da, weil jemand sie selbst installiert hat, gehört sie danach wieder ganz Ubuntu: ohne Schlüssel, ohne Sperre
+  [ ! -d /etc/systemd/system/snap.gemma4.server.service.d ] || { rm -rf /etc/systemd/system/snap.gemma4.server.service.d; ki=ja; }
   rm -rf /usr/share/gnome-shell/extensions/leiste-unten@systempflege /var/lib/systemd/timers/stamp-systempflege-*
   ls /usr/local/share/applications/*.desktop >/dev/null 2>&1 || rm -f /usr/local/share/applications/mimeinfo.cache
   rmdir --ignore-fail-on-non-empty /etc/systemd/{journald,coredump,logind,sleep}.conf.d /usr/local/share/applications /usr/local/share/kio/servicemenus /usr/local/share/kio \
         /usr/local/share/icons/hicolor/{symbolic/apps,symbolic,} /usr/local/share/icons 2>/dev/null
   systemctl daemon-reload; systemctl reload systemd-logind.service 2>/dev/null; systemctl try-reload-or-restart ssh.service 2>/dev/null
   sysctl --system >/dev/null 2>&1; powerprofilesctl set balanced 2>/dev/null
+  [ -z "$ki" ] || systemctl try-restart snap.gemma4.server.service >/dev/null 2>&1
   rm -rf "$STAND" "$GETEILT" "$KONF" /etc/sudoers.d/systempflege-energie /usr/local/bin/systempflege-* /usr/local/sbin/systempflege-*
   ok "Wichtel ist vom System entfernt. Die Firewall bleibt an, Ubuntus eigene Sicherheitsupdates laufen weiter."
 }
