@@ -13,6 +13,7 @@ Wichtel brings almost only his own code. He gets everything else on your compute
 - **Nextcloud** (GPL 2 or later) and **KeePassXC** (GPL 2 or 3), only if you choose them
 - **Evince, Papers or Okular** (GPL 2 or later): show PDF files
 - **Poppler** (GPL 2 or 3): reads text from PDF files
+- **Pillow** (HPND): reads and shrinks photos for the local AI
 - **Liberation, Carlito and Caladea:** free fonts
 - **power-profiles-daemon** (GPL 3), **fwupd** (LGPL 2.1 or later), **zram-generator** (MIT) and **curl** (curl License): energy, firmware, memory, downloads
 

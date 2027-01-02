@@ -18,6 +18,9 @@ echo "▶ Frag Wichtel"
 t=$(python3 -B "$HIER/gestaltung/saetze.py" 2>&1) || schlecht "Frag Wichtel sagt nicht mehr Nein, wo es muss, oder versteht Einfaches nicht" "$t"
 t=$(python3 -B "$HIER/gestaltung/nachschlagen.py" 2>&1) || schlecht "Beim Nachschlagen kommt das Falsche bei der KI an (gestaltung/nachschlagen.py)" "$t"
 
+echo "▶ Leitplanken und Käfig der KI"
+t=$(python3 -B "$HIER/gestaltung/leitplanken.py" 2>&1) || schlecht "Ein Angriff auf die KI kommt durch, oder Harmloses bleibt hängen (gestaltung/leitplanken.py)" "$t"
+
 echo "▶ Programme"
 t=$(python3 -B "$HIER/gestaltung/erkennen.py" 2>&1) || schlecht "Wichtel erkennt nicht, was schon da ist (gestaltung/erkennen.py)" "$t"
 

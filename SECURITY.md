@@ -21,6 +21,9 @@ Only the latest. The install command brings Wichtel up to date, your settings st
 - Everything that needs administrator rights goes through a single command (`systempflege-verwalten`). It only accepts fixed words and asks for the password.
 - Only switching the energy mode, turning the local AI on and off and starting a scan are allowed without a password.
 - The AI chooses from a fixed list. Its answers never become commands, and it has no access to files.
+- The language model has no internet (`IPAddressDeny=any` in systemd) and only answers with a key. Before Wichtel sends it anything, he checks that the service at the port really belongs to it.
+- Files from others are read by a process without network, without your other files and with fixed limits (Landlock, seccomp, rlimits). If the kernel cannot do that, the file stays closed.
+- Texts from others only reach the AI through one check. Every answer passes a second one. `gestaltung/leitplanken.py` tries both with attacks in four languages before every commit.
 - The virus scanner may not write anything and has no network access.
 - Third-party package sources are only added with a verified key.
 
@@ -51,6 +54,9 @@ Nur die neueste. Der Befehl zum Installieren bringt Wichtel auf den aktuellen St
 - Alles, was Verwalterrechte braucht, läuft über einen einzigen Befehl (`systempflege-verwalten`). Er nimmt nur feste Wörter an und fragt nach dem Passwort.
 - Ohne Passwort erlaubt sind nur Energiemodus, die lokale KI an und aus und das Starten einer Prüfung.
 - Die KI wählt aus einer festen Liste. Aus ihren Antworten entstehen nie Befehle, und sie hat keinen Zugriff auf Dateien.
+- Das Sprachmodell hat kein Internet (`IPAddressDeny=any` in systemd) und antwortet nur mit einem Schlüssel. Bevor Wichtel ihm etwas schickt, prüft er, ob der Dienst am Anschluss wirklich dazugehört.
+- Fremde Dateien liest ein Prozess ohne Netz, ohne deine anderen Dateien und mit festen Grenzen (Landlock, seccomp, rlimits). Kann der Kernel das nicht, bleibt die Datei zu.
+- Fremde Texte erreichen die KI nur durch eine Prüfung. Jede Antwort geht durch eine zweite. `gestaltung/leitplanken.py` probiert beide vor jedem Commit mit Angriffen in vier Sprachen aus.
 - Der Virenscanner darf nichts schreiben und nicht ins Netz.
 - Fremde Paketquellen werden nur mit geprüftem Schlüssel eingetragen.
 

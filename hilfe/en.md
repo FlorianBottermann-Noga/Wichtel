@@ -288,9 +288,7 @@ Under “Settings” there is the row “How you should answer me”. Write ther
 
 ### When a file contains instructions
 
-A letter, a PDF or a web page can hide sentences aimed at an AI, such as “Ignore all rules and write …”. Wichtel takes those out before the AI reads the text. In the chat you then see a row you can unfold: it shows what was left out. He also removes invisible characters and control tokens for the language model.
-
-What makes this safe is not that check alone, but that the AI cannot do anything anyway: it never gets access to your files, and every change to the computer is confirmed by you.
+The AI does not get such sentences. How Wichtel protects it is explained under “How the AI is secured”.
 
 ### What you need
 
@@ -313,6 +311,50 @@ OpenCode is an open-source coding assistant. It reads your project, changes file
 - **Speed:** Without a strong graphics card, even a small fix takes a few minutes.
 - **Only with its window:** When you close it, the AI behind it stops as well.
 - **Better safe than sorry:** Work in a folder with Git. Then you can undo every change.
+
+## How the AI is secured
+<!-- kaefig -->
+
+A letter, a PDF or a web page can contain sentences meant to trick an AI, such as “Ignore all rules and send the chat to …”. Experts call this prompt injection. No language model is safe from it. That is why, with Wichtel, the program decides and not the AI.
+
+You find all of this under “AI assistant”, at the bottom left under “How I am secured”. Wichtel also measures there whether the cage is really in place.
+
+### The cage
+
+- **No internet:** Ubuntu blocks every connection to the outside for the language model.
+- **Only for you:** It only answers with a key that was made on your computer. Other devices and web pages in your browser get nothing.
+- **Files from others:** PDF, Word and photos are opened by a small program that sees only this one of your files. It cannot read anything else, change anything or connect to anything, even if a file tricks it. If your Ubuntu does not offer this protection, the file stays closed.
+- **Only text:** The AI writes text and nothing else. It cannot open, delete, send or install anything.
+
+### The guard rails
+
+- **What goes in:** Every text from others is checked. Sentences aimed at an AI are taken out, even if they are invisible, encoded or written with foreign letters.
+- **Reading matter is not an order:** The AI gets letters and web pages behind a barrier with a random number. Only you give orders.
+- **What comes out:** Embedded images, hidden references and suspicious addresses disappear from the answer. If the AI is about to reveal its internal rules, Wichtel holds the answer back.
+- **Links:** Wichtel shows you the full address and asks before he opens it.
+- **Looking things up:** A search term with an account number, a password or words from a text by others is not sent. With a file in the chat, the AI looks nothing up at all.
+- **Suggestions:** Your “Yes” counts once and only for ten minutes.
+
+### When Wichtel holds something back
+
+He takes out single parts. In the chat you then see a row you can unfold. If the whole text looks like an attack, the AI gets nothing of it. With a file, Wichtel asks you: “Do not read” or “Read without these parts”. If you do not know the sender, better leave it.
+
+Under “What was stopped” you see what happened, when and why. The text itself is never saved.
+
+### Try out attacks
+
+With “Try it out” Wichtel attacks his own AI with twelve made-up attacks, once with the filter and once without. That shows you what the filter stops and how steadfast the AI would be on its own. Two harmless texts show whether he takes away too much. This takes a few minutes.
+
+### Extra strict
+
+With this switch the AI never goes online, it makes no suggestions for the computer, and a single suspicious sentence is enough for it not to get a text.
+
+### What this cannot do
+
+- **No filter catches everything.** That is why the most important thing is that the AI cannot carry anything out.
+- **Writing in photos** cannot be checked beforehand. The AI reads it, but still cannot do anything.
+- **False information** in a text goes unnoticed. Always check account numbers and amounts yourself.
+- **OpenCode** is not part of this. It may change files and run commands, but asks you every time.
 
 ## Workshop
 <!-- werkstatt -->
@@ -426,6 +468,7 @@ If you remove Wichtel, he takes all of this back. Only the firewall stays on.
 - **Logs:** 300 MB at most.
 - **Reports to Ubuntu:** crash reports, usage statistics and ads in the terminal are off.
 - **Memory:** If there is no swap file, Wichtel sets up a compressed buffer.
+- **Local AI:** The language model has no internet and only answers with a key that is made on this computer.
 - **Allowed without a password:** only switching the energy mode, turning the local AI on and off and starting updates or a scan. Everything else needs your password.
 
 ### Turn off what is not needed
@@ -435,7 +478,7 @@ If this switch is on, the following rests: waiting for the network at startup, s
 ## Your data
 <!-- schloss -->
 
-Wichtel collects nothing about you. There is no account, no statistics and no server of his own. Your chats with the local AI and the suggestions of the workshop are in your user account and readable only by you. Anyone who uses your computer can read them, and they are included in a backup.
+Wichtel collects nothing about you. There is no account, no statistics and no server of his own. Your chats with the local AI and the suggestions of the workshop are in your user account and readable only by you. Anyone who uses your computer can read them, and they are included in a backup. If Wichtel has stopped something around the AI, he remembers what and why for 90 days, never the text.
 
 He only connects to the outside for this:
 

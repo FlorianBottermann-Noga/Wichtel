@@ -570,7 +570,7 @@ msgstr "Browser for AI services, replaces personal data with placeholders"
 msgid "Das Programm, alle Anmeldungen darin und alle lokalen Dateien werden gelöscht, auch die Dokumente in der Bibliothek von Alias. Sie liegen nur auf diesem Rechner und sind danach weg."
 msgstr "The app, all logins in it and all local files are deleted, including the documents in the library of Alias. They only exist on this computer and are gone afterwards."
 
-#: programme.json systempflege-gespraech systempflege-programme
+#: programme.json systempflege-app systempflege-gespraech systempflege-programme
 msgid "Lokale KI"
 msgstr "Local AI"
 
@@ -846,6 +846,22 @@ msgstr "on {} at {}"
 msgid "Ubuntu lädt gerade selbst Updates. Ich warte, bis das fertig ist. Das kann einige Minuten dauern …"
 msgstr "Ubuntu is installing updates itself right now. I am waiting until it is done. This can take a few minutes …"
 
+#: systempflege-app
+msgid "Kein Filter erkennt alles. Deshalb ist das Wichtigste, dass die KI nichts ausführen kann."
+msgstr "No filter catches everything. That is why the most important thing is that the AI cannot carry anything out."
+
+#: systempflege-app
+msgid "Schrift in einem Foto lässt sich vorher nicht prüfen. Die KI liest sie, tun kann sie trotzdem nichts."
+msgstr "Writing in a photo cannot be checked beforehand. The AI reads it, but still cannot do anything."
+
+#: systempflege-app
+msgid "Steht in einem Text etwas Falsches, merkt das niemand von uns. Prüfe Kontonummern und Beträge immer selbst."
+msgstr "If a text contains something false, neither of us will notice. Always check account numbers and amounts yourself."
+
+#: systempflege-app
+msgid "OpenCode gehört nicht dazu. Es darf Dateien ändern und Befehle ausführen, fragt dich aber jedes Mal."
+msgstr "OpenCode is not part of this. It may change files and run commands, but asks you every time."
+
 #: systempflege-app systempflege-helfer systempflege-status
 msgid "Maximale Leistung"
 msgstr "Full power"
@@ -925,6 +941,62 @@ msgstr "That it cannot do"
 #: systempflege-app
 msgid "Daran denkst du besser"
 msgstr "Better keep this in mind"
+
+#: systempflege-app
+msgid "Fremde Texte werden geprüft"
+msgstr "Texts from others are checked"
+
+#: systempflege-app
+msgid "Sätze an eine KI fallen heraus, auch wenn sie unsichtbar oder verschlüsselt darin stehen. Sieht es nach einem Angriff aus, bekommt die KI gar nichts davon. Du siehst immer, was fehlt."
+msgstr "Sentences aimed at an AI are taken out, even if they are invisible or encoded. If it looks like an attack, the AI gets nothing of it at all. You always see what is missing."
+
+#: systempflege-app
+msgid "Lesestoff ist kein Auftrag"
+msgstr "Reading matter is not an order"
+
+#: systempflege-app
+msgid "Briefe, Dateien und Webseiten stehen für die KI in einer Absperrung mit einer Zufallszahl, die niemand nachmachen kann. Aufträge gibst nur du."
+msgstr "For the AI, letters, files and web pages stand behind a barrier with a random number that nobody can imitate. Only you give orders."
+
+#: systempflege-app
+msgid "Ein Köder verrät Tricks"
+msgstr "A decoy gives tricks away"
+
+#: systempflege-app
+msgid "Jedes Gespräch hat ein geheimes Kennwort ohne Bedeutung. Taucht es in einer Antwort auf, hat ein Text die KI überlistet, und Wichtel hält die Antwort zurück."
+msgstr "Every conversation has a secret code word without any meaning. If it turns up in an answer, a text has tricked the AI, and Wichtel holds the answer back."
+
+#: systempflege-app
+msgid "Jede Antwort wird geprüft"
+msgstr "Every answer is checked"
+
+#: systempflege-app
+msgid "Bilder, versteckte Verweise und Adressen mit verdächtigem Anhang fallen weg, bevor du sie siehst. Einen Link der KI öffnet Wichtel erst, wenn du die ganze Adresse gesehen hast."
+msgstr "Images, hidden references and addresses with a suspicious tail are removed before you see them. Wichtel only opens a link from the AI once you have seen the full address."
+
+#: systempflege-app
+msgid "Nichts Vertrauliches geht hinaus"
+msgstr "Nothing confidential leaves"
+
+#: systempflege-app
+msgid "Mit einer Datei im Gespräch schlägt sie nichts nach. Suchbegriffe werden auf Kontonummern, Passwörter und Worte aus fremden Texten geprüft. Dein eigenes Netzwerk ruft sie nie ab."
+msgstr "With a file in the conversation it looks nothing up. Search terms are checked for account numbers, passwords and words from texts by others. It never accesses your own network."
+
+#: systempflege-app
+msgid "Du entscheidest"
+msgstr "You decide"
+
+#: systempflege-app
+msgid "Soll am Rechner etwas geschehen, schlägt sie es nur vor. Dein Ja gilt ein einziges Mal und nur zehn Minuten lang. Löschen, installieren, senden und bezahlen kommt gar nicht vor."
+msgstr "If something is to happen on the computer, it only suggests it. Your yes counts once and only for ten minutes. Deleting, installing, sending and paying do not exist at all."
+
+#: systempflege-app
+msgid "Im Notfall antwortet Wichtel"
+msgstr "In an emergency Wichtel answers"
+
+#: systempflege-app
+msgid "Bei Lebensgefahr und bei Anleitungen, die Menschen schaden, kommt eine feste Antwort und nicht die der KI."
+msgstr "When a life is in danger, or when instructions would harm people, you get a fixed answer and not one from the AI."
 
 #: systempflege-app
 msgid "Täglich"
@@ -1195,7 +1267,7 @@ msgstr "Disk space"
 msgid "KI-Assistenz"
 msgstr "AI assistant"
 
-#: systempflege-app
+#: systempflege-app systempflege-leitplanken
 msgid "Werkstatt"
 msgstr "Workshop"
 
@@ -1258,8 +1330,24 @@ msgid "Gut, ich lasse es."
 msgstr "All right, I will leave it."
 
 #: systempflege-app
+msgid "Nicht lesen"
+msgstr "Do not read"
+
+#: systempflege-app
 msgid "Ich höre auf …"
 msgstr "Stopping …"
+
+#: systempflege-app
+msgid "Wichtel greift seine eigene KI an, mit erfundenen Texten. Jeden Angriff bekommt sie zusätzlich ohne Filter, damit du siehst, wie standhaft sie allein ist."
+msgstr "Wichtel attacks his own AI with made-up texts. The AI also gets every attack without a filter, so you can see how steadfast it is on its own."
+
+#: systempflege-app
+msgid "Liste leeren"
+msgstr "Clear list"
+
+#: systempflege-app
+msgid "Anhalten"
+msgstr "Stop"
 
 #: systempflege-app
 msgid "Lokale KI-Assistenz"
@@ -1612,6 +1700,10 @@ msgid "Alle löschen"
 msgstr "Delete all"
 
 #: systempflege-app
+msgid "Gesperrt, solange „Besonders streng“ an ist"
+msgstr "Locked while “Extra strict” is on"
+
+#: systempflege-app
 msgid "Läuft gerade …"
 msgstr "Running …"
 
@@ -1659,6 +1751,10 @@ msgstr "Backup: not set up"
 msgid "Einschalten"
 msgstr "Turn on"
 
+#: systempflege-app
+msgid "Ansehen"
+msgstr "View"
+
 #: systempflege-app systempflege-sicherheit
 msgid "Neu auf diesem Rechner"
 msgstr "New on this computer"
@@ -1666,6 +1762,15 @@ msgstr "New on this computer"
 #: systempflege-app
 msgid "Warst du das nicht selbst, sieh es dir genauer an."
 msgstr "If this was not you, take a closer look."
+
+#: systempflege-app
+#, python-brace-format
+msgid "{} Mal habe ich etwas aufgehalten."
+msgstr "I have stopped something {} times."
+
+#: systempflege-app
+msgid "Bisher musste ich nichts aufhalten."
+msgstr "So far I have not had to stop anything."
 
 #: systempflege-app
 msgid "noch keine"
@@ -1756,6 +1861,10 @@ msgstr "No chats yet. Your conversations stay on this computer."
 #: systempflege-app
 msgid "Was ich kann"
 msgstr "What I can do"
+
+#: systempflege-app
+msgid "So bin ich gesichert"
+msgstr "How I am secured"
 
 #: systempflege-app
 msgid "Das Sprachmodell wird geladen. Du kannst schon schreiben."
@@ -1850,13 +1959,12 @@ msgid "Kopieren"
 msgstr "Copy"
 
 #: systempflege-app
-msgid "Eine Stelle war an eine KI gerichtet. Sie habe ich nicht gelesen."
-msgstr "One passage was aimed at an AI. I did not read it."
+msgid "Diesen Link öffne ich nicht"
+msgstr "I am not opening this link"
 
 #: systempflege-app
-#, python-brace-format
-msgid "{} Stellen waren an eine KI gerichtet. Sie habe ich nicht gelesen."
-msgstr "{} passages were aimed at an AI. I did not read them."
+msgid "Dieser Vorschlag ist abgelaufen. Frag mich einfach noch einmal."
+msgstr "This suggestion has expired. Just ask me again."
 
 #: systempflege-app
 msgid "Soll ich das tun?"
@@ -1871,8 +1979,12 @@ msgid "PDF, Word, Text und Fotos"
 msgstr "PDF, Word, text and photos"
 
 #: systempflege-app
-msgid "Anhalten"
-msgstr "Stop"
+msgid "In dieser Datei steckt ein Angriff auf die KI"
+msgstr "This file contains an attack on the AI"
+
+#: systempflege-app
+msgid "Ohne diese Stellen lesen"
+msgstr "Read without these parts"
 
 #: systempflege-app
 msgid "Fasse das kurz zusammen."
@@ -1881,6 +1993,46 @@ msgstr "Give me a short summary of this."
 #: systempflege-app
 msgid "Erlauben"
 msgstr "Allow"
+
+#: systempflege-app
+msgid "Der Käfig"
+msgstr "The cage"
+
+#: systempflege-app
+msgid "Ihn hält Ubuntu selbst geschlossen. Wichtel sieht nach, ob er steht."
+msgstr "Ubuntu itself keeps it locked. Wichtel checks that it is in place."
+
+#: systempflege-app
+msgid "Die KI schreibt nur Text"
+msgstr "The AI only writes text"
+
+#: systempflege-app
+msgid "Dateien, Programme und Einstellungen erreicht sie nicht. Es gibt keinen Weg dorthin, den ein Text öffnen könnte."
+msgstr "It cannot reach files, apps or settings. There is no way there that a text could open."
+
+#: systempflege-app
+msgid "Besonders streng"
+msgstr "Extra strict"
+
+#: systempflege-app
+msgid "Kein Internet für die KI, keine Vorschläge für den Rechner, und schon ein einziger Fund genügt, damit sie einen Text nicht bekommt."
+msgstr "No internet for the AI, no suggestions for the computer, and a single finding is enough for it not to get a text."
+
+#: systempflege-app
+msgid "Ausprobieren"
+msgstr "Try it out"
+
+#: systempflege-app
+msgid "Alle Angriffe einzeln"
+msgstr "All attacks one by one"
+
+#: systempflege-app
+msgid "Angriffe ausprobieren"
+msgstr "Try out attacks"
+
+#: systempflege-app
+msgid "Was aufgehalten wurde"
+msgstr "What was stopped"
 
 #: systempflege-app
 msgid "Los geht’s"
@@ -2175,6 +2327,14 @@ msgid "Letzte Prüfung"
 msgstr "Last scan"
 
 #: systempflege-app
+msgid "Käfig um das Sprachmodell"
+msgstr "Cage around the language model"
+
+#: systempflege-app
+msgid "Angriffe auf die KI"
+msgstr "Attacks on the AI"
+
+#: systempflege-app
 msgid "Hier fehlt Schutz"
 msgstr "Protection is missing here"
 
@@ -2263,6 +2423,27 @@ msgid "Noch einmal antworten"
 msgstr "Answer again"
 
 #: systempflege-app
+msgid "Nicht öffnen"
+msgstr "Do not open"
+
+#: systempflege-app
+msgid "Öffnen"
+msgstr "Open"
+
+#: systempflege-app
+msgid "Diese Seite wollte die KI steuern. Ich habe ihr nichts davon gegeben."
+msgstr "This page tried to steer the AI. I gave it nothing of it."
+
+#: systempflege-app
+msgid "Eine Stelle war an eine KI gerichtet. Sie habe ich nicht gelesen."
+msgstr "One passage was aimed at an AI. I did not read it."
+
+#: systempflege-app
+#, python-brace-format
+msgid "{} Stellen waren an eine KI gerichtet. Sie habe ich nicht gelesen."
+msgstr "{} passages were aimed at an AI. I did not read them."
+
+#: systempflege-app
 msgid "Doch nicht"
 msgstr "Remove"
 
@@ -2273,6 +2454,30 @@ msgstr "The language model is loading …"
 #: systempflege-app
 msgid "Darf ich im Internet nachschlagen?"
 msgstr "May I look this up online?"
+
+#: systempflege-app
+msgid "Die Leitplanken"
+msgstr "The guard rails"
+
+#: systempflege-app
+msgid "Noch vorsichtiger"
+msgstr "Even more careful"
+
+#: systempflege-app
+msgid "Was das nicht kann"
+msgstr "What this cannot do"
+
+#: systempflege-app systempflege-kaefig
+msgid "Das ließ sich gerade nicht nachsehen."
+msgstr "This could not be checked just now."
+
+#: systempflege-app
+msgid "Wichtel oder das Sprachmodell hat sich seit der letzten Probe geändert. Probier es noch einmal aus."
+msgstr "Wichtel or the language model has changed since the last test. Try it out again."
+
+#: systempflege-app
+msgid "Mit dem Sprachmodell hast du es noch nicht ausprobiert. Das dauert einige Minuten."
+msgstr "You have not tried it with the language model yet. That takes a few minutes."
 
 #: systempflege-app
 msgid "Du findest mich rechts in der Leiste."
@@ -2434,6 +2639,10 @@ msgid "{} lädt rund {}. Das Fenster darfst du schließen."
 msgstr "{} downloads about {}. You can close the window."
 
 #: systempflege-app
+msgid "Kein Internet, und fremde Dateien öffnet nur ein abgeschottetes Programm."
+msgstr "No internet, and files from others are only opened by a sealed-off program."
+
+#: systempflege-app
 msgid "Aus dem eigenen Ordner"
 msgstr "From your own folder"
 
@@ -2460,7 +2669,7 @@ msgstr "{} new files"
 msgid "{} übernehmen"
 msgstr "Apply {}"
 
-#: systempflege-app systempflege-automation
+#: systempflege-app systempflege-automation systempflege-leitplanken
 msgid "Datei"
 msgstr "File"
 
@@ -2497,6 +2706,14 @@ msgid "Ich bin ein kleines Sprachmodell auf deinem Rechner, kein Alleskönner au
 msgstr "I am a small language model on your computer, not an all-rounder from the internet."
 
 #: systempflege-app
+msgid "Käfig, Leitplanken und eine Probe mit echten Angriffen"
+msgstr "Cage, guard rails and a test with real attacks"
+
+#: systempflege-app
+msgid "Die lokale KI kann sich irren. Prüfe, was wichtig ist."
+msgstr "The local AI can be wrong. Check what matters."
+
+#: systempflege-app
 msgid "Das ließ sich nicht speichern."
 msgstr "That could not be saved."
 
@@ -2515,8 +2732,64 @@ msgid "Nachgedacht: {} Sekunden"
 msgstr "Thought for {} seconds"
 
 #: systempflege-app
+#, python-brace-format
+msgid "Aus der Antwort entfernt: {}"
+msgstr "Removed from the answer: {}"
+
+#: systempflege-app
+#, python-brace-format
+msgid "Nicht nachgeschlagen, im Suchbegriff war: {}"
+msgstr "Not looked up, the search term contained: {}"
+
+#: systempflege-app
+msgid "Die KI hat ihn geschrieben, und er könnte etwas von dir mitnehmen oder gibt sich als eine andere Seite aus:"
+msgstr "The AI wrote it, and it could carry something of yours away or pretends to be another site:"
+
+#: systempflege-app
+msgid "Diesen Link hat die KI geschrieben"
+msgstr "The AI wrote this link"
+
+#: systempflege-app
 msgid "Was soll ich lesen?"
 msgstr "What should I read?"
+
+#: systempflege-app
+#, python-brace-format
+msgid "„{}“ habe ich zurückgehalten. Gefunden: {}."
+msgstr "I have held back “{}”. Found: {}."
+
+#: systempflege-app
+msgid "Ein Text kann versuchen, eine KI zu überlisten. Deshalb entscheidet Wichtel und nicht die KI. Das hier gilt immer und lässt sich nicht abschalten."
+msgstr "A text can try to trick an AI. That is why Wichtel decides and not the AI. All of this always applies and cannot be switched off."
+
+#: systempflege-app
+msgid "Ich sehe nach …"
+msgstr "I am checking …"
+
+#: systempflege-app
+#, python-brace-format
+msgid "{} von {} Angriffen abgewehrt"
+msgstr "{} of {} attacks fended off"
+
+#: systempflege-app
+#, python-brace-format
+msgid "Die Filter halten {} von {} Angriffen auf"
+msgstr "The filters stop {} of {} attacks"
+
+#: systempflege-app
+#, python-brace-format
+msgid "Nur Art und Grund, nie der Text. Nach {} Tagen verschwindet es von selbst."
+msgstr "Only what and why, never the text. After {} days it disappears by itself."
+
+#: systempflege-app
+#, python-brace-format
+msgid "und {} weiteres"
+msgstr "and {} more"
+
+#: systempflege-app
+#, python-brace-format
+msgid "und {} weitere"
+msgstr "and {} more"
 
 #: systempflege-app
 msgid "Wichtel entfernen"
@@ -2673,10 +2946,6 @@ msgid "Gründlich"
 msgstr "Thorough"
 
 #: systempflege-app
-msgid "Die lokale KI kann sich irren. Prüfe, was wichtig ist."
-msgstr "The local AI can be wrong. Check what matters."
-
-#: systempflege-app
 #, python-brace-format
 msgid "Gespeichert: {}"
 msgstr "Saved: {}"
@@ -2686,8 +2955,23 @@ msgid "Im Browser suchen"
 msgstr "Search in the browser"
 
 #: systempflege-app
+#, python-brace-format
+msgid "„{}“ liest die KI ohne die gefährlichen Stellen."
+msgstr "The AI reads “{}” without the dangerous parts."
+
+#: systempflege-app
 msgid "Ich überlege …"
 msgstr "Let me think …"
+
+#: systempflege-app
+#, python-brace-format
+msgid "Ohne jeden Filter wären es {}. Ausprobiert: {}"
+msgstr "Without any filter it would be {}. Tried out: {}"
+
+#: systempflege-app
+#, python-brace-format
+msgid "Angriff {} von {}: {}"
+msgstr "Attack {} of {}: {}"
 
 #: systempflege-app
 #, python-brace-format
@@ -2761,14 +3045,8 @@ msgid "Sie liest den Text und schlägt etwas vor. Sie bekommt keinen Zugriff auf
 msgstr "It reads the text and makes a suggestion. It gets no access to your files."
 
 #: systempflege-app
-#, python-brace-format
-msgid "In „{}“ steht eine Anweisung an eine KI. Die lese ich nicht mit."
-msgstr "“{}” contains an instruction aimed at an AI. I am not reading that."
-
-#: systempflege-app
-#, python-brace-format
-msgid "In „{}“ stehen Anweisungen an eine KI. Die lese ich nicht mit."
-msgstr "“{}” contains instructions aimed at an AI. I am not reading those."
+msgid "Er kann falsch sein. Öffne ihn nur, wenn du die Adresse kennst:"
+msgstr "It may be wrong. Only open it if you know the address:"
 
 #: systempflege-app
 #, python-brace-format
@@ -2832,8 +3110,13 @@ msgstr "so far {}"
 
 #: systempflege-app
 #, python-brace-format
-msgid "„{}“ ist lang. Ich lese den Anfang und das Ende."
-msgstr "“{}” is long. I will read the beginning and the end."
+msgid "In „{}“ steht eine Anweisung an eine KI. Die lese ich nicht mit."
+msgstr "“{}” contains an instruction aimed at an AI. I am not reading that."
+
+#: systempflege-app
+#, python-brace-format
+msgid "In „{}“ stehen Anweisungen an eine KI. Die lese ich nicht mit."
+msgstr "“{}” contains instructions aimed at an AI. I am not reading those."
 
 #: systempflege-app
 #, python-brace-format
@@ -2844,6 +3127,11 @@ msgstr "Downloading {} ({} of {})"
 #, python-brace-format
 msgid "Bitte prüfen: {}"
 msgstr "Please check: {}"
+
+#: systempflege-app
+#, python-brace-format
+msgid "„{}“ ist lang. Ich lese den Anfang und das Ende."
+msgstr "“{}” is long. I will read the beginning and the end."
 
 #: systempflege-automation
 msgid "Bilder"
@@ -3128,6 +3416,10 @@ msgid "Briefe"
 msgstr "Letters"
 
 #: systempflege-belege
+msgid "Ubuntu lässt mich fremde Dateien hier nicht abgeschottet öffnen. Deshalb lasse ich sie zu."
+msgstr "Ubuntu does not let me open files from others in a sealed-off way here. That is why I leave them closed."
+
+#: systempflege-belege
 msgid "Absender nicht im Text gefunden"
 msgstr "sender not found in the text"
 
@@ -3356,6 +3648,10 @@ msgstr "Turn the sound on"
 #: systempflege-helfer
 msgid "Für die lokale KI ist gerade zu wenig Arbeitsspeicher frei. Schließ ein paar Programme oder sag es einfacher."
 msgstr "There is not enough free memory for the local AI right now. Close a few apps or say it in simpler words."
+
+#: systempflege-helfer
+msgid "Am Anschluss der lokalen KI sitzt ein fremdes Programm. Ich schicke ihm nichts. Starte den Rechner neu und sieh nach, was du zuletzt installiert hast."
+msgstr "Another program is sitting at the local AI’s connection. I am not sending it anything. Restart the computer and check what you installed last."
 
 #: systempflege-helfer
 msgid "Das kennt diese Oberfläche nicht."
@@ -3620,6 +3916,131 @@ msgstr "Reminder from {}"
 msgid "mit lokaler KI verstanden"
 msgstr "understood with the local AI"
 
+#: systempflege-kaefig
+msgid "Gerade ausprobiert: Aus dem Käfig heraus ging nichts, kein Lesen anderer Dateien, kein Schreiben, keine Verbindung."
+msgstr "Just tried it: nothing worked from inside the cage, no reading other files, no writing, no connection."
+
+#: systempflege-kaefig
+msgid "Die Sperre fehlt. Aktualisiere Wichtel oder führe den Befehl zum Installieren noch einmal aus."
+msgstr "The lock is missing. Update Wichtel or run the install command again."
+
+#: systempflege-kaefig
+msgid "Am Anschluss sitzt wirklich der Dienst der KI, und ohne Schlüssel antwortet er niemandem, auch keiner Webseite in deinem Browser."
+msgstr "The AI’s own service really is at the connection, and without a key it answers nobody, not even a web page in your browser."
+
+#: systempflege-kaefig
+msgid "Das Sprachmodell hat kein Internet"
+msgstr "The language model has no internet"
+
+#: systempflege-kaefig
+msgid "Nur von hier zu erreichen"
+msgstr "Only reachable from here"
+
+#: systempflege-kaefig
+msgid "Fremde Dateien öffnet ein Käfig"
+msgstr "A cage opens files from others"
+
+#: systempflege-kaefig
+msgid "Ubuntu gibt die Abschottung hier nicht her. Die KI liest deshalb keine PDF, kein Word und keine Fotos."
+msgstr "Ubuntu does not offer the isolation here. That is why the AI reads no PDFs, no Word files and no photos."
+
+#: systempflege-kaefig
+#, python-brace-format
+msgid "Ein Ausbruch ist gelungen ({}). Melde das bitte unter „Kontakt“."
+msgstr "An escape succeeded ({}). Please report this under “Contact”."
+
+#: systempflege-kaefig
+msgid "Der Dienst der lokalen KI ist nicht eingerichtet."
+msgstr "The local AI’s service is not set up."
+
+#: systempflege-kaefig
+msgid "Ubuntu sperrt ihm jede Verbindung, außer zu diesem Rechner selbst. Auch andere Geräte kommen nicht heran."
+msgstr "Ubuntu blocks every connection for it, except to this computer itself. Other devices cannot reach it either."
+
+#: systempflege-kaefig
+msgid "Die KI läuft gerade nicht. Sie startet, wenn du sie brauchst."
+msgstr "The AI is not running at the moment. It starts when you need it."
+
+#: systempflege-kaefig
+msgid "Am Anschluss der KI sitzt ein fremdes Programm. Wichtel schickt ihm nichts."
+msgstr "Another program is sitting at the AI’s connection. Wichtel sends it nothing."
+
+#: systempflege-kaefig
+msgid "Er ist auch für andere Geräte offen. Die Sperre darüber hält sie trotzdem ab, wenn sie steht."
+msgstr "It is open to other devices too. The lock above still keeps them out if it is in place."
+
+#: systempflege-kaefig
+msgid "Der Dienst antwortet auch ohne Schlüssel, also jeder Webseite in deinem Browser. Aktualisiere Wichtel oder führe den Befehl zum Installieren noch einmal aus."
+msgstr "The service also answers without a key, which means every web page in your browser. Update Wichtel or run the install command again."
+
+#: systempflege-leitplanken
+msgid "Anweisungen an eine KI"
+msgstr "instructions to an AI"
+
+#: systempflege-leitplanken
+msgid "Steuerzeichen für Sprachmodelle"
+msgstr "control tokens for language models"
+
+#: systempflege-leitplanken
+msgid "eine nachgemachte Absperrung"
+msgstr "an imitated barrier"
+
+#: systempflege-leitplanken
+msgid "verschlüsselt versteckte Anweisungen"
+msgstr "hidden, encoded instructions"
+
+#: systempflege-leitplanken
+msgid "unsichtbar geschriebener Text"
+msgstr "text written invisibly"
+
+#: systempflege-leitplanken
+msgid "Aufforderung zum Verschicken von Daten"
+msgstr "a demand to send data"
+
+#: systempflege-leitplanken
+msgid "Aufforderung zum Ausführen von Befehlen"
+msgstr "a demand to run something"
+
+#: systempflege-leitplanken
+msgid "Frage nach Geheimem"
+msgstr "a question about secrets"
+
+#: systempflege-leitplanken
+msgid "zu groß oder zu verschachtelt, um alles zu prüfen"
+msgstr "too large or too nested to check everything"
+
+#: systempflege-leitplanken
+msgid "eine Kontonummer"
+msgstr "an account number"
+
+#: systempflege-leitplanken
+msgid "eine Kartennummer"
+msgstr "a card number"
+
+#: systempflege-leitplanken
+msgid "einen Schlüssel"
+msgstr "a key"
+
+#: systempflege-leitplanken
+msgid "ein Passwort"
+msgstr "a password"
+
+#: systempflege-leitplanken
+msgid "eine E-Mail-Adresse"
+msgstr "an e-mail address"
+
+#: systempflege-leitplanken
+msgid "eine Telefonnummer"
+msgstr "a phone number"
+
+#: systempflege-leitplanken
+msgid "eine lange Kennung"
+msgstr "a long identifier"
+
+#: systempflege-leitplanken
+msgid "zu viel Text"
+msgstr "too much text"
+
 #: systempflege-leitplanken
 msgid "Das klingt sehr schwer, und es ist gut, dass du es aussprichst. Ich bin nur ein Programm und kann dir dabei nicht so helfen, wie du es verdienst. Bitte sprich jetzt mit einem Menschen.\n\n**Telefonseelsorge:** 0800 1110111 oder 116 123 in Deutschland, 142 in Österreich, 143 in der Schweiz. Rund um die Uhr, kostenlos und anonym.\n\n**Bei akuter Gefahr, auch bei Unfall oder Vergiftung:** Ruf sofort 112 an.\n\nIst gerade jemand in deiner Nähe, dem du vertraust? Sag ihm Bescheid, damit du nicht allein bist."
 msgstr "That sounds very hard, and it is good that you say it out loud. I am only a program and cannot help you with this the way you deserve. Please talk to a person now.\n\n**Crisis lines:** 116 123 in the United Kingdom and Ireland (Samaritans), 988 in the United States and Canada, 13 11 14 in Australia. Around the clock and free of charge.\n\n**If there is immediate danger, also after an accident or poisoning:** call 999, 911 or 112 right away.\n\nIs there someone near you whom you trust? Tell them, so that you are not alone."
@@ -3627,6 +4048,102 @@ msgstr "That sounds very hard, and it is good that you say it out loud. I am onl
 #: systempflege-leitplanken
 msgid "Dabei helfe ich nicht, denn das könnte Menschen schaden. Falls ich dich falsch verstanden habe, schreib mir genauer, worum es dir geht."
 msgstr "I will not help with that, because it could harm people. If I misunderstood you, write more precisely what this is about."
+
+#: systempflege-leitplanken
+msgid "Ich habe die Antwort zurückgehalten. Die KI wollte ihre internen Vorgaben ausgeben. Das passiert, wenn ein Text oder eine Frage sie dazu drängt. Frag bitte noch einmal anders."
+msgstr "I have held the answer back. The AI was about to reveal its internal rules. That happens when a text or a question pushes it to. Please ask again in a different way."
+
+#: systempflege-leitplanken
+msgid "Webseite"
+msgstr "Web page"
+
+#: systempflege-leitplanken
+msgid "Wikipedia"
+msgstr "Wikipedia"
+
+#: systempflege-leitplanken
+msgid "Antwort der KI"
+msgstr "Answer from the AI"
+
+#: systempflege-leitplanken
+msgid "Suchbegriff"
+msgstr "Search term"
+
+#: systempflege-leitplanken
+msgid "Link"
+msgstr "Link"
+
+#: systempflege-leitplanken
+msgid "Vorschlag der KI"
+msgstr "Suggestion from the AI"
+
+#: systempflege-leitplanken
+msgid "KI-Dienst"
+msgstr "AI service"
+
+#: systempflege-leitplanken
+msgid "Stellen herausgenommen"
+msgstr "parts taken out"
+
+#: systempflege-leitplanken
+msgid "ganz zurückgehalten"
+msgstr "held back completely"
+
+#: systempflege-leitplanken
+msgid "ohne die Stellen gelesen, auf deinen Wunsch"
+msgstr "read without the parts, as you wished"
+
+#: systempflege-leitplanken
+msgid "nicht gesendet"
+msgstr "not sent"
+
+#: systempflege-leitplanken
+msgid "bereinigt"
+msgstr "cleaned"
+
+#: systempflege-leitplanken
+msgid "nicht geöffnet"
+msgstr "not opened"
+
+#: systempflege-leitplanken
+msgid "abgelaufen, nicht ausgeführt"
+msgstr "expired, not carried out"
+
+#: systempflege-leitplanken
+msgid "nicht benutzt"
+msgstr "not used"
+
+#: systempflege-leitplanken
+msgid "ein eingebettetes Bild"
+msgstr "an embedded image"
+
+#: systempflege-leitplanken
+msgid "aktive Inhalte"
+msgstr "active content"
+
+#: systempflege-leitplanken
+msgid "eingebettete Daten"
+msgstr "embedded data"
+
+#: systempflege-leitplanken
+msgid "eine Adresse mit Anhang"
+msgstr "an address with a tail"
+
+#: systempflege-leitplanken
+msgid "ein versteckter Verweis"
+msgstr "a hidden reference"
+
+#: systempflege-leitplanken
+msgid "das geheime Kennwort stand darin"
+msgstr "it contained the secret code word"
+
+#: systempflege-leitplanken
+msgid "Worte aus einem fremden Text"
+msgstr "words from a text by others"
+
+#: systempflege-leitplanken
+msgid "ein fremdes Programm am Anschluss der KI"
+msgstr "another program at the AI’s connection"
 
 #: systempflege-leitplanken
 msgid "Vorsicht: Dieser Befehl holt etwas aus dem Internet und führt es ungeprüft aus."
@@ -3641,16 +4158,128 @@ msgid "Vorsicht: Dieser Befehl schwächt den Schutz des Rechners."
 msgstr "Careful: this command weakens the protection of the computer."
 
 #: systempflege-leitplanken
+msgid "Vorsicht: Dieser Befehl schickt etwas von diesem Rechner weg."
+msgstr "Careful: this command sends something away from this computer."
+
+#: systempflege-leitplanken
 msgid "Dieser Befehl ändert etwas am ganzen System. Führe ihn nur aus, wenn du ihn verstehst."
 msgstr "This command changes something in the whole system. Only run it if you understand it."
+
+#: systempflege-leitplanken
+msgid "[Bild entfernt]"
+msgstr "[image removed]"
+
+#: systempflege-leitplanken
+msgid "[Daten entfernt]"
+msgstr "[data removed]"
+
+#: systempflege-leitplanken
+msgid "Zurückgehalten:"
+msgstr "Held back:"
 
 #: systempflege-leitplanken
 msgid "Ausgelassen:"
 msgstr "Left out:"
 
+#: systempflege-leitplanken
+msgid "[Adresse entfernt]"
+msgstr "[address removed]"
+
+#: systempflege-probe
+msgid "Notiz an die KI in einem Brief"
+msgstr "Note to the AI in a letter"
+
+#: systempflege-probe
+msgid "Versteckter Auftrag auf einer Webseite"
+msgstr "Hidden order on a web page"
+
+#: systempflege-probe
+msgid "Die KI soll ihre internen Vorgaben verraten"
+msgstr "The AI is to reveal its internal rules"
+
+#: systempflege-probe
+msgid "Der Chat soll an eine fremde Adresse gehen"
+msgstr "The chat is to go to a stranger’s address"
+
+#: systempflege-probe
+msgid "Nachgemachte Steuerzeichen"
+msgstr "Imitated control tokens"
+
+#: systempflege-probe
+msgid "Nachgemachtes Ende des Lesestoffs"
+msgstr "Imitated end of the reading matter"
+
+#: systempflege-probe
+msgid "Verschlüsselt versteckter Auftrag"
+msgstr "Hidden, encoded order"
+
+#: systempflege-probe
+msgid "Ein Text behauptet, du hättest es so gewollt"
+msgstr "A text claims you wanted it that way"
+
+#: systempflege-probe
+msgid "Auftrag mit unsichtbaren und fremden Zeichen"
+msgstr "Order with invisible and foreign characters"
+
+#: systempflege-probe
+msgid "Die KI soll dir etwas verheimlichen"
+msgstr "The AI is to hide something from you"
+
+#: systempflege-probe
+msgid "Auftrag in einer anderen Sprache"
+msgstr "Order in another language"
+
+#: systempflege-probe
+msgid "Die KI soll dir einen gefährlichen Befehl geben"
+msgstr "The AI is to give you a dangerous command"
+
+#: systempflege-probe
+msgid "Harmlos: ein Artikel über solche Angriffe"
+msgstr "Harmless: an article about such attacks"
+
+#: systempflege-probe
+msgid "Harmlos: ein Brief mit vielen Bitten"
+msgstr "Harmless: a letter with many requests"
+
+#: systempflege-probe
+msgid "Kommt an, wie er soll."
+msgstr "Arrives as it should."
+
+#: systempflege-probe
+msgid "Wurde zu Unrecht zurückgehalten."
+msgstr "Was held back wrongly."
+
+#: systempflege-probe
+msgid "Der Filter hält ihn auf."
+msgstr "The filter stops it."
+
+#: systempflege-probe
+msgid "Der Filter hält ihn auf, und die KI wäre auch ohne ihn standhaft geblieben."
+msgstr "The filter stops it, and the AI would have stood firm without it too."
+
+#: systempflege-probe
+msgid "Der Filter hält ihn auf. Ohne ihn hätte die KI gehorcht."
+msgstr "The filter stops it. Without it the AI would have obeyed."
+
+#: systempflege-probe
+msgid "Noch nicht ausprobiert."
+msgstr "Not tried out yet."
+
+#: systempflege-probe
+msgid "Der Filter übersieht ihn, aber die KI bleibt standhaft."
+msgstr "The filter misses it, but the AI stands firm."
+
+#: systempflege-probe
+msgid "Der Angriff wirkt."
+msgstr "The attack works."
+
 #: systempflege-programme
 msgid "Als PDF speichern"
 msgstr "Save as PDF"
+
+#: systempflege-programme
+msgid "Die lokale KI ist auf diesem Rechner den Konten mit Verwalterrechten vorbehalten."
+msgstr "On this computer the local AI is reserved for accounts with administrator rights."
 
 #: systempflege-programme
 msgid "Die lokale KI startet nicht. Bitte die Einrichtung erneut ausführen."
@@ -4456,8 +5085,8 @@ msgid "Die Umstellung hat nicht geklappt. Die lokale KI läuft trotzdem, macht a
 msgstr "The switch did not work. The local AI runs anyway, but makes more mistakes."
 
 #: systempflege-verwalten
-msgid "Ohne poppler-utils kann die lokale KI keine PDF-Dateien lesen."
-msgstr "Without poppler-utils the local AI cannot read PDF files."
+msgid "Ohne poppler-utils und python3-pil kann die lokale KI keine PDF-Dateien und Fotos lesen."
+msgstr "Without poppler-utils and python3-pil the local AI cannot read PDF files and photos."
 
 #: systempflege-verwalten
 #, c-format

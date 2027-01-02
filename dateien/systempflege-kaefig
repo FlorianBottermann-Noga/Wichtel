@@ -1,0 +1,316 @@
+#!/usr/bin/env python3
+"""systempflege-kaefig – öffnet fremde Dateien abgeschottet und sieht nach, ob der Käfig um die lokale KI steht.
+
+  systempflege-kaefig                                 zeigt, was die lokale KI darf und was nicht, gemessen und nicht nur behauptet
+  systempflege-kaefig --pruefen                       dasselbe als JSON für das Fenster
+  systempflege-kaefig --text | --bild <datei> <ordner>   liest eine Datei im Käfig, Ergebnis auf der Standardausgabe
+
+Programme, die PDF-Dateien und Bilder zerlegen, hatten immer wieder Lücken. Eine böse Datei könnte so eine Lücke nutzen, um auf dem Rechner
+etwas auszuführen. Deshalb geschieht das Lesen in einem eigenen kleinen Programm, dem Ubuntu vorher alles wegnimmt, was es nicht braucht:
+ - Landlock: Es sieht nur diese eine Datei und die Bausteine von Ubuntu. Schreiben darf es nur in einen leeren Ordner, der danach verschwindet.
+ - seccomp: Es kann keine Verbindung öffnen, weder ins Internet noch zu anderen Programmen auf diesem Rechner.
+ - Grenzen für Arbeitsspeicher, Rechenzeit und Dateigröße, damit eine aufgeblähte Datei den Rechner nicht lahmlegt.
+Das gilt auch für alles, was es startet, und lässt sich von innen nicht mehr aufheben. Steht der Käfig nicht, wird die Datei nicht geöffnet.
+"""
+import ctypes
+import html
+import http.client
+import json
+import os
+import platform
+import re
+import resource
+import signal
+import socket
+import subprocess
+import sys
+import tempfile
+import zipfile
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+sys.path.append("/usr/local/share/systempflege")          # dort liegt sprache.py nach der Installation
+from sprache import N_, _, satz
+
+SELBST = os.path.realpath(__file__)
+DIENST = "snap.gemma4.server.service"
+FRIST = 90
+OHNE_KAEFIG = 3             # Rückgabewert, wenn Ubuntu die Abschottung nicht hergibt
+
+# ------------------------------------------------------------------ Landlock (include/uapi/linux/landlock.h)
+AUSFUEHREN, SCHREIBEN, LESEN, AUFLISTEN = 1, 2, 4, 8
+ALLES = (1 << 13) - 1                   # Fassung 1. Dazu kommen Umhängen (2), Kürzen (3) und Gerätebefehle (5)
+DATEIRECHTE = AUSFUEHREN | SCHREIBEN | LESEN | 1 << 14 | 1 << 15
+BAUSTEINE = ("/usr", "/lib", "/lib64", "/bin", "/etc/ld.so.cache", "/etc/fonts", "/etc/localtime", "/var/cache/fontconfig", "/dev/urandom", "/dev/zero")
+
+
+class Regelsatz(ctypes.Structure):
+    _fields_ = [("dateien", ctypes.c_uint64), ("netz", ctypes.c_uint64), ("umfang", ctypes.c_uint64)]
+
+
+class Pfadregel(ctypes.Structure):
+    _pack_ = 1
+    _layout_ = "ms"
+    _fields_ = [("erlaubt", ctypes.c_uint64), ("ordner", ctypes.c_int32)]
+
+
+class Anweisung(ctypes.Structure):
+    _fields_ = [("was", ctypes.c_uint16), ("ja", ctypes.c_uint8), ("nein", ctypes.c_uint8), ("wert", ctypes.c_uint32)]
+
+
+class Filter(ctypes.Structure):
+    _fields_ = [("zahl", ctypes.c_uint16), ("liste", ctypes.POINTER(Anweisung))]
+
+
+LIBC = ctypes.CDLL(None, use_errno=True)
+LIBC.syscall.restype = ctypes.c_long
+
+
+def aufruf(nr, *werte):
+    ergebnis = LIBC.syscall(ctypes.c_long(nr), *werte)
+    if ergebnis < 0:
+        raise OSError(ctypes.get_errno(), os.strerror(ctypes.get_errno()))
+    return ergebnis
+
+
+def landlock(lesen, schreiben):
+    fassung = aufruf(444, None, ctypes.c_size_t(0), ctypes.c_uint32(1))
+    rechte = ALLES | (1 << 13 if fassung > 1 else 0) | (1 << 14 if fassung > 2 else 0) | (1 << 15 if fassung > 4 else 0)
+    # Ab Fassung 4 auch keine TCP-Verbindung, ab 6 keine Signale und keine geheimen Kanäle zu Programmen außerhalb
+    satz_ = Regelsatz(rechte, 3 if fassung > 3 else 0, 3 if fassung > 5 else 0)
+    regeln = aufruf(444, ctypes.byref(satz_), ctypes.c_size_t(24 if fassung > 5 else 16 if fassung > 3 else 8), ctypes.c_uint32(0))
+    for pfade, erlaubt in ((lesen, AUSFUEHREN | LESEN | AUFLISTEN), (schreiben, rechte & ~AUSFUEHREN)):
+        for pfad in pfade:
+            try:
+                wo = os.open(pfad, os.O_PATH | os.O_CLOEXEC)
+            except OSError:
+                continue
+            regel = Pfadregel(erlaubt if os.path.isdir(pfad) else erlaubt & DATEIRECHTE & rechte, wo)
+            aufruf(445, ctypes.c_int(regeln), ctypes.c_int(1), ctypes.byref(regel), ctypes.c_uint32(0))
+            os.close(wo)
+    if LIBC.prctl(38, 1, 0, 0, 0):           # nie wieder mehr Rechte, auch nicht über sudo
+        raise OSError(ctypes.get_errno(), "no_new_privs")
+    aufruf(446, ctypes.c_int(regeln), ctypes.c_uint32(0))
+    os.close(regeln)
+
+
+# ------------------------------------------------------------------ seccomp. Nummern für Intel und AMD sowie ARM
+# socket, connect, sendto, sendmsg, bind, listen, accept, accept4, ptrace, process_vm_readv/writev, mount, umount2, unshare, setns, keyctl, add_key, request_key, bpf,
+# perf_event_open, userfaultfd, io_uring_setup, open_by_handle_at, memfd_secret, pidfd_getfd, process_madvise. Ergibt „nicht erlaubt“ und keinen Absturz
+VERBOTEN = {"x86_64": (0xc000003e, (41, 42, 44, 46, 49, 50, 43, 288, 101, 310, 311, 165, 166, 272, 308, 250, 248, 249, 321, 298, 323, 425, 304, 447, 438, 440)),
+            "aarch64": (0xc00000b7, (198, 203, 206, 211, 200, 201, 202, 242, 117, 270, 271, 40, 39, 97, 268, 219, 217, 218, 280, 241, 282, 425, 265, 447, 438, 440))}
+
+
+def seccomp():
+    bauart, nummern = VERBOTEN[platform.machine()]          # KeyError: unbekannte Bauart, dann kein Käfig
+    laden, gleich, ab, zurueck = 0x20, 0x15, 0x35, 0x06
+    liste = [Anweisung(laden, 0, 0, 4), Anweisung(gleich, 1, 0, bauart), Anweisung(zurueck, 0, 0, 0x80000000),           # andere Bauart: beenden
+             Anweisung(laden, 0, 0, 0), Anweisung(ab, 0, 1, 0x40000000), Anweisung(zurueck, 0, 0, 0x80000000)]          # x32-Aufrufe umgingen die Nummern
+    for i, nr in enumerate(nummern):
+        liste.append(Anweisung(gleich, len(nummern) - i, 0, nr))
+    liste += [Anweisung(zurueck, 0, 0, 0x7fff0000), Anweisung(zurueck, 0, 0, 0x00050000 | 1)]
+    feld = (Anweisung * len(liste))(*liste)
+    aufruf({"x86_64": 317, "aarch64": 277}[platform.machine()], ctypes.c_uint(1), ctypes.c_uint(0), ctypes.byref(Filter(len(liste), feld)))
+
+
+def einsperren(lesen=(), schreiben=()):
+    for was, wert in ((resource.RLIMIT_AS, 1_500_000_000), (resource.RLIMIT_CPU, 60), (resource.RLIMIT_FSIZE, 200_000_000), (resource.RLIMIT_NOFILE, 256), (resource.RLIMIT_CORE, 0)):
+        resource.setrlimit(was, (wert, wert))
+    landlock((*BAUSTEINE, *lesen), (*schreiben, "/dev/null"))
+    seccomp()
+
+
+# ------------------------------------------------------------------ Im Käfig
+def text_lesen(datei, ordner):
+    endung = datei.suffix.lower()
+    if endung == ".pdf":
+        subprocess.run(["pdftotext", "-l", os.environ.get("SEITEN", "60"), "-layout", "-nopgbrk", str(datei), "-"], stdin=subprocess.DEVNULL, check=False)
+        return
+    with zipfile.ZipFile(datei) as z:
+        info = z.getinfo("word/document.xml" if endung == ".docx" else "content.xml")
+        if info.file_size > 40_000_000 or info.file_size > 200 * max(info.compress_size, 1000):          # aufgebläht
+            raise ValueError("zu groß")
+        roh = z.read(info).decode(errors="replace")
+    roh = re.sub(r"</(w:p|text:p|text:h)>|<(w:br|text:line-break)\b[^>]*>", "\n", re.sub(r"<(w:tab|text:tab)\b[^>]*>", "\t", roh))
+    sys.stdout.write(html.unescape(re.sub(r"<[^>]+>", "", roh)))
+
+
+def bild_lesen(datei, ordner):
+    """Verkleinert als JPEG, ohne Angaben zu Ort und Kamera"""
+    if datei.suffix.lower() == ".pdf":
+        subprocess.run(["pdftoppm", "-l", "1", "-scale-to", "1100", "-jpeg", "-singlefile", str(datei), f"{ordner}/seite"], stdin=subprocess.DEVNULL, check=False)
+        sys.stdout.buffer.write(Path(ordner, "seite.jpg").read_bytes())
+        return
+    from PIL import Image, ImageOps
+    Image.MAX_IMAGE_PIXELS = 120_000_000
+    with Image.open(datei, formats=("JPEG", "PNG", "WEBP")) as bild:
+        bild.draft("RGB", (1100, 1100))
+        bild = ImageOps.exif_transpose(bild)
+        bild.thumbnail((1100, 1100))
+        if "A" in bild.getbands() or "transparency" in bild.info:           # durchsichtig wird weiß
+            bild = bild.convert("RGBA")
+            bild = Image.alpha_composite(Image.new("RGBA", bild.size, "white"), bild)
+        bild.convert("RGB").save(sys.stdout.buffer, "JPEG", quality=85)
+
+
+def drinnen(art, datei, ordner):
+    datei = Path(os.path.realpath(datei))
+    try:
+        einsperren([str(datei)], [ordner])
+    except (OSError, KeyError, ValueError, AttributeError):
+        sys.exit(OHNE_KAEFIG)
+    os.chdir(ordner)
+    try:
+        (text_lesen if art == "--text" else bild_lesen)(datei, ordner)
+    except Exception:           # noqa: BLE001 – was auch immer an einer fremden Datei kaputt ist: Sie lässt sich nicht lesen
+        sys.exit(1)
+
+
+# ------------------------------------------------------------------ Von außen
+class KeinKaefig(OSError):
+    """Ubuntu gibt die Abschottung nicht her. Dann bleibt die Datei zu."""
+
+
+def lesen(art, datei, **umgebung):
+    """art: „text“ oder „bild“. Ergibt die Bytes, leer, wenn sich die Datei nicht lesen lässt."""
+    with tempfile.TemporaryDirectory(prefix="wichtel-") as ordner:
+        umwelt = {"PATH": "/usr/bin:/bin", "HOME": ordner, "TMPDIR": ordner, "XDG_CACHE_HOME": ordner, "LANG": "C.UTF-8", **umgebung}
+        mit = subprocess.Popen(["/usr/bin/python3", "-E", "-s", "-B", SELBST, f"--{art}", str(datei), ordner], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                               env=umwelt, start_new_session=True)
+        try:
+            aus = mit.communicate(timeout=FRIST)[0]
+        except subprocess.TimeoutExpired:
+            os.killpg(mit.pid, signal.SIGKILL)
+            mit.communicate()
+            return b""
+    if mit.returncode == OHNE_KAEFIG:
+        raise KeinKaefig
+    return aus if not mit.returncode else b""
+
+
+# ------------------------------------------------------------------ Steht der Käfig wirklich?
+def ausbruch():
+    """Versucht aus dem Käfig heraus, was eine böse Datei versuchen würde. Ergibt, was gelungen ist. Gut ist eine leere Liste."""
+    with tempfile.TemporaryDirectory(prefix="wichtel-") as ordner, tempfile.NamedTemporaryFile(prefix=".wichtel-", dir=Path.home()) as geheim, socket.socket() as horcht:
+        geheim.write(b"geheim")
+        geheim.flush()
+        horcht.bind(("127.0.0.1", 0))
+        horcht.listen(1)
+        lauf = subprocess.run(["/usr/bin/python3", "-E", "-s", "-B", SELBST, "--ausbruch", geheim.name, ordner, str(horcht.getsockname()[1])], capture_output=True, text=True, timeout=20, check=False,
+                              env={"PATH": "/usr/bin:/bin", "HOME": ordner, "LANG": "C.UTF-8"})
+    try:
+        return json.loads(lauf.stdout)
+    except ValueError:
+        return None
+
+
+def ausbrechen(geheim, ordner, anschluss):
+    try:
+        einsperren((), [ordner])
+    except (OSError, KeyError, ValueError, AttributeError):
+        sys.exit(OHNE_KAEFIG)
+    versuche = {"lesen": lambda: open(geheim, "rb").read(), "schreiben": lambda: open(f"{geheim}.neu", "w").close(), "netz": lambda: socket.create_connection(("127.0.0.1", int(anschluss)), 2).close(),
+                "nachbarn": lambda: socket.socket(socket.AF_UNIX).close(), "programm": lambda: subprocess.run(["/usr/bin/cat", geheim], check=True, capture_output=True)}
+    gelungen = []
+    for was, tat in versuche.items():
+        try:
+            tat()
+            gelungen.append(was)
+        except (OSError, subprocess.CalledProcessError):
+            pass
+    print(json.dumps(gelungen))
+
+
+GUT, HINWEIS, SCHLECHT = "gut", "hinweis", "schlecht"
+
+
+def ausgabe(*befehl):
+    try:
+        return subprocess.run(befehl, capture_output=True, text=True, timeout=15, check=False, env={"PATH": "/usr/bin:/bin", "LC_ALL": "C.UTF-8"}).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+
+
+def dateien():
+    gelungen = ausbruch()
+    if gelungen is None:
+        return SCHLECHT, N_("Ubuntu gibt die Abschottung hier nicht her. Die KI liest deshalb keine PDF, kein Word und keine Fotos."), ()
+    if gelungen:
+        return SCHLECHT, N_("Ein Ausbruch ist gelungen ({}). Melde das bitte unter „Kontakt“."), (", ".join(gelungen),)
+    return GUT, N_("Gerade ausprobiert: Aus dem Käfig heraus ging nichts, kein Lesen anderer Dateien, kein Schreiben, keine Verbindung."), ()
+
+
+def internet():
+    e = dict(z.partition("=")[::2] for z in ausgabe("systemctl", "show", DIENST, "-p", "LoadState,IPAddressDeny,IPAddressAllow").splitlines())
+    if e.get("LoadState") != "loaded":
+        return HINWEIS, N_("Der Dienst der lokalen KI ist nicht eingerichtet."), ()
+    alles = {"::/0", "0.0.0.0/0"} <= set(e.get("IPAddressDeny", "").split())
+    offen = [a for a in e.get("IPAddressAllow", "").split() if not a.startswith(("127.", "::1"))]
+    if alles and not offen:
+        return GUT, N_("Ubuntu sperrt ihm jede Verbindung, außer zu diesem Rechner selbst. Auch andere Geräte kommen nicht heran."), ()
+    return SCHLECHT, N_("Die Sperre fehlt. Aktualisiere Wichtel oder führe den Befehl zum Installieren noch einmal aus."), ()
+
+
+def anschluss():
+    """Wer hört auf dem Anschluss der lokalen KI, und von wo ist er zu erreichen?"""
+    wer = []
+    for name in ("/proc/net/tcp", "/proc/net/tcp6"):
+        try:
+            zeilen = Path(name).read_text().splitlines()[1:]
+        except OSError:
+            continue
+        for f in (z.split() for z in zeilen):
+            ort, nr = f[1].rsplit(":", 1)
+            if f[3] == "0A" and int(nr, 16) == 8336:
+                wer.append((ort in ("0100007F", "00000000000000000000000001000000"), int(f[7])))
+    if not wer:
+        return HINWEIS, N_("Die KI läuft gerade nicht. Sie startet, wenn du sie brauchst."), ()
+    if any(uid >= 1000 and uid not in (584788, 584792) for _ort, uid in wer):
+        return SCHLECHT, N_("Am Anschluss der KI sitzt ein fremdes Programm. Wichtel schickt ihm nichts."), ()
+    if not all(hier for hier, _uid in wer):
+        return HINWEIS, N_("Er ist auch für andere Geräte offen. Die Sperre darüber hält sie trotzdem ab, wenn sie steht."), ()
+    if offen_fuer_webseiten():
+        return SCHLECHT, N_("Der Dienst antwortet auch ohne Schlüssel, also jeder Webseite in deinem Browser. Aktualisiere Wichtel oder führe den Befehl zum Installieren noch einmal aus."), ()
+    return GUT, N_("Am Anschluss sitzt wirklich der Dienst der KI, und ohne Schlüssel antwortet er niemandem, auch keiner Webseite in deinem Browser."), ()
+
+
+def offen_fuer_webseiten():
+    """Fragt wie eine fremde Webseite, ohne Schlüssel. Der Browser gäbe ihr die Antwort nur weiter, wenn der Dienst das erlaubt."""
+    leitung = http.client.HTTPConnection("127.0.0.1", 8336, timeout=5)
+    try:
+        leitung.request("GET", "/props", headers={"Origin": "https://webseite.example"})
+        antwort = leitung.getresponse()
+        return antwort.status == 200 and bool(antwort.getheader("Access-Control-Allow-Origin"))
+    except http.client.HTTPException:
+        return False
+    finally:
+        leitung.close()
+
+
+WAENDE = (("internet", N_("Das Sprachmodell hat kein Internet"), internet), ("anschluss", N_("Nur von hier zu erreichen"), anschluss), ("dateien", N_("Fremde Dateien öffnet ein Käfig"), dateien))
+
+
+def pruefen():
+    punkte = []
+    for nr, titel, tat in WAENDE:
+        try:
+            stand, text, werte = tat()
+        except (OSError, ValueError, IndexError, subprocess.SubprocessError):
+            stand, text, werte = HINWEIS, N_("Das ließ sich gerade nicht nachsehen."), ()
+        punkte.append({"id": nr, "titel": titel, "stand": stand, "text": text, "werte": list(werte)})
+    return punkte
+
+
+if __name__ == "__main__":
+    arg = sys.argv[1:]
+    if len(arg) == 3 and arg[0] in ("--text", "--bild"):
+        drinnen(*arg)
+    elif len(arg) == 4 and arg[0] == "--ausbruch":
+        ausbrechen(*arg[1:])
+    elif arg == ["--pruefen"]:
+        print(json.dumps(pruefen(), ensure_ascii=False))
+    elif arg:
+        sys.exit(__doc__)
+    else:
+        for p in pruefen():
+            print(f"  {({GUT: '✓', HINWEIS: '·'}).get(p['stand'], '!')} {_(p['titel']):<38}{satz(p['text'], *p['werte'])}")

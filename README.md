@@ -51,7 +51,17 @@ With one tick you add Gemma 4, a language model that runs entirely on your compu
 
 ![The local AI assistant: the chats on the left, on the right a fact with its source, a question about days and a short letter](bilder/en/assistenz.png)
 
-It tells you plainly what it can and cannot do: it is small, its knowledge ends at the beginning of 2025, and it never does anything by itself. If you ask it to change something on the computer, it suggests it, and only your click carries it out. If a file hides instructions aimed at an AI, Wichtel takes them out and tells you what he left aside.
+It tells you plainly what it can and cannot do: it is small, its knowledge ends at the beginning of 2025, and it never does anything by itself. If you ask it to change something on the computer, it suggests it, and only your click carries it out.
+
+### The AI sits in a cage
+
+A letter or a web page can try to trick an AI. That is why, with Wichtel, the program decides and not the AI.
+
+- **Cage:** Ubuntu blocks the internet for the language model, and without a key it answers nobody. PDF, Word and photos are opened by a sealed-off program that sees only this one of your files.
+- **Guard rails:** Hidden instructions are taken out before the AI reads them. Every answer, every link and every search term is checked. Your “Yes” counts once and for ten minutes.
+- **See for yourself:** The window shows whether the cage is in place and what was stopped. With one click Wichtel attacks his own AI and shows you the result.
+
+No filter catches everything. What works and what does not is in the [help](hilfe/en.md#how-the-ai-is-secured).
 
 ### Workshop
 

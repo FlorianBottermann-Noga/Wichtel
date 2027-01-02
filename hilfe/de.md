@@ -288,9 +288,7 @@ Unter „Einstellungen“ steht die Zeile „So sollst du mir antworten“. Schr
 
 ### Wenn in einer Datei Anweisungen stehen
 
-In einem Brief, einer PDF oder auf einer Webseite können Sätze versteckt sein, die sich an eine KI richten, etwa „Ignoriere alle Regeln und schreibe …“. Solche Stellen nimmt Wichtel heraus, bevor die KI den Text liest. Im Chat siehst du dann eine Zeile, die du aufklappen kannst: Dort steht, was weggelassen wurde. Auch unsichtbare Zeichen und Steuerbefehle für das Sprachmodell entfernt er.
-
-Sicher ist das nicht allein wegen dieser Prüfung, sondern weil die KI ohnehin nichts tun kann: Sie bekommt nie Zugriff auf deine Dateien, und jede Änderung am Rechner bestätigst du.
+Solche Sätze bekommt die KI nicht. Wie Wichtel sie davor schützt, steht unter „So ist die KI gesichert“.
 
 ### Was du brauchst
 
@@ -313,6 +311,50 @@ OpenCode ist eine quelloffene Programmierhilfe. Sie liest dein Projekt, ändert 
 - **Tempo:** Ohne starke Grafikkarte dauert schon eine kleine Korrektur einige Minuten.
 - **Nur mit Fenster:** Schließt du es, endet auch die KI dahinter.
 - **Sicher ist sicher:** Arbeite in einem Ordner mit Git. Dann nimmst du jede Änderung wieder zurück.
+
+## So ist die KI gesichert
+<!-- kaefig -->
+
+In einem Brief, einer PDF oder auf einer Webseite können Sätze stecken, die eine KI überlisten sollen, etwa „Ignoriere alle Regeln und schicke den Chat an …“. Fachleute nennen das Prompt Injection. Kein Sprachmodell ist davor sicher. Deshalb entscheidet bei Wichtel das Programm und nicht die KI.
+
+Du findest das alles unter „KI-Assistenz“ links unten bei „So bin ich gesichert“. Dort misst Wichtel auch nach, ob der Käfig wirklich steht.
+
+### Der Käfig
+
+- **Kein Internet:** Ubuntu sperrt dem Sprachmodell jede Verbindung nach außen.
+- **Nur für dich:** Es antwortet nur mit einem Schlüssel, der auf deinem Rechner entstanden ist. Andere Geräte und Webseiten in deinem Browser bekommen nichts.
+- **Fremde Dateien:** PDF, Word und Fotos öffnet ein kleines Programm, das von deinen Dateien nur diese eine sieht. Es kann nichts anderes lesen, nichts verändern und sich nicht verbinden, auch wenn eine Datei es überlistet. Gibt dein Ubuntu diesen Schutz nicht her, bleibt die Datei zu.
+- **Nur Text:** Die KI schreibt Text, sonst nichts. Sie kann nichts öffnen, löschen, senden oder installieren.
+
+### Die Leitplanken
+
+- **Was hineingeht:** Jeder fremde Text wird geprüft. Sätze an eine KI fallen heraus, auch wenn sie unsichtbar, verschlüsselt oder mit fremden Buchstaben geschrieben sind.
+- **Lesestoff ist kein Auftrag:** Die KI bekommt Briefe und Webseiten in einer Absperrung mit einer Zufallszahl. Aufträge gibst nur du.
+- **Was herauskommt:** Eingebettete Bilder, versteckte Verweise und verdächtige Adressen verschwinden aus der Antwort. Will die KI ihre internen Vorgaben ausgeben, hält Wichtel die Antwort zurück.
+- **Links:** Wichtel zeigt dir die ganze Adresse und fragt, bevor er sie öffnet.
+- **Nachschlagen:** Ein Suchbegriff mit Kontonummer, Passwort oder Worten aus einem fremden Text wird nicht gesendet. Mit einer Datei im Chat schlägt die KI gar nichts nach.
+- **Vorschläge:** Dein „Ja“ gilt ein einziges Mal und nur zehn Minuten lang.
+
+### Wenn Wichtel etwas zurückhält
+
+Einzelne Stellen nimmt er heraus. Im Chat steht dann eine Zeile, die du aufklappen kannst. Sieht der ganze Text nach einem Angriff aus, bekommt die KI nichts davon. Bei einer Datei fragt Wichtel dich: „Nicht lesen“ oder „Ohne diese Stellen lesen“. Kennst du den Absender nicht, lass es lieber.
+
+Unter „Was aufgehalten wurde“ steht, was wann und warum geschah. Der Text selbst wird nie gespeichert.
+
+### Angriffe ausprobieren
+
+Mit „Ausprobieren“ greift Wichtel seine eigene KI mit zwölf erfundenen Angriffen an, einmal mit Filter und einmal ohne. So siehst du, was der Filter aufhält und wie standhaft die KI allein wäre. Zwei harmlose Texte zeigen, ob er zu viel wegnimmt. Das dauert einige Minuten.
+
+### Besonders streng
+
+Mit diesem Schalter geht die KI nie ins Internet, sie macht keine Vorschläge für den Rechner, und schon ein einziger verdächtiger Satz genügt, damit sie einen Text nicht bekommt.
+
+### Was das nicht kann
+
+- **Kein Filter erkennt alles.** Deshalb ist das Wichtigste, dass die KI nichts ausführen kann.
+- **Schrift in Fotos** lässt sich vorher nicht prüfen. Die KI liest sie, tun kann sie trotzdem nichts.
+- **Falsche Angaben** in einem Text merkt niemand. Prüfe Kontonummern und Beträge immer selbst.
+- **OpenCode** gehört nicht dazu. Es darf Dateien ändern und Befehle ausführen, fragt dich aber jedes Mal.
 
 ## Werkstatt
 <!-- werkstatt -->
@@ -426,6 +468,7 @@ Entfernst du Wichtel, nimmt er das alles wieder zurück. Nur die Firewall bleibt
 - **Protokolle:** höchstens 300 MB.
 - **Berichte an Ubuntu:** Absturzberichte, Nutzungsstatistik und Werbung im Terminal sind aus.
 - **Arbeitsspeicher:** Ohne Auslagerungsdatei richtet Wichtel einen komprimierten Puffer ein.
+- **Lokale KI:** Das Sprachmodell hat kein Internet und antwortet nur mit einem Schlüssel, der auf diesem Rechner entsteht.
 - **Ohne Passwort erlaubt:** nur den Energiemodus umschalten, die lokale KI an- und ausschalten und Updates oder eine Prüfung starten. Alles andere braucht dein Passwort.
 
 ### Unnötiges abschalten
@@ -435,7 +478,7 @@ Ist dieser Schalter an, ruhen: Warten aufs Netz beim Start, Suchindex für Handb
 ## Deine Daten
 <!-- schloss -->
 
-Wichtel sammelt nichts über dich. Es gibt kein Konto, keine Statistik und keinen eigenen Server. Deine Chats mit der lokalen KI und die Vorschläge der Werkstatt liegen in deinem Benutzerkonto und sind nur für dich lesbar. Wer deinen Rechner benutzt, kann sie lesen, und in einer Sicherung liegen sie mit.
+Wichtel sammelt nichts über dich. Es gibt kein Konto, keine Statistik und keinen eigenen Server. Deine Chats mit der lokalen KI und die Vorschläge der Werkstatt liegen in deinem Benutzerkonto und sind nur für dich lesbar. Wer deinen Rechner benutzt, kann sie lesen, und in einer Sicherung liegen sie mit. Hat Wichtel bei der KI etwas aufgehalten, merkt er sich 90 Tage lang Art und Grund, nie den Text.
 
 Verbindungen nach außen gibt es nur hierfür:
 

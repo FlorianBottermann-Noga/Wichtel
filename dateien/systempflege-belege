@@ -4,8 +4,9 @@
 Die Ablaufsteuerung, die Vorschläge und der Zeitplan stehen in systempflege-automation, das dieses Modul benutzt. Hier steht nur, wie ein
 Schreiben gelesen und jede Angabe gegengeprüft wird.
 
-Beim Lesen wird nichts verändert. Die KI bekommt nur den Text und liefert fünf Angaben: Art, Absender, Datum, Betrag, Währung. Sie hat keinen
-Zugriff auf Dateien. Stellen, die sich an eine KI richten, bekommt sie gar nicht erst zu lesen, und der Vorschlag ist dann nicht angehakt.
+Beim Lesen wird nichts verändert. Geöffnet wird jede Datei im Käfig (systempflege-kaefig). Die KI bekommt nur den Text und liefert fünf
+Angaben: Art, Absender, Datum, Betrag, Währung. Sie hat keinen Zugriff auf Dateien. Stellen, die sich an eine KI richten, bekommt sie gar
+nicht erst zu lesen, und der Vorschlag ist dann nicht angehakt. Sieht es nach einem Angriff aus, bleibt die Datei liegen.
 Datum, Betrag und Absender müssen so im Schreiben stehen, sonst ist der Vorschlag als unsicher markiert und nicht angehakt.
 """
 import base64
@@ -19,7 +20,6 @@ import re
 import shutil
 import subprocess
 import sys
-import tempfile
 import time
 import unicodedata
 from pathlib import Path
@@ -38,7 +38,7 @@ def laden(name):
     return modul
 
 
-H = laden("helfer")
+H, K = laden("helfer"), laden("kaefig")
 P, L, HEIM, ZUSTAND = H.P, H.L, H.HEIM, H.ZUSTAND
 KONF = P.KONFIG / "systempflege/belege.json"    # bis 1.7; jetzt systempflege-automation
 STAND = ZUSTAND / "belege.json"                 # dito
@@ -66,42 +66,32 @@ def benutzerordner(welcher, ersatz):
 
 
 # ------------------------------------------------------------------ Lesen
-def begrenzt(*befehl, **mehr):
-    """Fremde Dateien nur mit begrenzter Zeit und begrenztem Speicher öffnen."""
+def im_kaefig(art, datei, **umgebung):
+    """Fremde Dateien öffnet nur ein abgeschottetes Programm. Steht der Käfig nicht, bleibt die Datei zu."""
     try:
-        return subprocess.run(["prlimit", "--as=1500000000", "--cpu=60", "--", *befehl], capture_output=True, timeout=90, check=False, **mehr).stdout
-    except (OSError, subprocess.TimeoutExpired):
-        return b""
+        return K.lesen(art, datei, **umgebung)
+    except K.KeinKaefig as f:
+        raise H.Geht_nicht(_("Ubuntu lässt mich fremde Dateien hier nicht abgeschottet öffnen. Deshalb lasse ich sie zu.")) from f
 
 
 def text_lesen(datei):
     """Der Text der ersten beiden Seiten. Von langen Schreiben zählen Anfang und Ende, dort stehen Absender und Summe."""
-    text = begrenzt("pdftotext", "-l", "2", "-layout", "-nopgbrk", str(datei), "-").decode(errors="replace")
+    text = im_kaefig("text", datei, SEITEN="2").decode(errors="replace")
     text = "\n".join(re.sub(r"[ \t]{2,}", "  ", z).strip() for z in text.splitlines() if z.strip())
     return text if len(text) <= 3200 else text[:2200] + "\n…\n" + text[-1000:]
 
 
 def bild_lesen(datei):
     """Eingescannte Seiten und Fotos bekommt die KI als verkleinertes Bild."""
-    import gi
-    gi.require_version("GdkPixbuf", "2.0")
-    from gi.repository import GdkPixbuf, GLib
-    with tempfile.TemporaryDirectory(prefix="wichtel-") as ordner:
-        if datei.suffix.lower() == ".pdf":
-            begrenzt("pdftoppm", "-l", "1", "-r", "110", "-png", "-singlefile", str(datei), f"{ordner}/seite")
-            datei = Path(ordner, "seite.png")
-        try:
-            bild = GdkPixbuf.Pixbuf.new_from_file_at_scale(str(datei), 1100, 1100, True)
-            bild = bild.apply_embedded_orientation() or bild
-            gut, daten = bild.save_to_bufferv("jpeg", ["quality"], ["85"])
-        except GLib.Error:
-            return ""
-    return base64.b64encode(daten).decode() if gut else ""
+    return base64.b64encode(im_kaefig("bild", datei)).decode()
 
 
 def fragen(datei):
     """Ergibt (Angaben der KI, gelesener Text, Stellen für eine KI darin). Ohne Text stammt alles aus dem Bild und lässt sich nicht gegenprüfen."""
-    text, weg = L.pruefen(text_lesen(datei)) if datei.suffix.lower() == ".pdf" else ("", [])
+    gelesen = L.eingang_melden("beleg", L.eingang(text_lesen(datei) if datei.suffix.lower() == ".pdf" else "", streng=H.streng()))
+    text, weg = gelesen.text, gelesen.weg
+    if gelesen.zurueck:
+        return None, "", weg
     if len(re.sub(r"\W", "", text)) >= 60:
         inhalt = L.rahmen("Schreiben", text) + "\n\nDie Angaben zu diesem Schreiben als JSON:"
     else:

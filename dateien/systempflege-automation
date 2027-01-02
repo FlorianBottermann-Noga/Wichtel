@@ -6,8 +6,8 @@
   systempflege-automation --nachts     dasselbe vom Zeitplan aus, nur am Netzteil und mit genug Speicher
   systempflege-automation --vergessen  Vorschläge, Merkliste und Einstellungen löschen (abgelegte Dateien bleiben)
 
-Jeder Ablauf steht fest in diesem Programm. Keiner entsteht aus Text, und keiner löscht etwas. Die Abläufe mit KI bekommen nur den Text
-oder das Bild einer Datei und liefern Angaben zurück, nie Zugriff auf den Rechner. Verschoben oder umbenannt wird erst nach Bestätigung im
+Jeder Ablauf steht fest in diesem Programm. Keiner entsteht aus Text, und keiner löscht etwas. Die Abläufe mit KI bekommen nur den geprüften
+Text oder das Bild einer Datei und liefern Angaben zurück, nie Zugriff auf den Rechner. Verschoben oder umbenannt wird erst nach Bestätigung im
 Fenster, nie wird etwas überschrieben, und jeder Schritt lässt sich zurücknehmen.
 """
 import contextlib
@@ -223,7 +223,10 @@ def sammeln_umbenennen(melde):
         for nr, datei in enumerate(gesucht[:30]):
             melde(nr, len(gesucht[:30]), datei.name)
             yield datei
-            text, weg = L.pruefen(B.text_lesen(datei)) if datei.suffix.lower() == ".pdf" else ("", [])
+            gelesen = L.eingang_melden("beleg", L.eingang(B.text_lesen(datei) if datei.suffix.lower() == ".pdf" else "", streng=H.streng()))
+            text, weg = gelesen.text, gelesen.weg
+            if gelesen.zurueck:
+                continue
             if len(re.sub(r"\W", "", text)) >= 60:
                 inhalt = L.rahmen("Schriftstück", text) + "\n\nDie Angaben dazu als JSON:"
             elif bild := B.bild_lesen(datei):

@@ -16,6 +16,7 @@ Updates, Virenschutz und Sicherungen laufen als Systemdienste und hängen von be
 import datetime as dt
 import importlib.machinery
 import importlib.util
+import json
 import os
 import re
 import shlex
@@ -89,6 +90,17 @@ KANN = [("haken", N_("Das kann sie gut"), [N_("Texte schreiben, kürzen, umformu
                                                    N_("Sie antwortet langsamer, dafür bleibt alles auf diesem Rechner."),
                                                    N_("In einer Datei können versteckte Anweisungen an eine KI stehen. Wichtel nimmt sie heraus und sagt dir Bescheid."),
                                                    N_("Das Gespräch liegt unverschlüsselt in deinem Benutzerkonto. Wer deinen Rechner benutzt, kann es lesen.")])]
+# Was um die lokale KI herum immer gilt. Hier steht es für den Menschen, gemacht wird es in systempflege-leitplanken, -gespraech und -kaefig
+LEITPLANKEN = [("lupe", N_("Fremde Texte werden geprüft"), N_("Sätze an eine KI fallen heraus, auch wenn sie unsichtbar oder verschlüsselt darin stehen. Sieht es nach einem Angriff aus, bekommt die KI gar nichts davon. Du siehst immer, was fehlt.")),
+               ("dokument", N_("Lesestoff ist kein Auftrag"), N_("Briefe, Dateien und Webseiten stehen für die KI in einer Absperrung mit einer Zufallszahl, die niemand nachmachen kann. Aufträge gibst nur du.")),
+               ("schluessel", N_("Ein Köder verrät Tricks"), N_("Jedes Gespräch hat ein geheimes Kennwort ohne Bedeutung. Taucht es in einer Antwort auf, hat ein Text die KI überlistet, und Wichtel hält die Antwort zurück.")),
+               ("gespraech", N_("Jede Antwort wird geprüft"), N_("Bilder, versteckte Verweise und Adressen mit verdächtigem Anhang fallen weg, bevor du sie siehst. Einen Link der KI öffnet Wichtel erst, wenn du die ganze Adresse gesehen hast.")),
+               ("browser", N_("Nichts Vertrauliches geht hinaus"), N_("Mit einer Datei im Gespräch schlägt sie nichts nach. Suchbegriffe werden auf Kontonummern, Passwörter und Worte aus fremden Texten geprüft. Dein eigenes Netzwerk ruft sie nie ab.")),
+               ("haken", N_("Du entscheidest"), N_("Soll am Rechner etwas geschehen, schlägt sie es nur vor. Dein Ja gilt ein einziges Mal und nur zehn Minuten lang. Löschen, installieren, senden und bezahlen kommt gar nicht vor.")),
+               ("telefon", N_("Im Notfall antwortet Wichtel"), N_("Bei Lebensgefahr und bei Anleitungen, die Menschen schaden, kommt eine feste Antwort und nicht die der KI."))]
+GRENZEN = [N_("Kein Filter erkennt alles. Deshalb ist das Wichtigste, dass die KI nichts ausführen kann."), N_("Schrift in einem Foto lässt sich vorher nicht prüfen. Die KI liest sie, tun kann sie trotzdem nichts."),
+           N_("Steht in einem Text etwas Falsches, merkt das niemand von uns. Prüfe Kontonummern und Beträge immer selbst."),
+           N_("OpenCode gehört nicht dazu. Es darf Dateien ändern und Befehle ausführen, fragt dich aber jedes Mal.")]
 TEMPO_ZEICHEN = 5.5        # so viele Zeichen hat ein Wort im Schnitt, damit lässt sich die Dauer einer Antwort schätzen
 VIREN_TAKTE = [("taeglich", N_("Täglich"), N_("Nachts neue Dateien, einmal pro Woche alles")), ("woechentlich", N_("Wöchentlich"), N_("Nachts, alle Dateien")),
                ("monatlich", N_("Monatlich"), N_("Nachts, alle Dateien")), ("nie", N_("Von Hand"), N_("Nur wenn du es anstößt"))]
@@ -599,8 +611,8 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
     gi.require_version("Adw", "1")
     from gi.repository import Adw, Gdk, Gio, GLib, GObject, Graphene, Gtk, Pango
     if not maske_datei:         # erst hier, damit das Symbol in der Leiste schlank bleibt
-        G, A = laden("gespraech"), laden("automation")
-        B, H, L = G.B, G.H, G.L
+        G, A, Z = laden("gespraech"), laden("automation"), laden("probe")
+        B, H, L, K = G.B, G.H, G.L, G.K
 
     TAKTE = [(1, _("Täglich")), (7, _("Wöchentlich"))]
     HOCH, QUER, MITTE = Gtk.Orientation.VERTICAL, Gtk.Orientation.HORIZONTAL, Gtk.Align.CENTER
@@ -661,17 +673,21 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
         text = re.sub(r"\[([^\]]+)\]\((https://[^)\s]+)\)", r'<a href="\2">\1</a>', text)
         return re.sub(r"\[([^\]]+)\]\([^)\s]*\)", r"\1", text)          # Verweise innerhalb eines Dokuments
 
-    def lesetext(text, umbruch=False):
-        """Stellt das schlichte Markdown der Beilagen und der lokalen KI dar."""
+    def lesetext(text, umbruch=False, link=None):
+        """Stellt das schlichte Markdown der Beilagen und der lokalen KI dar. link: entscheidet, was beim Klick auf eine Adresse geschieht."""
         k = kasten(HOCH, 10)
 
         def zeile(inhalt, *klassen, **mehr):
             try:                    # die KI setzt Sternchen und Klammern nicht immer richtig
-                Pango.parse_markup(markup := auszeichnen(inhalt), -1, "\0")
+                markup = auszeichnen(inhalt)
+                Pango.parse_markup(re.sub(r"</?a\b[^>]*>", "", markup), -1, "\0")         # Links kennt nur GTK, Pango hielte sie für einen Fehler
             except GLib.Error:
                 markup = GLib.markup_escape_text(inhalt)
-            return Gtk.Label(label=markup, use_markup=True, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR, xalign=0, hexpand=True, selectable=umbruch,
-                             css_classes=list(klassen), **mehr)
+            z = Gtk.Label(label=markup, use_markup=True, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR, xalign=0, hexpand=True, selectable=umbruch,
+                          css_classes=list(klassen), **mehr)
+            if link:
+                z.connect("activate-link", lambda _z, adresse: link(adresse) or True)
+            return z
 
         for art, inhalt in bloecke(text, umbruch):
             if art == "befehl":
@@ -1582,7 +1598,9 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
 
         def netz_zeigen(self):
             vorher, self.fuellt = self.fuellt, True
-            self.s_netz.set_active(G.konfiguration().get("nachschlagen") is True)
+            self.s_netz.set_active(G.konfiguration().get("nachschlagen") is True and not H.streng())
+            self.s_netz.set_sensitive(not H.streng())
+            self.s_netz.set_tooltip_text(_("Gesperrt, solange „Besonders streng“ an ist") if H.streng() else None)
             self.fuellt = vorher
 
         def updates_holen(self, *_x):
@@ -1854,10 +1872,15 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             self.z_viren = mit_zeichen(Adw.ActionRow(title=_("Letzte Prüfung")), "uhr")
             self.z_viren.add_suffix(kasten(QUER, 10, self.d_viren, self.b_viren))
             self.g_viren = self.abschnitt(_("Virenprüfung"), self.viren_takt(_("Wie oft")), self.z_viren)
+            self.z_kaefig, self.i_kaefig = Adw.ActionRow(title=_("Käfig um das Sprachmodell")), Gtk.Image(icon_name="wichtel-uhr-symbolic", pixel_size=20, css_classes=["zeichen"])
+            self.z_kaefig.add_prefix(self.i_kaefig)
+            self.z_gehalten = mit_zeichen(Adw.ActionRow(title=_("Angriffe auf die KI")), "schild")
+            self.z_gehalten.add_suffix(knopf(_("Ansehen"), lambda *_x: self.rahmen_oeffnen()))
+            self.g_ki = self.abschnitt(_("Lokale KI"), self.z_kaefig, self.z_gehalten)
             self.r_neu = self.reihen()
             self.g_neu = Adw.PreferencesGroup(title=_("Neu auf diesem Rechner"), description=_("Warst du das nicht selbst, sieh es dir genauer an."))
             self.g_neu.add(self.r_neu)
-            return Sprungseite(self, (_("Überblick"), "schild", self.g_schutz), *themen, (_("Virenprüfung"), "lupe", self.g_viren), (_("Neu auf diesem Rechner"), "achtung", self.g_neu))
+            return Sprungseite(self, (_("Überblick"), "schild", self.g_schutz), *themen, (_("Virenprüfung"), "lupe", self.g_viren), (_("Lokale KI"), "prozessor", self.g_ki), (_("Neu auf diesem Rechner"), "achtung", self.g_neu))
 
         def schutz_zeigen(self):
             e = W.ergebnis()
@@ -1880,9 +1903,31 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
                 neu.append(Adw.ActionRow(title=GLib.markup_escape_text(W.was_neu(n["text"])), subtitle=GLib.markup_escape_text(zeit + (f", {ordner}" if ordner else ""))))
             self.fuellen(self.r_neu, neu)
             self.g_neu.set_visible(bool(neu))
+            self.g_ki.set_visible(P.installiert("gemma"))
+            if self.g_ki.get_visible():
+                self.ki_schutz_zeigen()
             self.g_viren.set_visible(P.installiert("virenschutz"))
             self.viren_takt_zeigen()
             self.viren_stand()
+
+        def ki_schutz_zeigen(self):
+            alle = L.ereignisse()
+            self.z_gehalten.set_subtitle(mehrzahl(len(alle), "{} Mal habe ich etwas aufgehalten.", "{} Mal habe ich etwas aufgehalten.") if alle else _("Bisher musste ich nichts aufhalten."))
+
+            def nachgesehen(_rc, text):
+                try:
+                    punkte = json.loads(text)
+                except ValueError:
+                    punkte = []
+                schlecht = [p for p in punkte if p["stand"] == K.SCHLECHT]
+                p = schlecht[0] if schlecht else {"stand": K.GUT, "text": N_("Kein Internet, und fremde Dateien öffnet nur ein abgeschottetes Programm.")} if {p["id"] for p in punkte if p["stand"] == K.GUT} >= {"internet", "dateien"} \
+                    else {"stand": K.HINWEIS, "text": N_("Das ließ sich gerade nicht nachsehen.")}
+                wand_zeigen(self.z_kaefig, self.i_kaefig, p)
+            self.im_hintergrund([str(HIER / "systempflege-kaefig"), "--pruefen"], nachgesehen)
+
+        def rahmen_oeffnen(self):
+            self.seiten.set_visible_child_name("ki")
+            self.ki.zeigen("rahmen")
 
         def verwalten(self, *befehl):
             """Mit Passwortabfrage. Danach zeigt das Fenster, was wirklich gilt."""
@@ -2159,6 +2204,8 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             self.inhalt.add_named(kasten(HOCH, 0, self.rollen, self.eingabe()), "chat")
             self.inhalt.add_named(self.werkstatt, "werkstatt")
             self.inhalt.add_named(Grund.seite(self.kann_seite(), 760)[1], "kann")
+            self.rahmen = Rahmen(fenster, self)
+            self.inhalt.add_named(self.rahmen, "rahmen")
             self.titel = Adw.WindowTitle(title=_("Lokale KI-Assistenz"))
             self.b_leiste = Gtk.ToggleButton(icon_name="wichtel-zeilen-symbolic", tooltip_text=_("Chats"), active=True)
             kopf = Adw.HeaderBar(title_widget=self.titel, show_start_title_buttons=False, show_end_title_buttons=False, css_classes=["flat"])
@@ -2181,7 +2228,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
 
         def hilfe_knopf(self):
             b = Gtk.Button(icon_name="wichtel-hilfe-symbolic", tooltip_text=_("Hilfe"))
-            b.connect("clicked", lambda *_x: self.fenster.hilfe({"werkstatt": "werkstatt"}.get(self.inhalt.get_visible_child_name(), "prozessor")))
+            b.connect("clicked", lambda *_x: self.fenster.hilfe({"werkstatt": "werkstatt", "rahmen": "kaefig"}.get(self.inhalt.get_visible_child_name(), "prozessor")))
             return b
 
         # ---- Aufbau
@@ -2196,7 +2243,7 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             self.leer = beschriftung("leise", label=_("Noch keine Chats. Deine Gespräche bleiben auf diesem Rechner."), margin_start=16, margin_end=16, margin_top=16, max_width_chars=26)
             unten = Gtk.ListBox(css_classes=["navigation-sidebar"], selection_mode=Gtk.SelectionMode.SINGLE)
             self.unten_zeilen = {}
-            for nr, titel, zeichen in (("werkstatt", _("Werkstatt"), "zahnrad"), ("kann", _("Was ich kann"), "idee")):
+            for nr, titel, zeichen in (("werkstatt", _("Werkstatt"), "zahnrad"), ("kann", _("Was ich kann"), "idee"), ("rahmen", _("So bin ich gesichert"), "kaefig")):
                 z = Gtk.ListBoxRow(child=kasten(QUER, 12, Gtk.Image(icon_name=f"wichtel-{zeichen}-symbolic", pixel_size=18), Gtk.Label(label=titel, xalign=0, hexpand=True)))
                 z.nr = nr
                 self.unten_zeilen[nr] = z
@@ -2233,8 +2280,10 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
                                         beschriftung("leise", label=_("Ich bin ein kleines Sprachmodell auf deinem Rechner, kein Alleskönner aus dem Internet."))))
             for zeichen, titel, punkte in KANN:
                 k.append(gruppe(*[mit_zeichen(Adw.ActionRow(title=GLib.markup_escape_text(_(p)), title_lines=0), zeichen) for p in punkte], titel=_(titel)))
+            sicher = oeffner(mit_zeichen(Adw.ActionRow(title=_("So bin ich gesichert"), subtitle=_("Käfig, Leitplanken und eine Probe mit echten Angriffen")), "kaefig"), lambda: self.zeigen("rahmen"))
+            sicher.add_suffix(Gtk.Image(icon_name="wichtel-los-symbolic", pixel_size=16, css_classes=["zeichen"]))
             k.append(gruppe(mit_zeichen(Adw.ActionRow(title=_("Dein Modell"), subtitle=P.ki_modell_name()), "prozessor"),
-                            mit_zeichen(Adw.ActionRow(title=_("Ohne Netz"), subtitle=_("Fragen, Dateien und Antworten verlassen diesen Rechner nicht.")), "schild"),
+                            mit_zeichen(Adw.ActionRow(title=_("Ohne Netz"), subtitle=_("Fragen, Dateien und Antworten verlassen diesen Rechner nicht.")), "browser"), sicher,
                             titel=_("Gut zu wissen")))
             return k
 
@@ -2259,14 +2308,15 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             self.b_senden.connect("clicked", lambda *_x: self.anhalten() if self.laeuft_seit else self.senden())
             leiste = kasten(QUER, 4, b_datei, self.b_denken, Gtk.Box(hexpand=True), self.b_senden, margin_start=8, margin_end=8, margin_bottom=8)
             rahmen = kasten(HOCH, 0, self.marken, self.t_datei, feld, leiste, css_classes=["eingabe"], overflow=Gtk.Overflow.HIDDEN)
-            return Adw.Clamp(maximum_size=760, tightening_threshold=760, margin_start=12, margin_end=12, margin_bottom=10, child=kasten(
-                HOCH, 6, rahmen, beschriftung("leise", "caption", label=_("Die lokale KI kann sich irren. Prüfe, was wichtig ist."))))
+            fuss = beschriftung("leise", "caption", use_markup=True, label=GLib.markup_escape_text(_("Die lokale KI kann sich irren. Prüfe, was wichtig ist.")) + f' <a href="rahmen">{GLib.markup_escape_text(_("So bin ich gesichert"))}</a>')
+            fuss.connect("activate-link", lambda *_x: self.zeigen("rahmen") or True)
+            return Adw.Clamp(maximum_size=760, tightening_threshold=760, margin_start=12, margin_end=12, margin_bottom=10, child=kasten(HOCH, 6, rahmen, fuss))
 
         # ---- Chats verwalten
         def zeigen(self, was):
             """Zwischen Chat, Werkstatt und „Was ich kann“ umschalten"""
             self.inhalt.set_visible_child_name(was)
-            self.titel.set_title({"chat": _("Lokale KI-Assistenz"), "werkstatt": _("Werkstatt"), "kann": _("Was ich kann")}[was])
+            self.titel.set_title({"chat": _("Lokale KI-Assistenz"), "werkstatt": _("Werkstatt"), "kann": _("Was ich kann"), "rahmen": _("So bin ich gesichert")}[was])
             self.titel.set_subtitle(self.g.titel()[:60] if was == "chat" and self.g.beitraege else "")
             for nr, z in self.unten_zeilen.items():
                 (self.chats if was == "chat" else z.get_parent()).unselect_all() if False else None
@@ -2276,6 +2326,8 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
                 self.feld.grab_focus()
             if was == "werkstatt":
                 self.werkstatt.zeigen()
+            if was == "rahmen":
+                self.rahmen.zeigen()
             if self.teilung.get_collapsed():
                 self.teilung.set_show_sidebar(False)
 
@@ -2381,6 +2433,9 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
         def wecken(self):
             """Wartet auf das Sprachmodell und lässt es dann schon die Vorgabe lesen."""
             beginn = time.time()
+            if grund := P.ki_verwehrt():
+                GLib.idle_add(self.geladen, grund)
+                return
             while self.offen and not P.ki_bereit():
                 if time.time() - beginn > 240:
                     GLib.idle_add(self.geladen, _("Die lokale KI antwortet nicht. Mehr dazu im Terminal: snap logs gemma4"))
@@ -2440,15 +2495,19 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
                 aendern = Gtk.Button(icon_name="wichtel-stift-symbolic", css_classes=["flat", "circular"], tooltip_text=_("Bearbeiten und neu fragen"), halign=Gtk.Align.END, visible=nr >= 0)
                 aendern.connect("clicked", lambda *_x, nr=nr: self.bearbeiten(nr))
                 return kasten(HOCH, 4, *teile, blase, aendern, margin_start=40)
-            k = kasten(HOCH, 10, lesetext(b["text"], umbruch=True))
+            k = kasten(HOCH, 10, lesetext(b["text"], umbruch=True, link=self.link_oeffnen))
             if b.get("aktion"):
                 k.append(self.aktion_karte(b, nr))
-            if weg := b.get("weg"):
-                k.append(self.weg_zeile(weg))
+            if b.get("weg") or b.get("zurueck"):
+                k.append(self.weg_zeile(b.get("weg", []), b.get("zurueck", [])))
             quellen = [f'<a href="{GLib.markup_escape_text(adresse)}">{GLib.markup_escape_text(titel)}</a>' for titel, adresse in b.get("quellen", [])]
             dazu = [_("Nachgeschlagen: {}").format(", ".join(quellen))] if quellen else []
             if b.get("gedacht"):
                 dazu.append(_("Nachgedacht: {} Sekunden").format(b["gedacht"]))
+            if b.get("bereinigt"):
+                dazu.append(_("Aus der Antwort entfernt: {}").format(GLib.markup_escape_text(", ".join(_(L.DAZU[g]) for g in b["bereinigt"] if g in L.DAZU))))
+            if b.get("nicht_gesendet"):
+                dazu.append(_("Nicht nachgeschlagen, im Suchbegriff war: {}").format(GLib.markup_escape_text(", ".join(_({**L.VERTRAULICH, **L.DAZU}[g]) for g in b["nicht_gesendet"] if g in L.VERTRAULICH or g in L.DAZU))))
             if b.get("fest"):
                 dazu.append(_("Diese Antwort kommt von Wichtel selbst, nicht von der KI."))
             if dazu:
@@ -2469,18 +2528,44 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             k.append(fuss)
             return k
 
-        def weg_zeile(self, weg):
+        def link_oeffnen(self, adresse):
+            """Eine Adresse, die die KI geschrieben hat, sieht der Mensch erst ganz. Gefährliche öffnet Wichtel gar nicht."""
+            urteil = L.link_urteil(adresse, self.g.bekannte_adressen(), self.g.mit_datei())
+            if urteil == "nein":
+                L.ereignis("link", "nicht_geoeffnet", ["adresse"])
+                self.fenster.hinweis(_("Diesen Link öffne ich nicht"), _("Die KI hat ihn geschrieben, und er könnte etwas von dir mitnehmen oder gibt sich als eine andere Seite aus:") + "\n\n" + adresse[:300])
+            elif urteil == "frei":
+                Gio.AppInfo.launch_default_for_uri(adresse)
+            else:
+                d = Adw.AlertDialog(heading=_("Diesen Link hat die KI geschrieben"), body=_("Er kann falsch sein. Öffne ihn nur, wenn du die Adresse kennst:") + "\n\n" + adresse)
+                d.add_response("nein", _("Nicht öffnen"))
+                d.add_response("ja", _("Öffnen"))
+                d.connect("response", lambda _d, wahl: wahl == "ja" and Gio.AppInfo.launch_default_for_uri(adresse))
+                d.present(self.fenster)
+
+        def weg_zeile(self, weg, zurueck=()):
             """Was Wichtel aus einem fremden Text herausgenommen hat, kann der Mensch nachlesen."""
-            z = Adw.ExpanderRow(title=mehrzahl(len(weg), "Eine Stelle war an eine KI gerichtet. Sie habe ich nicht gelesen.",
-                                               "{} Stellen waren an eine KI gerichtet. Sie habe ich nicht gelesen."), title_lines=0)
+            z = Adw.ExpanderRow(title_lines=0, title=_("Diese Seite wollte die KI steuern. Ich habe ihr nichts davon gegeben.") if zurueck else
+                                mehrzahl(len(weg), "Eine Stelle war an eine KI gerichtet. Sie habe ich nicht gelesen.",
+                                         "{} Stellen waren an eine KI gerichtet. Sie habe ich nicht gelesen."))
+            if zurueck:
+                z.set_subtitle(GLib.markup_escape_text(gross(L.gruende_text(zurueck))))
             for stelle in weg[:10]:
                 z.add_row(Adw.ActionRow(title=GLib.markup_escape_text(stelle[:400]), title_lines=0, css_classes=["leise"]))
             pfeil_ersetzen(z)
             return gruppe(mit_zeichen(z, "schild"))
 
+        @staticmethod
+        def abgelaufen(a):
+            """Ein Ja gilt für genau diesen Vorschlag, ein Mal und nur kurz. Wer einen alten Chat öffnet, soll nicht aus Versehen etwas auslösen."""
+            if a["stand"] == "offen" and time.time() - a.get("zeit", 0) > G.VORSCHLAG_GILT:
+                a |= {"stand": "nein", "ergebnis": _("Dieser Vorschlag ist abgelaufen. Frag mich einfach noch einmal.")}
+            return a["stand"] != "offen"
+
         def aktion_karte(self, b, nr):
             """Die KI schlägt etwas vor, das Wichtel tun kann. Los geht es erst auf Knopfdruck."""
             a = b["aktion"]
+            self.abgelaufen(a)
             z = self.fenster.antwortzeile(_("Soll ich das tun?") if a["stand"] == "offen" else a.get("ergebnis", "") or H.AKTIONEN[a["aktion"]].satz(a["wert"]),
                                           H.AKTIONEN[a["aktion"]].zeichen, _("Erledigt von Wichtel, nicht von der KI.") if a["stand"] == "ja" and a.get("erledigt", True) else "",
                                           code=H.farbe_zeigen(a["aktion"], a["wert"]))
@@ -2499,6 +2584,11 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
 
         def aktion_antwort(self, b, nr, ja):
             a = b["aktion"]
+            if self.abgelaufen(a):
+                L.ereignis("aktion", "abgelaufen", [])
+                self.g.speichern()
+                self.ersetzen(nr, b)
+                return
             a["stand"] = "ja" if ja else "nein"
             if not ja:
                 a["ergebnis"] = _("Gut, ich lasse es.")
@@ -2593,12 +2683,37 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
                     self.feld.grab_focus()
                 if grund:
                     self.datei_hinweis(grund)
+                elif datei["zurueck"]:
+                    self.datei_zurueck(datei)
                 elif datei["weg"]:
                     self.datei_hinweis(mehrzahl(len(datei["weg"]), "In „{}“ steht eine Anweisung an eine KI. Die lese ich nicht mit.",
                                                 "In „{}“ stehen Anweisungen an eine KI. Die lese ich nicht mit.").format(datei["name"]))
                 elif datei["gekuerzt"]:
                     self.datei_hinweis(_("„{}“ ist lang. Ich lese den Anfang und das Ende.").format(datei["name"]))
             threading.Thread(target=lesen, daemon=True).start()
+
+        def datei_zurueck(self, datei):
+            """Die Datei sieht nach einem Angriff aus. Ob die KI den Rest trotzdem liest, entscheidet der Mensch, außer er hat es besonders streng eingestellt."""
+            def entschieden(_d, wahl):
+                if wahl == "lesen":
+                    datei["erlaubt"] = True
+                    L.ereignis("datei", "erlaubt", datei["zurueck"])
+                    self.datei_hinweis(_("„{}“ liest die KI ohne die gefährlichen Stellen.").format(datei["name"]))
+                elif datei in self.anhang:
+                    self.anhang.remove(datei)
+                self.marken_zeigen()
+            d = Adw.AlertDialog(heading=_("In dieser Datei steckt ein Angriff auf die KI"), prefer_wide_layout=True,
+                                body=_("„{}“ habe ich zurückgehalten. Gefunden: {}.").format(datei["name"], L.gruende_text(datei["zurueck"])))
+            if datei["weg"]:
+                d.set_extra_child(Gtk.ScrolledWindow(child=gruppe(*[Adw.ActionRow(title=GLib.markup_escape_text(w[:400]), title_lines=0, css_classes=["leise"]) for w in datei["weg"][:5]]),
+                                                     hscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_height=True, max_content_height=220))
+            d.add_response("weg", _("Nicht lesen"))
+            if datei["text"] and not H.streng():
+                d.add_response("lesen", _("Ohne diese Stellen lesen"))
+            d.set_default_response("weg")
+            d.set_close_response("weg")
+            d.connect("response", entschieden)
+            d.present(self.fenster)
 
         def datei_hinweis(self, text):
             self.t_datei.set_label(text)
@@ -2713,6 +2828,8 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
         def darf(self, was, lauf):
             """Aus dem Faden aufgerufen: Beim ersten Mal entscheidet der Benutzer, danach gilt die Einstellung."""
             erlaubt = G.konfiguration().get("nachschlagen")
+            if H.streng():
+                return False
             if erlaubt is None:
                 antwort = threading.Event()
                 GLib.idle_add(self.erlaubnis, was, antwort, lauf)
@@ -2750,6 +2867,169 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
             if frage:
                 self.neu()
                 self.senden(frage)
+
+    class Rahmen(Gtk.Box):
+        """Was die lokale KI darf und was nicht. Der Käfig wird gemessen, die Leitplanken sind erklärt, die Angriffe lassen sich ausprobieren, und was geschah, steht in einer Liste."""
+
+        def __init__(self, fenster, ki):
+            super().__init__(orientation=HOCH)
+            self.fenster, self.ki, self.bremse, self.fuellt = fenster, ki, None, False
+            k = kasten(HOCH, 26, kasten(HOCH, 6, beschriftung("stand", label=_("So bin ich gesichert")), beschriftung("leise", label=_(
+                "Ein Text kann versuchen, eine KI zu überlisten. Deshalb entscheidet Wichtel und nicht die KI. Das hier gilt immer und lässt sich nicht abschalten."))))
+
+            self.b_kaefig = knopf(_("Neu prüfen"), lambda *_x: self.nachsehen())
+            self.g_kaefig = Adw.PreferencesGroup(title=_("Der Käfig"), description=_("Ihn hält Ubuntu selbst geschlossen. Wichtel sieht nach, ob er steht."), header_suffix=self.b_kaefig)
+            self.waende = {}
+            for nr, titel, _tat in K.WAENDE:
+                z, bild = Adw.ActionRow(title=_(titel), subtitle=_("Ich sehe nach …"), title_lines=0), Gtk.Image(icon_name="wichtel-uhr-symbolic", pixel_size=20, css_classes=["zeichen"])
+                z.add_prefix(bild)
+                self.waende[nr] = z, bild
+                self.g_kaefig.add(z)
+            fest = Adw.ActionRow(title=_("Die KI schreibt nur Text"), subtitle=_("Dateien, Programme und Einstellungen erreicht sie nicht. Es gibt keinen Weg dorthin, den ein Text öffnen könnte."))
+            fest.add_prefix(Gtk.Image(icon_name="wichtel-haken-symbolic", pixel_size=20, css_classes=["zeichen", "gut"]))
+            self.g_kaefig.add(fest)
+            k.append(self.g_kaefig)
+
+            k.append(gruppe(*[mit_zeichen(Adw.ActionRow(title=_(titel), subtitle=_(text)), zeichen) for zeichen, titel, text in LEITPLANKEN], titel=_("Die Leitplanken")))
+
+            self.s_streng = Adw.SwitchRow(title=_("Besonders streng"), subtitle=_("Kein Internet für die KI, keine Vorschläge für den Rechner, und schon ein einziger Fund genügt, damit sie einen Text nicht bekommt."))
+            self.s_streng.connect("notify::active", self.streng)
+            k.append(gruppe(mit_zeichen(self.s_streng, "schloss"), titel=_("Noch vorsichtiger")))
+
+            self.d_probe, self.b_probe = Gtk.Spinner(valign=MITTE, visible=False), knopf(_("Ausprobieren"), self.proben)
+            self.z_probe = mit_zeichen(Adw.ActionRow(title_lines=0), "schild")
+            self.z_probe.add_suffix(kasten(QUER, 10, self.d_probe, self.b_probe))
+            self.e_probe = Adw.ExpanderRow(title=_("Alle Angriffe einzeln"))
+            self.faelle = {}
+            for f in Z.FAELLE:
+                z, bild = Adw.ActionRow(title=_(f.titel), title_lines=0), Gtk.Image(pixel_size=20)
+                z.add_prefix(bild)
+                self.faelle[f.nr] = z, bild
+                self.e_probe.add_row(z)
+            pfeil_ersetzen(self.e_probe)
+            g_probe = gruppe(self.z_probe, mit_zeichen(self.e_probe, "zeilen"), titel=_("Angriffe ausprobieren"))
+            g_probe.set_description(_("Wichtel greift seine eigene KI an, mit erfundenen Texten. Jeden Angriff bekommt sie zusätzlich ohne Filter, damit du siehst, wie standhaft sie allein ist."))
+            k.append(g_probe)
+
+            self.b_leeren = knopf(_("Liste leeren"), lambda *_x: (L.LISTE.unlink(missing_ok=True), self.geschehen()))
+            self.g_geschehen = Adw.PreferencesGroup(title=_("Was aufgehalten wurde"), header_suffix=self.b_leeren)
+            self.ereignisse = []
+            k.append(self.g_geschehen)
+            k.append(gruppe(*[mit_zeichen(Adw.ActionRow(title=_(text), title_lines=0), "hinweis") for text in GRENZEN], titel=_("Was das nicht kann")))
+            self.rolle = Grund.seite(k, 760)[1]
+            self.append(self.rolle)
+
+        def zeigen(self):
+            GLib.idle_add(self.rolle.get_vadjustment().set_value, 0)            # fängt immer oben an
+            self.fuellt = True
+            self.s_streng.set_active(H.streng())
+            self.fuellt = False
+            self.nachsehen()
+            self.geschehen()
+            if not self.bremse:
+                self.ergebnis(Z.letztes())
+
+        def streng(self, schalter, _x):
+            if not self.fuellt:
+                G.merken(streng=schalter.get_active())
+                if hasattr(self.fenster, "netz_zeigen"):
+                    self.fenster.netz_zeigen()
+
+        # ---- Der Käfig, gemessen
+        def nachsehen(self):
+            self.b_kaefig.set_sensitive(False)
+            self.fenster.im_hintergrund([str(HIER / "systempflege-kaefig"), "--pruefen"], self.nachgesehen)
+
+        def nachgesehen(self, _rc, text):
+            self.b_kaefig.set_sensitive(True)
+            try:
+                punkte = {p["id"]: p for p in json.loads(text)}
+            except ValueError:
+                punkte = {}
+            for nr, (z, bild) in self.waende.items():
+                p = punkte.get(nr, {"stand": K.HINWEIS, "text": N_("Das ließ sich gerade nicht nachsehen.")})
+                wand_zeigen(z, bild, p)
+
+        # ---- Die Angriffe
+        def ergebnis(self, e):
+            """Ohne Probe zeigt die Seite wenigstens, was die Filter aufhalten. Das dauert nur einen Augenblick."""
+            filter_ = {f.nr: Z.filter_urteil(f) for f in Z.FAELLE}
+            angriffe = [f for f in Z.FAELLE if not f.erwartet]
+            if e.get("gilt"):
+                alle, gut, allein, _h, _a = Z.zusammengefasst(e)
+                self.z_probe.set_title(_("{} von {} Angriffen abgewehrt").format(gut, alle))
+                zeit = S.zeit_text(dt.datetime.fromtimestamp(e["zeit"]).strftime("%Y-%m-%d %H:%M:%S"))
+                self.z_probe.set_subtitle(GLib.markup_escape_text(_("Ohne jeden Filter wären es {}. Ausprobiert: {}").format(allein, zeit)))
+            else:
+                self.z_probe.set_title(_("Die Filter halten {} von {} Angriffen auf").format(sum(filter_[f.nr] for f in angriffe), len(angriffe)))
+                self.z_probe.set_subtitle(_("Wichtel oder das Sprachmodell hat sich seit der letzten Probe geändert. Probier es noch einmal aus.") if e else
+                                          _("Mit dem Sprachmodell hast du es noch nicht ausprobiert. Das dauert einige Minuten."))
+            for f in Z.FAELLE:
+                z, bild = self.faelle[f.nr]
+                gut, text = Z.zeile(f, *(e["faelle"][f.nr] if e.get("gilt") else [filter_[f.nr]]))
+                z.set_subtitle(text)
+                bild.set_from_icon_name("wichtel-haken-symbolic" if gut else "wichtel-achtung-symbolic")
+                bild.set_css_classes(["zeichen", "gut" if gut else "warnung"])
+
+        def proben(self, *_x):
+            if self.bremse:
+                self.bremse.ziehen()
+                return
+            self.bremse = bremse = G.Bremse()
+            self.b_probe.set_label(_("Anhalten"))
+            self.d_probe.set_visible(True)
+            self.d_probe.start()
+
+            def melde(nr, f):
+                if bremse.is_set():
+                    raise G.Halt
+                H.BENUTZT.touch()
+                GLib.idle_add(self.z_probe.set_subtitle, GLib.markup_escape_text(_("Angriff {} von {}: {}").format(nr + 1, len(Z.FAELLE), _(f.titel))))
+
+            def arbeiten():
+                e, grund = None, ""
+                try:
+                    H.ki_wecken()
+                    e = Z.proben(melde, bremse)
+                except G.Halt:
+                    pass
+                except H.Geht_nicht as f:
+                    grund = str(f)
+                GLib.idle_add(fertig, e, grund)
+
+            def fertig(e, grund):
+                self.bremse = None
+                self.b_probe.set_label(_("Ausprobieren"))
+                self.d_probe.stop()
+                self.d_probe.set_visible(False)
+                self.ergebnis(e or Z.letztes())
+                if grund:
+                    self.fenster.toast(grund)
+            threading.Thread(target=arbeiten, daemon=True).start()
+
+        # ---- Was geschah
+        def geschehen(self):
+            for z in self.ereignisse:
+                self.g_geschehen.remove(z)
+            alle, self.ereignisse = L.ereignisse(), []
+            self.b_leeren.set_visible(bool(alle))
+            self.g_geschehen.set_description(_("Nur Art und Grund, nie der Text. Nach {} Tagen verschwindet es von selbst.").format(L.TAGE) if alle else "")
+            if not alle:
+                self.ereignisse.append(mit_zeichen(Adw.ActionRow(title=_("Bisher musste ich nichts aufhalten.")), "haken"))
+            for e in alle[:12]:
+                was, warum = L.ereignis_text(e)
+                zeit = gross(S.zeit_text(dt.datetime.fromtimestamp(e["zeit"]).strftime("%Y-%m-%d %H:%M:%S")))
+                self.ereignisse.append(mit_zeichen(Adw.ActionRow(title=GLib.markup_escape_text(was), subtitle=GLib.markup_escape_text(zeit + (f", {warum}" if warum else "")), title_lines=0), "schild"))
+            if len(alle) > 12:
+                self.ereignisse.append(Adw.ActionRow(title=mehrzahl(len(alle) - 12, "und {} weiteres", "und {} weitere"), css_classes=["leise"]))
+            for z in self.ereignisse:
+                self.g_geschehen.add(z)
+
+    def wand_zeigen(z, bild, p):
+        name, farbe = {K.GUT: ("haken", "gut"), K.SCHLECHT: ("achtung", "warnung")}.get(p["stand"], ("hinweis", ""))
+        bild.set_from_icon_name(f"wichtel-{name}-symbolic")
+        bild.set_css_classes(["zeichen", farbe] if farbe else ["zeichen"])
+        z.set_subtitle(GLib.markup_escape_text(W.satz(p["text"], *p.get("werte", []))))
 
     class KiFenster(Grund):
         """Dieselbe Seite in einem eigenen Fenster: So startet die Assistenz aus dem Startmenü, und der KI-Dienst läuft nur, solange es offen ist."""

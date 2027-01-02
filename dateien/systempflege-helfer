@@ -57,6 +57,21 @@ class Geht_nicht(Exception):
     """Mit einem Satz, der dem Menschen weiterhilft."""
 
 
+def streng():
+    """„Besonders streng“ auf der Seite „So bin ich gesichert“: kein Internet für die KI, keine Vorschläge für den Rechner, und ein einziger Fund genügt zum Zurückhalten."""
+    try:
+        return json.loads((P.KONFIG / "systempflege/gespraech.json").read_text()).get("streng") is True
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
+def dienst_pruefen():
+    """Erst nachsehen, wer am Anschluss der lokalen KI sitzt. Einem fremden Programm schickt Wichtel nichts."""
+    if not L.dienst_echt():
+        L.ereignis("dienst", "abgelehnt", ["fremder_dienst"])
+        raise Geht_nicht(_("Am Anschluss der lokalen KI sitzt ein fremdes Programm. Ich schicke ihm nichts. Starte den Rechner neu und sieh nach, was du zuletzt installiert hast."))
+
+
 def rufe(*befehl, frist=30):
     try:
         return subprocess.run(befehl, capture_output=True, text=True, timeout=frist, check=False)
@@ -675,15 +690,14 @@ ANLEITUNG = ("Du bist Wichtel, ein Helfer für Ubuntu. Wähle für den Wunsch ge
 
 
 def ki_fragen(nachrichten, laenge=40, frist=300, **mehr):
-    """Eine Anfrage an den Dienst auf diesem Rechner. Ergibt den Text der Antwort."""
+    """Eine Anfrage an den Dienst auf diesem Rechner. Ergibt den Text der Antwort. Das und strom() im Gespräch sind die einzigen beiden Wege zum Sprachmodell."""
+    dienst_pruefen()
     oeffner = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     for weg in ("/v3", "/v1"):          # /v3 auf Intel-Prozessoren, sonst /v1
-        try:
-            modell = json.loads(oeffner.open(f"http://127.0.0.1:8336{weg}/models", timeout=5).read())["data"][0]["id"]
-        except (OSError, ValueError, KeyError, IndexError):
+        if not (da := P.ki_modelle(weg)):
             continue
-        daten = {"model": modell, "messages": nachrichten, "temperature": 0, "max_tokens": laenge, "chat_template_kwargs": {"enable_thinking": False}, **mehr}
-        anfrage = urllib.request.Request(f"http://127.0.0.1:8336{weg}/chat/completions", json.dumps(daten).encode(), {"Content-Type": "application/json"})
+        daten = {"model": da[0]["id"], "messages": nachrichten, "temperature": 0, "max_tokens": laenge, "chat_template_kwargs": {"enable_thinking": False}, **mehr}
+        anfrage = urllib.request.Request(f"http://127.0.0.1:8336{weg}/chat/completions", json.dumps(daten).encode(), P.ki_kopf())
         try:
             return json.loads(oeffner.open(anfrage, timeout=frist).read())["choices"][0]["message"].get("content") or ""
         except (OSError, ValueError, KeyError, IndexError) as f:
@@ -701,7 +715,7 @@ def ki_platz():
 
 def ki_wecken():
     """Startet den Halter, falls keiner läuft, und wartet, bis das Modell bereit ist."""
-    if grund := ki_platz():
+    if grund := P.ki_verwehrt() or ki_platz():
         raise Geht_nicht(grund)
     BENUTZT.touch()
     subprocess.Popen([str(HIER / "systempflege-helfer"), "--ki-halten"], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

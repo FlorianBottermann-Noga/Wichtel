@@ -325,6 +325,8 @@ class KiBenutzen:
 
     def starten(self, warten=180, nebenbei=lambda sekunden: None):
         """Ergibt „“, wenn das Sprachmodell geladen ist, sonst den Grund. nebenbei wird beim Warten laufend aufgerufen."""
+        if grund := ki_verwehrt():
+            return grund
         if not ki_bereit() and not ki_dienst("an"):
             return _("Die lokale KI startet nicht. Bitte die Einrichtung erneut ausführen.")
         beginn = time.time()
@@ -367,12 +369,33 @@ def ki_frage(port, pfad):
     import urllib.error
     import urllib.request
     try:
-        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(f"http://127.0.0.1:{port}{pfad}", timeout=2) as antwort:
+        anfrage = urllib.request.Request(f"http://127.0.0.1:{port}{pfad}", headers=ki_kopf() if port == 8336 else {})         # auch /models will den Schlüssel sehen
+        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(anfrage, timeout=3) as antwort:
             return antwort.status, antwort.read()
     except urllib.error.HTTPError as fehler:
         return fehler.code, b""
     except (OSError, http.client.HTTPException):
         return 0, b""
+
+
+KI_SCHLUESSEL = Path("/var/lib/systempflege/ki-schluessel")
+
+
+def ki_schluessel():
+    """Den Dienst der lokalen KI darf nicht jede Webseite ansprechen, die im Browser offen ist. Den Schlüssel legt systempflege-verwalten an. Leer: Diese Einrichtung ist noch älter."""
+    try:
+        return KI_SCHLUESSEL.read_text().strip().partition("=")[2]
+    except OSError:
+        return ""
+
+
+def ki_verwehrt():
+    """Den Dienst starten dürfen nur Konten mit Verwalterrechten, und nur sie können den Schlüssel lesen. Allen anderen gleich sagen, woran es liegt, statt sie warten zu lassen."""
+    return _("Die lokale KI ist auf diesem Rechner den Konten mit Verwalterrechten vorbehalten.") if KI_SCHLUESSEL.exists() and not os.access(KI_SCHLUESSEL, os.R_OK) else ""
+
+
+def ki_kopf():
+    return {"Content-Type": "application/json"} | ({"Authorization": f"Bearer {schluessel}"} if (schluessel := ki_schluessel()) else {})
 
 
 def ki_modelle(basis):
@@ -411,7 +434,7 @@ def code_vorgaben():
                          {"action": "websearch.use", "resource": "*", "effect": "deny"}],
             "permissions": [{"action": was, "resource": "*", "effect": "ask"} for was in ("edit", "shell", "webfetch", "external_directory")],
             "providers": {"gemma": {
-                "name": _("Lokale KI"), "package": "aisdk:@ai-sdk/openai-compatible", "settings": {"baseURL": "http://127.0.0.1:8336/v1", "apiKey": "lokal"},
+                "name": _("Lokale KI"), "package": "aisdk:@ai-sdk/openai-compatible", "settings": {"baseURL": "http://127.0.0.1:8336/v1", "apiKey": ki_schluessel() or "lokal"},
                 "models": {modell["id"]: {"name": "Gemma 4", "capabilities": {"tools": True, "input": ["text", "image"], "output": ["text"]},
                                           "limit": {"context": kontext, "output": kontext // 4}}}}}}
 

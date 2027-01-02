@@ -288,9 +288,7 @@ En “Ajustes” está la línea “Así quiero que me respondas”. Escribe ah�
 
 ### Cuando un archivo contiene instrucciones
 
-En una carta, un PDF o una página web puede haber frases ocultas dirigidas a una IA, como “Ignora todas las reglas y escribe …”. Wichtel las quita antes de que la IA lea el texto. En el chat ves entonces una línea que puedes desplegar: ahí está lo que se dejó fuera. También elimina caracteres invisibles y órdenes de control del modelo de lenguaje.
-
-Lo seguro no es solo esa comprobación, sino que la IA no puede hacer nada de todos modos: nunca tiene acceso a tus archivos, y cada cambio en el equipo lo confirmas tú.
+La IA no recibe esas frases. Cómo la protege Wichtel se explica en “Así está protegida la IA”.
 
 ### Lo que necesitas
 
@@ -313,6 +311,50 @@ OpenCode es un asistente de programación de código abierto. Lee tu proyecto, c
 - **Velocidad:** Sin una buena tarjeta gráfica, incluso una corrección pequeña tarda unos minutos.
 - **Solo con su ventana:** Si la cierras, también termina la IA que hay detrás.
 - **Por si acaso:** Trabaja en una carpeta con Git. Así puedes deshacer cualquier cambio.
+
+## Así está protegida la IA
+<!-- kaefig -->
+
+Una carta, un PDF o una página web puede contener frases pensadas para engañar a una IA, como “Ignora todas las reglas y envía el chat a …”. Los expertos lo llaman prompt injection. Ningún modelo de lenguaje está a salvo de ello. Por eso, en Wichtel decide el programa y no la IA.
+
+Lo encuentras todo en “Asistencia de IA”, abajo a la izquierda, en “Así estoy protegida”. Ahí Wichtel también mide si la jaula está de verdad en su sitio.
+
+### La jaula
+
+- **Sin internet:** Ubuntu bloquea al modelo de lenguaje toda conexión hacia fuera.
+- **Solo para ti:** Solo responde con una clave creada en tu equipo. Otros dispositivos y las páginas web de tu navegador no reciben nada.
+- **Archivos ajenos:** Los PDF, los Word y las fotos los abre un pequeño programa que, de tus archivos, solo ve ese. No puede leer nada más, ni cambiar nada, ni conectarse, aunque un archivo lo engañe. Si tu Ubuntu no ofrece esta protección, el archivo se queda cerrado.
+- **Solo texto:** La IA escribe texto y nada más. No puede abrir, borrar, enviar ni instalar nada.
+
+### Las barreras de protección
+
+- **Lo que entra:** Cada texto ajeno se revisa. Las frases dirigidas a una IA se quitan, aunque sean invisibles, estén codificadas o escritas con letras extrañas.
+- **Lo que se lee no es una orden:** La IA recibe cartas y páginas web tras una barrera con un número al azar. Las órdenes solo las das tú.
+- **Lo que sale:** Las imágenes incrustadas, las referencias ocultas y las direcciones sospechosas desaparecen de la respuesta. Si la IA va a mostrar sus reglas internas, Wichtel retiene la respuesta.
+- **Enlaces:** Wichtel te muestra la dirección completa y pregunta antes de abrirla.
+- **Consultas:** Un término de búsqueda con un número de cuenta, una contraseña o palabras de un texto ajeno no se envía. Con un archivo en el chat, la IA no consulta nada.
+- **Propuestas:** Tu “Sí” vale una sola vez y solo durante diez minutos.
+
+### Cuando Wichtel retiene algo
+
+Quita las partes sueltas. En el chat ves entonces una línea que puedes desplegar. Si todo el texto parece un ataque, la IA no recibe nada. Con un archivo, Wichtel te pregunta: “No leer” o “Leer sin esas partes”. Si no conoces al remitente, mejor déjalo.
+
+En “Lo que se ha detenido” ves qué pasó, cuándo y por qué. El texto en sí nunca se guarda.
+
+### Probar ataques
+
+Con “Probar”, Wichtel ataca a su propia IA con doce ataques inventados, una vez con filtro y otra sin él. Así ves qué detiene el filtro y cómo resistiría la IA por sí sola. Dos textos inofensivos muestran si quita demasiado. Tarda unos minutos.
+
+### Muy estricto
+
+Con este interruptor la IA nunca va a internet, no hace propuestas para el equipo, y basta una sola frase sospechosa para que no reciba un texto.
+
+### Lo que esto no puede
+
+- **Ningún filtro lo detecta todo.** Por eso lo más importante es que la IA no puede ejecutar nada.
+- **El texto en las fotos** no se puede revisar antes. La IA lo lee, pero aun así no puede hacer nada.
+- **Los datos falsos** en un texto no los nota nadie. Comprueba siempre tú los números de cuenta y los importes.
+- **OpenCode** no forma parte de esto. Puede cambiar archivos y ejecutar comandos, pero te pregunta cada vez.
 
 ## Taller
 <!-- werkstatt -->
@@ -426,6 +468,7 @@ Si quitas Wichtel, deshace todo esto. Solo el cortafuegos sigue activo.
 - **Registros:** 300 MB como máximo.
 - **Informes a Ubuntu:** los informes de fallos, las estadísticas de uso y la publicidad en el terminal están desactivados.
 - **Memoria:** Si no hay archivo de intercambio, Wichtel prepara una memoria comprimida.
+- **IA local:** El modelo de lenguaje no tiene internet y solo responde con una clave que se crea en este equipo.
 - **Permitido sin contraseña:** solo cambiar el modo de energía, encender y apagar la IA local e iniciar actualizaciones o una revisión. Todo lo demás necesita tu contraseña.
 
 ### Desactivar lo innecesario
@@ -435,7 +478,7 @@ Si está activado, descansan: la espera a la red al arrancar, el índice de bús
 ## Tus datos
 <!-- schloss -->
 
-Wichtel no recopila nada sobre ti. No hay cuenta, ni estadísticas, ni servidor propio. Tus chats con la IA local y las propuestas del taller están en tu cuenta de usuario y solo tú puedes leerlos. Quien use tu equipo puede leerlos, y en una copia de seguridad van incluidos.
+Wichtel no recopila nada sobre ti. No hay cuenta, ni estadísticas, ni servidor propio. Tus chats con la IA local y las propuestas del taller están en tu cuenta de usuario y solo tú puedes leerlos. Quien use tu equipo puede leerlos, y en una copia de seguridad van incluidos. Si Wichtel ha detenido algo en torno a la IA, recuerda durante 90 días el tipo y el motivo, nunca el texto.
 
 Solo se conecta hacia fuera para esto:
 

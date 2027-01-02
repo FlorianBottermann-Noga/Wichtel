@@ -1,5 +1,33 @@
 # Changes / Änderungen
 
+## 1.9
+
+The local AI now sits in a cage, and you can see that the cage is in place.
+
+- **New page “How I am secured”:** At the bottom left of the AI assistant. It measures whether the cage is in place, explains every guard rail, shows what was stopped, and says openly what all of this cannot do.
+- **No internet for the language model:** Ubuntu itself now blocks every connection to the outside for it. And it only answers with a key. Before, any web page open in your browser could have talked to it.
+- **Files from others behind bars:** PDF, Word and photos are opened by a sealed-off program. It sees only this one of your files, can change nothing and connect to nothing.
+- **Better filters:** The old ones missed an instruction as soon as a line break stood in the middle of it, as in almost every PDF, and also encoded, spaced-out or oddly written ones. They find these now. If a text looks like an attack, the AI gets nothing of it, and you decide about the file.
+- **Answers are checked too:** Embedded images and suspicious addresses are taken out while the answer is being written. If the AI is about to reveal its internal rules, Wichtel stops it.
+- **Links:** Links in answers can be clicked now. Wichtel shows the full address first and asks.
+- **Your data:** A search term with an account number, a password or words from a text by others is not sent.
+- **Suggestions expire:** Your “Yes” counts once and only for ten minutes.
+- **Try out attacks:** With one click Wichtel attacks his own AI twelve times and shows you the result.
+- **Extra strict:** A switch for those who want to be even more careful.
+
+**Deutsch:** Die lokale KI sitzt jetzt in einem Käfig, und du siehst, dass er steht.
+
+- **Neue Seite „So bin ich gesichert“:** In der KI-Assistenz links unten. Sie misst, ob der Käfig steht, erklärt jede Leitplanke, zeigt, was aufgehalten wurde, und sagt offen, was das alles nicht kann.
+- **Kein Internet für das Sprachmodell:** Ubuntu selbst sperrt ihm jetzt jede Verbindung nach außen. Und es antwortet nur noch mit einem Schlüssel. Bisher hätte jede Webseite, die in deinem Browser offen ist, mit ihm sprechen können.
+- **Fremde Dateien hinter Gittern:** PDF, Word und Fotos öffnet ein abgeschottetes Programm. Es sieht von deinen Dateien nur diese eine, kann nichts verändern und sich nicht verbinden.
+- **Bessere Filter:** Die alten übersahen eine Anweisung, sobald ein Zeilenumbruch mitten darin stand, wie in fast jeder PDF, und ebenso verschlüsselte, gesperrte oder seltsam geschriebene. Jetzt finden sie diese. Sieht ein Text nach einem Angriff aus, bekommt die KI nichts davon, und über die Datei entscheidest du.
+- **Auch Antworten werden geprüft:** Eingebettete Bilder und verdächtige Adressen verschwinden schon, während die Antwort entsteht. Will die KI ihre internen Vorgaben ausgeben, hält Wichtel sie an.
+- **Links:** Links in Antworten lassen sich jetzt anklicken. Wichtel zeigt dir erst die ganze Adresse und fragt.
+- **Deine Daten:** Ein Suchbegriff mit Kontonummer, Passwort oder Worten aus einem fremden Text wird nicht gesendet.
+- **Vorschläge laufen ab:** Dein „Ja“ gilt ein einziges Mal und nur zehn Minuten lang.
+- **Angriffe ausprobieren:** Mit einem Klick greift Wichtel seine eigene KI zwölfmal an und zeigt dir das Ergebnis.
+- **Besonders streng:** Ein Schalter für alle, die noch vorsichtiger sein möchten.
+
 ## 1.8.3
 
 Wichtel sees which apps are already there, and an update no longer looks as if it downloads them all again.

@@ -37,6 +37,7 @@
 !/gestaltung/saetze.py
 !/gestaltung/nachschlagen.py
 !/gestaltung/erkennen.py
+!/gestaltung/leitplanken.py
 !/bilder/
 !/bilder/??/
 !/bilder/??/wichtel.png
@@ -64,6 +65,8 @@
 !/dateien/systempflege-automation
 !/dateien/systempflege-belege
 !/dateien/systempflege-leitplanken
+!/dateien/systempflege-kaefig
+!/dateien/systempflege-probe
 !/dateien/systempflege-gespraech
 !/dateien/systempflege-status
 !/dateien/systempflege-update

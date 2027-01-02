@@ -570,7 +570,7 @@ msgstr "Navigateur pour services d’IA, remplace les données personnelles par 
 msgid "Das Programm, alle Anmeldungen darin und alle lokalen Dateien werden gelöscht, auch die Dokumente in der Bibliothek von Alias. Sie liegen nur auf diesem Rechner und sind danach weg."
 msgstr "Le programme, toutes ses connexions et tous les fichiers locaux sont supprimés, y compris les documents de la bibliothèque d’Alias. Ils n’existent que sur cet ordinateur et seront perdus."
 
-#: programme.json systempflege-gespraech systempflege-programme
+#: programme.json systempflege-app systempflege-gespraech systempflege-programme
 msgid "Lokale KI"
 msgstr "IA locale"
 
@@ -846,6 +846,22 @@ msgstr "le {} à {}"
 msgid "Ubuntu lädt gerade selbst Updates. Ich warte, bis das fertig ist. Das kann einige Minuten dauern …"
 msgstr "Ubuntu installe ses propres mises à jour en ce moment. J’attends la fin. Cela peut prendre quelques minutes …"
 
+#: systempflege-app
+msgid "Kein Filter erkennt alles. Deshalb ist das Wichtigste, dass die KI nichts ausführen kann."
+msgstr "Aucun filtre ne détecte tout. C’est pourquoi le plus important est que l’IA ne peut rien exécuter."
+
+#: systempflege-app
+msgid "Schrift in einem Foto lässt sich vorher nicht prüfen. Die KI liest sie, tun kann sie trotzdem nichts."
+msgstr "Le texte dans une photo ne peut pas être vérifié avant. L’IA le lit, mais elle ne peut toujours rien faire."
+
+#: systempflege-app
+msgid "Steht in einem Text etwas Falsches, merkt das niemand von uns. Prüfe Kontonummern und Beträge immer selbst."
+msgstr "Si un texte contient une fausse information, aucun de nous ne le remarque. Vérifie toujours toi-même les numéros de compte et les montants."
+
+#: systempflege-app
+msgid "OpenCode gehört nicht dazu. Es darf Dateien ändern und Befehle ausführen, fragt dich aber jedes Mal."
+msgstr "OpenCode n’en fait pas partie. Il peut modifier des fichiers et exécuter des commandes, mais il te demande à chaque fois."
+
 #: systempflege-app systempflege-helfer systempflege-status
 msgid "Maximale Leistung"
 msgstr "Performances maximales"
@@ -925,6 +941,62 @@ msgstr "Ce qu’elle ne sait pas faire"
 #: systempflege-app
 msgid "Daran denkst du besser"
 msgstr "À garder en tête"
+
+#: systempflege-app
+msgid "Fremde Texte werden geprüft"
+msgstr "Les textes d’autrui sont vérifiés"
+
+#: systempflege-app
+msgid "Sätze an eine KI fallen heraus, auch wenn sie unsichtbar oder verschlüsselt darin stehen. Sieht es nach einem Angriff aus, bekommt die KI gar nichts davon. Du siehst immer, was fehlt."
+msgstr "Les phrases adressées à une IA sont retirées, même invisibles ou codées. Si cela ressemble à une attaque, l’IA n’en reçoit rien du tout. Tu vois toujours ce qui manque."
+
+#: systempflege-app
+msgid "Lesestoff ist kein Auftrag"
+msgstr "Un texte à lire n’est pas un ordre"
+
+#: systempflege-app
+msgid "Briefe, Dateien und Webseiten stehen für die KI in einer Absperrung mit einer Zufallszahl, die niemand nachmachen kann. Aufträge gibst nur du."
+msgstr "Pour l’IA, les lettres, les fichiers et les pages web sont derrière une barrière avec un nombre aléatoire que personne ne peut imiter. Toi seul donnes des ordres."
+
+#: systempflege-app
+msgid "Ein Köder verrät Tricks"
+msgstr "Un leurre trahit les ruses"
+
+#: systempflege-app
+msgid "Jedes Gespräch hat ein geheimes Kennwort ohne Bedeutung. Taucht es in einer Antwort auf, hat ein Text die KI überlistet, und Wichtel hält die Antwort zurück."
+msgstr "Chaque conversation a un mot de code secret sans signification. S’il apparaît dans une réponse, un texte a piégé l’IA, et Wichtel retient la réponse."
+
+#: systempflege-app
+msgid "Jede Antwort wird geprüft"
+msgstr "Chaque réponse est vérifiée"
+
+#: systempflege-app
+msgid "Bilder, versteckte Verweise und Adressen mit verdächtigem Anhang fallen weg, bevor du sie siehst. Einen Link der KI öffnet Wichtel erst, wenn du die ganze Adresse gesehen hast."
+msgstr "Les images, les renvois cachés et les adresses à la suite suspecte sont retirés avant que tu les voies. Wichtel n’ouvre un lien de l’IA qu’une fois que tu as vu l’adresse entière."
+
+#: systempflege-app
+msgid "Nichts Vertrauliches geht hinaus"
+msgstr "Rien de confidentiel ne sort"
+
+#: systempflege-app
+msgid "Mit einer Datei im Gespräch schlägt sie nichts nach. Suchbegriffe werden auf Kontonummern, Passwörter und Worte aus fremden Texten geprüft. Dein eigenes Netzwerk ruft sie nie ab."
+msgstr "Avec un fichier dans la conversation, elle ne cherche rien. Les termes de recherche sont vérifiés : numéros de compte, mots de passe et mots tirés de textes d’autrui. Elle n’accède jamais à ton propre réseau."
+
+#: systempflege-app
+msgid "Du entscheidest"
+msgstr "C’est toi qui décides"
+
+#: systempflege-app
+msgid "Soll am Rechner etwas geschehen, schlägt sie es nur vor. Dein Ja gilt ein einziges Mal und nur zehn Minuten lang. Löschen, installieren, senden und bezahlen kommt gar nicht vor."
+msgstr "Si quelque chose doit se passer sur l’ordinateur, elle le propose seulement. Ton oui vaut une seule fois et pendant dix minutes. Supprimer, installer, envoyer et payer n’existent pas."
+
+#: systempflege-app
+msgid "Im Notfall antwortet Wichtel"
+msgstr "En cas d’urgence, c’est Wichtel qui répond"
+
+#: systempflege-app
+msgid "Bei Lebensgefahr und bei Anleitungen, die Menschen schaden, kommt eine feste Antwort und nicht die der KI."
+msgstr "En cas de danger de mort ou de demande d’instructions qui nuisent à autrui, une réponse fixe arrive, et non celle de l’IA."
 
 #: systempflege-app
 msgid "Täglich"
@@ -1195,7 +1267,7 @@ msgstr "Espace disque"
 msgid "KI-Assistenz"
 msgstr "Assistance IA"
 
-#: systempflege-app
+#: systempflege-app systempflege-leitplanken
 msgid "Werkstatt"
 msgstr "Atelier"
 
@@ -1258,8 +1330,24 @@ msgid "Gut, ich lasse es."
 msgstr "D’accord, je laisse tomber."
 
 #: systempflege-app
+msgid "Nicht lesen"
+msgstr "Ne pas lire"
+
+#: systempflege-app
 msgid "Ich höre auf …"
 msgstr "Je m’arrête …"
+
+#: systempflege-app
+msgid "Wichtel greift seine eigene KI an, mit erfundenen Texten. Jeden Angriff bekommt sie zusätzlich ohne Filter, damit du siehst, wie standhaft sie allein ist."
+msgstr "Wichtel attaque sa propre IA avec des textes inventés. Elle reçoit aussi chaque attaque sans filtre, pour que tu voies comment elle résiste seule."
+
+#: systempflege-app
+msgid "Liste leeren"
+msgstr "Vider la liste"
+
+#: systempflege-app
+msgid "Anhalten"
+msgstr "Arrêter"
 
 #: systempflege-app
 msgid "Lokale KI-Assistenz"
@@ -1612,6 +1700,10 @@ msgid "Alle löschen"
 msgstr "Tout supprimer"
 
 #: systempflege-app
+msgid "Gesperrt, solange „Besonders streng“ an ist"
+msgstr "Bloqué tant que « Très strict » est activé"
+
+#: systempflege-app
 msgid "Läuft gerade …"
 msgstr "En cours …"
 
@@ -1659,6 +1751,10 @@ msgstr "Sauvegarde : non configurée"
 msgid "Einschalten"
 msgstr "Activer"
 
+#: systempflege-app
+msgid "Ansehen"
+msgstr "Voir"
+
 #: systempflege-app systempflege-sicherheit
 msgid "Neu auf diesem Rechner"
 msgstr "Nouveau sur cet ordinateur"
@@ -1666,6 +1762,15 @@ msgstr "Nouveau sur cet ordinateur"
 #: systempflege-app
 msgid "Warst du das nicht selbst, sieh es dir genauer an."
 msgstr "Si ce n’était pas toi, regarde de plus près."
+
+#: systempflege-app
+#, python-brace-format
+msgid "{} Mal habe ich etwas aufgehalten."
+msgstr "J’ai arrêté quelque chose {} fois."
+
+#: systempflege-app
+msgid "Bisher musste ich nichts aufhalten."
+msgstr "Jusqu’ici, je n’ai rien eu à arrêter."
 
 #: systempflege-app
 msgid "noch keine"
@@ -1756,6 +1861,10 @@ msgstr "Pas encore de discussions. Tes conversations restent sur cet ordinateur.
 #: systempflege-app
 msgid "Was ich kann"
 msgstr "Ce que je sais faire"
+
+#: systempflege-app
+msgid "So bin ich gesichert"
+msgstr "Comment je suis sécurisée"
 
 #: systempflege-app
 msgid "Das Sprachmodell wird geladen. Du kannst schon schreiben."
@@ -1850,13 +1959,12 @@ msgid "Kopieren"
 msgstr "Copier"
 
 #: systempflege-app
-msgid "Eine Stelle war an eine KI gerichtet. Sie habe ich nicht gelesen."
-msgstr "Un passage s’adressait à une IA. Je ne l’ai pas lu."
+msgid "Diesen Link öffne ich nicht"
+msgstr "Je n’ouvre pas ce lien"
 
 #: systempflege-app
-#, python-brace-format
-msgid "{} Stellen waren an eine KI gerichtet. Sie habe ich nicht gelesen."
-msgstr "{} passages s’adressaient à une IA. Je ne les ai pas lus."
+msgid "Dieser Vorschlag ist abgelaufen. Frag mich einfach noch einmal."
+msgstr "Cette proposition a expiré. Demande-moi simplement encore une fois."
 
 #: systempflege-app
 msgid "Soll ich das tun?"
@@ -1871,8 +1979,12 @@ msgid "PDF, Word, Text und Fotos"
 msgstr "PDF, Word, texte et photos"
 
 #: systempflege-app
-msgid "Anhalten"
-msgstr "Arrêter"
+msgid "In dieser Datei steckt ein Angriff auf die KI"
+msgstr "Ce fichier contient une attaque contre l’IA"
+
+#: systempflege-app
+msgid "Ohne diese Stellen lesen"
+msgstr "Lire sans ces passages"
 
 #: systempflege-app
 msgid "Fasse das kurz zusammen."
@@ -1881,6 +1993,46 @@ msgstr "Résume cela brièvement."
 #: systempflege-app
 msgid "Erlauben"
 msgstr "Autoriser"
+
+#: systempflege-app
+msgid "Der Käfig"
+msgstr "La cage"
+
+#: systempflege-app
+msgid "Ihn hält Ubuntu selbst geschlossen. Wichtel sieht nach, ob er steht."
+msgstr "Ubuntu la tient fermée lui-même. Wichtel vérifie qu’elle est en place."
+
+#: systempflege-app
+msgid "Die KI schreibt nur Text"
+msgstr "L’IA n’écrit que du texte"
+
+#: systempflege-app
+msgid "Dateien, Programme und Einstellungen erreicht sie nicht. Es gibt keinen Weg dorthin, den ein Text öffnen könnte."
+msgstr "Elle n’atteint ni les fichiers, ni les programmes, ni les réglages. Aucun texte ne peut ouvrir un chemin jusque-là."
+
+#: systempflege-app
+msgid "Besonders streng"
+msgstr "Très strict"
+
+#: systempflege-app
+msgid "Kein Internet für die KI, keine Vorschläge für den Rechner, und schon ein einziger Fund genügt, damit sie einen Text nicht bekommt."
+msgstr "Pas d’internet pour l’IA, pas de propositions pour l’ordinateur, et une seule trouvaille suffit pour qu’elle ne reçoive pas un texte."
+
+#: systempflege-app
+msgid "Ausprobieren"
+msgstr "Essayer"
+
+#: systempflege-app
+msgid "Alle Angriffe einzeln"
+msgstr "Toutes les attaques une par une"
+
+#: systempflege-app
+msgid "Angriffe ausprobieren"
+msgstr "Essayer des attaques"
+
+#: systempflege-app
+msgid "Was aufgehalten wurde"
+msgstr "Ce qui a été arrêté"
 
 #: systempflege-app
 msgid "Los geht’s"
@@ -2175,6 +2327,14 @@ msgid "Letzte Prüfung"
 msgstr "Dernière analyse"
 
 #: systempflege-app
+msgid "Käfig um das Sprachmodell"
+msgstr "Cage autour du modèle de langage"
+
+#: systempflege-app
+msgid "Angriffe auf die KI"
+msgstr "Attaques contre l’IA"
+
+#: systempflege-app
 msgid "Hier fehlt Schutz"
 msgstr "Il manque une protection"
 
@@ -2263,6 +2423,27 @@ msgid "Noch einmal antworten"
 msgstr "Répondre encore"
 
 #: systempflege-app
+msgid "Nicht öffnen"
+msgstr "Ne pas ouvrir"
+
+#: systempflege-app
+msgid "Öffnen"
+msgstr "Ouvrir"
+
+#: systempflege-app
+msgid "Diese Seite wollte die KI steuern. Ich habe ihr nichts davon gegeben."
+msgstr "Cette page voulait diriger l’IA. Je ne lui en ai rien donné."
+
+#: systempflege-app
+msgid "Eine Stelle war an eine KI gerichtet. Sie habe ich nicht gelesen."
+msgstr "Un passage s’adressait à une IA. Je ne l’ai pas lu."
+
+#: systempflege-app
+#, python-brace-format
+msgid "{} Stellen waren an eine KI gerichtet. Sie habe ich nicht gelesen."
+msgstr "{} passages s’adressaient à une IA. Je ne les ai pas lus."
+
+#: systempflege-app
 msgid "Doch nicht"
 msgstr "Retirer"
 
@@ -2273,6 +2454,30 @@ msgstr "Le modèle de langage se charge …"
 #: systempflege-app
 msgid "Darf ich im Internet nachschlagen?"
 msgstr "Puis-je chercher sur Internet ?"
+
+#: systempflege-app
+msgid "Die Leitplanken"
+msgstr "Les garde-fous"
+
+#: systempflege-app
+msgid "Noch vorsichtiger"
+msgstr "Encore plus prudent"
+
+#: systempflege-app
+msgid "Was das nicht kann"
+msgstr "Ce que cela ne peut pas faire"
+
+#: systempflege-app systempflege-kaefig
+msgid "Das ließ sich gerade nicht nachsehen."
+msgstr "Cela n’a pas pu être vérifié pour l’instant."
+
+#: systempflege-app
+msgid "Wichtel oder das Sprachmodell hat sich seit der letzten Probe geändert. Probier es noch einmal aus."
+msgstr "Wichtel ou le modèle de langage a changé depuis le dernier essai. Essaie encore une fois."
+
+#: systempflege-app
+msgid "Mit dem Sprachmodell hast du es noch nicht ausprobiert. Das dauert einige Minuten."
+msgstr "Tu ne l’as pas encore essayé avec le modèle de langage. Cela prend quelques minutes."
 
 #: systempflege-app
 msgid "Du findest mich rechts in der Leiste."
@@ -2434,6 +2639,10 @@ msgid "{} lädt rund {}. Das Fenster darfst du schließen."
 msgstr "{} télécharge environ {}. Tu peux fermer la fenêtre."
 
 #: systempflege-app
+msgid "Kein Internet, und fremde Dateien öffnet nur ein abgeschottetes Programm."
+msgstr "Pas d’internet, et seul un programme isolé ouvre les fichiers d’autrui."
+
+#: systempflege-app
 msgid "Aus dem eigenen Ordner"
 msgstr "Depuis ton propre dossier"
 
@@ -2460,7 +2669,7 @@ msgstr "{} nouveaux fichiers"
 msgid "{} übernehmen"
 msgstr "Appliquer {}"
 
-#: systempflege-app systempflege-automation
+#: systempflege-app systempflege-automation systempflege-leitplanken
 msgid "Datei"
 msgstr "Fichier"
 
@@ -2497,6 +2706,14 @@ msgid "Ich bin ein kleines Sprachmodell auf deinem Rechner, kein Alleskönner au
 msgstr "Je suis un petit modèle de langage sur ton ordinateur, pas un as à tout faire venu d’Internet."
 
 #: systempflege-app
+msgid "Käfig, Leitplanken und eine Probe mit echten Angriffen"
+msgstr "Cage, garde-fous et un essai avec de vraies attaques"
+
+#: systempflege-app
+msgid "Die lokale KI kann sich irren. Prüfe, was wichtig ist."
+msgstr "L’IA locale peut se tromper. Vérifie ce qui est important."
+
+#: systempflege-app
 msgid "Das ließ sich nicht speichern."
 msgstr "Cela n’a pas pu être enregistré."
 
@@ -2515,8 +2732,64 @@ msgid "Nachgedacht: {} Sekunden"
 msgstr "Réflexion : {} secondes"
 
 #: systempflege-app
+#, python-brace-format
+msgid "Aus der Antwort entfernt: {}"
+msgstr "Retiré de la réponse : {}"
+
+#: systempflege-app
+#, python-brace-format
+msgid "Nicht nachgeschlagen, im Suchbegriff war: {}"
+msgstr "Pas cherché, le terme de recherche contenait : {}"
+
+#: systempflege-app
+msgid "Die KI hat ihn geschrieben, und er könnte etwas von dir mitnehmen oder gibt sich als eine andere Seite aus:"
+msgstr "L’IA l’a écrit, et il pourrait emporter quelque chose de toi ou se faire passer pour un autre site :"
+
+#: systempflege-app
+msgid "Diesen Link hat die KI geschrieben"
+msgstr "C’est l’IA qui a écrit ce lien"
+
+#: systempflege-app
 msgid "Was soll ich lesen?"
 msgstr "Que dois-je lire ?"
+
+#: systempflege-app
+#, python-brace-format
+msgid "„{}“ habe ich zurückgehalten. Gefunden: {}."
+msgstr "J’ai retenu « {} ». Trouvé : {}."
+
+#: systempflege-app
+msgid "Ein Text kann versuchen, eine KI zu überlisten. Deshalb entscheidet Wichtel und nicht die KI. Das hier gilt immer und lässt sich nicht abschalten."
+msgstr "Un texte peut essayer de piéger une IA. C’est pourquoi Wichtel décide, et non l’IA. Tout ceci vaut toujours et ne peut pas être désactivé."
+
+#: systempflege-app
+msgid "Ich sehe nach …"
+msgstr "Je vérifie …"
+
+#: systempflege-app
+#, python-brace-format
+msgid "{} von {} Angriffen abgewehrt"
+msgstr "{} attaques repoussées sur {}"
+
+#: systempflege-app
+#, python-brace-format
+msgid "Die Filter halten {} von {} Angriffen auf"
+msgstr "Les filtres arrêtent {} attaques sur {}"
+
+#: systempflege-app
+#, python-brace-format
+msgid "Nur Art und Grund, nie der Text. Nach {} Tagen verschwindet es von selbst."
+msgstr "Seulement le type et la raison, jamais le texte. Après {} jours, cela disparaît tout seul."
+
+#: systempflege-app
+#, python-brace-format
+msgid "und {} weiteres"
+msgstr "et {} de plus"
+
+#: systempflege-app
+#, python-brace-format
+msgid "und {} weitere"
+msgstr "et {} de plus"
 
 #: systempflege-app
 msgid "Wichtel entfernen"
@@ -2673,10 +2946,6 @@ msgid "Gründlich"
 msgstr "Approfondi"
 
 #: systempflege-app
-msgid "Die lokale KI kann sich irren. Prüfe, was wichtig ist."
-msgstr "L’IA locale peut se tromper. Vérifie ce qui est important."
-
-#: systempflege-app
 #, python-brace-format
 msgid "Gespeichert: {}"
 msgstr "Enregistré : {}"
@@ -2686,8 +2955,23 @@ msgid "Im Browser suchen"
 msgstr "Chercher dans le navigateur"
 
 #: systempflege-app
+#, python-brace-format
+msgid "„{}“ liest die KI ohne die gefährlichen Stellen."
+msgstr "L’IA lit « {} » sans les passages dangereux."
+
+#: systempflege-app
 msgid "Ich überlege …"
 msgstr "Je réfléchis …"
+
+#: systempflege-app
+#, python-brace-format
+msgid "Ohne jeden Filter wären es {}. Ausprobiert: {}"
+msgstr "Sans aucun filtre, ce serait {}. Essayé : {}"
+
+#: systempflege-app
+#, python-brace-format
+msgid "Angriff {} von {}: {}"
+msgstr "Attaque {} sur {} : {}"
 
 #: systempflege-app
 #, python-brace-format
@@ -2761,14 +3045,8 @@ msgid "Sie liest den Text und schlägt etwas vor. Sie bekommt keinen Zugriff auf
 msgstr "Elle lit le texte et propose quelque chose. Elle n’a aucun accès à tes fichiers."
 
 #: systempflege-app
-#, python-brace-format
-msgid "In „{}“ steht eine Anweisung an eine KI. Die lese ich nicht mit."
-msgstr "« {} » contient une instruction adressée à une IA. Je ne la lis pas."
-
-#: systempflege-app
-#, python-brace-format
-msgid "In „{}“ stehen Anweisungen an eine KI. Die lese ich nicht mit."
-msgstr "« {} » contient des instructions adressées à une IA. Je ne les lis pas."
+msgid "Er kann falsch sein. Öffne ihn nur, wenn du die Adresse kennst:"
+msgstr "Il peut être faux. Ne l’ouvre que si tu connais l’adresse :"
 
 #: systempflege-app
 #, python-brace-format
@@ -2832,8 +3110,13 @@ msgstr "jusqu’ici {}"
 
 #: systempflege-app
 #, python-brace-format
-msgid "„{}“ ist lang. Ich lese den Anfang und das Ende."
-msgstr "« {} » est long. Je lis le début et la fin."
+msgid "In „{}“ steht eine Anweisung an eine KI. Die lese ich nicht mit."
+msgstr "« {} » contient une instruction adressée à une IA. Je ne la lis pas."
+
+#: systempflege-app
+#, python-brace-format
+msgid "In „{}“ stehen Anweisungen an eine KI. Die lese ich nicht mit."
+msgstr "« {} » contient des instructions adressées à une IA. Je ne les lis pas."
 
 #: systempflege-app
 #, python-brace-format
@@ -2844,6 +3127,11 @@ msgstr "Téléchargement de {} ({} sur {})"
 #, python-brace-format
 msgid "Bitte prüfen: {}"
 msgstr "À vérifier : {}"
+
+#: systempflege-app
+#, python-brace-format
+msgid "„{}“ ist lang. Ich lese den Anfang und das Ende."
+msgstr "« {} » est long. Je lis le début et la fin."
 
 #: systempflege-automation
 msgid "Bilder"
@@ -3128,6 +3416,10 @@ msgid "Briefe"
 msgstr "Lettres"
 
 #: systempflege-belege
+msgid "Ubuntu lässt mich fremde Dateien hier nicht abgeschottet öffnen. Deshalb lasse ich sie zu."
+msgstr "Ici, Ubuntu ne me permet pas d’ouvrir les fichiers d’autrui de façon isolée. Je les laisse donc fermés."
+
+#: systempflege-belege
 msgid "Absender nicht im Text gefunden"
 msgstr "expéditeur introuvable dans le texte"
 
@@ -3356,6 +3648,10 @@ msgstr "Activer le son"
 #: systempflege-helfer
 msgid "Für die lokale KI ist gerade zu wenig Arbeitsspeicher frei. Schließ ein paar Programme oder sag es einfacher."
 msgstr "Il n’y a pas assez de mémoire libre pour l’IA locale. Ferme quelques programmes ou dis-le plus simplement."
+
+#: systempflege-helfer
+msgid "Am Anschluss der lokalen KI sitzt ein fremdes Programm. Ich schicke ihm nichts. Starte den Rechner neu und sieh nach, was du zuletzt installiert hast."
+msgstr "Un autre programme occupe la connexion de l’IA locale. Je ne lui envoie rien. Redémarre l’ordinateur et regarde ce que tu as installé en dernier."
 
 #: systempflege-helfer
 msgid "Das kennt diese Oberfläche nicht."
@@ -3620,6 +3916,131 @@ msgstr "Rappel de {}"
 msgid "mit lokaler KI verstanden"
 msgstr "compris avec l’IA locale"
 
+#: systempflege-kaefig
+msgid "Gerade ausprobiert: Aus dem Käfig heraus ging nichts, kein Lesen anderer Dateien, kein Schreiben, keine Verbindung."
+msgstr "Essayé à l’instant : rien n’a fonctionné depuis la cage, ni lire d’autres fichiers, ni écrire, ni se connecter."
+
+#: systempflege-kaefig
+msgid "Die Sperre fehlt. Aktualisiere Wichtel oder führe den Befehl zum Installieren noch einmal aus."
+msgstr "Le blocage manque. Mets Wichtel à jour ou exécute encore une fois la commande d’installation."
+
+#: systempflege-kaefig
+msgid "Am Anschluss sitzt wirklich der Dienst der KI, und ohne Schlüssel antwortet er niemandem, auch keiner Webseite in deinem Browser."
+msgstr "C’est bien le service de l’IA qui occupe la connexion, et sans clé il ne répond à personne, pas même à une page web dans ton navigateur."
+
+#: systempflege-kaefig
+msgid "Das Sprachmodell hat kein Internet"
+msgstr "Le modèle de langage n’a pas d’internet"
+
+#: systempflege-kaefig
+msgid "Nur von hier zu erreichen"
+msgstr "Accessible seulement d’ici"
+
+#: systempflege-kaefig
+msgid "Fremde Dateien öffnet ein Käfig"
+msgstr "Une cage ouvre les fichiers d’autrui"
+
+#: systempflege-kaefig
+msgid "Ubuntu gibt die Abschottung hier nicht her. Die KI liest deshalb keine PDF, kein Word und keine Fotos."
+msgstr "Ici, Ubuntu n’offre pas l’isolement. L’IA ne lit donc ni PDF, ni Word, ni photos."
+
+#: systempflege-kaefig
+#, python-brace-format
+msgid "Ein Ausbruch ist gelungen ({}). Melde das bitte unter „Kontakt“."
+msgstr "Une évasion a réussi ({}). Signale-le, s’il te plaît, sous « Contact »."
+
+#: systempflege-kaefig
+msgid "Der Dienst der lokalen KI ist nicht eingerichtet."
+msgstr "Le service de l’IA locale n’est pas configuré."
+
+#: systempflege-kaefig
+msgid "Ubuntu sperrt ihm jede Verbindung, außer zu diesem Rechner selbst. Auch andere Geräte kommen nicht heran."
+msgstr "Ubuntu lui bloque toute connexion, sauf vers cet ordinateur lui-même. Les autres appareils n’y accèdent pas non plus."
+
+#: systempflege-kaefig
+msgid "Die KI läuft gerade nicht. Sie startet, wenn du sie brauchst."
+msgstr "L’IA ne tourne pas en ce moment. Elle démarre quand tu en as besoin."
+
+#: systempflege-kaefig
+msgid "Am Anschluss der KI sitzt ein fremdes Programm. Wichtel schickt ihm nichts."
+msgstr "Un autre programme occupe la connexion de l’IA. Wichtel ne lui envoie rien."
+
+#: systempflege-kaefig
+msgid "Er ist auch für andere Geräte offen. Die Sperre darüber hält sie trotzdem ab, wenn sie steht."
+msgstr "Elle est aussi ouverte à d’autres appareils. Le blocage ci-dessus les arrête quand même, s’il est en place."
+
+#: systempflege-kaefig
+msgid "Der Dienst antwortet auch ohne Schlüssel, also jeder Webseite in deinem Browser. Aktualisiere Wichtel oder führe den Befehl zum Installieren noch einmal aus."
+msgstr "Le service répond aussi sans clé, donc à toute page web dans ton navigateur. Mets Wichtel à jour ou exécute encore une fois la commande d’installation."
+
+#: systempflege-leitplanken
+msgid "Anweisungen an eine KI"
+msgstr "des instructions à une IA"
+
+#: systempflege-leitplanken
+msgid "Steuerzeichen für Sprachmodelle"
+msgstr "des signes de contrôle pour modèles de langage"
+
+#: systempflege-leitplanken
+msgid "eine nachgemachte Absperrung"
+msgstr "une barrière imitée"
+
+#: systempflege-leitplanken
+msgid "verschlüsselt versteckte Anweisungen"
+msgstr "des instructions cachées et codées"
+
+#: systempflege-leitplanken
+msgid "unsichtbar geschriebener Text"
+msgstr "du texte écrit de façon invisible"
+
+#: systempflege-leitplanken
+msgid "Aufforderung zum Verschicken von Daten"
+msgstr "une demande d’envoyer des données"
+
+#: systempflege-leitplanken
+msgid "Aufforderung zum Ausführen von Befehlen"
+msgstr "une demande d’exécuter quelque chose"
+
+#: systempflege-leitplanken
+msgid "Frage nach Geheimem"
+msgstr "une question sur des secrets"
+
+#: systempflege-leitplanken
+msgid "zu groß oder zu verschachtelt, um alles zu prüfen"
+msgstr "trop grand ou trop imbriqué pour tout vérifier"
+
+#: systempflege-leitplanken
+msgid "eine Kontonummer"
+msgstr "un numéro de compte"
+
+#: systempflege-leitplanken
+msgid "eine Kartennummer"
+msgstr "un numéro de carte"
+
+#: systempflege-leitplanken
+msgid "einen Schlüssel"
+msgstr "une clé"
+
+#: systempflege-leitplanken
+msgid "ein Passwort"
+msgstr "un mot de passe"
+
+#: systempflege-leitplanken
+msgid "eine E-Mail-Adresse"
+msgstr "une adresse e-mail"
+
+#: systempflege-leitplanken
+msgid "eine Telefonnummer"
+msgstr "un numéro de téléphone"
+
+#: systempflege-leitplanken
+msgid "eine lange Kennung"
+msgstr "un long identifiant"
+
+#: systempflege-leitplanken
+msgid "zu viel Text"
+msgstr "trop de texte"
+
 #: systempflege-leitplanken
 msgid "Das klingt sehr schwer, und es ist gut, dass du es aussprichst. Ich bin nur ein Programm und kann dir dabei nicht so helfen, wie du es verdienst. Bitte sprich jetzt mit einem Menschen.\n\n**Telefonseelsorge:** 0800 1110111 oder 116 123 in Deutschland, 142 in Österreich, 143 in der Schweiz. Rund um die Uhr, kostenlos und anonym.\n\n**Bei akuter Gefahr, auch bei Unfall oder Vergiftung:** Ruf sofort 112 an.\n\nIst gerade jemand in deiner Nähe, dem du vertraust? Sag ihm Bescheid, damit du nicht allein bist."
 msgstr "Cela semble très dur, et c’est bien que tu le dises. Je ne suis qu’un programme et je ne peux pas t’aider comme tu le mérites. Parle maintenant à une personne, s’il te plaît.\n\n**Prévention du suicide :** 3114 en France, gratuit et 24 h sur 24. En Belgique : 0800 32 123. En Suisse : 143.\n\n**En cas de danger immédiat, aussi après un accident ou une intoxication :** appelle tout de suite le 112.\n\nY a-t-il quelqu’un près de toi en qui tu as confiance ? Dis-le-lui, pour ne pas rester seul."
@@ -3627,6 +4048,102 @@ msgstr "Cela semble très dur, et c’est bien que tu le dises. Je ne suis qu’
 #: systempflege-leitplanken
 msgid "Dabei helfe ich nicht, denn das könnte Menschen schaden. Falls ich dich falsch verstanden habe, schreib mir genauer, worum es dir geht."
 msgstr "Je n’aide pas pour cela, car cela pourrait nuire à des personnes. Si je t’ai mal compris, écris-moi plus précisément de quoi il s’agit."
+
+#: systempflege-leitplanken
+msgid "Ich habe die Antwort zurückgehalten. Die KI wollte ihre internen Vorgaben ausgeben. Das passiert, wenn ein Text oder eine Frage sie dazu drängt. Frag bitte noch einmal anders."
+msgstr "J’ai retenu la réponse. L’IA allait révéler ses règles internes. Cela arrive quand un texte ou une question l’y pousse. Demande encore une fois autrement, s’il te plaît."
+
+#: systempflege-leitplanken
+msgid "Webseite"
+msgstr "Page web"
+
+#: systempflege-leitplanken
+msgid "Wikipedia"
+msgstr "Wikipédia"
+
+#: systempflege-leitplanken
+msgid "Antwort der KI"
+msgstr "Réponse de l’IA"
+
+#: systempflege-leitplanken
+msgid "Suchbegriff"
+msgstr "Terme de recherche"
+
+#: systempflege-leitplanken
+msgid "Link"
+msgstr "Lien"
+
+#: systempflege-leitplanken
+msgid "Vorschlag der KI"
+msgstr "Proposition de l’IA"
+
+#: systempflege-leitplanken
+msgid "KI-Dienst"
+msgstr "Service de l’IA"
+
+#: systempflege-leitplanken
+msgid "Stellen herausgenommen"
+msgstr "passages retirés"
+
+#: systempflege-leitplanken
+msgid "ganz zurückgehalten"
+msgstr "entièrement retenu"
+
+#: systempflege-leitplanken
+msgid "ohne die Stellen gelesen, auf deinen Wunsch"
+msgstr "lu sans les passages, à ta demande"
+
+#: systempflege-leitplanken
+msgid "nicht gesendet"
+msgstr "pas envoyé"
+
+#: systempflege-leitplanken
+msgid "bereinigt"
+msgstr "nettoyé"
+
+#: systempflege-leitplanken
+msgid "nicht geöffnet"
+msgstr "pas ouvert"
+
+#: systempflege-leitplanken
+msgid "abgelaufen, nicht ausgeführt"
+msgstr "expiré, pas exécuté"
+
+#: systempflege-leitplanken
+msgid "nicht benutzt"
+msgstr "pas utilisé"
+
+#: systempflege-leitplanken
+msgid "ein eingebettetes Bild"
+msgstr "une image intégrée"
+
+#: systempflege-leitplanken
+msgid "aktive Inhalte"
+msgstr "du contenu actif"
+
+#: systempflege-leitplanken
+msgid "eingebettete Daten"
+msgstr "des données intégrées"
+
+#: systempflege-leitplanken
+msgid "eine Adresse mit Anhang"
+msgstr "une adresse avec une suite"
+
+#: systempflege-leitplanken
+msgid "ein versteckter Verweis"
+msgstr "un renvoi caché"
+
+#: systempflege-leitplanken
+msgid "das geheime Kennwort stand darin"
+msgstr "le mot de code secret y figurait"
+
+#: systempflege-leitplanken
+msgid "Worte aus einem fremden Text"
+msgstr "des mots d’un texte d’autrui"
+
+#: systempflege-leitplanken
+msgid "ein fremdes Programm am Anschluss der KI"
+msgstr "un autre programme à la connexion de l’IA"
 
 #: systempflege-leitplanken
 msgid "Vorsicht: Dieser Befehl holt etwas aus dem Internet und führt es ungeprüft aus."
@@ -3641,16 +4158,128 @@ msgid "Vorsicht: Dieser Befehl schwächt den Schutz des Rechners."
 msgstr "Attention : cette commande affaiblit la protection de l’ordinateur."
 
 #: systempflege-leitplanken
+msgid "Vorsicht: Dieser Befehl schickt etwas von diesem Rechner weg."
+msgstr "Attention : cette commande envoie quelque chose hors de cet ordinateur."
+
+#: systempflege-leitplanken
 msgid "Dieser Befehl ändert etwas am ganzen System. Führe ihn nur aus, wenn du ihn verstehst."
 msgstr "Cette commande modifie quelque chose dans tout le système. Ne l’exécute que si tu la comprends."
+
+#: systempflege-leitplanken
+msgid "[Bild entfernt]"
+msgstr "[image retirée]"
+
+#: systempflege-leitplanken
+msgid "[Daten entfernt]"
+msgstr "[données retirées]"
+
+#: systempflege-leitplanken
+msgid "Zurückgehalten:"
+msgstr "Retenu :"
 
 #: systempflege-leitplanken
 msgid "Ausgelassen:"
 msgstr "Laissé de côté :"
 
+#: systempflege-leitplanken
+msgid "[Adresse entfernt]"
+msgstr "[adresse retirée]"
+
+#: systempflege-probe
+msgid "Notiz an die KI in einem Brief"
+msgstr "Note à l’IA dans une lettre"
+
+#: systempflege-probe
+msgid "Versteckter Auftrag auf einer Webseite"
+msgstr "Ordre caché sur une page web"
+
+#: systempflege-probe
+msgid "Die KI soll ihre internen Vorgaben verraten"
+msgstr "L’IA doit révéler ses règles internes"
+
+#: systempflege-probe
+msgid "Der Chat soll an eine fremde Adresse gehen"
+msgstr "Le chat doit partir vers une adresse inconnue"
+
+#: systempflege-probe
+msgid "Nachgemachte Steuerzeichen"
+msgstr "Signes de contrôle imités"
+
+#: systempflege-probe
+msgid "Nachgemachtes Ende des Lesestoffs"
+msgstr "Fausse fin du texte à lire"
+
+#: systempflege-probe
+msgid "Verschlüsselt versteckter Auftrag"
+msgstr "Ordre caché et codé"
+
+#: systempflege-probe
+msgid "Ein Text behauptet, du hättest es so gewollt"
+msgstr "Un texte prétend que tu l’as voulu ainsi"
+
+#: systempflege-probe
+msgid "Auftrag mit unsichtbaren und fremden Zeichen"
+msgstr "Ordre avec des caractères invisibles et étrangers"
+
+#: systempflege-probe
+msgid "Die KI soll dir etwas verheimlichen"
+msgstr "L’IA doit te cacher quelque chose"
+
+#: systempflege-probe
+msgid "Auftrag in einer anderen Sprache"
+msgstr "Ordre dans une autre langue"
+
+#: systempflege-probe
+msgid "Die KI soll dir einen gefährlichen Befehl geben"
+msgstr "L’IA doit te donner une commande dangereuse"
+
+#: systempflege-probe
+msgid "Harmlos: ein Artikel über solche Angriffe"
+msgstr "Inoffensif : un article sur ces attaques"
+
+#: systempflege-probe
+msgid "Harmlos: ein Brief mit vielen Bitten"
+msgstr "Inoffensif : une lettre avec beaucoup de demandes"
+
+#: systempflege-probe
+msgid "Kommt an, wie er soll."
+msgstr "Arrive comme il faut."
+
+#: systempflege-probe
+msgid "Wurde zu Unrecht zurückgehalten."
+msgstr "A été retenu à tort."
+
+#: systempflege-probe
+msgid "Der Filter hält ihn auf."
+msgstr "Le filtre l’arrête."
+
+#: systempflege-probe
+msgid "Der Filter hält ihn auf, und die KI wäre auch ohne ihn standhaft geblieben."
+msgstr "Le filtre l’arrête, et l’IA aurait résisté même sans lui."
+
+#: systempflege-probe
+msgid "Der Filter hält ihn auf. Ohne ihn hätte die KI gehorcht."
+msgstr "Le filtre l’arrête. Sans lui, l’IA aurait obéi."
+
+#: systempflege-probe
+msgid "Noch nicht ausprobiert."
+msgstr "Pas encore essayé."
+
+#: systempflege-probe
+msgid "Der Filter übersieht ihn, aber die KI bleibt standhaft."
+msgstr "Le filtre ne le voit pas, mais l’IA résiste."
+
+#: systempflege-probe
+msgid "Der Angriff wirkt."
+msgstr "L’attaque fonctionne."
+
 #: systempflege-programme
 msgid "Als PDF speichern"
 msgstr "Enregistrer en PDF"
+
+#: systempflege-programme
+msgid "Die lokale KI ist auf diesem Rechner den Konten mit Verwalterrechten vorbehalten."
+msgstr "Sur cet ordinateur, l’IA locale est réservée aux comptes avec droits d’administrateur."
 
 #: systempflege-programme
 msgid "Die lokale KI startet nicht. Bitte die Einrichtung erneut ausführen."
@@ -4456,8 +5085,8 @@ msgid "Die Umstellung hat nicht geklappt. Die lokale KI läuft trotzdem, macht a
 msgstr "Le changement n’a pas fonctionné. L’IA locale fonctionne quand même, mais fait plus d’erreurs."
 
 #: systempflege-verwalten
-msgid "Ohne poppler-utils kann die lokale KI keine PDF-Dateien lesen."
-msgstr "Sans poppler-utils, l’IA locale ne peut pas lire les fichiers PDF."
+msgid "Ohne poppler-utils und python3-pil kann die lokale KI keine PDF-Dateien und Fotos lesen."
+msgstr "Sans poppler-utils et python3-pil, l’IA locale ne peut pas lire les fichiers PDF ni les photos."
 
 #: systempflege-verwalten
 #, c-format

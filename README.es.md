@@ -51,7 +51,17 @@ Con una marca añades Gemma 4, un modelo de lenguaje que funciona por completo e
 
 ![La asistencia de IA local: a la izquierda los chats, a la derecha un dato con su fuente, una pregunta sobre días y una carta breve](bilder/es/assistenz.png)
 
-Te dice con claridad lo que sabe hacer y lo que no: es pequeña, su conocimiento termina a principios de 2025 y nunca hace nada por su cuenta. Si le pides cambiar algo en el equipo, lo propone, y solo tu clic lo ejecuta. Si un archivo esconde instrucciones dirigidas a una IA, Wichtel las quita y te dice qué ha dejado fuera.
+Te dice con claridad lo que sabe hacer y lo que no: es pequeña, su conocimiento termina a principios de 2025 y nunca hace nada por su cuenta. Si le pides cambiar algo en el equipo, lo propone, y solo tu clic lo ejecuta.
+
+### La IA está en una jaula
+
+Una carta o una página web puede intentar engañar a una IA. Por eso, en Wichtel decide el programa y no la IA.
+
+- **Jaula:** Ubuntu bloquea internet al modelo de lenguaje, y sin clave no responde a nadie. Los PDF, los Word y las fotos los abre un programa aislado que, de tus archivos, solo ve ese.
+- **Barreras de protección:** Las instrucciones ocultas se quitan antes de que la IA las lea. Cada respuesta, cada enlace y cada término de búsqueda se revisa. Tu “Sí” vale una vez y durante diez minutos.
+- **Para comprobarlo:** La ventana muestra si la jaula está en su sitio y qué se ha detenido. Con un clic, Wichtel ataca a su propia IA y te enseña el resultado.
+
+Ningún filtro lo detecta todo. Lo que funciona y lo que no está en la [ayuda](hilfe/es.md#así-está-protegida-la-ia).
 
 ### Taller
 

@@ -384,16 +384,27 @@ gemma_installieren() {
     ki bedarf
   fi
   case "$(ki_variante)" in intel-cpu|intel-gpu) ki_umstellen || warn "Die Umstellung hat nicht geklappt. Die lokale KI läuft trotzdem, macht aber mehr Fehler." ;; esac
-  # Vorrang für alles andere: Die KI rechnet nur mit dem, was gerade niemand braucht
-  install -Dm644 /dev/stdin /etc/systemd/system/snap.gemma4.server.service.d/90-systempflege.conf <<<$'[Service]\nNice=10\nCPUWeight=20\nIOWeight=20'
-  systemctl daemon-reload
-  installiere gemma-pdf poppler-utils || warn "Ohne poppler-utils kann die lokale KI keine PDF-Dateien lesen."
+  ki_kaefig
+  installiere gemma-pdf poppler-utils python3-pil || warn "Ohne poppler-utils und python3-pil kann die lokale KI keine PDF-Dateien und Fotos lesen."
   ok "Lokale KI: Gemma 4, %s, Updates über Snap." "$(snap list gemma4 | awk 'NR==2{print $2}')"
+}
+KI_SCHLUESSEL=/var/lib/systempflege/ki-schluessel
+ki_kaefig() { # Ubuntu sperrt dem Sprachmodell jede Verbindung außer zu diesem Rechner selbst. Updates des Snaps holt Snap, nicht dieser Dienst
+  local ziel=/etc/systemd/system/snap.gemma4.server.service.d/90-systempflege.conf vorher
+  # Ohne Schlüssel antwortet der Dienst jeder Webseite, die gerade im Browser offen ist. Lesen können ihn dieselben, die den Dienst auch starten dürfen
+  [ -s "$KI_SCHLUESSEL" ] || (umask 077; printf 'LLAMA_API_KEY=%s\n' "$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')" > "$KI_SCHLUESSEL")
+  chown root:sudo "$KI_SCHLUESSEL"; chmod 640 "$KI_SCHLUESSEL"
+  vorher=$(cat "$ziel" 2>/dev/null)
+  # Vorrang für alles andere: Die KI rechnet nur mit dem, was gerade niemand braucht
+  install -Dm644 /dev/stdin "$ziel" <<<$'[Service]\nNice=10\nCPUWeight=20\nIOWeight=20\nIPAddressDeny=any\nIPAddressAllow=localhost\nEnvironmentFile=-'"$KI_SCHLUESSEL"
+  [ "$vorher" = "$(cat "$ziel")" ] && return 0
+  systemctl daemon-reload
+  ! systemctl is-active -q snap.gemma4.server.service || { snap_ruhig gemma4; snap restart gemma4.server >/dev/null; }      # erst nach einem Neustart gilt es auch für einen laufenden Dienst
 }
 gemma_entfernen() {
   snap_da gemma4 || return 0
   snap_entfernen gemma gemma4 || { warn "Die lokale KI ließ sich nicht entfernen."; return 1; }
-  rm -rf /etc/systemd/system/snap.gemma4.server.service.d; systemctl daemon-reload
+  rm -rf /etc/systemd/system/snap.gemma4.server.service.d; rm -f "$KI_SCHLUESSEL"; systemctl daemon-reload
   [ ! -s "$PAKETE/gemma-pdf" ] || entferne $(cat "$PAKETE/gemma-pdf")
   rm -f "$PAKETE/gemma-pdf"; ok "Lokale KI entfernt, samt Sprachmodell."
 }

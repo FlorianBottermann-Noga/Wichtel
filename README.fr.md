@@ -51,7 +51,17 @@ Avec une coche, tu ajoutes Gemma 4, un modèle de langage qui tourne entièremen
 
 ![L’assistance IA locale : à gauche les discussions, à droite un fait avec sa source, une question sur des jours et une courte lettre](bilder/fr/assistenz.png)
 
-Elle te dit clairement ce qu’elle sait faire et ce qu’elle ne sait pas : elle est petite, ses connaissances s’arrêtent début 2025, et elle ne fait jamais rien d’elle-même. Si tu lui demandes de changer quelque chose sur l’ordinateur, elle le propose, et seul ton clic l’exécute. Si un fichier cache des instructions adressées à une IA, Wichtel les retire et te dit ce qu’il a laissé de côté.
+Elle te dit clairement ce qu’elle sait faire et ce qu’elle ne sait pas : elle est petite, ses connaissances s’arrêtent début 2025, et elle ne fait jamais rien d’elle-même. Si tu lui demandes de changer quelque chose sur l’ordinateur, elle le propose, et seul ton clic l’exécute.
+
+### L’IA est dans une cage
+
+Une lettre ou une page web peut essayer de piéger une IA. C’est pourquoi, chez Wichtel, le programme décide, et non l’IA.
+
+- **Cage :** Ubuntu bloque internet au modèle de langage, et sans clé il ne répond à personne. Un programme isolé ouvre les PDF, les fichiers Word et les photos, et parmi tes fichiers, il ne voit que celui-là.
+- **Garde-fous :** Les instructions cachées sont retirées avant que l’IA ne les lise. Chaque réponse, chaque lien et chaque terme de recherche est vérifié. Ton « Oui » vaut une fois et pendant dix minutes.
+- **Pour vérifier :** La fenêtre montre si la cage est en place et ce qui a été arrêté. En un clic, Wichtel attaque sa propre IA et te montre le résultat.
+
+Aucun filtre ne détecte tout. Ce qui marche et ce qui ne marche pas est expliqué dans l’[aide](hilfe/fr.md#comment-lia-est-sécurisée).
 
 ### Atelier
 

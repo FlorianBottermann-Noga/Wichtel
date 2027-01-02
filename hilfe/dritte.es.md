@@ -13,6 +13,7 @@ Wichtel trae casi solo código propio. Todo lo demás lo descarga en tu equipo d
 - **Nextcloud** (GPL 2 o posterior) y **KeePassXC** (GPL 2 o 3), solo si los eliges
 - **Evince, Papers u Okular** (GPL 2 o posterior): muestran archivos PDF
 - **Poppler** (GPL 2 o 3): lee el texto de los PDF
+- **Pillow** (HPND): lee y reduce las fotos para la IA local
 - **Liberation, Carlito y Caladea:** tipos de letra libres
 - **power-profiles-daemon** (GPL 3), **fwupd** (LGPL 2.1 o posterior), **zram-generator** (MIT) y **curl** (curl License): energía, firmware, memoria, descargas
 

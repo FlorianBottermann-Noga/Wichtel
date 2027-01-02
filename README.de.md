@@ -51,7 +51,17 @@ Mit einem Haken holst du dir Gemma 4 dazu, ein Sprachmodell, das ganz auf deinem
 
 ![Die lokale KI-Assistenz: links die Chats, rechts eine Tatsache mit Quelle, eine Frage nach Tagen und ein kurzer Brief](bilder/de/assistenz.png)
 
-Sie sagt dir klar, was sie kann und was nicht: Sie ist klein, ihr Wissen endet Anfang 2025, und sie tut nie etwas von allein. Bittest du sie, etwas am Rechner zu ändern, schlägt sie es vor, und erst dein Klick führt es aus. Stehen in einer Datei versteckte Anweisungen an eine KI, nimmt Wichtel sie heraus und sagt dir, was er weggelassen hat.
+Sie sagt dir klar, was sie kann und was nicht: Sie ist klein, ihr Wissen endet Anfang 2025, und sie tut nie etwas von allein. Bittest du sie, etwas am Rechner zu ändern, schlägt sie es vor, und erst dein Klick führt es aus.
+
+### Die KI sitzt in einem Käfig
+
+Ein Brief oder eine Webseite kann versuchen, eine KI zu überlisten. Deshalb entscheidet bei Wichtel das Programm und nicht die KI.
+
+- **Käfig:** Ubuntu sperrt dem Sprachmodell das Internet, und ohne Schlüssel antwortet es niemandem. PDF, Word und Fotos öffnet ein abgeschottetes Programm, das von deinen Dateien nur diese eine sieht.
+- **Leitplanken:** Versteckte Anweisungen fallen heraus, bevor die KI sie liest. Jede Antwort, jeder Link und jeder Suchbegriff wird geprüft. Dein „Ja“ gilt einmal und zehn Minuten lang.
+- **Zum Nachsehen:** Das Fenster zeigt, ob der Käfig steht und was aufgehalten wurde. Mit einem Klick greift Wichtel seine eigene KI an und zeigt dir das Ergebnis.
+
+Kein Filter erkennt alles. Was geht und was nicht, steht in der [Hilfe](hilfe/de.md#so-ist-die-ki-gesichert).
 
 ### Werkstatt
 
