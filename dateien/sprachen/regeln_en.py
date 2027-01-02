@@ -121,7 +121,9 @@ NACHHER = [
     (rf"^(is )?(everything|all) (is )?(ok|okay|good|fine|all ?right|safe|up to date)\b|\bhow (is|are|s)\b.*\b({DING}|you)\b|^(status|overview|state|health)$"
      rf"|\bup to date\b|\bupdat\w*\b|\b{DING}\b.*\b(ok|okay|safe|secure|protected|fine|healthy)\b", None, "zustand_zeigen", ""),
 ]
-OEFFNEN = r"^(?:please |can you |could you )*(?:open|start|launch|run)(?: up)?(?: the| my| a)?(?: app| program)? (?P<a>.+?)(?: app| program| please)*$"
+OEFFNEN = r"^(?:please |can you |could you )*(?:open|start|launch|run)(?: up)?(?: the| my| a)?(?: app| program)? (?P<a>.+?)(?: app| program| please| for me| now)*$"
+OEFFNEN_AUCH = (r"^(?:(?:i (?:want|need|would like|d like) to|i wanna|let s|let me|could you|would you|please|just|now|quickly) )+(?:open|start|launch|run)(?: up)?(?: the| my| a)?(?: app| program)? "
+                r"(?P<a>\w+(?: \w+){0,2}?)(?: app| program| please| for me| now)*$")
 EINSTELLUNGEN = r"(?:{0}) settings?|settings? (?:for |of )?(?:the |my )?(?:{0})"
 EINSTELLUNGEN_ALLEIN = "settings|system settings"
 PROGRAMMARTEN = {"browser": "x-scheme-handler/https", "web browser": "x-scheme-handler/https", "internet": "x-scheme-handler/https", "web": "x-scheme-handler/https",

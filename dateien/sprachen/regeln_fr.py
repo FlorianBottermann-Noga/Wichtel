@@ -122,6 +122,8 @@ NACHHER = [
 ]
 OEFFNEN = (r"^(?:s il te plait |stp |peux tu |tu peux )*(?:ouvre|ouvrir|ouvrez|lance|lancer|demarre|demarrer)(?: moi)?"
            r"(?: le programme| le logiciel| l application| l appli| le| la| les| l| mon| ma| mes)? (?P<a>.+?)(?: s il te plait| stp)?$")
+OEFFNEN_AUCH = (r"^(?:(?:je (?:veux|voudrais|souhaite)|j aimerais|pourrais tu|peux tu|tu peux|pouvez vous|s il te plait|stp|maintenant|m) )+(?:ouvrir|lancer|demarrer)"
+                r"(?: le programme| le logiciel| l application| l appli| le| la| les| l| mon| ma| mes)? (?P<a>\w+(?: \w+){0,2}?)(?: s il te plait| stp| maintenant)*$")
 EINSTELLUNGEN = r"(?:parametres|reglages|configuration|options)(?: de| du| des| d| pour)?(?: la| le| les| l)? (?:{0})"
 EINSTELLUNGEN_ALLEIN = "parametres|reglages|configuration"
 PROGRAMMARTEN = {"navigateur": "x-scheme-handler/https", "navigateur web": "x-scheme-handler/https", "internet": "x-scheme-handler/https",

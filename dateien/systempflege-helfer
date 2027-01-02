@@ -795,6 +795,8 @@ def regel(satz_neu):
         if name in (alle := R.EINSTELLUNGEN_ALLEIN.split("|")):
             name = next((n for n in alle if programm_finden(n)), name)
         return ("programm_oeffnen", name) if programm_finden(name) else None
+    if (m := re.search(R.OEFFNEN_AUCH, t)) and programm_finden(m["a"]):
+        return "programm_oeffnen", m["a"]
     if re.search(r"(?<![\w.])\.[A-Za-z]\w{2,}", satz_neu) and (hat(R.SUCHEN) or hat(rf"\b({R.BEGRIFFE['finden']})\b")) and gibt_es_hier("versteckte_dateien"):         # „.bashrc“ ist versteckt, die Suche nach Namen übergeht solche Dateien
         return "versteckte_dateien", "an"
     if hat(R.SUCHEN):

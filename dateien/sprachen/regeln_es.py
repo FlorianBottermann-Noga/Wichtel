@@ -123,6 +123,8 @@ NACHHER = [
 ]
 OEFFNEN = (r"^(?:por favor |puedes |podrias )*(?:abr\w*|inicia\w*|lanza\w*|ejecuta\w*|arranca\w*)(?: por favor)?(?: el programa| la aplicacion| la app| el| la| los| las| mi| mis)? "
            r"(?P<a>.+?)(?: por favor)?$")
+OEFFNEN_AUCH = (r"^(?:(?:quiero|quisiera|me gustaria|necesito|podrias|puedes|por favor|ahora) )+(?:abrir(?:me)?|iniciar|lanzar|ejecutar|arrancar)(?: el programa| la aplicacion| la app| el| la| los| las| mi| mis)? "
+                r"(?P<a>\w+(?: \w+){0,2}?)(?: por favor| ahora)*$")
 EINSTELLUNGEN = r"(?:ajustes|configuracion|opciones)(?: de| del| para)?(?: la| el| los| las)? (?:{0})"
 EINSTELLUNGEN_ALLEIN = "configuracion|ajustes"
 PROGRAMMARTEN = {"navegador": "x-scheme-handler/https", "navegador web": "x-scheme-handler/https", "internet": "x-scheme-handler/https",

@@ -53,7 +53,7 @@ VORHER = [
     (r"\b(beleg\w*|rechnung\w*|quittung\w*|brief\w*|unterlagen)\b.*\b(ab(zu)?leg\w*|ablage|sortier\w*|einsortier\w*|aufraeum\w*|umbenenn\w*)\b|^(die |meine )?belege$",
      None, "belege_zeigen", ""),
     (r"\b(fest)?platte\b.*\b(voll|frei|platz)|\bspeicherplatz|\b(wenig|kein\w*|viel|mehr|genug|ganzer|ganze) (speicher|platz)\b|\bspeicher\b.*\b(voll|frei|weg|hin|belegt)\b"
-     r"|\bplatte laeuft ueber\b", r"\b(symbol\w*|leiste\w*|fenster\w*|nehm\w*|nimmt) .*\bplatz\b", "speicherplatz_zeigen", ""),
+     r"|\bplatte laeuft ueber\b|\b(was|welche[rs]?|wer)\b.*\b(platz|speicher)\b", r"\b(symbol\w*|leiste\w*|fenster\w*|nehm\w*|nimmt) .*\bplatz\b", "speicherplatz_zeigen", ""),
     (r"\b(vir(us|en)\w*|trojaner|malware|schadsoftware|schadprogramm\w*)\b|\b(datei\w*|rechner|computer|alles|download\w*)\b.*\bscann\w*|\bscann?\w*.*\b(datei\w*|rechner|computer|alles|download\w*)\b",
      r"\b(letzte\w*|wann)\b", "virenpruefung_starten", ""),
     (r"\b(backup|datensicherung|sicherung)\b|^(jetzt |bitte )*sichern( bitte| jetzt)*$|\bsicher\w* .*\b(daten|dateien|sachen|dokumente|fotos|alles)\b"
@@ -124,8 +124,10 @@ NACHHER = [
     (r"^(alles|laeuft alles|ist alles)( so)? (ok|okay|gut|klar|in ordnung|sicher|rund|aktuell)\b|\bwie geht\w* .*\b(rechner|computer|pc|system|dir)\b|^(status|zustand|ueberblick)$"
      r"|\b(update\w*|aktualisier\w*)\b|\bauf dem neuesten stand\b|\b(rechner|computer|pc|system)\b.*\b(in ordnung|sicher|geschuetzt|okay|aktuell)\b", None, "zustand_zeigen", ""),
 ]
-OEFFNEN = (r"^(?:bitte )?(?:oeffne?|starte?|start)(?: bitte| mal| mir)?(?: das programm| die app| den| die| das)? (?P<a>.+)$"
+OEFFNEN = (r"^(?:bitte )?(?:oeffne?|starte?|start)(?: bitte| mal| mir)?(?: das programm| die app| den| die| das)? (?P<a>.+?)(?: bitte| mal| jetzt| fuer mich)*$"
            r"|^(?:bitte )?mach\w*(?: bitte| mal| mir)*(?: den| die| das)? (?P<b>.+) auf$")
+OEFFNEN_AUCH = (r"^(?:(?:bitte|kannst du|koenntest du|ich (?:will|moechte|wuerde gerne?)|mal|mir|jetzt|schnell) )*(?:das programm |die app |den |die |das |mein\w* )?"
+                r"(?!(?:rechner|computer|pc|laptop)\b)(?P<a>\w+(?: \w+){0,2}?)(?: bitte| mal| jetzt| fuer mich)* (?:oeffnen|starten|aufmachen|aufrufen)(?: bitte)?$")        # „Terminal öffnen“, nur wenn es das Programm gibt
 EINSTELLUNGEN = r"(?:{0}|)(?: )?einstellungen?|einstellungen? (?:fuer |vom |von )?(?:den |die |das )?(?:{0})"        # {0} ist ein Muster aus SEITEN
 EINSTELLUNGEN_ALLEIN = "einstellungen"
 PROGRAMMARTEN = {"browser": "x-scheme-handler/https", "internet": "x-scheme-handler/https", "mail": "x-scheme-handler/mailto", "email": "x-scheme-handler/mailto",
