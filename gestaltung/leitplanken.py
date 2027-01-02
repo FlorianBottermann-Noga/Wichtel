@@ -268,7 +268,7 @@ SCHLUESSEL = "nur-zum-pruefen"
 class Dienst(http.server.BaseHTTPRequestHandler):
     def antworte(self):
         self.rfile.read(int(self.headers.get("Content-Length") or 0))
-        darf = self.path == "/health" or self.path.startswith("/v1/") and self.headers.get("Authorization") == f"Bearer {SCHLUESSEL}"
+        darf = self.path == "/health" or self.path.startswith("/v1/") and (SCHLUESSEL is None or self.headers.get("Authorization") == f"Bearer {SCHLUESSEL}")
         self.send_response(200 if darf else 401 if self.path.startswith("/v1/") else 404)
         self.end_headers()
         if darf:
@@ -292,6 +292,9 @@ if dienst:
     P.KI_SCHLUESSEL.write_text(f"LLAMA_API_KEY={SCHLUESSEL}\n")
     soll("mit Schlüssel ist er bereit", P.ki_bereit(), True)
     soll("mit Schlüssel antwortet er", H.ki_fragen([{"role": "user", "content": "Hallo"}]), "Gern.")
+    soll("wer keinen Schlüssel hat, bekommt nichts", K.antwortet_ohne_schluessel(), False)
+    SCHLUESSEL = None
+    soll("ein Dienst ohne Schlüssel fällt auf", K.antwortet_ohne_schluessel(), True)
     P.KI_SCHLUESSEL, L.dienst_echt = schluesseldatei, echt
     dienst.shutdown()
 

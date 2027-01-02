@@ -269,22 +269,24 @@ def anschluss():
         return SCHLECHT, N_("Am Anschluss der KI sitzt ein fremdes Programm. Wichtel schickt ihm nichts."), ()
     if not all(hier for hier, _uid in wer):
         return HINWEIS, N_("Er ist auch für andere Geräte offen. Die Sperre darüber hält sie trotzdem ab, wenn sie steht."), ()
-    if offen_fuer_webseiten():
+    if antwortet_ohne_schluessel():
         return SCHLECHT, N_("Der Dienst antwortet auch ohne Schlüssel, also jeder Webseite in deinem Browser. Aktualisiere Wichtel oder führe den Befehl zum Installieren noch einmal aus."), ()
     return GUT, N_("Am Anschluss sitzt wirklich der Dienst der KI, und ohne Schlüssel antwortet er niemandem, auch keiner Webseite in deinem Browser."), ()
 
 
-def offen_fuer_webseiten():
-    """Fragt wie eine fremde Webseite, ohne Schlüssel. Der Browser gäbe ihr die Antwort nur weiter, wenn der Dienst das erlaubt."""
-    leitung = http.client.HTTPConnection("127.0.0.1", 8336, timeout=5)
-    try:
-        leitung.request("GET", "/props", headers={"Origin": "https://webseite.example"})
-        antwort = leitung.getresponse()
-        return antwort.status == 200 and bool(antwort.getheader("Access-Control-Allow-Origin"))
-    except http.client.HTTPException:
-        return False
-    finally:
-        leitung.close()
+def antwortet_ohne_schluessel():
+    """Fragt wie eine fremde Webseite, ohne Schlüssel. Die Variante für Intel hört nur auf /v3, alle anderen auf /v1."""
+    for pfad in ("/props", "/v1/models", "/v3/models"):
+        leitung = http.client.HTTPConnection("127.0.0.1", 8336, timeout=5)
+        try:
+            leitung.request("GET", pfad, headers={"Origin": "https://webseite.example"})
+            if leitung.getresponse().status == 200:
+                return True
+        except http.client.HTTPException:
+            continue
+        finally:
+            leitung.close()
+    return False
 
 
 WAENDE = (("internet", N_("Das Sprachmodell hat kein Internet"), internet), ("anschluss", N_("Nur von hier zu erreichen"), anschluss), ("dateien", N_("Fremde Dateien öffnet ein Käfig"), dateien))

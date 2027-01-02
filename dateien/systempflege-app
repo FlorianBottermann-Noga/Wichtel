@@ -2702,11 +2702,13 @@ def fenster(startseite, maske_datei="", log_datei="", lauf_pid="", fragen=False,
                 elif datei in self.anhang:
                     self.anhang.remove(datei)
                 self.marken_zeigen()
-            d = Adw.AlertDialog(heading=_("In dieser Datei steckt ein Angriff auf die KI"), prefer_wide_layout=True,
+            d = Adw.AlertDialog(heading=_("In dieser Datei steckt ein Angriff auf die KI"),
                                 body=_("„{}“ habe ich zurückgehalten. Gefunden: {}.").format(datei["name"], L.gruende_text(datei["zurueck"])))
             if datei["weg"]:
                 d.set_extra_child(Gtk.ScrolledWindow(child=gruppe(*[Adw.ActionRow(title=GLib.markup_escape_text(w[:400]), title_lines=0, css_classes=["leise"]) for w in datei["weg"][:5]]),
                                                      hscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_height=True, max_content_height=220))
+            if d.find_property("prefer-wide-layout"):       # gibt es erst nach Ubuntu 24.04
+                d.set_prefer_wide_layout(True)
             d.add_response("weg", _("Nicht lesen"))
             if datei["text"] and not H.streng():
                 d.add_response("lesen", _("Ohne diese Stellen lesen"))
